@@ -1,4 +1,4 @@
-import { allows } from "@/features/people/access";
+import { allows, isOwnerOnlyOwner } from "@/features/people/access";
 import { fileArea } from "@/features/people/file-area";
 import { getAttachment } from "@/features/shared/queries";
 import { getAuthState } from "@/lib/auth";
@@ -24,6 +24,10 @@ export async function GET(request: Request, ctx: RouteContext<"/files/[id]">) {
 
   const attachment = await getAttachment(id);
   if (!attachment) return new Response("Not found", { status: 404 });
+  // A cheque's photos are money: owners only, whatever sections a person has (issue #178, C158).
+  if (isOwnerOnlyOwner(attachment.ownerType) && !state.access.owner) {
+    return new Response("Not found", { status: 404, headers: noStore });
+  }
   const area = await fileArea(attachment);
   if (!allows(state.access, area, "see")) return new Response("Not found", { status: 404, headers: noStore });
 
