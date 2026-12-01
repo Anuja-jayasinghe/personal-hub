@@ -88,6 +88,7 @@ export function ElectricityOverview({
                 name: m.name,
                 href: hrefFor(m.id),
                 used: limit.known ? limit.used : null,
+                left: limit.known ? limit.left : null,
                 projected: d.usage.state === "ok" ? d.usage.projected : null,
                 state: limit.state,
                 live: live ? live.meterId === m.id : null,

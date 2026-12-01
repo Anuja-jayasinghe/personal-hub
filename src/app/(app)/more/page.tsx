@@ -21,7 +21,8 @@ const BellIcon = getIcon("bell");
 export default async function MorePage() {
   // Only the parts this person may see (S.8, C114).
   const access = (await getAccess()) ?? { owner: false as const, grants: {} };
-  const signedIn = (await getAuthState()).status === "ok";
+  const state = await getAuthState();
+  const signedIn = state.status === "ok";
   const items = morePageItems().filter((i) => navItemVisible(access, i.key));
   const parts = items.filter((i) => i.key !== "settings");
   const settings = items.find((i) => i.key === "settings");
@@ -70,7 +71,7 @@ export default async function MorePage() {
         ) : null}
       </div>
 
-      <SignOutRow />
+      {state.status !== "signed-out" && state.status !== "not-configured" ? <SignOutRow /> : null}
     </>
   );
 }

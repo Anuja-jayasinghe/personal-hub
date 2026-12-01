@@ -27,10 +27,10 @@ export function ReminderStrip({ strip }: { strip: StripDay[] }) {
               aria-label={`${formatDate(d.date)}: ${d.due === 0 ? "nothing due" : `${d.due} due${d.late ? `, ${d.late} late` : ""}`}`}
               className="flex flex-col items-center gap-1"
             >
-              <span aria-hidden className={`font-mono text-[9.5px] ${isToday ? "text-primary" : "text-label"}`}>
+              <span aria-hidden className={`font-mono text-[11px] ${isToday ? "text-primary" : "text-label"}`}>
                 {d.weekday}
               </span>
-              <span aria-hidden className={`font-mono text-[10px] ${isToday ? "font-semibold text-primary" : "text-quiet"}`}>
+              <span aria-hidden className={`font-mono text-[11px] ${isToday ? "font-semibold text-primary" : "text-label"}`}>
                 {d.n}
               </span>
               <span aria-hidden className="relative flex h-5 w-full items-center justify-center">

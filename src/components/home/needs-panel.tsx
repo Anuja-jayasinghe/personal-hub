@@ -3,7 +3,7 @@ import Link from "next/link";
 import { whenLabel, type NeedRow } from "@/features/home/home";
 
 /** How many rows show; the rest are on the Reminders page, one link away. */
-const SHOWN = 6;
+const SHOWN = 3;
 
 /**
  * "Needs you" on Home (issue #218, C157): the tinted state panel of the vehicle Overview (red while anything is
@@ -31,7 +31,7 @@ export function NeedsPanel({ needs, className = "" }: { needs: readonly NeedRow[
             <Link href={n.href} className="group/row flex min-h-14 items-center gap-3 rounded-lg py-2 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring md:gap-4">
               <span className="min-w-0 flex-1">
                 <span className={`line-clamp-2 block leading-snug font-semibold ${i === 0 ? "text-base md:text-lg" : "text-[15px]"}`}>{n.label}</span>
-                <span className="mt-0.5 flex flex-wrap gap-x-2 font-mono text-[10.5px] tracking-[0.06em] text-muted-foreground uppercase">
+                <span className="mt-0.5 flex flex-wrap gap-x-2 font-mono text-xs tracking-[0.04em] text-muted-foreground uppercase">
                   <span className={n.daysUntil < 0 ? "text-status-overdue" : ""}>{whenLabel(n.daysUntil, n.date)}</span>
                   <span aria-hidden>·</span>
                   <span className="truncate">{n.sub}</span>

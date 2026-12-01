@@ -19,6 +19,7 @@ export function BillItemCard({
   payments,
   receipts,
   today,
+  can,
 }: {
   item: BillItem;
   files: Attachment[];
@@ -27,6 +28,7 @@ export function BillItemCard({
   /** Receipts attached to payments, by payment id. */
   receipts: Map<string, Attachment[]>;
   today: string;
+  can: { add: boolean; edit: boolean };
 }) {
   const history = sortPayments(payments);
   const lastPaid = history[0];
@@ -50,18 +52,18 @@ export function BillItemCard({
             {item.archivedAt ? <Badge variant="secondary">Archived</Badge> : null}
           </div>
         </div>
-        <form action={item.archivedAt ? unarchiveBillItem : archiveBillItem}>
+        {can.edit ? <form action={item.archivedAt ? unarchiveBillItem : archiveBillItem}>
           <input type="hidden" name="id" value={item.id} />
           <SubmitButton variant="outline" size="sm" confirm={item.archivedAt ? undefined : `Archive "${item.name}"? It stops reminding and is kept.`}>
             {item.archivedAt ? "Unarchive" : "Archive"}
           </SubmitButton>
-        </form>
-        <form action={deleteBillItem}>
+        </form> : null}
+        {can.edit ? <form action={deleteBillItem}>
           <input type="hidden" name="id" value={item.id} />
           <SubmitButton variant="ghost" size="icon" aria-label={`Delete ${item.name}`} confirm={`Permanently delete "${item.name}", its payment history and all its documents? This cannot be undone.`}>
             <Trash2 aria-hidden />
           </SubmitButton>
-        </form>
+        </form> : null}
       </div>
       {/* The facts get the whole card width: beside the Archive and Delete buttons they were squeezed into half of it (issue #42). */}
       <div className="mt-1">
@@ -97,7 +99,7 @@ export function BillItemCard({
       </div>
 
       <div className="mt-3 flex flex-col gap-2">
-        {!item.archivedAt && item.nextDueDate && !(billDay && !billDay.payable) ? (
+        {can.add && !item.archivedAt && item.nextDueDate && !(billDay && !billDay.payable) ? (
           <details className="rounded-md border border-primary/40">
             <summary className="cursor-pointer px-3 py-1.5 text-sm font-medium">Mark paid</summary>
             <div className="border-t p-3">
@@ -119,7 +121,7 @@ export function BillItemCard({
                     {p.amount !== null ? <span>{formatMoney(Number(p.amount))}</span> : null}
                     <span className="text-muted-foreground">for {paymentFor(item, p.dueDate, long, today)}</span>
                     {p.note ? <span className="text-muted-foreground">{p.note}</span> : null}
-                    <form action={deleteBillPayment} className="ml-auto">
+                    {can.edit ? <form action={deleteBillPayment} className="ml-auto">
                       <input type="hidden" name="id" value={p.id} />
                       <SubmitButton
                         variant="ghost"
@@ -129,37 +131,37 @@ export function BillItemCard({
                       >
                         <Trash2 aria-hidden />
                       </SubmitButton>
-                    </form>
+                    </form> : null}
                   </div>
-                  <details className="mt-2 rounded-md border">
+                  {can.edit ? <details className="mt-2 rounded-md border">
                     <summary className="cursor-pointer px-3 py-1 text-xs text-muted-foreground">Edit</summary>
                     <div className="border-t p-3">
                       <PaymentForm action={updateBillPayment} payment={p} />
                     </div>
-                  </details>
-                  <details className="mt-2 rounded-md border">
+                  </details> : null}
+                  {(receipts.get(p.id) ?? []).length > 0 || can.add ? <details className="mt-2 rounded-md border">
                     <summary className="cursor-pointer px-3 py-1 text-xs text-muted-foreground">Receipts ({(receipts.get(p.id) ?? []).length})</summary>
                     <div className="border-t p-3">
-                      <AttachmentsPanel owner={{ ownerType: "bill_payment", ownerId: p.id }} items={receipts.get(p.id) ?? []} />
+                      <AttachmentsPanel owner={{ ownerType: "bill_payment", ownerId: p.id }} items={receipts.get(p.id) ?? []} canAdd={can.add} canEdit={can.edit} />
                     </div>
-                  </details>
+                  </details> : null}
                 </li>
               ))}
             </ul>
           )}
         </details>
-        <details className="rounded-md border">
+        {can.edit ? <details className="rounded-md border">
           <summary className="cursor-pointer px-3 py-1.5 text-sm text-muted-foreground">Edit</summary>
           <div className="border-t p-3">
             <BillItemForm action={updateBillItem} item={item} />
           </div>
-        </details>
-        <details className="rounded-md border">
+        </details> : null}
+        {files.length > 0 || can.add ? <details className="rounded-md border">
           <summary className="cursor-pointer px-3 py-1.5 text-sm text-muted-foreground">Documents ({files.length})</summary>
           <div className="border-t p-3">
-            <AttachmentsPanel owner={{ ownerType: "bill_item", ownerId: item.id }} items={files} />
+            <AttachmentsPanel owner={{ ownerType: "bill_item", ownerId: item.id }} items={files} canAdd={can.add} canEdit={can.edit} />
           </div>
-        </details>
+        </details> : null}
       </div>
     </li>
   );

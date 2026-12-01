@@ -31,8 +31,6 @@ async function Reminders() {
 
   return (
     <>
-      <ReminderStrip strip={strip} />
-
       {failedSources.length > 0 ? (
         <p role="alert" className="text-sm text-destructive">
           Couldn&apos;t load reminders from: {failedSources.join(", ")}. The
@@ -40,35 +38,40 @@ async function Reminders() {
         </p>
       ) : null}
 
-      {results.length === 0 ? (
-        <EmptyState
-          title="Nothing due"
-          hint={`Nothing is overdue or due within ${Math.max(...leadDays)} days. Tasks with a due date appear here as the date gets close.`}
-        />
-      ) : (
-        // The groups sit side by side when there is room, so the page uses its width (issue #159).
-        <div className="@container">
-          <div className="grid items-start gap-6 @4xl:grid-cols-2 @[110rem]:grid-cols-3">
-            {groupOrder
-              .filter((level) => groups[level].length > 0)
-              .map((level) => (
-                <section
-                  key={level}
-                  aria-labelledby={`g-${level}`}
-                  className="flex min-w-0 flex-col gap-2"
-                >
-                  <h2
-                    id={`g-${level}`}
-                    className={`font-mono text-[10.5px] font-normal tracking-[0.14em] uppercase ${level === "overdue" ? "text-status-overdue" : "text-label"}`}
-                  >
-                    {groupTitles[level]} · {groups[level].length}
-                  </h2>
-                  <ReminderList results={groups[level]} />
-                </section>
-              ))}
+      <div className="flex flex-col gap-6">
+        <div className="order-2 md:order-1"><ReminderStrip strip={strip} /></div>
+        {results.length === 0 ? (
+          <div className="order-1 md:order-2">
+            <EmptyState
+              title="Nothing due"
+              hint={`Nothing is overdue or due within ${Math.max(...leadDays)} days. Tasks with a due date appear here as the date gets close.`}
+            />
           </div>
-        </div>
-      )}
+        ) : (
+          // The groups sit side by side when there is room, so the page uses its width (issue #159).
+          <div className="order-1 @container md:order-2">
+            <div className="grid items-start gap-6 @4xl:grid-cols-2 @[110rem]:grid-cols-3">
+              {groupOrder
+                .filter((level) => groups[level].length > 0)
+                .map((level) => (
+                  <section
+                    key={level}
+                    aria-labelledby={`g-${level}`}
+                    className="flex min-w-0 flex-col gap-2"
+                  >
+                    <h2
+                      id={`g-${level}`}
+                      className={`font-mono text-[10.5px] font-normal tracking-[0.14em] uppercase ${level === "overdue" ? "text-status-overdue" : "text-label"}`}
+                    >
+                      {groupTitles[level]} · {groups[level].length}
+                    </h2>
+                    <ReminderList results={groups[level]} />
+                  </section>
+                ))}
+            </div>
+          </div>
+        )}
+      </div>
 
       <p className="text-xs text-muted-foreground">
         Today is {formatDate(today)} ({appConfig.timeZone}). Items are flagged{" "}
@@ -87,12 +90,7 @@ export default function RemindersPage() {
         description="Everything overdue or coming up soon, across all modules."
       />
       <Suspense
-        fallback={
-          <Skeleton
-            className="h-48 w-full rounded-xl"
-            aria-label="Loading reminders"
-          />
-        }
+        fallback={<div role="status" aria-label="Loading reminders" className="flex flex-col gap-4"><Skeleton className="h-24 rounded-3xl" /><div className="grid gap-4 md:grid-cols-2"><Skeleton className="h-36 rounded-2xl" /><Skeleton className="h-36 rounded-2xl" /></div></div>}
       >
         <Reminders />
       </Suspense>

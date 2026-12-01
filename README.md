@@ -217,7 +217,7 @@ service is added and no data is touched without an explicit yes, and every answe
 
 ## Status
 
-**1.0.0 is the first stable release.** The [latest release](https://github.com/Anuja-jayasinghe/personal-hub/releases) is what runs at [hub.anujajay.com](https://hub.anujajay.com):
+**1.0.0 — The First Stable Home — is the first stable release.** The [latest release](https://github.com/Anuja-jayasinghe/personal-hub/releases) is what runs at [hub.anujajay.com](https://hub.anujajay.com):
 every merge to `main` deploys, and the live test above runs right after. What each release changed is in the
 [changelog](CHANGELOG.md); what comes next is in the [plan](PLAN.md).
 

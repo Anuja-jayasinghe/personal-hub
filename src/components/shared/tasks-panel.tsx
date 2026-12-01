@@ -54,12 +54,12 @@ export async function TasksPanel({
 
       {list.length === 0 ? (
         <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-          No {itemNamePlural} yet.
+          {canAdd ? `No ${itemNamePlural} yet. Add one to keep track of the next step.` : `No ${itemNamePlural} have been shared here yet.`}
         </p>
       ) : (
         <ul className="grid items-start gap-2.5 @4xl:grid-cols-2 @[110rem]:grid-cols-3">
           {list.map((task) => (
-            <TaskItem key={task.id} task={task} files={files.get(task.id) ?? []} today={today} ownerLabel={task.ownerType && task.ownerId ? labels.get(`${task.ownerType}:${task.ownerId}`) : undefined} showOwner={scope.kind === "all"} />
+            <TaskItem key={task.id} task={task} files={files.get(task.id) ?? []} today={today} ownerLabel={task.ownerType && task.ownerId ? labels.get(`${task.ownerType}:${task.ownerId}`) : undefined} showOwner={scope.kind === "all"} canEdit={sharedVisible(access, task.ownerType, "edit")} canAddFiles={sharedVisible(access, task.ownerType, "add")} />
           ))}
         </ul>
       )}
@@ -100,21 +100,21 @@ function StatusForm({ id, status, label, icon }: { id: string; status: TaskStatu
   );
 }
 
-function TaskItem({ task, files, today, ownerLabel, showOwner }: { task: Task; files: Attachment[]; today: string; ownerLabel?: OwnerLabel; showOwner: boolean }) {
+function TaskItem({ task, files, today, ownerLabel, showOwner, canEdit, canAddFiles }: { task: Task; files: Attachment[]; today: string; ownerLabel?: OwnerLabel; showOwner: boolean; canEdit: boolean; canAddFiles: boolean }) {
   const done = task.status === "done";
   const overdue = !done && task.dueDate !== null && task.dueDate < today;
 
   return (
     <li className={`rounded-2xl border bg-card p-3.5 text-card-foreground ${done ? "opacity-60" : ""}`}>
       <div className="flex flex-wrap items-start gap-3">
-        <TickForm id={task.id} done={done} title={task.title} />
+        {canEdit ? <TickForm id={task.id} done={done} title={task.title} /> : null}
         <div className="min-w-0 flex-1">
           <p className={`text-[15px] ${done ? "text-muted-foreground line-through" : "font-semibold"}`}>{task.title}</p>
           <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
             <Badge variant={task.priority === "high" ? "default" : "secondary"}>{priorityLabel[task.priority]}</Badge>
             {task.status === "doing" ? <Badge variant="outline">In progress</Badge> : null}
             {task.dueDate ? (
-              <span className={`font-mono text-[10.5px] uppercase ${overdue ? "font-medium text-status-overdue" : "text-label"}`}>
+              <span className={`font-mono text-xs uppercase ${overdue ? "font-medium text-status-overdue" : "text-label"}`}>
                 {overdue ? "Late · " : "Due "}
                 {formatDate(task.dueDate)}
               </span>
@@ -139,7 +139,7 @@ function TaskItem({ task, files, today, ownerLabel, showOwner }: { task: Task; f
           {task.details ? <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{task.details}</p> : null}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        {canEdit ? <div className="flex flex-wrap items-center gap-2">
           {task.status === "todo" ? <StatusForm id={task.id} status="doing" label="Start" icon={<CircleDot aria-hidden />} /> : null}
           <form action={deleteTask}>
             <input type="hidden" name="id" value={task.id} />
@@ -152,22 +152,22 @@ function TaskItem({ task, files, today, ownerLabel, showOwner }: { task: Task; f
               <Trash2 aria-hidden />
             </SubmitButton>
           </form>
-        </div>
+        </div> : null}
       </div>
 
       <div className="mt-2 flex flex-col gap-2">
-        <details className="rounded-lg border">
+        {canEdit ? <details className="rounded-lg border">
           <summary className="cursor-pointer px-3 py-1.5 text-sm text-muted-foreground">Edit</summary>
           <div className="border-t p-3">
             <TaskForm action={updateTask} task={task} />
           </div>
-        </details>
-        <details className="rounded-md border">
+        </details> : null}
+        {files.length > 0 || canAddFiles ? <details className="rounded-md border">
           <summary className="cursor-pointer px-3 py-1.5 text-sm text-muted-foreground">Files ({files.length})</summary>
           <div className="border-t p-3">
-            <AttachmentsPanel owner={{ ownerType: "task", ownerId: task.id }} items={files} />
+            <AttachmentsPanel owner={{ ownerType: "task", ownerId: task.id }} items={files} canAdd={canAddFiles} canEdit={canEdit} />
           </div>
-        </details>
+        </details> : null}
       </div>
     </li>
   );

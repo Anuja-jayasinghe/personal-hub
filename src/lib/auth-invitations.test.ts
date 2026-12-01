@@ -130,7 +130,7 @@ describe("signing in with an invitation", () => {
     await invite();
     signIn(INVITED);
     verifiedAs("someone-else@example.net");
-    expect((await getAuthState()).status).toBe("not-allowed");
+    expect(await getAuthState()).toEqual({ status: "pending", email: "someone-else@example.net" });
     expect((await rowOf()).status).toBe("invited");
   });
 

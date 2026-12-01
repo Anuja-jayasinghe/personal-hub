@@ -45,7 +45,7 @@ export default function ElectricityPage(props: PageProps<"/electricity">) {
 
   return (
     <>
-      <PageHeader title="Electricity" description="What you have used since your last bill, and what is left to pay." />
+      <PageHeader title="Electricity" description="See what is left before each meter reaches its limit." />
       <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" aria-label="Loading electricity" />}>
         <ElectricityContent searchParams={props.searchParams as Promise<Search>} />
       </Suspense>

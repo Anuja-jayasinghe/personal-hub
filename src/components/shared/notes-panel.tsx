@@ -64,7 +64,7 @@ export async function NotesPanel({
       ) : (
         <ul className="grid items-start gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((note) => (
-            <NoteItem key={note.id} note={note} files={files.get(note.id) ?? []} ownerLabel={note.ownerType && note.ownerId ? labels.get(`${note.ownerType}:${note.ownerId}`) : undefined} showOwner={scope.kind === "all"} />
+            <NoteItem key={note.id} note={note} files={files.get(note.id) ?? []} ownerLabel={note.ownerType && note.ownerId ? labels.get(`${note.ownerType}:${note.ownerId}`) : undefined} showOwner={scope.kind === "all"} canEdit={sharedVisible(access, note.ownerType, "edit")} canAddFiles={sharedVisible(access, note.ownerType, "add")} />
           ))}
         </ul>
       )}
@@ -72,7 +72,7 @@ export async function NotesPanel({
   );
 }
 
-function NoteItem({ note, files, ownerLabel, showOwner }: { note: Note; files: Attachment[]; ownerLabel?: OwnerLabel; showOwner: boolean }) {
+function NoteItem({ note, files, ownerLabel, showOwner, canEdit, canAddFiles }: { note: Note; files: Attachment[]; ownerLabel?: OwnerLabel; showOwner: boolean; canEdit: boolean; canAddFiles: boolean }) {
   return (
     <li className={`rounded-2xl border bg-card p-3.5 text-card-foreground ${note.pinned ? "border-primary/45" : ""}`}>
       <div className="flex items-start gap-3">
@@ -94,7 +94,7 @@ function NoteItem({ note, files, ownerLabel, showOwner }: { note: Note; files: A
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
+        {canEdit ? <div className="flex items-center gap-1">
           <form action={toggleNotePinned}>
             <input type="hidden" name="id" value={note.id} />
             <input type="hidden" name="pinned" value={note.pinned ? "false" : "true"} />
@@ -113,22 +113,22 @@ function NoteItem({ note, files, ownerLabel, showOwner }: { note: Note; files: A
               <Trash2 aria-hidden />
             </SubmitButton>
           </form>
-        </div>
+        </div> : null}
       </div>
 
       <div className="mt-2 flex flex-col gap-2">
-        <details className="rounded-md border">
+        {canEdit ? <details className="rounded-md border">
           <summary className="cursor-pointer px-3 py-1.5 text-sm text-muted-foreground">Edit</summary>
           <div className="border-t p-3">
             <NoteForm action={updateNote} note={note} />
           </div>
-        </details>
-        <details className="rounded-md border">
+        </details> : null}
+        {files.length > 0 || canAddFiles ? <details className="rounded-md border">
           <summary className="cursor-pointer px-3 py-1.5 text-sm text-muted-foreground">Files ({files.length})</summary>
           <div className="border-t p-3">
-            <AttachmentsPanel owner={{ ownerType: "note", ownerId: note.id }} items={files} />
+            <AttachmentsPanel owner={{ ownerType: "note", ownerId: note.id }} items={files} canAdd={canAddFiles} canEdit={canEdit} />
           </div>
-        </details>
+        </details> : null}
       </div>
     </li>
   );
