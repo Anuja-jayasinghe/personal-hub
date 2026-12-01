@@ -33,18 +33,17 @@ export function VehicleCover({
   renderClassName?: string;
 }) {
   if (vehicle.coverAttachmentId) {
-    // A plain <img>: /files/<id> redirects to a short-lived signed link, which Next's image optimiser can't follow.
-    // The page's main image loads eagerly with high priority; list cards stay lazy. Its box comes from the layout, so it never shifts the page.
+    // The signed-in file route serves a size suited to the card or detail view.
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        src={`/files/${vehicle.coverAttachmentId}`}
+        src={`/files/${vehicle.coverAttachmentId}?cover=${priority ? "hero" : "card"}`}
         alt={alt}
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : undefined}
         decoding="async"
         style={position ? { objectPosition: position } : undefined}
-        className={`object-cover ${className}`}
+        className={`object-cover ${STAGE} ${className}`}
       />
     );
   }
