@@ -191,12 +191,19 @@ describe("one person can never reach another's device", () => {
   });
 
   it("one test a minute per person, and Bob's own minute is separate", async () => {
-    await subscribePush(sub(ENDPOINT_A), "iPhone");
-    expect((await sendTestPush(endpointHash(ENDPOINT_A))).ok).toBe(true);
-    expect((await sendTestPush(endpointHash(ENDPOINT_A))).ok).toBe(false);
-    expect(h.contacted).toEqual([ENDPOINT_A]);
-    signIn(BOB);
-    expect((await sendTestPush(endpointHash(ENDPOINT_B))).ok).toBe(true);
+    const thisMinute = Math.floor(Date.now() / 60_000) * 60_000 + 15_000;
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(thisMinute);
+    try {
+      await subscribePush(sub(ENDPOINT_A), "iPhone");
+      expect((await sendTestPush(endpointHash(ENDPOINT_A))).ok).toBe(true);
+      expect((await sendTestPush(endpointHash(ENDPOINT_A))).ok).toBe(false);
+      expect(h.contacted).toEqual([ENDPOINT_A]);
+      signIn(BOB);
+      expect((await sendTestPush(endpointHash(ENDPOINT_B))).ok).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("refuses a malformed hash", async () => {
