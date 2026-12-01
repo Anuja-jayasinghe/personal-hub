@@ -6,7 +6,7 @@ import { NeedsPanel } from "@/components/home/needs-panel";
 import { NextDaysLine } from "@/components/home/next-days-line";
 import { SetupCard } from "@/components/home/setup-card";
 import { HeaderAccount, PhoneMark } from "@/components/shell/page-header";
-import { dayOfYear, dayStamp, greetingLine } from "@/features/home/home";
+import { dayStamp, greetingLine } from "@/features/home/home";
 import { WINDOW_DAYS, type HomeData } from "@/features/home/load";
 
 /**
@@ -20,7 +20,6 @@ import { WINDOW_DAYS, type HomeData } from "@/features/home/load";
  * see gets no glance, and an empty section is left out. Pure markup: `loadHome()` did the reading.
  */
 export function HomeView({ data: h }: { data: HomeData }) {
-  const year = dayOfYear(h.today);
   const hasNeeds = h.needs.length > 0;
   const hasDays = h.days.length > 0;
   const electricity = h.settingUp ? (
@@ -36,8 +35,8 @@ export function HomeView({ data: h }: { data: HomeData }) {
     <div className="mx-auto flex w-full max-w-[1560px] flex-col gap-4 md:gap-5">
       <header className="flex items-center gap-3">
         <PhoneMark />
-        <p className="min-w-0 flex-1 font-mono text-[10.5px] tracking-[0.14em] text-label uppercase">
-          {dayStamp(h.today)} · day {year.day} of {year.of}
+        <p className="min-w-0 flex-1 font-mono text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">
+          {dayStamp(h.today)}
         </p>
         <HeaderAccount />
       </header>

@@ -78,6 +78,6 @@ export function Row({
 
 /** A small mono tag on the right of a row ("2 METERS", "ON"). */
 export function RowMeta({ children, tone = "label" }: { children: React.ReactNode; tone?: "label" | "blue" | "ok" | "quiet" }) {
-  const colour = { label: "text-label", blue: "text-primary", ok: "text-status-ok", quiet: "text-quiet" }[tone];
-  return <span className={`shrink-0 font-mono text-[10.5px] tracking-[0.12em] uppercase ${colour}`}>{children}</span>;
+  const colour = { label: "text-label", blue: "text-primary", ok: "text-status-ok", quiet: "text-label" }[tone];
+  return <span className={`shrink-0 font-mono text-xs tracking-[0.08em] uppercase ${colour}`}>{children}</span>;
 }

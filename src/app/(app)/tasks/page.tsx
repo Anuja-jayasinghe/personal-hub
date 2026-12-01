@@ -33,7 +33,7 @@ async function TasksContent({ searchParams }: { searchParams: Promise<{ view?: s
     <>
       <PageHeader
         title={current === "notes" ? "Notes" : "Tasks"}
-        description={current === "notes" ? "Things to remember. Files can be attached to any note." : "Things to do. Files can be attached to any task."}
+        description={current === "notes" ? "Things to remember, with files kept alongside them." : "Things to do, with files kept alongside them."}
       />
       <nav aria-label="Tasks or notes" className="grid grid-cols-2 gap-1 rounded-xl bg-deepest p-1 ring-1 ring-border sm:w-80">
         {VIEWS.map((v) => (

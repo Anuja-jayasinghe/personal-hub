@@ -226,7 +226,7 @@ service is added and no data is touched without an explicit yes, and every answe
 
 ## Status
 
-**1.0.0 is the first stable release.** [hub.anujajay.com](https://hub.anujajay.com) runs `main`:
+**1.0.0 — The First Stable Home — is the first stable release.** [hub.anujajay.com](https://hub.anujajay.com) runs `main`:
 the reviewed staging batch goes live when its PR merges to `main`, and the live test runs right after. The
 [latest tagged release](https://github.com/Anuja-jayasinghe/personal-hub/releases) can briefly lag behind the
 live code until the release-please version PR is merged. What each release changed is in the

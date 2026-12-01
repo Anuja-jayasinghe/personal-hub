@@ -22,7 +22,7 @@ export function ElectricityTabs({
   const base = archived ? `${basePath}?archived=1` : basePath;
   const join = archived ? "&" : "?";
   const item = (active: boolean) =>
-    `hit-44 flex min-h-9 items-center gap-2 rounded-[10px] px-3.5 text-sm transition-colors ${
+    `hit-44 flex min-h-9 items-center gap-1.5 rounded-[10px] px-2 text-sm transition-colors sm:gap-2 sm:px-3.5 ${
       active ? "bg-accent font-semibold text-foreground ring-1 ring-primary/45" : "text-muted-foreground hover:text-foreground"
     }`;
 
@@ -40,7 +40,9 @@ export function ElectricityTabs({
           aria-current={selectedId === m.id ? "page" : undefined}
           className={item(selectedId === m.id)}
         >
-          <MeterBadge name={m.name} />
+          <span className="hidden sm:inline-flex">
+            <MeterBadge name={m.name} />
+          </span>
           {m.name}
         </Link>
       ))}

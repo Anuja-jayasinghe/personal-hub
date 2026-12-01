@@ -124,6 +124,7 @@ export function MeterView({
             id: meter.id,
             name: meter.name,
             used: limit.known ? limit.used : null,
+            left: limit.known ? limit.left : null,
             projected: usage.state === "ok" ? usage.projected : null,
             state: limit.state,
             live,

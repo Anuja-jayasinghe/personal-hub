@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { InviteBanner } from "@/components/brand/invite-banner";
 import { SignInFrame } from "@/components/brand/sign-in-frame";
+import { AuthFormFallback } from "@/components/brand/auth-form-fallback";
 
 export const metadata: Metadata = { title: "Sign up" };
 
@@ -16,10 +17,12 @@ export default function SignUpPage(props: PageProps<"/sign-up/[[...sign-up]]">) 
   return (
     <main className="flex flex-1 flex-col">
       <SignInFrame crumb="Accept your invite" title="Join the hub." lead="Use the email address your invitation was sent to.">
-        <Suspense fallback={null}>
+        <Suspense fallback={<AuthFormFallback />}>
           <InviteBanner searchParams={props.searchParams as Promise<{ invite?: string | string[] }>} />
         </Suspense>
-        <SignUp />
+        <Suspense fallback={null}>
+          <SignUp />
+        </Suspense>
       </SignInFrame>
     </main>
   );

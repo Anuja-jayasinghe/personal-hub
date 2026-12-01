@@ -99,10 +99,16 @@ async function BillsContent({ searchParams }: { searchParams: Promise<{ archived
               {due.withoutAmount > 0 ? `, ${due.withoutAmount} without an amount` : ""}
             </p>
           </section>
-          <NextDaysLine days={occurrenceDays(soon, today, horizon)} windowDays={horizon} title={`Due in the next ${horizon} days`} link={null} />
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
-            <UpcomingList occurrences={soon} today={today} days={horizon} />
-            <CommitmentsCard data={commitments(bills)} />
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="order-2 lg:order-1 lg:col-span-2">
+              <NextDaysLine days={occurrenceDays(soon, today, horizon)} windowDays={horizon} title={`Due in the next ${horizon} days`} link={null} />
+            </div>
+            <div className="order-1 lg:order-2">
+              <UpcomingList occurrences={soon} today={today} days={horizon} />
+            </div>
+            <div className="order-3">
+              <CommitmentsCard data={commitments(bills)} />
+            </div>
           </div>
           <BillsCalendar
             month={month}
@@ -133,12 +139,12 @@ async function BillsContent({ searchParams }: { searchParams: Promise<{ archived
       {!seeItems ? null : items.length === 0 ? (
         <EmptyState
           title={showArchived ? "Nothing archived" : "Nothing here yet"}
-          hint={showArchived ? "Items you archive show up here." : "Add the bills and subscriptions you pay again and again, with their next due date."}
+          hint={showArchived ? "Items you archive show up here." : allows(access, "bills", "add") ? "Add a bill or subscription with its next due date to start tracking it." : "No bills or subscriptions have been shared here yet."}
         />
       ) : (
         <ul className="flex flex-col gap-4">
           {items.map((item) => (
-            <BillItemCard key={item.id} item={item} files={files.get(item.id) ?? []} payments={payments.filter((p) => p.itemId === item.id)} receipts={receipts} today={today} />
+            <BillItemCard key={item.id} item={item} files={files.get(item.id) ?? []} payments={payments.filter((p) => p.itemId === item.id)} receipts={receipts} today={today} can={{ add: allows(access, "bills", "add"), edit: allows(access, "bills", "edit") }} />
           ))}
         </ul>
       )}
@@ -162,7 +168,7 @@ export default function BillsPage(props: PageProps<"/bills">) {
   return (
     <>
       <PageHeader title="Bills & subscriptions" description="What you pay again and again, and when it is next due." />
-      <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" aria-label="Loading bills" />}>
+      <Suspense fallback={<div role="status" aria-label="Loading bills" className="flex flex-col gap-4"><Skeleton className="h-36 w-full rounded-3xl" /><div className="grid gap-4 lg:grid-cols-2"><Skeleton className="h-56 w-full rounded-2xl" /><Skeleton className="h-56 w-full rounded-2xl" /></div></div>}>
         <BillsContent searchParams={props.searchParams as Promise<{ archived?: string; month?: string }>} />
       </Suspense>
     </>

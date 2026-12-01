@@ -30,7 +30,11 @@ vi.mock("@/db", () => ({
 }));
 vi.mock("@clerk/nextjs/server", () => ({
   auth: async () => ({ userId: h.userId, sessionClaims: { email: h.email } }),
-  currentUser: async () => null,
+  currentUser: async () => {
+    if (!h.userId) return null;
+    const address = { emailAddress: h.email, verification: { status: "verified" } };
+    return { primaryEmailAddress: address, emailAddresses: [address] };
+  },
 }));
 vi.mock("./push/transport", () => ({
   webPushTransport: () => async (target: { endpoint: string }) => {

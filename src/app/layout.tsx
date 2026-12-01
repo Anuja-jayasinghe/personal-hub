@@ -1,6 +1,5 @@
 import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata, Viewport } from "next";
-import { Suspense } from "react";
 import { clerkAppearance } from "@/components/brand/clerk-appearance";
 import { Providers } from "@/components/providers";
 import { appConfig } from "@/config/app.config";
@@ -33,13 +32,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // suppressHydrationWarning: next-themes sets the "dark" class on <html> before hydration.
     <html lang="en" className={`${fontVariables} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col">
-        {/* Clerk reads the current path and the session, which are request-time data: with cache
-            components that has to sit inside Suspense (C61). */}
-        <Suspense fallback={null}>
-          <ClerkProvider appearance={clerkAppearance}>
-            <Providers>{children}</Providers>
-          </ClerkProvider>
-        </Suspense>
+        {/* Keep the provider in the static root. Auth-dependent content has its own Suspense boundaries. */}
+        <ClerkProvider appearance={clerkAppearance}>
+          <Providers>{children}</Providers>
+        </ClerkProvider>
       </body>
     </html>
   );

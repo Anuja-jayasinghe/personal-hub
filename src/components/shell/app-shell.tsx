@@ -28,6 +28,9 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
   const state = await getAuthState();
   return (
     <div className="flex min-h-svh flex-1 flex-col">
+      <a href="#main-content" className="fixed top-3 left-3 z-50 -translate-y-20 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-lg focus:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        Skip to content
+      </a>
       <aside
         aria-label="Main"
         className="fixed inset-y-0 left-0 z-30 hidden w-[72px] flex-col items-center gap-1.5 border-r border-sidebar-border bg-sidebar py-5 md:flex"
@@ -51,7 +54,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
       {/* Desktop: the content starts right after the rail, padded 28 × 36 px as on the boards, and uses the
           whole width (issue #159: a 1600 px cap left the pages in the middle at 80% zoom, about 2400 px). Lists
           and cards add columns as the room grows, mostly through container queries (@container). */}
-      <main className="flex w-full flex-1 flex-col pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pt-7 md:pr-9 md:pb-10 md:pl-[calc(72px+2.25rem)]">
+      <main id="main-content" tabIndex={-1} className="flex w-full flex-1 flex-col pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pt-7 md:pr-9 md:pb-10 md:pl-[calc(72px+2.25rem)]">
         <div className="flex w-full flex-1 flex-col gap-6">
           {isDemoState(state) ? <DemoBanner waitingAs={state.status === "pending" ? state.email : null} /> : null}
           <OfflineBanner />

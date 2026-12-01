@@ -4,6 +4,8 @@ Versions follow semver: **major** for changes that break how the hub is used or 
 
 ## [1.0.0](https://github.com/Anuja-jayasinghe/personal-hub/compare/v0.26.0...v1.0.0) (2026-11-25)
 
+**The First Stable Home** — the milestone that begins hub’s stable v1.x releases.
+
 
 ### Features
 
