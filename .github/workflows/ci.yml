@@ -1,12 +1,12 @@
-# Checks on every pull request and on main (C123): lint, types, unit tests and the production build.
+# Checks on pull requests and pushes to staging and main: lint, types, unit tests and the production build.
 # No secrets: the build and the tests run without .env.local.
 name: CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [staging, main]
   push:
-    branches: [main]
+    branches: [staging, main]
   workflow_dispatch:
 
 permissions:
