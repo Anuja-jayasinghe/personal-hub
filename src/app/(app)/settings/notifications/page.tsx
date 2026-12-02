@@ -8,18 +8,54 @@ import { SettingsColumn, SettingsColumns, SettingsSection } from "@/components/s
 import { PageHeader } from "@/components/shell/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getEmailStatus } from "@/features/notifications/email-settings";
-import { getComingUp, getPushSetup, listRecentNotifications } from "@/features/notifications/queries";
+import { getComingUp, getNotificationRunHealth, getPushSetup, listRecentNotifications } from "@/features/notifications/queries";
+
+import { appConfig } from "@/config/app.config";
 
 export const metadata: Metadata = { title: "Notifications" };
 
 async function ComingUp() {
   const { today, days, failedSources } = await getComingUp();
+  const nextPush = days.find((day) => day.messages.some((message) => message.channel === "push"));
   return (
     <SettingsSection
-      label="Coming up"
+      label="Upcoming notification forecast"
       note={failedSources.length > 0 ? `Could not read ${failedSources.join(", ")}; what they would send is missing.` : "If nothing is paid, renewed or added in the meantime."}
     >
+      <p className="text-sm text-muted-foreground">
+        {nextPush ? `Next eligible push: ${nextPush.date}.` : "No push is forecast in the next 30 days."}
+      </p>
       <ComingUpLine days={days} today={today} />
+    </SettingsSection>
+  );
+}
+
+async function DailyCheck() {
+  const { last, lastClean, hoursSince } = await getNotificationRunHealth();
+  const format = new Intl.DateTimeFormat("en-GB", {
+    dateStyle: "medium", timeStyle: "short", timeZone: appConfig.timeZone,
+  });
+  const status = last?.report.status;
+  const summary = !last ? "Waiting for the first recorded production check."
+    : hoursSince !== null && hoursSince > 26 ? "The daily check is overdue."
+    : status === "running" ? (hoursSince !== null && hoursSince > 0.25 ? "The latest check did not finish." : "Checking for reminders.")
+    : status === "failed" ? "The latest check failed."
+    : status === "partial" ? "The latest check finished with errors."
+    : "The latest check completed.";
+
+  return (
+    <SettingsSection label="Daily reminder check" note={`Runs around 7:30–8:29 am in Colombo. Times below use ${appConfig.timeZone}.`}>
+      <div className="space-y-1 rounded-2xl border bg-card p-4 text-sm">
+        <p className="font-medium">{summary}</p>
+        {last ? <p>Last started: {format.format(last.at)}</p> : null}
+        <p>Last successful check: {lastClean ? format.format(lastClean) : "None recorded yet"}</p>
+        {last?.report.pushMessages !== undefined ? (
+          <p className="text-muted-foreground">
+            {last.report.pushLive ? "Push was on." : "Push was in dry run mode."}{" "}
+            {last.report.pushMessages === 0 ? "No new push messages were logged." : `${last.report.pushMessages} push message(s) logged across all recipients.`}
+          </p>
+        ) : null}
+      </div>
     </SettingsSection>
   );
 }
@@ -55,6 +91,9 @@ export default function NotificationsPage() {
 
         <SettingsColumns>
           <SettingsColumn>
+            <Suspense fallback={<Skeleton className="h-32 rounded-2xl" />}>
+              <DailyCheck />
+            </Suspense>
             <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
               <ComingUp />
             </Suspense>
@@ -71,7 +110,7 @@ export default function NotificationsPage() {
               <Device />
             </Suspense>
 
-            <SettingsSection label="Recently sent">
+            <SettingsSection label="Recent delivery attempts" note="A push marked accepted reached the push service. Your iPhone controls whether it appears.">
               <Suspense fallback={<Skeleton className="h-40 rounded-2xl" />}>
                 <Recent />
               </Suspense>

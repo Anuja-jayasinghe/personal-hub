@@ -97,7 +97,7 @@ function StatusTag({ row }: { row: RecentNotification }) {
       // Started more than 10 minutes ago and never finished: it may or may not have arrived.
       return <span className="shrink-0 font-mono text-[10.5px] tracking-[0.12em] text-status-soon uppercase">Unknown</span>;
     case "sent":
-      return <RowMeta tone="ok">Sent</RowMeta>;
+      return <RowMeta tone="ok">{row.channel === "push" ? "Accepted by push service" : "Sent"}</RowMeta>;
     case "failed":
       return <span className="shrink-0 font-mono text-[10.5px] tracking-[0.12em] text-status-overdue uppercase">Failed</span>;
   }
