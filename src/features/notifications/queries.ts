@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
@@ -16,6 +16,7 @@ import { channelModes, NOTIFICATIONS_SETTINGS_KEY, parseSwitches, type ChannelMo
 import { emailSetup } from "./email";
 import { vapidFromEnv } from "./push/config";
 import { channelsUsedOn, readLog, shownStatus, usedKeysFrom } from "./log";
+import { LAST_CLEAN_NOTIFICATION_RUN, LAST_NOTIFICATION_RUN, type RunHealth } from "./run-health";
 import { previewUpcoming, type PreviewDay } from "./planner";
 
 /**
@@ -195,3 +196,17 @@ export async function loadOwnNotifications(): Promise<OwnNotifications> {
 }
 
 export const getOwnNotifications = cache(loadOwnNotifications);
+
+export async function getNotificationRunHealth() {
+  await connection();
+  await viewingOwner();
+  const db = await readDb();
+  const rows = await db.select().from(appSettings)
+    .where(inArray(appSettings.key, [LAST_NOTIFICATION_RUN, LAST_CLEAN_NOTIFICATION_RUN]));
+  const last = rows.find((row) => row.key === LAST_NOTIFICATION_RUN);
+  return {
+    last: last ? { at: last.updatedAt, report: last.value as RunHealth } : null,
+    hoursSince: last ? (Date.now() - last.updatedAt.getTime()) / 3_600_000 : null,
+    lastClean: rows.find((row) => row.key === LAST_CLEAN_NOTIFICATION_RUN)?.updatedAt ?? null,
+  };
+}

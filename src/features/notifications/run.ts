@@ -1,4 +1,8 @@
 import "server-only";
+import { lte } from "drizzle-orm";
+import { appSettings } from "@/db/schema";
+import { safeErrorSummary } from "@/lib/errors";
+import { LAST_CLEAN_NOTIFICATION_RUN, LAST_NOTIFICATION_RUN, type RunHealth } from "./run-health";
 import { db } from "@/db";
 import { runDaily, type RunReport } from "./daily";
 import { buildSenders } from "./senders";
@@ -15,6 +19,35 @@ import { buildSenders } from "./senders";
  */
 export type { RunReport };
 
-export function runNotifications(now: Date = new Date()): Promise<RunReport> {
-  return runDaily({ db, now, allowedEmails: process.env.ALLOWED_EMAILS, senders: buildSenders(db) });
+async function saveRunHealth(key: string, value: RunHealth, startedAt: Date) {
+  try {
+    await db.insert(appSettings).values({ key, value, updatedAt: startedAt }).onConflictDoUpdate({
+      target: appSettings.key,
+      set: { value, updatedAt: startedAt },
+      setWhere: lte(appSettings.updatedAt, startedAt),
+    });
+  } catch (err) {
+    // A status write should not prevent sending reminders.
+    console.error(`Could not record notification check: ${safeErrorSummary(err)}`);
+  }
+}
+
+export async function runNotifications(now: Date = new Date()): Promise<RunReport> {
+  await saveRunHealth(LAST_NOTIFICATION_RUN, { status: "running" }, now);
+  try {
+    const report = await runDaily({ db, now, allowedEmails: process.env.ALLOWED_EMAILS, senders: buildSenders(db) });
+    const partial = report.failedSources + report.failedRecipients + report.rows.failed + report.rows.unknown > 0;
+    const health: RunHealth = {
+      status: partial ? "partial" : "complete",
+      pushMessages: report.messages.push,
+      pushLive: report.modes.push === "live",
+      held: report.held,
+    };
+    await saveRunHealth(LAST_NOTIFICATION_RUN, health, now);
+    if (!partial) await saveRunHealth(LAST_CLEAN_NOTIFICATION_RUN, health, now);
+    return report;
+  } catch (err) {
+    await saveRunHealth(LAST_NOTIFICATION_RUN, { status: "failed" }, now);
+    throw err;
+  }
 }
