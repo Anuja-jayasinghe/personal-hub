@@ -24,3 +24,19 @@ export const sampleNotes: VaultNote[] = [
   { name: "Welcome to Vault", revision: "", body: "# Welcome to Vault\n\nCapture ideas here and connect them as you go. Open [[Weekend plans]] for a sample checklist." },
   { name: "Weekend plans", revision: "", body: "# Weekend plans\n\n- [x] Pick a book\n- [ ] Plan the next ride\n\nBack to [[Welcome to Vault]]." },
 ];
+
+export const VAULT_SEARCH_LIMIT = 48;
+export const VAULT_CARD_PAGE_SIZE = 12;
+
+export function noteExcerpt(body: string, query = "") {
+  const text = body.trim().replace(/\s+/g, " ");
+  const match = query ? text.toLowerCase().indexOf(query.toLowerCase()) : -1;
+  const start = Math.max(0, match - 35);
+  const excerpt = text.slice(start, start + 160);
+  return `${start ? "…" : ""}${excerpt}${text.length > start + 160 ? "…" : ""}`;
+}
+
+export function matchesVaultNote(note: Pick<VaultNote, "name" | "body">, query: string) {
+  const term = query.trim().toLowerCase();
+  return note.name.toLowerCase().includes(term) || note.body.toLowerCase().includes(term);
+}

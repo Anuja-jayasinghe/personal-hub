@@ -50,8 +50,8 @@ export function VaultEditor({ note, readOnly, saved }: { note?: VaultNote; readO
       <input type="hidden" name="revision" value={note?.revision ?? ""} />
       {note ? <input type="hidden" name="name" value={note.name} /> : (
         <label className="block space-y-1 text-sm">
-          <span>Title</span>
-          <Input name="name" maxLength={120} value={name} readOnly={saving} onChange={(event) => setName(event.target.value)} required />
+          <span>Title (optional)</span>
+          <Input name="name" maxLength={120} value={name} readOnly={saving} onChange={(event) => setName(event.target.value)} />
         </label>
       )}
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
@@ -64,7 +64,7 @@ export function VaultEditor({ note, readOnly, saved }: { note?: VaultNote; readO
       {!readOnly ? (
         <label className={preview ? "hidden" : "block space-y-1 text-sm"}>
           <span>Markdown</span>
-          <textarea name="body" value={body} maxLength={MAX_NOTE_LENGTH} readOnly={saving} onChange={(event) => setBody(event.target.value)}
+          <textarea name="body" autoFocus={!note} value={body} maxLength={MAX_NOTE_LENGTH} readOnly={saving} onChange={(event) => setBody(event.target.value)}
             className="min-h-60 w-full resize-y rounded-xl border bg-background p-3 font-mono text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
             placeholder="Write a note, add a checklist, or link to [[Another note]]." />
         </label>

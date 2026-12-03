@@ -70,3 +70,17 @@ export async function writeVaultNote(config: Config, name: string, revision: str
   }
   return "error";
 }
+
+/** Bound concurrent requests for the small pilot. Larger imports need a repository snapshot index. */
+export async function readVaultCards(config: Config, names: string[]) {
+  const notes: VaultNote[] = [];
+  let incomplete = false;
+  for (let offset = 0; offset < names.length; offset += 6) {
+    const batch = await Promise.allSettled(names.slice(offset, offset + 6).map((name) => readVaultNote(config, name)));
+    for (const result of batch) {
+      if (result.status === "fulfilled" && result.value) notes.push(result.value);
+      else incomplete = true;
+    }
+  }
+  return { notes, incomplete };
+}

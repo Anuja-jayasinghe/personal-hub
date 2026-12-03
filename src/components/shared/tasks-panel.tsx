@@ -59,7 +59,7 @@ export async function TasksPanel({
       ) : (
         <ul className="grid items-start gap-2.5 @4xl:grid-cols-2 @[110rem]:grid-cols-3">
           {list.map((task) => (
-            <TaskItem key={task.id} task={task} files={files.get(task.id) ?? []} today={today} ownerLabel={task.ownerType && task.ownerId ? labels.get(`${task.ownerType}:${task.ownerId}`) : undefined} showOwner={scope.kind === "all"} canEdit={sharedVisible(access, task.ownerType, "edit")} canAddFiles={sharedVisible(access, task.ownerType, "add")} />
+            <TaskItem key={task.id} task={task} files={files.get(task.id) ?? []} today={today} ownerLabel={task.ownerType && task.ownerId ? labels.get(`${task.ownerType}:${task.ownerId}`) : undefined} showOwner={scope.kind === "all"} canOpenVault={access.owner} canEdit={sharedVisible(access, task.ownerType, "edit")} canAddFiles={sharedVisible(access, task.ownerType, "add")} />
           ))}
         </ul>
       )}
@@ -100,7 +100,9 @@ function StatusForm({ id, status, label, icon }: { id: string; status: TaskStatu
   );
 }
 
-function TaskItem({ task, files, today, ownerLabel, showOwner, canEdit, canAddFiles }: { task: Task; files: Attachment[]; today: string; ownerLabel?: OwnerLabel; showOwner: boolean; canEdit: boolean; canAddFiles: boolean }) {
+function TaskItem({ task, files, today, ownerLabel, showOwner, canOpenVault, canEdit, canAddFiles }: { task: Task; files: Attachment[]; today: string; ownerLabel?: OwnerLabel; showOwner: boolean; canOpenVault: boolean; canEdit: boolean; canAddFiles: boolean }) {
+  const vaultRef = canOpenVault ? task.details?.match(/^Vault note: (\/vault\?note=[a-z\d_%!~*'().-]+)(?:\r?\n|$)/i) : null;
+  const details = vaultRef ? task.details?.slice(vaultRef[0].length) : task.details;
   const done = task.status === "done";
   const overdue = !done && task.dueDate !== null && task.dueDate < today;
 
@@ -136,7 +138,8 @@ function TaskItem({ task, files, today, ownerLabel, showOwner, canEdit, canAddFi
               )
             ) : null}
           </div>
-          {task.details ? <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{task.details}</p> : null}
+          {vaultRef ? <Link href={vaultRef[1]} prefetch={false} className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-primary underline">Open source note</Link> : null}
+          {details ? <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{details}</p> : null}
         </div>
 
         {canEdit ? <div className="flex flex-wrap items-center gap-2">

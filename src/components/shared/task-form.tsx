@@ -18,10 +18,12 @@ type Props = {
   onDone?: () => void;
   /** Label of the create button, e.g. "Add fix". */
   addLabel?: string;
+  initialTitle?: string;
+  initialDetails?: string;
 };
 
 /** Create / edit form for a task. Works with the createTask and updateTask Server Actions. */
-export function TaskForm({ action, owner, task, onDone, addLabel = "Add task" }: Props) {
+export function TaskForm({ action, owner, task, onDone, addLabel = "Add task", initialTitle, initialDetails }: Props) {
   const [state, formAction] = useActionState(action, initialActionState);
   const { formRef, onSubmit } = useKeepValuesOnError(state);
 
@@ -44,12 +46,12 @@ export function TaskForm({ action, owner, task, onDone, addLabel = "Add task" }:
 
       <label className={labelClass}>
         <span className={labelTextClass}>Title</span>
-        <Input name="title" enterKeyHint="next" required maxLength={200} defaultValue={task?.title} placeholder="What needs doing?" />
+        <Input name="title" enterKeyHint="next" required maxLength={200} defaultValue={task?.title ?? initialTitle} placeholder="What needs doing?" />
       </label>
 
       <label className={labelClass}>
         <span className={labelTextClass}>Details (optional)</span>
-        <textarea name="details" maxLength={5000} defaultValue={task?.details ?? ""} className={textareaClass} />
+        <textarea name="details" maxLength={5000} defaultValue={task?.details ?? initialDetails ?? ""} className={textareaClass} />
       </label>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

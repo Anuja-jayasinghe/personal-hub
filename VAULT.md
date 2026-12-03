@@ -15,3 +15,11 @@ To verify the workflow:
 5. Try the same Vault route while signed out and as a non-owner. Neither should see the notes.
 
 Drafts live in the open editor tab. Keep it open when comparing a conflict. Use the sample vault until the phone and desktop workflow passes before importing your Keep export.
+
+## Filter the Keep import
+
+1. Export only Keep from Google Takeout and unpack it locally. Keep the original export locally for comparison.
+2. From this repository, run `node scripts/vault-keep-review.mjs "/path/to/Takeout/Keep"` for counts. The script reads the JSON files in that directory and prints categories only. To create a private checklist of note titles, add `--review-file /private/path/keep-review.json`. Keep that file outside the Hub repository. Missing metadata does not prove that a note is safe or that it has no reminder.
+3. Review Vault candidates before selecting any to import. Move dated actions into Hub Tasks when appropriate. Route structured records to Bills, Vehicles, or Electricity and keep useful context in Vault. Review shared notes, credentials, attachments, archived notes, and duplicates separately.
+4. Start the writable pilot with a small set of representative, approved notes. The inbox shows 12 cards per page and searches title and body for up to 48 notes in the connected pilot repository. Build an index before importing a larger archive.
+5. Verify phone and desktop capture, search, task creation and links on that subset before importing more. Handle images and attachments as a separate review lane. The initial card view shows text excerpts.
