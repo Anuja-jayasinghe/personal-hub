@@ -79,6 +79,8 @@ describe("navItemVisible", () => {
   it("shows Home and More always, Settings to owners, and parts by their sections", () => {
     expect(navItemVisible(reader, "home")).toBe(true);
     expect(navItemVisible(reader, "settings")).toBe(false);
+    expect(navItemVisible(reader, "vault")).toBe(false);
+    expect(navItemVisible({ owner: true }, "vault")).toBe(true);
     expect(navItemVisible({ owner: true }, "settings")).toBe(true);
     expect(navItemVisible(reader, "electricity")).toBe(true);
     expect(navItemVisible(reader, "bills")).toBe(true);

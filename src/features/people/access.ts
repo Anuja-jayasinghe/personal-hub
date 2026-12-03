@@ -103,7 +103,7 @@ export const NAV_AREAS: Record<string, readonly Area[]> = {
 /** True when a nav item (by key) should show; Home and More always do, Settings only for owners. */
 export function navItemVisible(access: Access, key: string): boolean {
   if (key === "home" || key === "more") return true;
-  if (key === "settings") return access.owner;
+  if (key === "settings" || key === "vault") return access.owner;
   const areas = NAV_AREAS[key];
   return !areas || areas.some((a) => allows(access, a, "see"));
 }

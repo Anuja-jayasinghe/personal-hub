@@ -5,6 +5,7 @@ export type NavItem = { key: string; label: string; href: string; icon: string }
 
 const home: NavItem = { key: "home", label: "Home", href: "/", icon: "home" };
 const settings: NavItem = { key: "settings", label: "Settings", href: "/settings", icon: "settings" };
+const vault: NavItem = { key: "vault", label: "Vault", href: "/vault", icon: "notes" };
 const more: NavItem = { key: "more", label: "More", href: "/more", icon: "more" };
 
 /** Electricity first: it is what the hub exists for (C83). Other modules keep their config order. */
@@ -22,7 +23,7 @@ function sharedItems(): NavItem[] {
 
 /** Desktop rail, top group: Home, Electricity, Vehicles, Bills, Reminders, Tasks (DESIGN.md order). */
 export function railItems(): NavItem[] {
-  return [home, ...moduleItems(), ...sharedItems()];
+  return [home, ...moduleItems(), ...sharedItems(), vault];
 }
 
 /** Desktop rail, pinned to the bottom: Settings (S.1, owner's list item 8). */
@@ -39,7 +40,7 @@ export function phoneBarItems(): NavItem[] {
 
 /** Pages reached from the More tab, so the tab shows as current while you are on them. */
 export function morePageItems(): NavItem[] {
-  return [...sharedItems(), settings];
+  return [...sharedItems(), vault, settings];
 }
 
 /** True when `pathname` is inside `item` (Home only matches "/"). More also covers the pages it lists. */
