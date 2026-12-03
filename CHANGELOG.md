@@ -2,6 +2,29 @@
 
 Versions follow semver: **major** for changes that break how the hub is used or stored, **minor** for new features, **patch** for fixes (while below 1.0, breaking changes bump the minor). Since 0.6.1 they are automatic (DECISIONS C123): pull request titles follow Conventional Commits (`feat: …`, `fix: …`), release-please keeps a release pull request with the next version and its notes, and merging it tags `vX.Y.Z` and publishes the GitHub release (pre-release below 1.0). 0.6.0 and 0.6.1 were versioned by hand (C120).
 
+## [1.0.1](https://github.com/Anuja-jayasinghe/personal-hub/compare/v1.0.0...v1.0.1) (2026-12-03)
+
+
+### Features
+
+* polish the stable Hub experience ([#281](https://github.com/Anuja-jayasinghe/personal-hub/issues/281)) ([#282](https://github.com/Anuja-jayasinghe/personal-hub/issues/282)) ([222bb03](https://github.com/Anuja-jayasinghe/personal-hub/commit/222bb035c685a80d6276121a983c0cf11f0dc29d))
+* show scheduled notification check health ([#288](https://github.com/Anuja-jayasinghe/personal-hub/issues/288)) ([8b51a6b](https://github.com/Anuja-jayasinghe/personal-hub/commit/8b51a6b4afe32ae85dc7c019b2891ff224188a3d))
+
+
+### Fixes
+
+* ship Hub maintenance update v1.0.1 ([#285](https://github.com/Anuja-jayasinghe/personal-hub/issues/285)) ([de049ea](https://github.com/Anuja-jayasinghe/personal-hub/commit/de049ea6e00b612fb5ceaa6d42733946b4eea8a5))
+
+
+### Performance
+
+* serve smaller private vehicle cover photos ([#287](https://github.com/Anuja-jayasinghe/personal-hub/issues/287)) ([49642a9](https://github.com/Anuja-jayasinghe/personal-hub/commit/49642a9a02a59c01dc70e73b6f7ff8b6ac0cd5b0))
+
+
+### Docs
+
+* record Hub release policy ([#289](https://github.com/Anuja-jayasinghe/personal-hub/issues/289)) ([5bf4397](https://github.com/Anuja-jayasinghe/personal-hub/commit/5bf4397f9ba02bef7461b0526b03cc625381ef6c))
+
 ## [1.0.0](https://github.com/Anuja-jayasinghe/personal-hub/compare/v0.26.0...v1.0.0) (2026-11-25)
 
 **The First Stable Home** — the milestone that begins hub’s stable v1.x releases.
