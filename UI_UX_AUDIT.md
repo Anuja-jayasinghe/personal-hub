@@ -1,0 +1,37 @@
+# Hub UI and UX review
+
+Reviewed 1 December 2026. This review covers the deployed Hub and SolarEdge sites, the local signed-out demo at desktop, 390 px, and 320 px widths, and the related UI code. A temporary local test account was used to exercise task editing, bill payment, reading validation, and the existing file-sharing flow. The account and its test records were removed after the walkthrough.
+
+## Direction
+
+SolarEdge works well because its first screen has a calm hierarchy: one useful status, short labels, generous space, and visual detail tied to live information. Hub should carry that clarity into its own identity. Its dark instrument panel, blue meter arcs, plate artwork, circuit timelines, and household language are already distinctive. Keep those elements, and let the next decision or action lead each screen.
+
+## Screen scan
+
+| Area | What works | Friction found | Action |
+| --- | --- | --- | --- |
+| Home | The greeting, urgent items, and area glances have a coherent visual language. | A long urgent list pushed electricity below the first phone viewport; the electricity ring led with used units. It also pushed the electricity summary below a short desktop viewport. The date and some metadata were very small. | Done: show the top three urgent items at all widths with a link to the rest, make combined room left the ring’s main number, and raise the date and urgent metadata size. Verified at 390 × 844 and 1280 × 740; the electricity summary begins in both first screens. |
+| Electricity | The two instruments explain the slab rule visually and feel specific to this product. | The largest numeral was units used, while the product principle says units left should lead. The page description also led with used units. | Done: units left or over is now the main instrument number; usage remains legible under it. |
+| Vehicles | The artwork, number plate, and detail tabs give each vehicle an identity. | The hero was tall enough to put “Needs you” below the first desktop viewport. | Done: reduced the desktop hero height while retaining its artwork and phone layout. |
+| Bills | The amount due and linked due list give a useful overview. | The 60-day timeline repeated the due list and delayed actionable items on phones. View-only visitors saw payment and edit controls. | Done: due list comes first on phones; payment and file controls follow access levels. The timeline now explains its dots and gives the number of items and due days, while the linked list remains the way to open a bill. |
+| Reminders | Grouping by urgency makes the cross-module list easy to scan. | The three-week visual strip occupied the first phone viewport before the overdue list. | Done: urgent rows lead on phones; the strip remains after the lists. |
+| Tasks and Notes | Focused cards and ownership links make mixed household items understandable. | Demo and see-only users saw controls that server actions would refuse. Repeated Edit and Files rows added clutter. | Done: mutation controls now match access. Files only appear when present or upload is allowed. Next: consider a single details area for editable cards. |
+| More and navigation | The rail and phone bar use a recognizable structure. | The signed-out demo was labelled “Signed in” and offered Sign out. There was no direct keyboard skip to content. | Done: account state is accurate; unavailable sign-out is hidden; a focusable skip link now targets the main content. |
+| Sign in and Settings | The deployed sign-in form has a clear title, one main action, and consistent brand treatment. Settings groups rules, appearance, and account actions in code. | The sign-in form showed an empty frame while Clerk loaded. Owner Settings could not be visually assessed in the signed-out demo. | Done: the sign-in and sign-up cards now show a shaped form fallback, and faint settings row text has readable contrast. Owner-only Settings still need a visual review with an owner account. |
+
+## Completed follow-up pass
+
+- The temporary signed-in account exercised a lower-than-last-reading validation message without saving a meter reading, a rejected task cost with the title preserved, task creation/start/edit, one-time bill creation and payment, and file upload through the existing sharing test.
+- The Home first screen was tightened at phone and laptop sizes. More of the useful electricity state is visible before scrolling.
+- Important dates and status labels in Home, Bills, Tasks, and the Reminders strip were enlarged. The quiet token measures about 2.2:1 against cards in either theme, so it is now limited to decoration in the controls reviewed here; label text measures at least 4.79:1.
+- Timeline text now states how many items fall on how many days. Linked due rows remain the primary interaction. Bills and Reminders retain their urgent-first phone order.
+- Sign-in and sign-up show a form-shaped loading state. Bills and Reminders show page-shaped loading states. Empty task and bill messages now distinguish between an editor who can add and a viewer who cannot.
+- The local browser check confirms keyboard focus returns after closing a reading sheet and Bills has no horizontal overflow at 200% zoom. The global reduced-motion rule was reviewed in CSS, and the skip link provides a direct path to main content.
+
+## Remaining design work
+
+1. **Owner Settings visual review.** Inspect the restricted owner pages with an owner account and check permission explanations, spacing, and form feedback. The temporary test account had limited grants, so this needs a separate permitted session.
+2. **Richer timeline navigation.** The graphs now communicate density; a future iteration can let a selected due day open a grouped day view without making closely spaced markers hard to tap.
+3. **Broader content audit.** Technical labels elsewhere still use 10–11 px type. Prioritize ones that carry a date, status, or decision as each feature is revisited.
+
+The real-phone check feature and backup work are outside this UI pass.

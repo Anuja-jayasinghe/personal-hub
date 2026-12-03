@@ -8,10 +8,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * Made-up addresses only.
  */
 vi.mock("server-only", () => ({}));
-const clerk = vi.hoisted(() => ({ userId: null as string | null, email: null as string | null }));
+const clerk = vi.hoisted(() => ({
+  userId: null as string | null,
+  email: null as string | null,
+  user: null as { primaryEmailAddress: { emailAddress: string; verification: { status: string } }; emailAddresses: { emailAddress: string; verification: { status: string } }[] } | null,
+}));
 vi.mock("@clerk/nextjs/server", () => ({
   auth: async () => ({ userId: clerk.userId, sessionClaims: clerk.email ? { email: clerk.email } : {} }),
-  currentUser: async () => null,
+  currentUser: async () => clerk.user,
 }));
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("not found"); } }));
 const scheduled = vi.hoisted(() => ({ callbacks: [] as (() => Promise<void> | void)[], throwOnSchedule: false }));
@@ -38,6 +42,8 @@ const STRANGER = "stranger@example.net";
 const signIn = (email: string | null) => {
   clerk.userId = email ? "user_test" : null;
   clerk.email = email;
+  const address = email ? { emailAddress: email, verification: { status: "verified" } } : null;
+  clerk.user = address ? { primaryEmailAddress: address, emailAddresses: [address] } : null;
 };
 const runScheduled = async () => {
   const callbacks = scheduled.callbacks.splice(0);
@@ -56,6 +62,19 @@ beforeEach(async () => {
 }, 60_000);
 
 describe("recording a person who signs in unasked", () => {
+  it("never authorizes an unverified or stale email claim", async () => {
+    signIn("owner@example.com");
+    clerk.user!.emailAddresses[0].verification.status = "unverified";
+    clerk.user!.primaryEmailAddress.verification.status = "unverified";
+    expect(await getAuthState()).toEqual({ status: "not-allowed", email: null });
+
+    signIn("owner@example.com");
+    const other = { emailAddress: "different@example.net", verification: { status: "verified" } };
+    clerk.user = { primaryEmailAddress: other, emailAddresses: [other] };
+    expect(await getAuthState()).toEqual({ status: "pending", email: "different@example.net" });
+    expect((await db.select().from(people).where(eq(people.email, "owner@example.com")))).toHaveLength(0);
+  });
+
   it("records them as pending and tells the owners once, after the response", async () => {
     signIn(STRANGER);
     expect(await getAuthState()).toEqual({ status: "pending", email: STRANGER });

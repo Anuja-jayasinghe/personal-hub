@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { accessFromGrants, type Access } from "@/features/people/access";
+import sharp from "sharp";
 
 /**
  * Opening a file on a service through /files/<id> (V.1a, C147): the link needs the Vehicle documents section
@@ -10,26 +11,49 @@ import { accessFromGrants, type Access } from "@/features/people/access";
 const state = vi.hoisted(() => ({
   auth: { status: "ok", access: { owner: true } } as { status: string; access?: unknown },
   attachment: null as null | Record<string, unknown>,
+  cover: null as string | null,
+  download: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("@/db/read", () => ({ readDb: async () => ({}) }));
+vi.mock("@/db/read", () => ({
+  readDb: async () => ({ select: () => ({ from: () => ({ where: async () => [{ cover: state.cover }] }) }) }),
+}));
 vi.mock("@/lib/auth", () => ({ getAuthState: async () => state.auth }));
 vi.mock("@/features/shared/queries", () => ({ getAttachment: async () => state.attachment }));
 vi.mock("@/lib/storage", () => ({
-  storageClient: () => ({ storage: { from: () => ({ createSignedUrl: async () => ({ data: { signedUrl: "https://storage.example/signed" }, error: null }) }) } }),
+  MAX_ATTACHMENT_BYTES: 10 * 1024 * 1024,
+  storageClient: () => ({ storage: { from: () => ({ download: state.download, createSignedUrl: async () => ({ data: { signedUrl: "https://storage.example/signed" }, error: null }) }) } }),
 }));
 
 import { GET } from "./[id]/route";
 
 const ID = "44444444-4444-4444-8444-444444444444";
 const SERVICE_FILE = { id: ID, ownerType: "vehicle_service", ownerId: "22222222-2222-4222-8222-222222222222", bucket: "attachments", storagePath: "vehicle_service/x/y.pdf", fileName: "ABC-1234_service_2026-06-14.pdf" };
-const call = () => GET(new Request(`http://localhost/files/${ID}`), { params: Promise.resolve({ id: ID }) } as never);
+const call = (query = "", headers?: HeadersInit) => GET(new Request(`http://localhost/files/${ID}${query}`, { headers }), { params: Promise.resolve({ id: ID }) } as never);
 const person = (...g: [string, string][]): Access => accessFromGrants(g.map(([area, level]) => ({ area, level })));
 
 beforeEach(() => {
   state.auth = { status: "ok", access: { owner: true } };
   state.attachment = SERVICE_FILE;
+  state.cover = null;
+  state.download.mockReset();
+});
+
+it("resizes a private cover and checks access again before sending a 304", async () => {
+  const original = await sharp({ create: { width: 1600, height: 800, channels: 3, background: "blue" } }).png().toBuffer();
+  state.cover = ID;
+  state.attachment = { ...SERVICE_FILE, ownerType: "vehicle", sizeBytes: original.length };
+  state.download.mockResolvedValue({ data: new Blob([new Uint8Array(original)]) });
+  state.auth = { status: "ok", access: person(["vehicles", "see"]) };
+  const response = await call("?cover=card");
+  expect(response.headers.get("cache-control")).toBe("private, no-cache");
+  expect(await sharp(await response.arrayBuffer()).metadata()).toMatchObject({ format: "webp", width: 640, height: 320 });
+  const headers = { "If-None-Match": response.headers.get("etag")! };
+  expect((await call("?cover=card", headers)).status).toBe(304);
+  state.auth = { status: "ok", access: person(["vehicle_documents", "see"]) };
+  expect((await call("?cover=card", headers)).status).toBe(404);
+  expect(state.download).toHaveBeenCalledTimes(1);
 });
 
 describe("GET /files/<id> for a service's invoice", () => {

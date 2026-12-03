@@ -174,19 +174,27 @@ covers the live site.
 
 ## How it ships
 
-<div align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/shipping-dark.svg">
-  <img alt="pull request, CI, squash merge, Vercel deploy, live end-to-end test, release-please" src="docs/readme/shipping-light.svg" width="780">
-</picture>
-</div>
+```mermaid
+flowchart LR
+  A[Feature PR] --> B[staging]
+  B --> C[Vercel preview]
+  C --> D[Release PR]
+  D --> E[main]
+  E --> F[Live site]
+  F --> G[Live Playwright check]
+  E --> H[Release notes and version PR]
+```
 
 Every change is a GitHub issue and a pull request with a [Conventional Commits](https://www.conventionalcommits.org)
-title. CI runs lint, types, unit tests and the production build; `main` only takes green, squash-merged pull
-requests. Vercel deploys each merge, and then a **Playwright test runs against the live site**: it signs in a
-TEST person, checks they see the demo while waiting, approves them for one section, checks they see only
-that, uploads a file, and deletes everything it created. [release-please](https://github.com/googleapis/release-please)
-turns the merged titles into the next version and its notes.
+title. Feature PRs target `staging`; CI runs lint, types, unit tests and the production build, and Vercel gives
+each PR and the combined `staging` branch a protected preview. Merge a feature into `staging` to collect it
+without changing the live site. When the combined preview is ready, one reviewed `staging` → `main` PR is the
+production release gate. That final PR uses a **merge commit** so release-please can read each feature commit.
+
+Vercel deploys `main` to the live site. A **Playwright test then runs against the live site**: it signs in a TEST
+person, checks access, uploads a file, and removes its test data. [release-please](https://github.com/googleapis/release-please)
+proposes the version and notes after the production merge. See [RELEASING.md](RELEASING.md) for the exact steps
+and the current Preview data limitation.
 
 ## Built with
 
@@ -212,13 +220,16 @@ service is added and no data is touched without an explicit yes, and every answe
 | [PRODUCT.md](PRODUCT.md) | Who it is for and what it is for |
 | [DESIGN.md](DESIGN.md) | How it must look, down to the components |
 | [HOSTING.md](HOSTING.md) | How the live site is set up |
+| [RELEASING.md](RELEASING.md) | How to collect changes in staging and publish a batch |
 | [CHANGELOG.md](CHANGELOG.md) | What each version changed |
 | [CLAUDE.md](CLAUDE.md) | The working rules the agent follows |
 
 ## Status
 
-**1.0.0 is the first stable release.** The [latest release](https://github.com/Anuja-jayasinghe/personal-hub/releases) is what runs at [hub.anujajay.com](https://hub.anujajay.com):
-every merge to `main` deploys, and the live test above runs right after. What each release changed is in the
+**1.0.0 — The First Stable Home — is the first stable release.** [hub.anujajay.com](https://hub.anujajay.com) runs `main`:
+the reviewed staging batch goes live when its PR merges to `main`, and the live test runs right after. The
+[latest tagged release](https://github.com/Anuja-jayasinghe/personal-hub/releases) can briefly lag behind the
+live code until the release-please version PR is merged. What each release changed is in the
 [changelog](CHANGELOG.md); what comes next is in the [plan](PLAN.md).
 
 What 1.0.0 does not have yet, on purpose:

@@ -3,15 +3,15 @@ import { MeterBadge, toneFor } from "@/components/electricity/meter-tone";
 import { gaugeTop, ringPoint, ringShare } from "@/features/electricity/gauge";
 import type { ElectricitySnapshot } from "@/features/electricity/snapshot";
 import { checkedText } from "@/features/electricity/last-checked";
-import { adviceLine, paceLine, roomText } from "@/features/electricity/limits-text";
+import { adviceLine, leftHeadline, paceLine, roleChip, roomText } from "@/features/electricity/limits-text";
 
 const STATE_STROKE = { near: "var(--status-soon-mark)", over: "var(--status-overdue)" } as const;
 
 /**
  * Home's electricity card (S.4, C109; design board "Home: usage rings"): one ring per meter on the same
  * scale as the instrument (once round = the dial top), with the low and high slabs marked, and the units
- * used on all meters in the middle. It is deliberately not a copy of the Electricity instrument. Beside
- * it each meter's units and LIVE / IDLE, then the warning when there is one. Units only: prices come
+ * room left across the meters in the middle. It is deliberately not a copy of the Electricity instrument. Beside
+ * it each meter's units left and LIVE / IDLE, then the warning when there is one. Units only: prices come
  * with the tariff. The whole card opens Electricity (one stretched link) and `action` (Read the meters)
  * sits in its top corner above that link (S.1).
  */
@@ -24,11 +24,13 @@ export function ElectricitySummary({ snapshot, action }: { snapshot: Electricity
   const rows = meters.slice(0, 3).map((m, i) => {
     const limit = limits.meters.find((l) => l.id === m.id)!;
     const used = limit.known ? limit.used / 100 : null;
+    const remaining = limit.known ? leftHeadline(limit) : null;
     const stroke = limit.state === "ok" ? toneFor(i).stroke : STATE_STROKE[limit.state];
-    return { m, limit, used, stroke, isLive: live?.meterId === m.id, radius: 116 - i * 26 };
+    return { m, limit, used, remaining, stroke, isLive: live?.meterId === m.id, radius: 116 - i * 26 };
   });
-  const total = Math.round(rows.reduce((sum, r) => sum + (r.used ?? 0), 0));
-  const words = `Electricity: ${total} units used this cycle. ${rows.map((r) => `${r.m.name} ${r.used === null ? "not counting yet" : `${Math.round(r.used)} used`}`).join(", ")}.`;
+  const allKnown = rows.every((r) => r.limit.known);
+  const room = Math.floor(limits.headroom / 100);
+  const words = `Electricity: ${allKnown ? `${room} units of combined room left` : "not all meters are counting yet"}. ${rows.map((r) => `${r.m.name} ${r.limit.known ? roomText(r.limit, units) : "not counting yet"}`).join(", ")}.`;
 
   return (
     <section
@@ -73,10 +75,10 @@ export function ElectricitySummary({ snapshot, action }: { snapshot: Electricity
             );
           })}
           <text x={130} y={134} textAnchor="middle" fontSize={56} fontWeight={600} className="fill-foreground font-display">
-            {total}
+            {allKnown ? room : "–"}
           </text>
           <text x={130} y={160} textAnchor="middle" fontSize={10} letterSpacing={1.4} className="fill-label font-mono">
-            UNITS USED
+            ROOM LEFT
           </text>
         </svg>
 
@@ -93,11 +95,14 @@ export function ElectricitySummary({ snapshot, action }: { snapshot: Electricity
                   ) : null}
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  {roomText(r.limit, units)}
+                  {roleChip(r.limit.role, units)}
                   {snapshot.checks.get(r.m.id) ? ` · ${checkedText(snapshot.checks.get(r.m.id)!).toLowerCase()}` : ""}
                 </span>
               </span>
-              <span className="font-display text-2xl font-semibold tabular-nums">{r.used === null ? "–" : Math.round(r.used)}</span>
+              <span className="flex shrink-0 items-baseline gap-1">
+                <span className="font-display text-2xl font-semibold tabular-nums">{r.remaining?.value ?? "–"}</span>
+                <span className="text-[10px] text-muted-foreground">{r.remaining?.label ?? ""}</span>
+              </span>
             </div>
           ))}
           {pace ? <p className={`text-xs leading-relaxed ${pace.tone === "warn" ? "text-status-soon" : "text-muted-foreground"}`}>{pace.text}</p> : null}

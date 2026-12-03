@@ -15,11 +15,16 @@ export function AttachmentsPanel({
   owner,
   items,
   nameHint,
+  canAdd = true,
+  canEdit = true,
 }: {
   owner: OwnerRef;
   items: Pick<Attachment, "id" | "fileName" | "mimeType" | "sizeBytes">[];
   /** The name the hub will give an upload here (vehicle renewals, issue #179), shown under the picker. */
   nameHint?: string;
+  /** Match the visible file actions to the person's access. */
+  canAdd?: boolean;
+  canEdit?: boolean;
 }) {
   return (
     <div className="flex flex-col gap-3">
@@ -39,7 +44,7 @@ export function AttachmentsPanel({
                   {a.fileName}
                 </a>
                 <span className="shrink-0 text-xs text-muted-foreground">{formatBytes(a.sizeBytes)}</span>
-                <form action={deleteAttachment}>
+                {canEdit ? <form action={deleteAttachment}>
                   <input type="hidden" name="id" value={a.id} />
                   <SubmitButton
                     variant="ghost"
@@ -49,7 +54,7 @@ export function AttachmentsPanel({
                   >
                     <Trash2 aria-hidden />
                   </SubmitButton>
-                </form>
+                </form> : null}
               </li>
             );
           })}
@@ -57,7 +62,7 @@ export function AttachmentsPanel({
       ) : (
         <p className="text-sm text-muted-foreground">No files yet.</p>
       )}
-      <UploadForm owner={owner} nameHint={nameHint} />
+      {canAdd ? <UploadForm owner={owner} nameHint={nameHint} /> : null}
     </div>
   );
 }

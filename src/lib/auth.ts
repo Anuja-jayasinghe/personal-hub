@@ -53,15 +53,6 @@ function announceAccessRequest(): void {
   }
 }
 
-/**
- * True when Clerk lists this address on the signed-in account as verified. The session's "email" claim
- * cannot say, so before an invitation is activated the account itself is asked (a rare, one-time call).
- */
-async function isVerifiedByClerk(address: string): Promise<boolean> {
-  const user = await currentUser();
-  return !!user?.emailAddresses?.some((e) => e.emailAddress.trim().toLowerCase() === address && e.verification?.status === "verified");
-}
-
 /** Memoised per request, so a page and the actions it calls ask Clerk and the database at most once. */
 export const getAuthState = cache(async (): Promise<AuthState> => {
   const owners = parseAllowedEmails(process.env.ALLOWED_EMAILS);
@@ -70,15 +61,16 @@ export const getAuthState = cache(async (): Promise<AuthState> => {
   const { userId, sessionClaims } = await auth();
   if (!userId) return { status: "signed-out" };
 
-  // Fast path: an optional "email" claim added to the session token in the Clerk dashboard.
-  // Otherwise ask Clerk for the user's verified primary email address.
+  // The optional session claim can be stale or misconfigured. Authorize only an address Clerk
+  // currently lists as verified on this account, including for owners and active people.
+  const user = await currentUser();
   const claim = (sessionClaims as Record<string, unknown> | null | undefined)?.email;
-  let email = typeof claim === "string" ? claim : null;
-  if (!email) {
-    const user = await currentUser();
-    const primary = user?.primaryEmailAddress;
-    email = primary && primary.verification?.status === "verified" ? primary.emailAddress : null;
-  }
+  const claimedAddress = typeof claim === "string" ? claim.trim().toLowerCase() : null;
+  const verifiedClaim = user?.emailAddresses?.find(
+    (entry) => entry.emailAddress.trim().toLowerCase() === claimedAddress && entry.verification?.status === "verified",
+  );
+  const primary = user?.primaryEmailAddress;
+  const email = verifiedClaim?.emailAddress ?? (primary?.verification?.status === "verified" ? primary.emailAddress : null);
   if (isAllowedEmail(email, owners)) return { status: "ok", userId, email: email as string, access: { owner: true }, personId: null };
   if (!email) return { status: "not-allowed", email: null };
 
@@ -103,7 +95,6 @@ export const getAuthState = cache(async (): Promise<AuthState> => {
   // the address Clerk has VERIFIED, and only before it ends. Each step is a single conditional update, so
   // two tabs signing in together cannot both win. Past its end it is an ordinary request (just below).
   if (person.status === "invited") {
-    if (!(await isVerifiedByClerk(address))) return { status: "not-allowed", email: null };
     const activation = await activateInvitedPerson(db, address, new Date());
     if (activation.result === "activated") person = { id: activation.personId, status: "active", lastSeenAt: new Date() };
     else person = (await findPerson()) ?? person; // another request may have changed it first

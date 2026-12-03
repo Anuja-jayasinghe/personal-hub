@@ -338,7 +338,16 @@ Goal: one place to add anything to a vehicle, an oil-change reminder that sets i
 In: everything on `main` plus the Home redesign (PR #249), and the live database on the transaction pooler (C168, evidence in the decision). Out, named as known gaps in the README: the cheque reminders (PR #250, migration 0021, for 1.1), scheduled backups (#41) and real-phone checks (#42). Release mechanics: the merge commit carries `Release-As: 1.0.0`, release-please opens the release pull request, and it is merged once Vercel is accepting builds (the free plan's build rate limit rejected the v0.26.0 deploy on 2026-11-25). Done when: the live test passes on the 1.0.0 deployment, a vehicles-list burst test is clean on the new pooler, and the footer reads v1.0.0.
 **A more welcoming Home (C157, issue #218):** Home is a centred column (at most 1560 px): a hero with a greeting by the time of day, one line on how the day stands ("5 things need you." with what is late, due this week, which meters to read and the slab rule, or a calm "All clear" and what is next), "Needs you" beside it, then Electricity with the 30-day line beside a ring-and-name glance at Vehicles, Bills and Tasks; same data and access as before, no new query. Three layouts were tried and looked at; the choice and the rejected ones are in C157. Left unmerged for the owner to look at first.
 
+## iPhone Home Screen performance (Phase 4.5, issue #42)
+
+1. **Measure on the installed app.** Trace Vehicles → vehicle detail → swipe back → swipe forward on an iPhone using Safari Web Inspector. Record whether a document or route payload reloads, whether the list keeps its scroll position, and whether the photo requests repeat. Compare the in-app back action with the edge gesture.
+2. **Restore the previous view.** Reuse same-session route state where possible so back and forward keep the previous content and scroll position. Verify that edits still show fresh data and that signing out or switching accounts clears private state.
+3. **Deliver smaller private cover photos.** Measure time to the authenticated redirect, image transfer size, and decode. Use a small thumbnail on list cards, a larger responsive cover on details, and a reserved placeholder while loading. Preserve the private upload and its access checks.
+4. **Verify on staging.** Compare first visit and repeat navigation on Wi-Fi and cellular. Check scrolling, gestures, safe areas, keyboard, and resume from the Home Screen. Use sample or disposable records for staging write tests.
+
 ## Later (each needs its own decision)
+
+- **Personal Vault (Obsidian integration):** Explore a separate private Markdown repository and an owner-only Vault in Hub. Pilot with sample notes on staging and verify desktop and iPhone sync, conflict handling, and draft recovery before importing Google Keep. Revisit backlinks and a Hub graph after the pilot. Keep existing household notes in place.
 
 - **Vehicle photo treatment** (C104): make an uploaded photo look its best in-house (no outside AI service), for example cut-out, lighting and the stage around it. For now the photo is shown as it is.
 

@@ -34,6 +34,7 @@ export function NextDaysLine({
   const at = (day: number) => `${(day / windowDays) * 100}%`;
   const toneOf = (d: TimelineDay) => (d.items.some((i) => i.tone === "overdue") ? "overdue" : d.items.some((i) => i.tone === "due") ? "due" : "check");
   const labels = placeLabels(days, windowDays, LINE_PX);
+  const itemCount = days.reduce((count, day) => count + day.items.length, 0);
 
   return (
     <section
@@ -51,6 +52,12 @@ export function NextDaysLine({
           </Link>
         ) : null}
       </div>
+
+      {days.length > 0 ? (
+        <p className="text-xs text-muted-foreground">
+          {itemCount} {itemCount === 1 ? "item" : "items"} on {days.length} {days.length === 1 ? "day" : "days"}. Each dot marks a due date.
+        </p>
+      ) : null}
 
       {days.length === 0 ? (
         <p className="py-2 text-sm text-muted-foreground">Nothing due in the next {windowDays} days.</p>
@@ -82,7 +89,7 @@ export function NextDaysLine({
                   />
                   {label.text ? (
                     <span
-                      className={`absolute font-mono text-[9.5px] leading-none whitespace-nowrap ${text[tone]} ${label.lane === "up" ? "top-0" : "bottom-0"} ${align}`}
+                      className={`absolute font-mono text-[11px] leading-none whitespace-nowrap ${text[tone]} ${label.lane === "up" ? "top-0" : "bottom-0"} ${align}`}
                       style={{ left: at(d.day) }}
                     >
                       {label.text}
@@ -92,7 +99,7 @@ export function NextDaysLine({
               );
             })}
           </div>
-          <div aria-hidden className="flex justify-between font-mono text-[9.5px] text-label">
+          <div aria-hidden className="flex justify-between font-mono text-[11px] text-label">
             <span className="text-foreground">TODAY</span>
             <span>+{windowDays} DAYS</span>
           </div>

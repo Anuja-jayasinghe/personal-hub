@@ -34,6 +34,20 @@ owner before it is done. Secrets are never printed, committed or pasted into cha
   writes the live database and files: test with labelled TEST rows. Previews stay behind Vercel's login;
   `vercel curl <path> --deployment <url>` reaches one from the terminal.
 
+## Staging and production gate
+
+`main` remains the Vercel Production branch. Feature PRs merge into `staging`, which Vercel deploys as a
+protected Preview. The branch-specific preview URL points at the latest `staging` build; find it in Vercel's
+deployment page or the PR comment. Review the combined UI there before opening a `staging` → `main` PR.
+Only merging that final PR changes `hub.anujajay.com`. The live e2e and release-please workflows still run
+only for `main`. See [RELEASING.md](RELEASING.md) for the steps and merge method.
+
+**Data boundary:** the staging preview currently shares Production's Supabase database and private file storage.
+Use the signed-out sample view for visual reviews. If a signed-in write flow must be checked, use labelled,
+disposable TEST records and clean them up. A separate staging database and storage are needed before the
+preview can be treated as an isolated sandbox. The preview uses Clerk's development instance and is behind
+Vercel Authentication; access to it does not make its data separate.
+
 ## Set up (2026-11-19 and 20)
 
 1. **Clerk production instance** for `hub.anujajay.com` (C117): sign-up open (the hub gates), password off, email

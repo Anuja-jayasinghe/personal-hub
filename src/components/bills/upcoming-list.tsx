@@ -16,7 +16,7 @@ function UpcomingRow({ o, today, first }: { o: Occurrence; today: string; first:
         <span aria-hidden className={`size-2.5 shrink-0 rounded-full ${tone === "overdue" ? "bg-status-overdue" : tone === "soon" ? "bg-status-soon-mark" : "bg-label"}`} />
         <span className="min-w-0 flex-1">
           <span className="line-clamp-2 text-[15px] leading-snug font-semibold">{o.title}</span>
-          <span className="line-clamp-2 font-mono text-[10.5px] tracking-wide text-label uppercase">
+          <span className="line-clamp-2 font-mono text-xs tracking-wide text-label uppercase">
             {o.billDate ? (
               billDayMeta(o.billDate, o.date, today)
             ) : (
@@ -29,7 +29,7 @@ function UpcomingRow({ o, today, first }: { o: Occurrence; today: string; first:
         </span>
         <span className="flex shrink-0 flex-col items-end gap-0.5">
           {o.amount !== null ? <span className="font-mono text-[13px] font-semibold tabular-nums">{formatMoney(o.amount / 100)}</span> : null}
-          <span className={`font-mono text-[10.5px] uppercase ${tone === "overdue" ? "text-status-overdue" : tone === "soon" ? "text-status-soon" : "text-muted-foreground"}`}>
+          <span className={`font-mono text-xs uppercase ${tone === "overdue" ? "text-status-overdue" : tone === "soon" ? "text-status-soon" : "text-muted-foreground"}`}>
             {describeDays(d)}
           </span>
         </span>

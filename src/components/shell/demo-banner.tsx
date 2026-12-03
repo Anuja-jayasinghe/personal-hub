@@ -10,24 +10,31 @@ const action =
  */
 export function DemoBanner({ waitingAs }: { waitingAs: string | null }) {
   return (
-    <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border bg-raised px-3.5 py-2.5 text-sm">
+    <div role="status" className="flex items-center gap-2.5 rounded-xl border bg-raised px-3 py-2 text-sm sm:gap-3 sm:px-3.5 sm:py-2.5">
       <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-status-soon/15 px-2 py-1 font-mono text-[10.5px] font-semibold tracking-[0.14em] text-status-soon uppercase">
         <span aria-hidden className="size-[7px] rounded-full bg-status-soon-mark" />
         Demo
       </span>
-      <p className="min-w-0 flex-1">
+      <p className="min-w-0 flex-1 leading-snug">
         {waitingAs ? (
           <>
-            Sample data while you wait: <span className="font-medium">{waitingAs}</span> is waiting for the owner’s approval.
+            <span className="sm:hidden">Waiting for approval.</span>
+            <span className="hidden sm:inline">
+              Sample data while you wait: <span className="font-medium">{waitingAs}</span> is waiting for the owner’s approval.
+            </span>
           </>
         ) : (
-          <>Sample data. Nothing here is real, and nothing can be saved.</>
+          <>
+            <span className="sm:hidden">Sample data only.</span>
+            <span className="hidden sm:inline">Sample data. Nothing here is real, and nothing can be saved.</span>
+          </>
         )}
       </p>
       {waitingAs ? (
         <SignOutButton redirectUrl="/sign-in">
-          <button type="button" className={action}>
-            Use another account
+          <button type="button" aria-label="Use another account" className={action}>
+            <span className="sm:hidden">Switch</span>
+            <span className="hidden sm:inline">Use another account</span>
           </button>
         </SignOutButton>
       ) : (
