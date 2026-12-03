@@ -106,7 +106,7 @@ Open <http://localhost:3100>. The first time, Windows Firewall asks whether to a
 
 ## 6. Prove the two computers share data
 
-Add a task on **Tasks & notes** on one computer, then reload the page on the other. It should appear there.
+Add a task on **Tasks** on one computer, then reload the page on the other. It should appear there.
 
 ## Working on both computers
 

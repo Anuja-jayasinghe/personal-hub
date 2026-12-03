@@ -347,8 +347,6 @@ In: everything on `main` plus the Home redesign (PR #249), and the live database
 
 ## Later (each needs its own decision)
 
-- **Personal Vault (Obsidian integration):** Explore a separate private Markdown repository and an owner-only Vault in Hub. Pilot with sample notes on staging and verify desktop and iPhone sync, conflict handling, and draft recovery before importing Google Keep. Revisit backlinks and a Hub graph after the pilot. Keep existing household notes in place.
-
 - **Vehicle photo treatment** (C104): make an uploaded photo look its best in-house (no outside AI service), for example cut-out, lighting and the stage around it. For now the photo is shown as it is.
 
 
