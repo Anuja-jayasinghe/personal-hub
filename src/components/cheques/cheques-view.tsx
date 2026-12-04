@@ -20,6 +20,7 @@ export function ChequesView({ rows, photos, today }: { rows: readonly Cheque[]; 
   const states = waiting.map((c) => viewOf(c, today).state);
   const stale = states.filter((s) => s === "stale").length;
   const active = waiting.filter((_, i) => states[i] !== "stale");
+  const staleRows = waiting.filter((_, i) => states[i] === "stale");
   // Ready: the date has come and the bank would still take it (a stale one cannot be deposited any more).
   const ready = waiting.filter((c, i) => c.chequeDate <= today && states[i] !== "stale").length;
   const closing = states.filter((s) => s === "going-stale").length;
@@ -63,10 +64,17 @@ export function ChequesView({ rows, photos, today }: { rows: readonly Cheque[]; 
         />
       ) : (
         <>
-          {waiting.length > 0 ? (
+          {active.length > 0 ? (
             <section aria-label="Waiting" className="flex flex-col gap-3">
               <h2 className={h2}>Waiting</h2>
-              <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-2">{waiting.map(card)}</ul>
+              <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-2">{active.map(card)}</ul>
+            </section>
+          ) : null}
+          {staleRows.length > 0 ? (
+            <section aria-label="Stale cheques" className="flex flex-col gap-3">
+              <h2 className={h2}>Needs review · went stale</h2>
+              <p className="text-sm text-muted-foreground">Check with the bank or correct the cheque date before recording a deposit.</p>
+              <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-2">{staleRows.map(card)}</ul>
             </section>
           ) : null}
           {bank.length > 0 ? (
