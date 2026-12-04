@@ -13,28 +13,24 @@ import { todayInAppTz } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Cheques" };
 
-async function ChequesContent() {
-  // Money: owners only. Everyone else (a shared person, the demo, a signed-out visitor) gets "not found".
-  await requirePage("owner");
+async function ChequesContent({ today }: { today: string }) {
   const rows = await listCheques();
   const photos = await attachmentsByOwner("cheque", rows.map((r) => r.id));
-  const today = todayInAppTz(); // after the queries, which opt this render into request time
+  return <ChequesView rows={rows} photos={photos} today={today} />;
+}
+
+export default async function ChequesPage() {
+  if (!isModuleEnabled("cheques")) notFound();
+  // Keep the heading and action hidden until the owner check, then keep them visible while records load.
+  await requirePage("owner");
+  const today = todayInAppTz();
 
   return (
     <>
       <PageHeader title="Cheques" description="Cheques you have received, and when each can be deposited." actions={<AddChequeSheet today={today} />} />
-      <ChequesView rows={rows} photos={photos} today={today} />
+      <Suspense fallback={<div role="status" aria-label="Loading cheques" className="flex flex-col gap-4"><Skeleton className="h-32 rounded-3xl" /><div className="grid gap-3 xl:grid-cols-2"><Skeleton className="h-48 rounded-2xl" /><Skeleton className="h-48 rounded-2xl" /></div></div>}>
+        <ChequesContent today={today} />
+      </Suspense>
     </>
-  );
-}
-
-export default function ChequesPage() {
-  if (!isModuleEnabled("cheques")) notFound();
-
-  // The title and the Add button are drawn inside the content, after the owner check: nobody else sees even the page's name.
-  return (
-    <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" aria-label="Loading" />}>
-      <ChequesContent />
-    </Suspense>
   );
 }
