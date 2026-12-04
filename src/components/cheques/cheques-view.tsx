@@ -19,10 +19,12 @@ export function ChequesView({ rows, photos, today }: { rows: readonly Cheque[]; 
   const done = finished(rows);
   const states = waiting.map((c) => viewOf(c, today).state);
   const stale = states.filter((s) => s === "stale").length;
+  const active = waiting.filter((_, i) => states[i] !== "stale");
   // Ready: the date has come and the bank would still take it (a stale one cannot be deposited any more).
   const ready = waiting.filter((c, i) => c.chequeDate <= today && states[i] !== "stale").length;
   const closing = states.filter((s) => s === "going-stale").length;
-  const waitingCents = waiting.reduce((sum, c) => sum + toCents(c.amount), 0);
+  // A stale cheque needs review; counting its face value as depositable overstates what is available.
+  const waitingCents = active.reduce((sum, c) => sum + toCents(c.amount), 0);
   const next = waiting.find((c) => c.chequeDate > today);
 
   const card = (c: Cheque) => <ChequeCard key={c.id} cheque={c} photos={photos.get(c.id) ?? []} today={today} />;
@@ -34,9 +36,9 @@ export function ChequesView({ rows, photos, today }: { rows: readonly Cheque[]; 
       {rows.length > 0 ? (
       <section aria-label="Cheques waiting" className="flex flex-col gap-1 rounded-3xl border border-border bg-deepest p-4 md:p-5 dark:border-raised">
         <div className="flex items-baseline font-mono text-[10.5px] tracking-[0.14em] text-label uppercase">
-          <span>Waiting to be deposited</span>
+          <span>Awaiting deposit</span>
           <span className="ml-auto">
-            {waiting.length} cheque{waiting.length === 1 ? "" : "s"}
+            {active.length} cheque{active.length === 1 ? "" : "s"}
           </span>
         </div>
         <p className="font-display text-4xl leading-none font-semibold tracking-tight md:text-5xl">{formatMoney(waitingCents / 100)}</p>
