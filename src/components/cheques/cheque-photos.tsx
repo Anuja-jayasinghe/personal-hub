@@ -51,7 +51,7 @@ export function ChequePhotos({ chequeId, chequeDate, photos }: { chequeId: strin
       <ul className="flex flex-col gap-1.5">
         {photos.map((p, i) => (
           <li key={p.id} className="flex min-h-11 items-center gap-2 text-sm">
-            <span className="w-12 shrink-0 font-mono text-[10.5px] tracking-[0.12em] text-label uppercase">{i === 0 ? "Front" : "Back"}</span>
+            <span className="w-12 shrink-0 font-mono text-xs text-muted-foreground">{i === 0 ? "Front" : "Back"}</span>
             <a href={`/files/${p.id}`} target="_blank" rel="noreferrer" className="flex min-h-11 min-w-0 flex-1 items-center truncate font-mono text-xs underline-offset-2 hover:underline">
               {p.fileName}
             </a>

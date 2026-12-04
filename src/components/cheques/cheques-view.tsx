@@ -29,14 +29,14 @@ export function ChequesView({ rows, photos, today }: { rows: readonly Cheque[]; 
   const next = waiting.find((c) => c.chequeDate > today);
 
   const card = (c: Cheque) => <ChequeCard key={c.id} cheque={c} photos={photos.get(c.id) ?? []} today={today} />;
-  const h2 = "font-mono text-[10.5px] font-normal tracking-[0.14em] text-label uppercase";
+  const h2 = "font-mono text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase";
 
   return (
     <>
       {/* With no cheques at all the empty state below takes this place (DESIGN.md, Layout). */}
       {rows.length > 0 ? (
       <section aria-label="Cheques waiting" className="flex flex-col gap-1 rounded-3xl border border-border bg-deepest p-4 md:p-5 dark:border-raised">
-        <div className="flex items-baseline font-mono text-[10.5px] tracking-[0.14em] text-label uppercase">
+        <div className="flex items-baseline font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
           <span>Awaiting deposit</span>
           <span className="ml-auto">
             {active.length} cheque{active.length === 1 ? "" : "s"}

@@ -50,8 +50,8 @@ export function ChequeCard({ cheque, photos, today }: { cheque: Cheque; photos: 
         ) : stub ? (
           <>
             <span aria-hidden className={`size-3 rounded-full ${stub.lamp}`} />
-            <span className="text-center font-mono text-[10.5px] leading-tight tracking-[0.12em] text-label uppercase">{stub.word}</span>
-            {cheque.depositedOn ? <span className="text-center font-mono text-[10.5px] text-muted-foreground">{dayMonthIn(cheque.depositedOn, today)}</span> : null}
+            <span className="text-center font-mono text-xs leading-tight text-muted-foreground">{stub.word}</span>
+            {cheque.depositedOn ? <span className="text-center font-mono text-xs text-muted-foreground">{dayMonthIn(cheque.depositedOn, today)}</span> : null}
           </>
         ) : null}
         {/* The notches that make it a ticket */}
@@ -64,7 +64,7 @@ export function ChequeCard({ cheque, photos, today }: { cheque: Cheque; photos: 
           <h3 className="text-[15px] leading-snug font-semibold break-words">{cheque.fromParty}</h3>
           <p className="mt-0.5 font-mono text-lg font-semibold tabular-nums">{formatMoney(Number(cheque.amount))}</p>
         </div>
-        <p className="font-mono text-[10.5px] tracking-[0.12em] text-label uppercase">{meta}</p>
+        <p className="font-mono text-xs leading-relaxed text-muted-foreground">{meta}</p>
 
         {/* A chip only when there is something to act on: before the date the ring and the date above already say it all. */}
         {waiting && view.state !== "waiting" ? (
