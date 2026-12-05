@@ -18,6 +18,7 @@ describe("parseCheque", () => {
   it.each([
     [{ fromParty: " " }, /Who gave you/],
     [{ fromParty: "x".repeat(81) }, /at most 80/],
+    [{ fromParty: "4111 1111 1111 1111" }, /card number/],
     [{ amount: "" }, /amount is required/],
     [{ amount: "abc" }, /must be a number/],
     [{ amount: "12.345" }, /must be a number/],
@@ -29,6 +30,7 @@ describe("parseCheque", () => {
     [{ chequeDate: "2027-02-30" }, /valid date/],
     [{ chequeDate: "10/02/2027" }, /valid date/],
     [{ bank: "b".repeat(61) }, /bank must be at most 60/],
+    [{ bank: "4111 1111 1111 1111" }, /card number/],
     [{ chequeNumber: "n".repeat(21) }, /at most 20/],
     [{ chequeNumber: "12;DROP" }, /letters, digits/],
     [{ chequeNumber: "4111 1111 1111 1111" }, /at most 20|card number/],
@@ -42,7 +44,7 @@ describe("parseCheque", () => {
   });
 
   it("never repeats what was typed in an error", () => {
-    for (const bad of [{ amount: "SECRET-9" }, { chequeNumber: "4111111111111111" }, { note: "4111 1111 1111 1111" }]) {
+    for (const bad of [{ amount: "SECRET-9" }, { chequeNumber: "4111111111111111" }, { note: "4111 1111 1111 1111" }, { fromParty: "4111 1111 1111 1111" }, { bank: "4111 1111 1111 1111" }]) {
       const r = parseCheque({ ...ok, ...bad }, TODAY);
       expect(!r.ok && r.error).not.toMatch(/SECRET|4111/);
     }

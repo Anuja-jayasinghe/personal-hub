@@ -33,6 +33,7 @@ export function parseCheque(raw: Record<string, string | undefined>, today: stri
   const fromParty = clean(raw.fromParty);
   if (!fromParty) return { ok: false, error: "Who gave you the cheque is required." };
   if (fromParty.length > 80) return { ok: false, error: "Who gave you the cheque must be at most 80 characters." };
+  if (looksLikeCardNumber(fromParty)) return { ok: false, error: "The payer name looks like it contains a card number. Card numbers are never stored." };
 
   const amountRaw = (raw.amount ?? "").replace(/,/g, "").trim();
   if (!amountRaw) return { ok: false, error: "The amount is required." };
@@ -41,6 +42,7 @@ export function parseCheque(raw: Record<string, string | undefined>, today: stri
 
   const bank = clean(raw.bank);
   if (bank.length > 60) return { ok: false, error: "The bank must be at most 60 characters." };
+  if (looksLikeCardNumber(bank)) return { ok: false, error: "The bank name looks like it contains a card number. Card numbers are never stored." };
 
   const chequeNumber = clean(raw.chequeNumber);
   if (chequeNumber.length > 20) return { ok: false, error: "The cheque number must be at most 20 characters." };
