@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { vehicles } from "@/db/schema";
 import { needOfFile } from "@/features/people/access";
 import { chequeFileName } from "@/features/cheques/file-name";
+import { CHEQUE_PHOTO_TYPES, CHEQUE_PHOTO_TYPE_MESSAGE } from "@/features/cheques/photos";
 import { renewalFileName, serviceFileName } from "@/features/vehicles/doc-naming";
 import { requireUser } from "@/lib/auth";
 import { isOwnerType, type OwnerRef } from "@/lib/owners";
@@ -52,7 +53,7 @@ export async function prepareUpload(input: PrepareUploadInput): Promise<PrepareU
             : owner.ownerType === "cheque"
               ? { ...file, fileName: await chequeFileName(owner.ownerId, file.mimeType) }
               : file;
-      return { ok: true, ...(await signUpload(owner, named)) };
+      return { ok: true, ...(await signUpload(owner, named, owner.ownerType === "cheque" ? CHEQUE_PHOTO_TYPES : undefined, owner.ownerType === "cheque" ? CHEQUE_PHOTO_TYPE_MESSAGE : undefined)) };
     }
     if (owner.ownerType !== "vehicle") throw new ValidationError("That item could not be found.");
     const [vehicle] = await db.select({ id: vehicles.id }).from(vehicles).where(eq(vehicles.id, owner.ownerId));

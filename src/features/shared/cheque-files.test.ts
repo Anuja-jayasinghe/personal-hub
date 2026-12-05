@@ -12,8 +12,8 @@ import { AREAS, accessFromGrants, type Access } from "@/features/people/access";
 const state = vi.hoisted(() => ({
   selects: [] as unknown[][],
   access: null as unknown as Access,
-  signed: [] as { owner: unknown; file: { fileName: string } }[],
-  recorded: [] as { owner: unknown; name: string }[],
+  signed: [] as { owner: unknown; file: { fileName: string }; allowedTypes: readonly string[] }[],
+  recorded: [] as { owner: unknown; name: string; allowedTypes: readonly string[] }[],
   removed: [] as string[],
   tasks: [] as unknown[],
 }));
@@ -42,10 +42,10 @@ vi.mock("@/features/people/file-area", async () => {
   return { fileArea: async (f: { ownerType: string }) => areaOfFile(f.ownerType as never) };
 });
 vi.mock("./files", () => ({
-  signUpload: async (owner: unknown, file: { fileName: string }) => (state.signed.push({ owner, file }), { path: "p", signedUrl: "u" }),
+  signUpload: async (owner: unknown, file: { fileName: string }, allowedTypes: readonly string[]) => (state.signed.push({ owner, file, allowedTypes }), { path: "p", signedUrl: "u" }),
   uploadedFrom: (fd: FormData) => ({ path: String(fd.get("uploadedPath")), fileName: String(fd.get("fileName") ?? "file") }),
-  recordUpload: async (owner: unknown, _up: unknown, _t: unknown, _m: unknown, _title: unknown, nameFor?: (mime: string) => Promise<string>) => {
-    state.recorded.push({ owner, name: nameFor ? await nameFor("image/jpeg") : "uploader-name.jpg" });
+  recordUpload: async (owner: unknown, _up: unknown, allowedTypes: readonly string[], _m: unknown, _title: unknown, nameFor?: (mime: string) => Promise<string>) => {
+    state.recorded.push({ owner, name: nameFor ? await nameFor("image/jpeg") : "uploader-name.jpg", allowedTypes });
     return { id: "a" };
   },
   removeAttachment: async (row: { id: string }) => void state.removed.push(row.id),
@@ -61,6 +61,8 @@ vi.mock("@/db", () => {
 
 import { createNote, createTask, deleteAttachment, uploadAttachment } from "./actions";
 import { prepareUpload } from "./upload-actions";
+import { CHEQUE_PHOTO_TYPES, CHEQUE_PHOTO_TYPE_MESSAGE } from "@/features/cheques/photos";
+import { uploadProblem } from "@/lib/upload-rules";
 
 const CHEQUE = "11111111-1111-4111-8111-111111111111";
 const OTHER = "22222222-2222-4222-8222-222222222222";
@@ -78,16 +80,19 @@ beforeEach(() => {
 });
 
 describe("prepareUpload for a cheque photo", () => {
+  it("rejects PDF payloads in the type rule used by both upload steps", () => {
+    expect(uploadProblem({ mimeType: "application/pdf", size: 1000 }, CHEQUE_PHOTO_TYPES, 10 * 1024 * 1024, CHEQUE_PHOTO_TYPE_MESSAGE)).toBe(CHEQUE_PHOTO_TYPE_MESSAGE);
+  });
   it("is named cheque_<date>_<n> from the cheque itself, not from the uploader's file name", async () => {
     state.selects = [[chequeRow], []];
     expect(await prepareUpload(input())).toEqual({ ok: true, path: "p", signedUrl: "u" });
-    expect(state.signed[0]).toMatchObject({ owner: { ownerType: "cheque", ownerId: CHEQUE }, file: { fileName: "cheque_2026-12-10_1.jpg" } });
+    expect(state.signed[0]).toMatchObject({ owner: { ownerType: "cheque", ownerId: CHEQUE }, file: { fileName: "cheque_2026-12-10_1.jpg" }, allowedTypes: ["image/jpeg", "image/png", "image/webp", "image/heic"] });
   });
 
   it("the back gets _2, and a deleted front's number is used again", async () => {
     state.selects = [[chequeRow], [{ fileName: "cheque_2026-12-10_1.jpg" }]];
-    await prepareUpload(input({ mimeType: "application/pdf" }));
-    expect(state.signed[0].file.fileName).toBe("cheque_2026-12-10_2.pdf");
+    await prepareUpload(input());
+    expect(state.signed[0].file.fileName).toBe("cheque_2026-12-10_2.jpg");
     state.selects = [[chequeRow], [{ fileName: "cheque_2026-12-10_2.jpg" }]];
     await prepareUpload(input());
     expect(state.signed[1].file.fileName).toBe("cheque_2026-12-10_1.jpg");
@@ -132,7 +137,7 @@ describe("uploadAttachment (recording the photo) on a cheque", () => {
   it("records it under the hub's name, never the uploader's", async () => {
     state.selects = [[chequeRow], []];
     expect(await uploadAttachment({ ok: false }, form())).toEqual({ ok: true });
-    expect(state.recorded).toEqual([{ owner: { ownerType: "cheque", ownerId: CHEQUE }, name: "cheque_2026-12-10_1.jpg" }]);
+    expect(state.recorded).toEqual([{ owner: { ownerType: "cheque", ownerId: CHEQUE }, name: "cheque_2026-12-10_1.jpg", allowedTypes: ["image/jpeg", "image/png", "image/webp", "image/heic"] }]);
   });
 
   it("is refused to everyone but the owner", async () => {

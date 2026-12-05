@@ -9,7 +9,7 @@ import { initialActionState } from "@/features/shared/types";
 import type { OwnerRef } from "@/lib/owners";
 
 /** Small upload form: pick an image or PDF (up to 10 MB) and attach it to `owner`. It goes straight to storage (C115). */
-export function UploadForm({ owner, nameHint, onDone }: { owner: OwnerRef; nameHint?: string; /** Called after a successful upload, e.g. to close the sheet it sits in. */ onDone?: () => void }) {
+export function UploadForm({ owner, nameHint, onDone, imagesOnly = false }: { owner: OwnerRef; nameHint?: string; imagesOnly?: boolean; /** Called after a successful upload, e.g. to close the sheet it sits in. */ onDone?: () => void }) {
   const [state, formAction, saving] = useActionState(uploadAttachment, initialActionState);
   const formRef = useRef<HTMLFormElement>(null);
   const { onSubmit, error, sending } = useDirectUpload(formAction, () => ({ purpose: "attachment", ...owner }));
@@ -26,13 +26,13 @@ export function UploadForm({ owner, nameHint, onDone }: { owner: OwnerRef; nameH
       <input type="hidden" name="ownerType" value={owner.ownerType} />
       <input type="hidden" name="ownerId" value={owner.ownerId} />
       <div className="flex flex-wrap items-center gap-2">
-        <Input type="file" name="file" required accept="image/jpeg,image/png,image/webp,image/heic,application/pdf,.heic" className="max-w-xs" />
+        <Input type="file" name="file" required accept={imagesOnly ? "image/jpeg,image/png,image/webp,image/heic,.heic" : "image/jpeg,image/png,image/webp,image/heic,application/pdf,.heic"} className="max-w-xs" />
         <Button type="submit" variant="outline" disabled={sending || saving}>
           {sending || saving ? "Uploading…" : "Upload"}
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">
-        Images or PDF, up to 10 MB.
+        {imagesOnly ? "Images only, up to 10 MB." : "Images or PDF, up to 10 MB."}
         {nameHint ? (
           <>
             {" "}

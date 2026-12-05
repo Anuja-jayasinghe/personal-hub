@@ -69,6 +69,7 @@ export function ChequePhotos({ chequeId, chequeDate, photos }: { chequeId: strin
       ) : (
         <UploadForm
           owner={{ ownerType: "cheque", ownerId: chequeId }}
+          imagesOnly
           nameHint={chequePhotoName(chequeDate, photos.map((p) => p.fileName), extensionFor("image/jpeg")).replace(/\.jpg$/, "")}
         />
       )}
