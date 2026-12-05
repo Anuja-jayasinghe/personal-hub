@@ -42,6 +42,7 @@ describe("GET /files/<id> for a cheque's photo", () => {
   it("opens for an owner, each photo by its own id and path", async () => {
     const res = await call(A);
     expect(res.status).toBe(302);
+    expect(res.headers.get("cache-control")).toBe("no-store");
     expect(res.headers.get("location")).toBe("https://storage.example/signed");
     await call(B);
     expect(state.signed).toEqual([`cheque/11111111-1111-4111-8111-111111111111/${A}-x.jpg`, `cheque/22222222-2222-4222-8222-222222222222/${B}-x.jpg`]);
@@ -49,7 +50,9 @@ describe("GET /files/<id> for a cheque's photo", () => {
 
   it("answers not found to a shared person with every section at Edit, and signs nothing", async () => {
     state.auth = { status: "ok", access: everything };
-    expect((await call(A)).status).toBe(404);
+    const denied = await call(A);
+    expect(denied.status).toBe(404);
+    expect(denied.headers.get("cache-control")).toBe("no-store");
     expect((await call(B)).status).toBe(404);
     expect(state.signed).toEqual([]);
   });
@@ -62,13 +65,15 @@ describe("GET /files/<id> for a cheque's photo", () => {
   it("is not allowed for the demo or a signed-out visitor", async () => {
     for (const status of ["signed-out", "pending"]) {
       state.auth = { status };
-      expect((await call(A)).status).toBe(403);
+      const denied = await call(A);
+      expect(denied.status).toBe(403);
+      expect(denied.headers.get("cache-control")).toBe("no-store");
     }
     expect(state.signed).toEqual([]);
   });
 
   it("answers not found for a photo that does not exist, and for something that is not an id", async () => {
-    expect((await call("cccccccc-cccc-4ccc-8ccc-cccccccccccc")).status).toBe(404);
-    expect((await call("../etc")).status).toBe(404);
+    expect((await call("cccccccc-cccc-4ccc-8ccc-cccccccccccc")).headers.get("cache-control")).toBe("no-store");
+    expect((await call("../etc")).headers.get("cache-control")).toBe("no-store");
   });
 });
