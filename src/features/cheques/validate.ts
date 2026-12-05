@@ -70,13 +70,14 @@ export type StatusResult = { ok: true; value: StatusChange } | { ok: false; erro
  * left empty; it may not be in the future). Any other status carries no date here: moving on from deposited
  * keeps the stored one, and going back to waiting forgets it (`depositedOnAfter`).
  */
-export function parseStatusChange(raw: Record<string, string | undefined>, today: string): StatusResult {
+export function parseStatusChange(raw: Record<string, string | undefined>, today: string, chequeDate: string): StatusResult {
   const status = (raw.status ?? "").trim();
   if (!(CHEQUE_STATUSES as readonly string[]).includes(status)) return { ok: false, error: "That status is not valid." };
   if (status !== "deposited") return { ok: true, value: { status: status as ChequeStatus, depositedOn: null } };
   const day = (raw.depositedOn ?? "").trim() || today;
   if (!isValidDate(day)) return { ok: false, error: "The deposit date must be a valid date." };
   if (day > today) return { ok: false, error: "The deposit date cannot be in the future." };
+  if (day < chequeDate) return { ok: false, error: "The deposit date cannot be before the cheque date." };
   return { ok: true, value: { status: "deposited", depositedOn: day } };
 }
 

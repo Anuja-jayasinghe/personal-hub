@@ -115,8 +115,8 @@ describe("createCheque and updateCheque", () => {
 
 describe("setChequeStatus", () => {
   it("waiting to deposited records the day, today when none is given", async () => {
-    const a = await add();
-    const b = await add();
+    const a = await add({ chequeDate: "2026-11-01" });
+    const b = await add({ chequeDate: "2026-11-01" });
     expect(await move(a.id, "deposited")).toEqual({ ok: true });
     expect(await move(b.id, "deposited", "2026-11-20")).toEqual({ ok: true });
     expect(await byId(a.id)).toMatchObject({ status: "deposited", depositedOn: "2026-11-24" });
@@ -130,14 +130,14 @@ describe("setChequeStatus", () => {
   });
 
   it("deposited to cleared keeps the deposit date; bounced and cancelled work from waiting and deposited", async () => {
-    const a = await add();
+    const a = await add({ chequeDate: "2026-11-01" });
     await move(a.id, "deposited", "2026-11-20");
     expect(await move(a.id, "cleared")).toEqual({ ok: true });
     expect(await byId(a.id)).toMatchObject({ status: "cleared", depositedOn: "2026-11-20" });
     const w = await add();
     expect(await move(w.id, "bounced")).toEqual({ ok: true });
     expect((await byId(w.id)).status).toBe("bounced");
-    const d = await add();
+    const d = await add({ chequeDate: "2026-11-01" });
     await move(d.id, "deposited");
     expect(await move(d.id, "cancelled")).toEqual({ ok: true });
     expect(await byId(d.id)).toMatchObject({ status: "cancelled", depositedOn: "2026-11-24" });
@@ -166,7 +166,7 @@ describe("setChequeStatus", () => {
   });
 
   it("two taps at once cannot both win: the second finds the status already changed", async () => {
-    const a = await add();
+    const a = await add({ chequeDate: "2026-11-01" });
     const results = await Promise.all([move(a.id, "deposited"), move(a.id, "cancelled")]);
     expect(results.filter((r) => r.ok)).toHaveLength(1);
     expect((await rows()).length).toBe(1);

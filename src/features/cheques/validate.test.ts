@@ -60,25 +60,27 @@ describe("parseCheque", () => {
 });
 
 describe("parseStatusChange", () => {
+  const chequeDate = "2026-11-01";
   it("marks deposited on the day given, or today when none is", () => {
-    expect(parseStatusChange({ status: "deposited", depositedOn: "2026-11-20" }, TODAY)).toEqual({ ok: true, value: { status: "deposited", depositedOn: "2026-11-20" } });
-    expect(parseStatusChange({ status: "deposited" }, TODAY)).toEqual({ ok: true, value: { status: "deposited", depositedOn: TODAY } });
-    expect(parseStatusChange({ status: "deposited", depositedOn: " " }, TODAY)).toEqual({ ok: true, value: { status: "deposited", depositedOn: TODAY } });
+    expect(parseStatusChange({ status: "deposited", depositedOn: "2026-11-20" }, TODAY, chequeDate)).toEqual({ ok: true, value: { status: "deposited", depositedOn: "2026-11-20" } });
+    expect(parseStatusChange({ status: "deposited" }, TODAY, chequeDate)).toEqual({ ok: true, value: { status: "deposited", depositedOn: TODAY } });
+    expect(parseStatusChange({ status: "deposited", depositedOn: " " }, TODAY, chequeDate)).toEqual({ ok: true, value: { status: "deposited", depositedOn: TODAY } });
   });
 
   it("refuses a deposit date in the future or one that is not a day", () => {
-    expect(parseStatusChange({ status: "deposited", depositedOn: "2026-11-25" }, TODAY)).toEqual({ ok: false, error: "The deposit date cannot be in the future." });
-    expect(parseStatusChange({ status: "deposited", depositedOn: "2026-02-30" }, TODAY)).toEqual({ ok: false, error: "The deposit date must be a valid date." });
+    expect(parseStatusChange({ status: "deposited", depositedOn: "2026-11-25" }, TODAY, chequeDate)).toEqual({ ok: false, error: "The deposit date cannot be in the future." });
+    expect(parseStatusChange({ status: "deposited", depositedOn: "2026-02-30" }, TODAY, chequeDate)).toEqual({ ok: false, error: "The deposit date must be a valid date." });
+    expect(parseStatusChange({ status: "deposited", depositedOn: "2026-10-31" }, TODAY, chequeDate)).toEqual({ ok: false, error: "The deposit date cannot be before the cheque date." });
   });
 
   it("takes any other status as it is, ignoring a date sent with it", () => {
     for (const status of ["waiting", "cleared", "bounced", "cancelled"]) {
-      expect(parseStatusChange({ status, depositedOn: "2026-11-20" }, TODAY)).toEqual({ ok: true, value: { status, depositedOn: null } });
+      expect(parseStatusChange({ status, depositedOn: "2026-11-20" }, TODAY, chequeDate)).toEqual({ ok: true, value: { status, depositedOn: null } });
     }
   });
 
   it("refuses an unknown status", () => {
-    for (const status of ["", "paid", "DEPOSITED", undefined]) expect(parseStatusChange({ status }, TODAY).ok).toBe(false);
+    for (const status of ["", "paid", "DEPOSITED", undefined]) expect(parseStatusChange({ status }, TODAY, chequeDate).ok).toBe(false);
   });
 });
 

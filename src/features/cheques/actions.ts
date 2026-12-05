@@ -75,10 +75,10 @@ export async function setChequeStatus(_prev: ActionState, fd: FormData): Promise
   try {
     await requireUser("owner");
     const id = idFrom(fd);
-    const change = parseStatusChange(rawFrom(fd, ["status", "depositedOn"]), todayInAppTz());
-    if (!change.ok) throw new ValidationError(change.error);
     const [existing] = await db.select().from(cheques).where(eq(cheques.id, id));
     if (!existing) throw new ValidationError("That cheque could not be found.");
+    const change = parseStatusChange(rawFrom(fd, ["status", "depositedOn"]), todayInAppTz(), existing.chequeDate);
+    if (!change.ok) throw new ValidationError(change.error);
     if (!canMove(existing.status, change.value.status)) throw new ValidationError("That cheque cannot move to that status from where it is. Reload the page.");
     const updated = await db
       .update(cheques)
