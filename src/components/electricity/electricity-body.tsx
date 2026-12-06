@@ -42,7 +42,7 @@ export function ElectricityBody({
   /** The meter carrying the house (issue #69), among the active meters; null when not set. */
   live?: LiveMeter | null;
   /** What this person may do here (S.8, C114); owners can do all of it. `switchLive`: owners only (C131). */
-  can?: { addReadings: boolean; editReadings: boolean; seeBills: boolean; switchLive?: boolean };
+  can?: { addReadings: boolean; editReadings: boolean; seeBills: boolean; addBills?: boolean; switchLive?: boolean };
   /** The rules in force (Settings, C107). */
   rules: HubRules;
   today: string;

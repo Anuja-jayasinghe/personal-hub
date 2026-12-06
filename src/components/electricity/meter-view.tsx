@@ -7,7 +7,7 @@ import { LimitChips } from "@/components/electricity/limit-chips";
 import { PaidStamp } from "@/components/electricity/mark-paid";
 import { MeterBadge } from "@/components/electricity/meter-tone";
 import { MonthlyChart } from "@/components/electricity/monthly-chart";
-import { PopoverButton } from "@/components/electricity/popover-button";
+import { AddBillButton, PopoverButton } from "@/components/electricity/popover-button";
 import { ReadingForm } from "@/components/electricity/reading-form";
 import { MeterInstrument } from "@/components/electricity/meter-instrument";
 import { SubmitButton } from "@/components/shared/submit-button";
@@ -99,7 +99,7 @@ export function MeterView({
   /** The owner's quiet live switch on the instrument (C131). */
   liveControl?: ReactNode;
   /** What this person may do here (S.8, C114). */
-  can?: { addReadings: boolean; editReadings: boolean; seeBills: boolean };
+  can?: { addReadings: boolean; editReadings: boolean; seeBills: boolean; addBills?: boolean };
 }) {
   const { usage, last, lastStatus, bills, readingRows } = data;
   const readingById = new Map(readings.map((r) => [r.id, r]));
@@ -112,6 +112,12 @@ export function MeterView({
         <h2 className="font-display text-2xl leading-none font-semibold tracking-tight">{meter.name}</h2>
         {meter.accountNumber ? <span className="font-mono text-[11px] text-label">ACCOUNT {meter.accountNumber}</span> : null}
         {meter.archivedAt ? <Badge variant="secondary">Archived</Badge> : null}
+        {can.addBills && !meter.archivedAt ? (
+          <div className="ml-auto">
+            <AddBillButton meterId={meter.id} meterName={meter.name} defaultDate={today}
+              defaultPrevious={last?.currentReading} previousDate={last?.readingDate} />
+          </div>
+        ) : null}
       </header>
 
       <div className="grid gap-3 md:gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">

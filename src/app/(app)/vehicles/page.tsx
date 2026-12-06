@@ -15,6 +15,7 @@ import {
   listVehicles,
 } from "@/features/vehicles/queries";
 import { notFound } from "next/navigation";
+import "./vehicle-grid.css";
 
 export const metadata: Metadata = { title: "Vehicles" };
 
@@ -40,9 +41,9 @@ async function VehicleList({ showArchived }: { showArchived: boolean }) {
         />
       ) : (
         <div className="@container">
-          <ul className="grid gap-3 @xl:grid-cols-2 @5xl:grid-cols-3 @[110rem]:grid-cols-4">
-            {list.map((v) => (
-              <VehicleCard key={v.id} vehicle={v} due={due.get(v.id)} />
+          <ul className="vehicle-grid">
+            {list.map((v, index) => (
+              <VehicleCard key={v.id} vehicle={v} due={due.get(v.id)} eager={index < 4} />
             ))}
           </ul>
         </div>

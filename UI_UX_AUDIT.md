@@ -35,3 +35,27 @@ SolarEdge works well because its first screen has a calm hierarchy: one useful s
 3. **Broader content audit.** Technical labels elsewhere still use 10–11 px type. Prioritize ones that carry a date, status, or decision as each feature is revisited.
 
 The real-phone check feature and backup work are outside this UI pass.
+
+## Physical iPhone walkthrough, 3 December 2026
+
+Tested production Hub v1.0.1 from the iPhone 16 Pro Max Home Screen on iOS 27.0.1. Used Xcode Device Hub over USB to send taps and swipes on the physical device. The walkthrough covered Home, Vehicles, Electricity, Bills, Tasks, More, Reminders, Notifications, and the main Settings page. The Tasks screen still showed Notes in production. Its removal is already on staging.
+
+### Verified gestures
+
+- **Vehicles history.** Scrolled the list, opened a vehicle, swiped back from the left edge, and swiped forward from the right edge. Back restored the list's prior scroll position. Forward returned to the detail with its photo already visible on this warm run.
+- **Vehicle tabs.** A swipe from inside Overview content switched to Documents after a visible delay. The initial frame still showed Overview, so the gesture appeared to have been missed.
+- **Home refresh.** A downward pull from the top displayed the refresh indicator.
+- **Electricity sheet.** Dragging the meter-reading sheet down by its handle dismissed it and returned visible focus to the opening button.
+- **Secondary navigation.** Edge-back returned from Reminders and Notifications to More.
+
+### Fix order
+
+| Area | Observed on iPhone | Follow-up |
+| --- | --- | --- |
+| More account card | The card shows the avatar but the account text is missing and the sign-in label wraps and clips at the right edge while signed in. | Fix the owner-state layout and allow account text to shrink or wrap inside the card. |
+| Form widths | The task sheet's Due date field extends past its column. The vehicle document search placeholder is clipped next to Add a paper. | Fit native date controls inside their grid columns. Shorten the search placeholder or stack the controls at narrow widths. |
+| Navigation feedback | Initial Vehicles and vehicle-detail loads briefly show large placeholders. Electricity and More briefly show a generic Connecting screen. The vehicle tab swipe gives little immediate feedback. | Keep a screen's heading and navigation visible during loading. Use placeholders closer to the destination layout and show feedback as soon as a tab swipe is recognized. |
+| Meter reading input | iOS offered a contact autofill suggestion while a numeric reading field was focused. The suggestion remained visible after swipe dismissal and into Bills until dismissed. | Verify how iOS classifies the field and whether focus and keyboard UI consistently clear on sheet dismissal. Recheck with the on-device keyboard as well as Device Hub. |
+| Bills empty state | Two adjacent cards say nothing is due in the next 60 days. | Show one empty state for the due list and 60-day timeline when the window has no entries. |
+
+The first vehicle detail visit showed a loading placeholder, and one list photo appeared after its card was already visible. Cold photo load time and repeat download behavior were not established by this walkthrough. The Notifications page showed the phone's device status, but scheduled push delivery was not tested. No records were saved and no test push was sent. Resume device verification when Developer Mode is enabled again.

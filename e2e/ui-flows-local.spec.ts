@@ -51,7 +51,7 @@ test.describe("local signed-in task and bill flows", () => {
     await cleanRecords();
     await cleanAccount();
     const [person] = await sql<{ id: string }[]>`insert into people (email, status) values (${EMAIL}, 'active') returning id`;
-    await sql`insert into access_grants (person_id, area, level) values (${person.id}, 'tasks_notes', 'edit'), (${person.id}, 'bills', 'edit'), (${person.id}, 'electricity_readings', 'add')`;
+    await sql`insert into access_grants (person_id, area, level) values (${person.id}, 'tasks_notes', 'edit'), (${person.id}, 'bills', 'edit'), (${person.id}, 'electricity_readings', 'add'), (${person.id}, 'electricity_bills', 'add')`;
     const user = await clerk<{ id: string }>("POST", "/users", { email_address: [EMAIL], first_name: "TEST", last_name: "Flow", skip_password_requirement: true });
     userId = user.id;
   });
@@ -63,6 +63,34 @@ test.describe("local signed-in task and bill flows", () => {
       await cleanAccount();
     } finally {
       await sql.end();
+    }
+  });
+
+  test("adds an electricity bill once and sees it on the meter", async ({ page }) => {
+    const meterId = crypto.randomUUID();
+    const meterName = "TEST electricity bill entry";
+    await sql`insert into electricity_meters (id, name) values (${meterId}, ${meterName})`;
+    try {
+      await signIn(page, userId);
+      await page.goto("/bills");
+      await page.getByRole("button", { name: "Add to Bills" }).click();
+      const sheet = page.getByRole("dialog", { name: "What are you adding?" });
+      await sheet.getByRole("button", { name: /^Electricity bill/ }).click();
+      await sheet.getByLabel("Meter on the bill").selectOption(meterId);
+      await sheet.getByLabel("Previous reading (kWh)", { exact: false }).fill("300");
+      await sheet.getByLabel("Current reading (kWh)").fill("350");
+      await sheet.getByLabel("Amount (optional)").fill("125.00");
+      await sheet.getByRole("button", { name: "Save the bill" }).click();
+      await expect(sheet).toBeHidden();
+
+      const [bill] = await sql<{ id: string; currentReading: string }[]>`
+        select id, current_reading as "currentReading" from electricity_bills where meter_id = ${meterId}`;
+      expect(Number(bill.currentReading)).toBe(350);
+      await expect(page.locator(`#electricity-bill-${bill.id}`)).toContainText("50 kWh");
+      await page.goto(`/electricity?meter=${meterId}`);
+      await expect(page.locator(`a[href="/bills#electricity-bill-${bill.id}"]`).first()).toBeVisible();
+    } finally {
+      await sql`delete from electricity_meters where id = ${meterId}`;
     }
   });
 
