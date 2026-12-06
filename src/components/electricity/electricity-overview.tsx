@@ -10,7 +10,7 @@ import { checkNudge, type LastChecked } from "@/features/electricity/last-checke
 import type { LimitsResult } from "@/features/electricity/limits";
 import type { LiveMeter } from "@/features/electricity/live";
 import { adviceLine, roomText, type LimitUnits } from "@/features/electricity/limits-text";
-import { badgeLetter, unpaidTotal } from "@/features/electricity/overview";
+import { unpaidTotal } from "@/features/electricity/overview";
 import { formatMoney } from "@/lib/format";
 
 /** A short note in a state colour: amber for "near" or a due check, red for "over". */
@@ -131,7 +131,7 @@ export function ElectricityOverview({
         </div>
       </div>
 
-      <div className="hidden md:block">
+      <div className="min-w-0">
         <CycleChart
           low={units.low * 100}
           high={units.high * 100}
@@ -141,10 +141,8 @@ export function ElectricityOverview({
             return {
               id: m.id,
               name: m.name,
-              letter: badgeLetter(m.name),
               stroke: toneFor(toneIndexOf(m.id)).stroke,
               points: d.cycle,
-              readings: d.readingRows,
               projected: d.usage.state === "ok" ? d.usage.projected : null,
             };
           })}

@@ -1,6 +1,7 @@
 import { BikeRender } from "@/components/vehicles/bike-render";
 import { CarRender } from "@/components/vehicles/car-render";
 import { VehicleTypeIcon } from "@/components/vehicles/vehicle-icons";
+import { VehicleCoverPhoto } from "./vehicle-cover-photo";
 import { appConfig } from "@/config/app.config";
 import type { Vehicle } from "@/db/schema";
 import { vehicleLook } from "@/features/vehicles/vehicle-look";
@@ -19,6 +20,7 @@ export function VehicleCover({
   alt,
   className = "",
   priority = false,
+  eager = false,
   position,
   renderClassName = "w-full",
 }: {
@@ -27,43 +29,33 @@ export function VehicleCover({
   className?: string;
   /** The page's main image (the vehicle hero): load it at once and first, instead of lazily. */
   priority?: boolean;
+  eager?: boolean;
   /** CSS object-position of a photo, to keep the vehicle in a crop (the owner's photos are portrait). */
   position?: string;
   /** Size classes of the drawing on its stage (default: the stage's width). */
   renderClassName?: string;
 }) {
-  if (vehicle.coverAttachmentId) {
-    // The signed-in file route serves a size suited to the card or detail view.
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={`/files/${vehicle.coverAttachmentId}?cover=${priority ? "hero" : "card"}`}
-        alt={alt}
-        loading={priority ? "eager" : "lazy"}
-        fetchPriority={priority ? "high" : undefined}
-        decoding="async"
-        style={position ? { objectPosition: position } : undefined}
-        className={`object-cover ${STAGE} ${className}`}
-      />
-    );
-  }
   const look = vehicleLook(vehicle);
   const idPrefix = `render-${vehicle.id}`;
-  if (look.family === "icon") {
-    const type = findVehicleType(appConfig.vehicles.types, vehicle.vehicleType);
-    return (
-      <div className={`flex items-center justify-center bg-deepest text-muted-foreground ${className}`} aria-hidden>
-        <VehicleTypeIcon name={type?.icon} className="size-10" />
-      </div>
-    );
-  }
+  const type = findVehicleType(appConfig.vehicles.types, vehicle.vehicleType);
+
   return (
-    <div className={`flex items-end justify-center overflow-hidden ${STAGE} ${className}`} aria-hidden>
-      {look.family === "car" ? (
-        <CarRender idPrefix={idPrefix} className={renderClassName} />
-      ) : (
-        <BikeRender idPrefix={idPrefix} kind={look.family === "scooter" ? "scooter" : look.kind} paint={look.paint} className={renderClassName} />
-      )}
+    <div className={`relative overflow-hidden ${STAGE} ${className}`}>
+      <div className={`absolute inset-0 flex justify-center ${look.family === "icon" ? "items-center text-muted-foreground" : "items-end"}`} aria-hidden>
+        {look.family === "icon" ? (
+          <VehicleTypeIcon name={type?.icon} className="size-10" />
+        ) : look.family === "car" ? (
+          <CarRender idPrefix={idPrefix} className={renderClassName} />
+        ) : (
+          <BikeRender idPrefix={idPrefix} kind={look.family === "scooter" ? "scooter" : look.kind} paint={look.paint} className={renderClassName} />
+        )}
+      </div>
+      {vehicle.coverAttachmentId ? (
+        <VehicleCoverPhoto key={vehicle.coverAttachmentId}
+          src={`/files/${vehicle.coverAttachmentId}?cover=${priority ? "hero" : "card"}`}
+          alt={alt} eager={eager} priority={priority} position={position}
+        />
+      ) : null}
     </div>
   );
 }

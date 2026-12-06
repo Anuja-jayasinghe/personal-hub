@@ -9,7 +9,6 @@ import { BillsCalendar, type PaidMark } from "@/components/bills/bills-calendar"
 import { CommitmentsCard } from "@/components/bills/commitments-card";
 import { ElectricityBills } from "@/components/bills/electricity-bills";
 import { UpcomingList } from "@/components/bills/upcoming-list";
-import { NextDaysLine } from "@/components/home/next-days-line";
 import { AddBillItemSheet } from "@/components/shared/add-sheets";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -19,7 +18,7 @@ import { listBillItems, listPayments } from "@/features/bills/queries";
 import { commitments, lastDayOf, occurrencesOf, toBillLike, upcoming } from "@/features/bills/upcoming";
 import { listAllBills, listMeters, listUnpaidBillsWithDueDate } from "@/features/electricity/queries";
 import { attachmentsByOwner } from "@/features/shared/queries";
-import { occurrenceDays, toPay, toPayNow } from "@/features/bills/line";
+import { toPay, toPayNow } from "@/features/bills/line";
 import { addMonths, monthOf } from "@/lib/dates";
 import { toCents } from "@/lib/decimal";
 import { electricityBillHref, meterBillLabel } from "@/features/electricity/links";
@@ -37,6 +36,8 @@ async function BillsContent({ searchParams }: { searchParams: Promise<{ archived
   const params = await searchParams;
   const showArchived = params.archived === "1";
   const electricityOn = !showArchived && isModuleEnabled("electricity") && seeElectricity;
+  const canAddItems = allows(access, "bills", "add");
+  const canAddElectricity = electricityOn && allows(access, "electricity_bills", "add");
   const [items, archivedItems, unpaidElectricity, electricityMeters, electricityBills] = await Promise.all([
     seeItems ? listBillItems(showArchived) : Promise.resolve([]),
     seeItems ? listBillItems(true) : Promise.resolve([]),
@@ -44,8 +45,8 @@ async function BillsContent({ searchParams }: { searchParams: Promise<{ archived
     electricityOn ? listMeters(false) : Promise.resolve([]),
     electricityOn ? listAllBills() : Promise.resolve([]),
   ]);
-  const files = await attachmentsByOwner("bill_item", items.map((i) => i.id));
-  const payments = await listPayments(items.map((i) => i.id));
+  const itemIds = items.map((i) => i.id);
+  const [files, payments] = await Promise.all([attachmentsByOwner("bill_item", itemIds), listPayments(itemIds)]);
   const receipts = await attachmentsByOwner("bill_payment", payments.map((p) => p.id));
   const today = todayInAppTz(); // after the queries, which opt this render into request time
 
@@ -83,42 +84,52 @@ async function BillsContent({ searchParams }: { searchParams: Promise<{ archived
   // To pay now (S.5): this period's bill of each item plus anything late, not every date in the window.
   const payNow = toPayNow(soon, today);
   const due = toPay(payNow);
+  const electricityOptions = canAddElectricity ? electricityMeters.map((meter) => {
+    const latest = electricityBills.reduce<(typeof electricityBills)[number] | undefined>((latest, bill) =>
+      bill.meterId === meter.id && (!latest || bill.readingDate > latest.readingDate) ? bill : latest, undefined);
+    return {
+      id: meter.id,
+      label: meter.accountNumber ? `${meter.name} · ${meterBillLabel(meter)}` : meter.name,
+      previousReading: latest?.currentReading,
+      previousDate: latest?.readingDate,
+    };
+  }) : null;
 
   return (
     <>
+      <PageHeader title={showArchived ? "Archived bills" : "Bills & subscriptions"}
+        actions={!showArchived && (canAddItems || canAddElectricity) ? (
+          <AddBillItemSheet defaultDate={today} canAddItems={canAddItems} electricityMeters={electricityOptions} />
+        ) : undefined} />
       {!showArchived ? (
         <>
-          <section aria-label="To pay now" className="flex flex-col gap-1 rounded-3xl border border-border bg-deepest dark:border-raised p-4 md:p-5">
-            <div className="flex items-baseline font-mono text-[10.5px] tracking-[0.14em] text-label uppercase">
-              <span>To pay now</span>
-              <span className="ml-auto">This period and anything late</span>
-            </div>
-            <p className="font-display text-4xl leading-none font-semibold tracking-tight md:text-5xl">{formatMoney(due.cents / 100)}</p>
-            <p className="text-sm text-muted-foreground">
-              {payNow.length === 0 ? "Nothing to pay right now." : `${payNow.length} payment${payNow.length === 1 ? "" : "s"}`}
-              {due.withoutAmount > 0 ? `, ${due.withoutAmount} without an amount` : ""}
-            </p>
-          </section>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <div className="order-2 lg:order-1 lg:col-span-2">
-              <NextDaysLine days={occurrenceDays(soon, today, horizon)} windowDays={horizon} title={`Due in the next ${horizon} days`} link={null} />
-            </div>
-            <div className="order-1 lg:order-2">
-              <UpcomingList occurrences={soon} today={today} days={horizon} />
-            </div>
-            <div className="order-3">
-              <CommitmentsCard data={commitments(bills)} />
-            </div>
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(14rem,1fr)_minmax(0,2fr)]">
+            <section aria-labelledby="pay-now-title" className="flex flex-col gap-2 rounded-2xl border bg-deepest p-4 md:p-5">
+              <h2 id="pay-now-title" className="text-sm font-semibold">To pay now</h2>
+              <p className="font-display text-4xl leading-none font-semibold tracking-tight">{formatMoney(due.cents / 100)}</p>
+              {payNow.length ? (
+                <p className="text-sm text-muted-foreground">
+                  {payNow.length} {payNow.length === 1 ? "payment" : "payments"} due this period or overdue
+                  {due.withoutAmount ? ` · ${due.withoutAmount} without an amount` : ""}
+                </p>
+              ) : null}
+            </section>
+            <UpcomingList occurrences={soon} today={today} days={horizon} />
           </div>
-          <BillsCalendar
-            month={month}
-            today={today}
-            occurrences={inMonth}
-            paid={paidMarks}
-            prevMonth={month > thisMonth ? addMonths(month, -1) : null}
-            nextMonth={month < lastMonth ? addMonths(month, 1) : null}
-          />
-          {seeElectricity ? (
+          <nav aria-label="Bills sections" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            {electricityOn && electricityMeters.length ? <Link href="#electricity" className="min-h-11 content-center text-primary hover:underline">Electricity bills</Link> : null}
+            {seeItems ? <Link href="#bill-items" className="min-h-11 content-center text-primary hover:underline">Bills and subscriptions</Link> : null}
+          </nav>
+          <details id="bill-calendar" open={params.month ? true : undefined} className="scroll-mt-24 rounded-2xl border bg-card">
+            <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">Calendar and totals</summary>
+            <div className="grid gap-4 border-t p-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+              <BillsCalendar month={month} today={today} occurrences={inMonth} paid={paidMarks}
+                prevMonth={month > thisMonth ? addMonths(month, -1) : null}
+                nextMonth={month < lastMonth ? addMonths(month, 1) : null} />
+              {seeItems ? <CommitmentsCard data={commitments(bills)} /> : null}
+            </div>
+          </details>
+          {electricityOn ? (
             <ElectricityBills
               meters={electricityMeters}
               bills={electricityBills}
@@ -126,14 +137,8 @@ async function BillsContent({ searchParams }: { searchParams: Promise<{ archived
               can={{ add: allows(access, "electricity_bills", "add"), edit: allows(access, "electricity_bills", "edit") }}
             />
           ) : null}
-          {seeItems ? <h2 className="mt-2 font-mono text-[10.5px] font-normal tracking-[0.14em] text-label uppercase">All bills and subscriptions</h2> : null}
+          {seeItems ? <h2 id="bill-items" className="scroll-mt-24 text-lg font-semibold">Bills and subscriptions</h2> : null}
         </>
-      ) : null}
-
-      {!showArchived && allows(access, "bills", "add") ? (
-        <div>
-          <AddBillItemSheet defaultDate={today} />
-        </div>
       ) : null}
 
       {!seeItems ? null : items.length === 0 ? (
@@ -167,7 +172,6 @@ export default function BillsPage(props: PageProps<"/bills">) {
 
   return (
     <>
-      <PageHeader title="Bills & subscriptions" description="What you pay again and again, and when it is next due." />
       <Suspense fallback={<div role="status" aria-label="Loading bills" className="flex flex-col gap-4"><Skeleton className="h-36 w-full rounded-3xl" /><div className="grid gap-4 lg:grid-cols-2"><Skeleton className="h-56 w-full rounded-2xl" /><Skeleton className="h-56 w-full rounded-2xl" /></div></div>}>
         <BillsContent searchParams={props.searchParams as Promise<{ archived?: string; month?: string }>} />
       </Suspense>

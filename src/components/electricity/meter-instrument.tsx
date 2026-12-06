@@ -1,3 +1,4 @@
+import { formatKwh } from "@/features/electricity/usage";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LastCheckedLine } from "@/components/electricity/last-checked-line";
@@ -41,7 +42,7 @@ const STROKE = { ok: "var(--primary)", near: "var(--status-soon-mark)", over: "v
  * The meter instrument (S.4, C109; design board "Electricity: the meter instrument"). One dial per
  * meter replaces both the old meter module and the separate slab line, so the same numbers are not
  * shown twice: the arc is units used this cycle, the dashed needle is where the pace leads by the end
- * of the cycle, amber marks the low slab and red the high one. Under it, the units left in Oxanium,
+ * of the cycle, amber marks the low slab and red the high one. Under it, the cycle usage in Oxanium,
  * the reading as dial digits, and when it was last read. Units only: prices come with the tariff.
  */
 export function MeterInstrument({
@@ -127,14 +128,12 @@ export function MeterInstrument({
           ) : null}
         </svg>
         <span className="absolute inset-x-0 bottom-[6%] flex items-baseline justify-center gap-1.5">
-          <span className={`font-display leading-none font-semibold tracking-tight ${size === "lg" ? "text-6xl md:text-7xl" : "text-4xl md:text-[52px]"} ${remaining === null ? "text-label" : ""}`}>
-            {remaining === null ? "–" : remaining.value}
+          <span className={`font-display leading-none font-semibold tracking-tight ${size === "lg" ? "text-6xl md:text-7xl" : "text-4xl md:text-[52px]"} ${used === null ? "text-label" : ""}`}>
+            {meter.used === null ? "–" : formatKwh(meter.used).replace(" kWh", "")}
           </span>
-          <span className="text-xs text-muted-foreground">{remaining === null ? "no reading yet" : remaining.label}</span>
+          <span className="text-xs text-muted-foreground">{used === null ? "no cycle usage yet" : "kWh used"}</span>
         </span>
       </span>
-
-      {used !== null ? <span className="text-center text-xs text-muted-foreground">{Math.floor(used)} used this cycle</span> : null}
 
       {digits ? (
         <span className="flex justify-center gap-0.5" aria-hidden>

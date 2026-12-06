@@ -3,9 +3,9 @@ import { fileArea } from "@/features/people/file-area";
 import { getAttachment } from "@/features/shared/queries";
 import { getAuthState } from "@/lib/auth";
 import { UUID_RE } from "@/features/shared/validation";
-import { MAX_ATTACHMENT_BYTES, storageClient } from "@/lib/storage";
+import { getCoverImage } from "@/features/vehicles/cover-images";
+import { storageClient } from "@/lib/storage";
 
-const coverWidths = { card: 640, hero: 1280 } as const;
 const noStore = { "Cache-Control": "no-store" };
 
 /**
@@ -44,21 +44,14 @@ export async function GET(request: Request, ctx: RouteContext<"/files/[id]">) {
       return new Response(null, { status: 304, headers });
     }
 
-    if (attachment.sizeBytes <= MAX_ATTACHMENT_BYTES) {
-      try {
-        const { data } = await storageClient().storage.from(attachment.bucket).download(attachment.storagePath);
-        if (data && data.size <= MAX_ATTACHMENT_BYTES) {
-          const { default: sharp } = await import("sharp");
-          const image = await sharp(await data.arrayBuffer(), { limitInputPixels: 40_000_000 })
-            .rotate()
-            .resize({ width: coverWidths[cover], height: coverWidths[cover], fit: "inside", withoutEnlargement: true })
-            .webp({ quality: 78 })
-            .toBuffer();
-          return new Response(new Uint8Array(image), { headers: { ...headers, "Content-Type": "image/webp" } });
-        }
-      } catch {
-        // If an older upload cannot be resized, the original remains available.
-      }
+    const started = performance.now();
+    const { image, source } = await getCoverImage(attachment, cover);
+    if (image) {
+      return new Response(image, { headers: {
+        ...headers,
+        "Content-Type": "image/webp",
+        "Server-Timing": `cover-${source};dur=${Math.round(performance.now() - started)}`,
+      } });
     }
   }
   const { data, error } = await storageClient()

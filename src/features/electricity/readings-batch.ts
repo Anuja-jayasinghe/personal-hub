@@ -6,12 +6,13 @@ import { toCents } from "@/lib/decimal";
  * they are easy to test; the server action checks each value against the database afterwards.
  */
 
-const KWH = /^\d{1,10}(\.\d{1,2})?$/;
+const KWH = /^(?:\d{1,10}|\d{1,3}(?:,\d{3}){1,3})(?:\.\d{1,2})?$/;
 
 /** A kWh figure typed by a person ("17,489", "17489.5") as a clean decimal string, or null when it is not one. */
 export function cleanKwh(raw: string | undefined): string | null {
-  const v = (raw ?? "").replace(/,/g, "").trim();
-  return KWH.test(v) ? v : null;
+  const v = (raw ?? "").trim();
+  const cleaned = v.replace(/,/g, "");
+  return KWH.test(v) && cleaned.split(".")[0].length <= 10 ? cleaned : null;
 }
 
 export type BatchEntry = { meterId: string; name: string; raw: string | undefined };
@@ -19,8 +20,7 @@ export type BatchRow = { meterId: string; name: string; value: string };
 export type BatchResult = { ok: true; date: string; rows: BatchRow[] } | { ok: false; error: string };
 
 /**
- * One date and a value per meter. A blank field means "skip this meter"; at least one meter must
- * have a value. Every filled value must be a number like 12345 or 12345.6. The error names the meter.
+ * One date and a value per meter. Errors identify each missing or malformed reading.
  */
 export function parseBatch(date: string | undefined, entries: readonly BatchEntry[]): BatchResult {
   const d = (date ?? "").trim();
@@ -30,13 +30,13 @@ export function parseBatch(date: string | undefined, entries: readonly BatchEntr
   const rows: BatchRow[] = [];
   const problems: string[] = [];
   for (const e of entries) {
-    if ((e.raw ?? "").trim() === "") continue;
     const value = cleanKwh(e.raw);
-    if (value === null) problems.push(`${e.name}: enter a number like 12345 or 12345.6 (kWh).`);
+    if (!(e.raw ?? "").trim()) problems.push(`${e.name}: enter or confirm the reading.`);
+    else if (value === null) problems.push(`${e.name}: enter a number like 12345 or 12345.6 (kWh).`);
     else rows.push({ meterId: e.meterId, name: e.name, value });
   }
   if (problems.length > 0) return { ok: false, error: problems.join("\n") };
-  if (rows.length === 0) return { ok: false, error: "Enter at least one meter's reading." };
+  if (rows.length === 0) return { ok: false, error: "There are no active meters to read." };
   return { ok: true, date: d, rows };
 }
 
