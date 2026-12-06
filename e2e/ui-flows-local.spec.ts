@@ -89,6 +89,22 @@ test.describe("local signed-in task and bill flows", () => {
       await expect(page.locator(`#electricity-bill-${bill.id}`)).toContainText("50 kWh");
       await page.goto(`/electricity?meter=${meterId}`);
       await expect(page.locator(`a[href="/bills#electricity-bill-${bill.id}"]`).first()).toBeVisible();
+
+      await page.getByRole("button", { name: "Read the meters" }).click();
+      const readings = page.getByRole("dialog", { name: "Read the meters" });
+      const typedReading = readings.locator(`input[name="value:${meterId}"]`);
+      await typedReading.fill("351");
+      await readings.getByRole("button", { name: "Save readings" }).click();
+      await expect(readings.getByRole("button", { name: "Confirm and save readings" })).toBeVisible();
+      const suggestion = readings.getByText("Filled from the last reading. Check that it is still correct.").first();
+      await expect(suggestion).toBeVisible();
+      const suggestedField = readings.locator(`input[aria-describedby="${await suggestion.locator("..").getAttribute("id")}"]`);
+      await expect(suggestedField).toBeEditable();
+      await expect(suggestedField).toHaveValue(/^[0-9]+\.[0-9]{2}$/);
+      await expect(typedReading).toHaveValue("351");
+      const saved = await sql`select id from electricity_readings where meter_id = ${meterId}`;
+      expect(saved).toHaveLength(0);
+
     } finally {
       await sql`delete from electricity_meters where id = ${meterId}`;
     }
