@@ -6,3 +6,4 @@ overrides:
   "@esbuild-kit/core-utils>esbuild": "0.25.12"
   "@typescript-eslint/typescript-estree>minimatch": "^11.0.1"
   "@ts-morph/common>minimatch": "^11.0.1"
+  "cross-spawn": "7.1.0"

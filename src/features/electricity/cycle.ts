@@ -14,6 +14,8 @@ export type CyclePoint = {
   day: number;
   /** Hundredths of a kWh used since the last bill, up to and including this reading. */
   used: number;
+  /** Dial value at this point, in hundredths of a kWh. */
+  reading: number;
 };
 
 /**
@@ -25,9 +27,9 @@ export function cycleSeries(bills: readonly BillMark[], readings: readonly Readi
   const bill = latestBill(bills);
   if (!bill) return [];
   const after = sortReadings(readings.filter((r) => r.date > bill.readingDate));
-  const points: CyclePoint[] = [{ date: bill.readingDate, day: 0, used: 0 }];
+  const points: CyclePoint[] = [{ date: bill.readingDate, day: 0, used: 0, reading: bill.currentReading }];
   after.forEach((r, i) => {
-    points.push({ date: r.date, day: daysBetween(bill.readingDate, r.date), used: usageFrom(bill.currentReading, after.slice(0, i + 1)) });
+    points.push({ date: r.date, day: daysBetween(bill.readingDate, r.date), used: usageFrom(bill.currentReading, after.slice(0, i + 1)), reading: r.value });
   });
   return points;
 }

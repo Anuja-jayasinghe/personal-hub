@@ -26,10 +26,17 @@ describe("cycleSeries", () => {
   it("starts at zero on the bill and adds up each reading after it", () => {
     const pts = cycleSeries([bill("2026-11-06", 37342)], [reading("2026-11-01", 37300), reading("2026-11-10", 37375), reading("2026-11-18", 37429)]);
     expect(pts).toEqual([
-      { date: "2026-11-06", day: 0, used: 0 },
-      { date: "2026-11-10", day: 4, used: 3300 },
-      { date: "2026-11-18", day: 12, used: 8700 },
+      { date: "2026-11-06", day: 0, used: 0, reading: 3734200 },
+      { date: "2026-11-10", day: 4, used: 3300, reading: 3737500 },
+      { date: "2026-11-18", day: 12, used: 8700, reading: 3742900 },
     ]);
+  });
+
+  it("keeps the exact dial value for multiple points on one day", () => {
+    const points = cycleSeries([bill("2026-11-06", 37342)], [
+      reading("2026-11-08", 37352), reading("2026-11-08", 37353),
+    ]);
+    expect(points.slice(1).map((point) => point.reading)).toEqual([3735200, 3735300]);
   });
 
   it("counts from the latest bill and steps across a replaced meter", () => {

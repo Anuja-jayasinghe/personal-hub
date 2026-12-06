@@ -111,9 +111,8 @@ export async function addReading(_prev: ActionState, fd: FormData): Promise<Acti
 }
 
 /**
- * One date and a reading for each active meter, saved together or not at all (2b.1). A blank field
- * skips that meter. Each value is checked against that meter's other readings, and the message
- * names the meter.
+ * One date and a reading for each active meter, saved together or not at all.
+ * Each value is checked against that meter's other readings.
  */
 export async function addReadings(_prev: ActionState, fd: FormData): Promise<ActionState> {
   try {
@@ -131,6 +130,7 @@ export async function addReadings(_prev: ActionState, fd: FormData): Promise<Act
       meters.map((m) => ({ meterId: m.id, name: m.name, raw: text(`value:${m.id}`) })),
     );
     if (!parsed.ok) throw new ValidationError(parsed.error);
+    if (parsed.date > todayInAppTz()) throw new ValidationError("Reading date cannot be in the future.");
 
     const existing = await db
       .select()

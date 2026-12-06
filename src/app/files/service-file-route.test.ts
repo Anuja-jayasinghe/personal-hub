@@ -49,10 +49,14 @@ it("resizes a private cover and checks access again before sending a 304", async
   const response = await call("?cover=card");
   expect(response.headers.get("cache-control")).toBe("private, no-cache");
   expect(await sharp(await response.arrayBuffer()).metadata()).toMatchObject({ format: "webp", width: 640, height: 320 });
+  const repeat = await call("?cover=card");
+  expect(repeat.headers.get("server-timing")).toMatch(/^cover-cache;/);
+  expect(repeat.status).toBe(200);
   const headers = { "If-None-Match": response.headers.get("etag")! };
   expect((await call("?cover=card", headers)).status).toBe(304);
   state.auth = { status: "ok", access: person(["vehicle_documents", "see"]) };
   expect((await call("?cover=card", headers)).status).toBe(404);
+  expect((await call("?cover=card")).status).toBe(404);
   expect(state.download).toHaveBeenCalledTimes(1);
 });
 

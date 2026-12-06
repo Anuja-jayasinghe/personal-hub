@@ -5,7 +5,7 @@ import { daysUntil, type Occurrence } from "@/features/bills/upcoming";
 import { dayMonthIn } from "@/lib/dates";
 import { formatMoney } from "@/lib/format";
 
-const SHOWN = 10;
+const SHOWN = 5;
 
 function UpcomingRow({ o, today, first }: { o: Occurrence; today: string; first: boolean }) {
   const d = daysUntil(today, o);
@@ -42,10 +42,9 @@ function UpcomingRow({ o, today, first }: { o: Occurrence; today: string; first:
 export function UpcomingList({ occurrences, today, days }: { occurrences: Occurrence[]; today: string; days: number }) {
   return (
     <section aria-labelledby="upcoming-title" className="flex flex-col rounded-2xl border bg-card px-4 pt-3 pb-1">
-      <h2 id="upcoming-title" className="font-mono text-[10.5px] font-normal tracking-[0.14em] text-label uppercase">
-        Due
+      <h2 id="upcoming-title" className="pb-1 text-sm font-semibold">
+        Upcoming payments
       </h2>
-      <p className="pb-1 text-xs text-muted-foreground">Electricity bills show here too; they are managed on the Electricity page.</p>
       {occurrences.length === 0 ? (
         <p className="border-t border-raised py-3 text-sm text-muted-foreground">Nothing due in the next {days} days.</p>
       ) : (
