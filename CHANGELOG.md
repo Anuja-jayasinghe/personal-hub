@@ -2,6 +2,15 @@
 
 Versions follow semver: **major** for changes that break how the hub is used or stored, **minor** for new features, **patch** for fixes (while below 1.0, breaking changes bump the minor). Since 0.6.1 they are automatic (DECISIONS C123): pull request titles follow Conventional Commits (`feat: …`, `fix: …`), release-please keeps a release pull request with the next version and its notes, and merging it tags `vX.Y.Z` and publishes the GitHub release (pre-release below 1.0). 0.6.0 and 0.6.1 were versioned by hand (C120).
 
+## [1.0.2](https://github.com/Anuja-jayasinghe/personal-hub/compare/v1.0.1...v1.0.2) (2026-12-06)
+
+
+### Fixes
+
+* polish electricity bills and vehicle covers ([#295](https://github.com/Anuja-jayasinghe/personal-hub/issues/295)) ([6ed5269](https://github.com/Anuja-jayasinghe/personal-hub/commit/6ed5269a19219fbc78766d82dafef7f213af71c1))
+* release Hub v1.0.2 ([b948d06](https://github.com/Anuja-jayasinghe/personal-hub/commit/b948d06d1bd97e03483eeeec7b737545ee3f713d))
+* retire the standalone Notes section ([#294](https://github.com/Anuja-jayasinghe/personal-hub/issues/294)) ([4a397e5](https://github.com/Anuja-jayasinghe/personal-hub/commit/4a397e5683ca7290b274b3ef4fda32ad0f93d839))
+
 ## [1.0.1](https://github.com/Anuja-jayasinghe/personal-hub/compare/v1.0.0...v1.0.1) (2026-12-03)
 
 
