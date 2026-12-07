@@ -75,6 +75,11 @@ describe("parseStatusChange", () => {
     expect(parseStatusChange({ status: "deposited", depositedOn: "2026-10-31" }, TODAY, chequeDate)).toEqual({ ok: false, error: "The deposit date cannot be before the cheque date." });
   });
 
+  it("can record a past deposit of a now-stale cheque, but not a deposit after it went stale", () => {
+    expect(parseStatusChange({ status: "deposited", depositedOn: "2026-11-01" }, TODAY, "2026-05-01").ok).toBe(true);
+    expect(parseStatusChange({ status: "deposited", depositedOn: "2026-11-02" }, TODAY, "2026-05-01")).toEqual({ ok: false, error: "The deposit date is after the cheque went stale. Check the date or update the cheque details." });
+  });
+
   it("takes any other status as it is, ignoring a date sent with it", () => {
     for (const status of ["waiting", "cleared", "bounced", "cancelled"]) {
       expect(parseStatusChange({ status, depositedOn: "2026-11-20" }, TODAY, chequeDate)).toEqual({ ok: true, value: { status, depositedOn: null } });

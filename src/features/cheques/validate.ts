@@ -2,6 +2,7 @@ import { CHEQUE_STATUSES, type ChequeStatus } from "@/db/schema/cheques";
 import { looksLikeCardNumber } from "@/features/bills/validate";
 import { addDays, isValidDate } from "@/lib/dates";
 import { toCents } from "@/lib/decimal";
+import { staleDate } from "./logic";
 
 /**
  * Validation for received cheques (issue #178, C158). Pure: plain strings in, plain values out. The
@@ -80,6 +81,7 @@ export function parseStatusChange(raw: Record<string, string | undefined>, today
   if (!isValidDate(day)) return { ok: false, error: "The deposit date must be a valid date." };
   if (day > today) return { ok: false, error: "The deposit date cannot be in the future." };
   if (day < chequeDate) return { ok: false, error: "The deposit date cannot be before the cheque date." };
+  if (day > staleDate(chequeDate)) return { ok: false, error: "The deposit date is after the cheque went stale. Check the date or update the cheque details." };
   return { ok: true, value: { status: "deposited", depositedOn: day } };
 }
 
