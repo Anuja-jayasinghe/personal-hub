@@ -79,7 +79,7 @@ export function ChequeCard({ cheque, photos, today }: { cheque: Cheque; photos: 
         {cheque.note ? <p className="text-sm break-words whitespace-pre-wrap text-muted-foreground">{cheque.note}</p> : null}
 
         <div className="flex flex-wrap items-center gap-3">
-          {waiting ? <DepositSheet id={cheque.id} today={today} /> : null}
+          {waiting && cheque.chequeDate <= today ? <DepositSheet id={cheque.id} today={today} chequeDate={cheque.chequeDate} /> : null}
           {cheque.status === "deposited" ? <StatusForm id={cheque.id} to="cleared" label="Mark cleared" variant="default" /> : null}
           <ChequeThumbs photos={photos} />
         </div>

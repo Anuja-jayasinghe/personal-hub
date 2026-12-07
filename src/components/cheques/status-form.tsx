@@ -20,6 +20,8 @@ export function StatusForm({
   size = "default",
   confirm,
   depositDate,
+  depositMin,
+  depositMax,
   onDone,
   className,
 }: {
@@ -31,6 +33,8 @@ export function StatusForm({
   confirm?: string;
   /** Marking deposited: ask for the day, starting from this one (today). */
   depositDate?: string;
+  depositMin?: string;
+  depositMax?: string;
   onDone?: () => void;
   className?: string;
 }) {
@@ -49,7 +53,7 @@ export function StatusForm({
       {depositDate ? (
         <label className="flex flex-col gap-1 text-sm">
           <span className="text-muted-foreground">Deposited on</span>
-          <Input type="date" name="depositedOn" required defaultValue={depositDate} max={depositDate} />
+          <Input type="date" name="depositedOn" required defaultValue={depositDate} min={depositMin} max={depositMax ?? depositDate} />
         </label>
       ) : null}
       <SubmitButton variant={variant} size={size} pendingLabel="Saving…" confirm={confirm}>
