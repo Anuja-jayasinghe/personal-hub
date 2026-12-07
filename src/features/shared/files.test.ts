@@ -83,10 +83,17 @@ describe("recordUpload", () => {
   });
 
   it("leaves the object alone when the insert hits a duplicate path (23505)", async () => {
-    state.selects = [[], []];
+    state.selects = [[], [{ id: "already-saved" }]];
     state.insertError = Object.assign(new Error("insert failed"), { cause: { code: "23505" } });
     await expect(recordUpload(owner, { path, fileName: "scan.pdf" })).rejects.toBeInstanceOf(ValidationError);
     expect(state.removed).toEqual([]);
+  });
+
+  it("removes an unreferenced upload when a cheque photo slot is taken concurrently", async () => {
+    state.selects = [[], []];
+    state.insertError = Object.assign(new Error("insert failed"), { cause: { code: "23505" } });
+    await expect(recordUpload(owner, { path, fileName: "scan.pdf" })).rejects.toBeInstanceOf(ValidationError);
+    expect(state.removed).toEqual([path]);
   });
 
   it("removes its own new object when the insert fails for another reason", async () => {

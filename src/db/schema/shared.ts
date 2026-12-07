@@ -1,4 +1,4 @@
-import { bigint, boolean, check, date, index, numeric, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, date, index, numeric, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { createdAt, updatedAt } from "./_columns";
 
@@ -79,6 +79,7 @@ export const attachments = pgTable(
   },
   (t) => [
     index("attachments_owner_idx").on(t.ownerType, t.ownerId),
+    uniqueIndex("attachments_cheque_slot_unique").on(t.ownerId, t.fileName).where(sql`${t.ownerType} = 'cheque'`),
     check("attachments_size_check", sql`${t.sizeBytes} >= 0`),
   ],
 ).enableRLS();

@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "attachments_cheque_slot_unique" ON "attachments" USING btree ("owner_id","file_name") WHERE "attachments"."owner_type" = 'cheque';
