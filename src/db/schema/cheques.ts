@@ -36,6 +36,7 @@ export const cheques = pgTable(
     // A waiting cheque has not been deposited; a deposited or cleared one has a deposit date.
     check("cheques_deposit_date_check", sql`${t.status} <> 'waiting' or ${t.depositedOn} is null`),
     check("cheques_deposited_has_date_check", sql`${t.status} not in ('deposited', 'cleared') or ${t.depositedOn} is not null`),
+    check("cheques_deposit_not_before_date_check", sql`${t.depositedOn} is null or ${t.depositedOn} >= ${t.chequeDate}`),
   ],
 ).enableRLS();
 

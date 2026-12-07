@@ -1,0 +1,1 @@
+ALTER TABLE "cheques" ADD CONSTRAINT "cheques_deposit_not_before_date_check" CHECK ("cheques"."deposited_on" is null or "cheques"."deposited_on" >= "cheques"."cheque_date");
