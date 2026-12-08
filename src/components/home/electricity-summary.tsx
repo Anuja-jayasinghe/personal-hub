@@ -98,7 +98,7 @@ export function ElectricitySummary({ snapshot, action }: { snapshot: Electricity
                 </span>
                 <span className="text-xs text-muted-foreground">
                   {roleChip(r.limit.role, units)}
-                  {snapshot.checks.get(r.m.id) ? ` · ${checkedText(snapshot.checks.get(r.m.id)!).toLowerCase()}` : ""}
+                  {snapshot.checks.get(r.m.id) ? ` · ${checkedText(snapshot.checks.get(r.m.id)!).replace(/^./, (first) => first.toLowerCase())}` : ""}
                 </span>
               </span>
               <span className="flex shrink-0 items-baseline gap-1">
