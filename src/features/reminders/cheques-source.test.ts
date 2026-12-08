@@ -28,7 +28,7 @@ beforeAll(async () => {
   ({ db } = await makeTestDb());
   await db.insert(cheques).values([
     { fromParty: "Zebra Hardware (Pvt) Ltd", amount: "184250.50", bank: "Zebra Bank", chequeNumber: "700123", chequeDate: addDays(TODAY, 3), note: "for the roof job", status: "waiting" },
-    { fromParty: "Quokka Traders", amount: "99999.00", chequeNumber: "700124", chequeDate: addDays(TODAY, 2), status: "deposited", depositedOn: TODAY },
+    { fromParty: "Quokka Traders", amount: "99999.00", chequeNumber: "700124", chequeDate: addDays(TODAY, 2), status: "deposited", depositedOn: addDays(TODAY, 2) },
   ]);
 }, 60_000);
 

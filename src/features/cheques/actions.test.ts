@@ -51,7 +51,7 @@ const made = { fromParty: "Made-Up Traders", amount: "25000.50", chequeDate: "20
 const rows = () => h.db.select().from(cheques);
 const byId = async (id: string) => (await h.db.select().from(cheques).where(eq(cheques.id, id)))[0];
 async function add(over: Partial<typeof cheques.$inferInsert> = {}) {
-  const [row] = await h.db.insert(cheques).values({ fromParty: "Made-Up Traders", amount: "100.00", chequeDate: "2026-12-10", ...over }).returning();
+  const [row] = await h.db.insert(cheques).values({ fromParty: "Made-Up Traders", amount: "100.00", chequeDate: "2026-11-01", ...over }).returning();
   return row;
 }
 const move = (id: string, status: string, depositedOn?: string) => setChequeStatus({ ok: false }, form({ id, status, ...(depositedOn ? { depositedOn } : {}) }));
@@ -97,7 +97,7 @@ describe("createCheque and updateCheque", () => {
 
   it("edits the fields but never the status or the deposit date", async () => {
     const row = await add({ status: "deposited", depositedOn: "2026-11-20" });
-    expect(await updateCheque({ ok: false }, form({ ...made, id: row.id, status: "cleared", depositedOn: "2020-01-01", fromParty: "Renamed" }))).toEqual({ ok: true });
+    expect(await updateCheque({ ok: false }, form({ ...made, id: row.id, chequeDate: "2026-11-01", status: "cleared", depositedOn: "2020-01-01", fromParty: "Renamed" }))).toEqual({ ok: true });
     expect(await byId(row.id)).toMatchObject({ fromParty: "Renamed", status: "deposited", depositedOn: "2026-11-20" });
   });
 
@@ -105,6 +105,13 @@ describe("createCheque and updateCheque", () => {
     const row = await add({ chequeDate: "2025-01-10", status: "cleared", depositedOn: "2025-01-12" });
     expect(await updateCheque({ ok: false }, form({ ...made, id: row.id, chequeDate: "2025-01-10", note: "fixed" }))).toEqual({ ok: true });
     expect((await byId(row.id)).note).toBe("fixed");
+  });
+
+  it("refuses an edit that would put a recorded deposit outside the cheque's valid dates", async () => {
+    const row = await add({ status: "deposited", depositedOn: "2026-11-20" });
+    expect(await updateCheque({ ok: false }, form({ ...made, id: row.id, chequeDate: "2026-11-21" }))).toEqual({ ok: false, error: "The cheque date cannot be after its recorded deposit date." });
+    expect(await updateCheque({ ok: false }, form({ ...made, id: row.id, chequeDate: "2026-05-19" }))).toEqual({ ok: false, error: "The cheque date would put its recorded deposit after the stale date." });
+    expect((await byId(row.id)).chequeDate).toBe("2026-11-01");
   });
 
   it("refuses a cheque that is not there", async () => {

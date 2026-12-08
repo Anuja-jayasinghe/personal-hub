@@ -10,7 +10,7 @@ import { idFrom, ValidationError } from "@/features/shared/validation";
 import { requireUser } from "@/lib/auth";
 import { safeErrorSummary } from "@/lib/errors";
 import { todayInAppTz } from "@/lib/format";
-import { canMove } from "./logic";
+import { canMove, staleDate } from "./logic";
 import { depositedOnAfter, parseCheque, parseStatusChange } from "./validate";
 
 // Cheques are owners only (issue #178, C158): every action asks for "owner" first. Server Actions are
@@ -58,6 +58,12 @@ export async function updateCheque(_prev: ActionState, fd: FormData): Promise<Ac
     if (!existing) throw new ValidationError("That cheque could not be found.");
     const r = parseCheque(rawFrom(fd, KEYS), todayInAppTz(), existing.chequeDate);
     if (!r.ok) throw new ValidationError(r.error);
+    if (existing.depositedOn && r.value.chequeDate > existing.depositedOn) {
+      throw new ValidationError("The cheque date cannot be after its recorded deposit date.");
+    }
+    if (existing.depositedOn && staleDate(r.value.chequeDate) < existing.depositedOn) {
+      throw new ValidationError("The cheque date would put its recorded deposit after the stale date.");
+    }
     await db.update(cheques).set(r.value).where(eq(cheques.id, id));
     refresh();
     return { ok: true };
