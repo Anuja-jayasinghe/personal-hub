@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { AddChequeSheet } from "@/components/cheques/cheque-sheets";
 import { ChequesView } from "@/components/cheques/cheques-view";
@@ -19,8 +20,8 @@ async function ChequesContent({ today }: { today: string }) {
   return <ChequesView rows={rows} photos={photos} today={today} />;
 }
 
-export default async function ChequesPage() {
-  if (!isModuleEnabled("cheques")) notFound();
+async function ChequesOwnerPage() {
+  await connection();
   // Keep the heading and action hidden until the owner check, then keep them visible while records load.
   await requirePage("owner");
   const today = todayInAppTz();
@@ -32,5 +33,14 @@ export default async function ChequesPage() {
         <ChequesContent today={today} />
       </Suspense>
     </>
+  );
+}
+
+export default function ChequesPage() {
+  if (!isModuleEnabled("cheques")) notFound();
+  return (
+    <Suspense fallback={<div role="status" aria-label="Loading page"><Skeleton className="h-16 w-48" /></div>}>
+      <ChequesOwnerPage />
+    </Suspense>
   );
 }
