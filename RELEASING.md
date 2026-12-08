@@ -19,10 +19,10 @@ Do not treat the preview as an isolated data sandbox.
 
 ### Received cheques (issue #178)
 
-Before merging the cheques feature into `staging`, apply migrations `0021` through `0026` in that order
+Before merging the cheques feature into `staging`, apply migrations `0021` through `0027` in that order
 with `pnpm db:migrate` against the configured database. The preview shares the live database; its page,
 reminder loader and notification planner read `cheques` as soon as the new code deploys. The migrations
-create the owner-only table, prevent concurrent uploads from taking the same photo or return CRN slot, and enforce valid lifecycle dates. They are additive for the currently live code. They were applied to the shared database on 8 December 2026 after a verified backup.
+create the owner-only table, prevent concurrent uploads from taking the same photo or return CRN slot, enforce valid lifecycle dates, and remove the unused cheque number column. They were applied to the shared database on 8 December 2026 after verified backups; the cheque table was empty before the column was removed.
 
 On the PR preview, check an owner at phone and desktop widths: create dated, undated and blank disposable cheques; attach front/back images; record a deposit and return; attach a private return CRN; settle and realise; inspect the archive; correct a status and remove the test records. Also verify that a shared
 person with broad section access cannot open `/cheques` or a copied cheque-photo or return-CRN link. Check the

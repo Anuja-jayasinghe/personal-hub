@@ -6,13 +6,13 @@ const ok = { fromParty: "Made-Up Traders", amount: "25,000.50", chequeDate: "202
 
 describe("parseCheque", () => {
   it("accepts the three required parts and tidies them", () => {
-    const r = parseCheque({ ...ok, fromParty: "  Made-Up   Traders ", bank: "", chequeNumber: " ", note: "" }, TODAY);
-    expect(r).toEqual({ ok: true, value: { kind: "regular", fromParty: "Made-Up Traders", amount: "25000.50", bank: null, chequeNumber: null, chequeDate: "2027-02-10", note: null } });
+    const r = parseCheque({ ...ok, fromParty: "  Made-Up   Traders ", bank: "", note: "" }, TODAY);
+    expect(r).toEqual({ ok: true, value: { kind: "regular", fromParty: "Made-Up Traders", amount: "25000.50", bank: null, chequeDate: "2027-02-10", note: null } });
   });
 
   it("keeps the optional parts when given", () => {
-    const r = parseCheque({ ...ok, bank: "Sampath", chequeNumber: "004 512", note: "roof job" }, TODAY);
-    expect(r.ok && r.value).toMatchObject({ bank: "Sampath", chequeNumber: "004 512", note: "roof job" });
+    const r = parseCheque({ ...ok, bank: "Sampath", note: "roof job" }, TODAY);
+    expect(r.ok && r.value).toMatchObject({ bank: "Sampath", note: "roof job" });
   });
 
   it.each([
@@ -28,10 +28,6 @@ describe("parseCheque", () => {
     [{ chequeDate: "10/02/2027" }, /valid date/],
     [{ bank: "b".repeat(61) }, /bank must be at most 60/],
     [{ bank: "4111 1111 1111 1111" }, /card number/],
-    [{ chequeNumber: "n".repeat(21) }, /at most 20/],
-    [{ chequeNumber: "12;DROP" }, /letters, digits/],
-    [{ chequeNumber: "4111 1111 1111 1111" }, /at most 20|card number/],
-    [{ chequeNumber: "4111111111111111" }, /card number/],
     [{ note: "n".repeat(301) }, /at most 300/],
     [{ note: "my card 4111 1111 1111 1111" }, /card number/],
   ])("refuses %j", (bad, message) => {
@@ -41,7 +37,7 @@ describe("parseCheque", () => {
   });
 
   it("never repeats what was typed in an error", () => {
-    for (const bad of [{ amount: "SECRET-9" }, { chequeNumber: "4111111111111111" }, { note: "4111 1111 1111 1111" }, { fromParty: "4111 1111 1111 1111" }, { bank: "4111 1111 1111 1111" }]) {
+    for (const bad of [{ amount: "SECRET-9" }, { note: "4111 1111 1111 1111" }, { fromParty: "4111 1111 1111 1111" }, { bank: "4111 1111 1111 1111" }]) {
       const r = parseCheque({ ...ok, ...bad }, TODAY);
       expect(!r.ok && r.error).not.toMatch(/SECRET|4111/);
     }

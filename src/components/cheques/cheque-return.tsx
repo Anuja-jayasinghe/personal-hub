@@ -17,7 +17,7 @@ export function ChequeReturn({ chequeId, document }: { chequeId: string; documen
     </div>
   ) : (
     <div className="space-y-2">
-      <p className="text-sm text-muted-foreground">Attach the bank’s return CRN for this unresolved cheque.</p>
+      <p className="text-sm text-muted-foreground">Attach the bank’s return CRN for this returned cheque.</p>
       <UploadForm owner={{ ownerType: "cheque_return", ownerId: chequeId }} nameHint="cheque_return_crn" />
     </div>
   );

@@ -14,10 +14,10 @@ export function AddChequeSheet({ today }: { today: string }) {
 }
 
 /** "Mark deposited" for a waiting cheque: asks the day it went to the bank (today to begin with). */
-export function DepositSheet({ id, today, chequeDate }: { id: string; today: string; chequeDate: string }) {
+export function DepositSheet({ id, today, chequeDate, depositedOn, correction = false }: { id: string; today: string; chequeDate: string; depositedOn?: string | null; correction?: boolean }) {
   return (
-    <SheetButton label="Mark deposited" title="Deposited at the bank" crumb="/ Cheques / Deposit" variant="default" plus={false}>
-      {(close) => <StatusForm id={id} to="deposited" label="Save as deposited" size="lg" variant="default" depositDate={today} depositMin={chequeDate} depositMax={today} onDone={close} />}
+    <SheetButton label={correction ? "Restore deposited" : "Mark deposited"} title="Deposited at the bank" crumb="/ Cheques / Deposit" variant="default" plus={false}>
+      {(close) => <StatusForm id={id} to="deposited" label="Save as deposited" size="lg" variant="default" depositDate={depositedOn ?? today} depositMin={chequeDate} depositMax={today} onDone={close} />}
     </SheetButton>
   );
 }

@@ -4,8 +4,8 @@ Owner clarification, 2026-12-08. This is the intended product behavior for issue
 
 ## Record what is actually known
 
-- A normal received cheque records the issuer, amount in LKR, bank and the date written on the cheque. That written date is the expected first deposit day, **not** the date on which the owner actually deposited it. The cheque number, notes and front/back images may be added when available.
-- An **undated cheque** can be saved without a written date. Record any known issuer, amount, bank, number, purpose and images; leave unknown fields empty. Do not invent a date to make the form accept it.
+- A normal received cheque records the issuer, amount in LKR, bank and the date written on the cheque. That written date is the expected first deposit day, **not** the date on which the owner actually deposited it. Notes and front/back images may be added when available. The cheque number is not collected.
+- An **undated cheque** can be saved without a written date. Record any known issuer, amount, bank, purpose and images; leave unknown fields empty. Do not invent a date to make the form accept it.
 - A **signed blank cheque**, commonly held for insurance or security, can also be saved with a visible **Blank cheque** tag. It may have only the signature and whatever issuer, bank or purpose information is known. Do not invent an amount or deposit date. It remains distinguishable from an ordinary cheque awaiting deposit.
 - The owner may fill in missing information later. A cheque without a usable date does not produce a date-based deposit or stale reminder; any separate custody or review reminder for blank/undated cheques needs its own decision.
 

@@ -52,19 +52,12 @@ export function ChequeForm({ cheque, today, onDone }: { cheque?: Cheque; today: 
         </label>
       </div>
       <p className="-mt-1 text-xs text-muted-foreground">
-        The date written on it: the earliest day it can be deposited. It goes stale six months later
-        {cheque?.chequeDate ? ` (${dayMonthIn(staleDate(cheque.chequeDate), today)} for this one)` : ""}. Leave empty if undated.
+        The date written on it is the earliest deposit day. It goes stale six months later{cheque?.chequeDate ? ` (${dayMonthIn(staleDate(cheque.chequeDate), today)} for this one)` : ""}. Leave empty if undated.
       </p>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className={labelClass}>
-          <span className={labelTextClass}>Bank (optional)</span>
-          <Input name="bank" maxLength={60} defaultValue={cheque?.bank ?? ""} placeholder="e.g. Sampath" autoComplete="off" />
-        </label>
-        <label className={labelClass}>
-          <span className={labelTextClass}>Cheque number (optional)</span>
-          <Input name="chequeNumber" maxLength={20} defaultValue={cheque?.chequeNumber ?? ""} inputMode="numeric" autoComplete="off" />
-        </label>
-      </div>
+      <label className={labelClass}>
+        <span className={labelTextClass}>Bank (optional)</span>
+        <Input name="bank" maxLength={60} defaultValue={cheque?.bank ?? ""} placeholder="e.g. Sampath" autoComplete="off" />
+      </label>
       <label className={labelClass}>
         <span className={labelTextClass}>Note (optional)</span>
         <textarea name="note" maxLength={300} defaultValue={cheque?.note ?? ""} className={textareaClass} />

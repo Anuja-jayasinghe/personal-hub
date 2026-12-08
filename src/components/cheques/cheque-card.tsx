@@ -112,18 +112,12 @@ export function ChequeCard({ cheque, photos, returnDocument, today }: { cheque: 
                 <ChequePhotos chequeId={cheque.id} chequeDate={cheque.chequeDate} photos={photos} />
               </div>
             </details>
-            {cheque.chequeNumber ? (
-              <div className={row}>
-                <span className="text-muted-foreground">Cheque number</span>
-                <span className="font-mono">{cheque.chequeNumber}</span>
-              </div>
-            ) : null}
             {cheque.settlementNote ? <p className="py-2 text-sm text-muted-foreground">Settlement: {cheque.settlementNote}</p> : null}
             {cheque.statusHistory.length > 0 ? (
               <details className="py-1">
                 <summary className={`${row} cursor-pointer`}>Status history · {cheque.statusHistory.length} changes</summary>
                 <ol className="space-y-1 pb-3 text-xs text-muted-foreground">
-                  {cheque.statusHistory.map((event, index) => <li key={index}>{STATUS_LABELS[event.from]} → {STATUS_LABELS[event.to]} · {new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Colombo", dateStyle: "medium" }).format(new Date(event.at))} {event.depositedOn ? `· deposited ${event.depositedOn}` : ""} {event.completedOn ? `· completed ${event.completedOn}` : ""}</li>)}
+                  {cheque.statusHistory.map((event, index) => <li key={index}>{STATUS_LABELS[event.from]} → {STATUS_LABELS[event.to]} · {new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Colombo", dateStyle: "medium" }).format(new Date(event.at))} {event.depositedOn ? `· deposited ${event.depositedOn}` : ""} {event.completedOn ? `· completed ${event.completedOn}` : ""} {event.settlementNote ? `· ${event.settlementNote}` : ""}</li>)}
                 </ol>
               </details>
             ) : null}
@@ -133,6 +127,9 @@ export function ChequeCard({ cheque, photos, returnDocument, today }: { cheque: 
                 <StatusForm id={cheque.id} to="unrealised" label="It was unrealised" confirm="Mark this cheque as unrealised?" />
                 <StatusForm id={cheque.id} to="cancelled" label="Cancel this cheque" confirm="Cancel this cheque? It stops reminding. You can put it back to waiting later." />
               </div>
+            ) : null}
+            {(cheque.status === "bounced" || cheque.status === "unrealised") && cheque.chequeDate ? (
+              <div className="py-2"><DepositSheet id={cheque.id} today={today} chequeDate={cheque.chequeDate} depositedOn={cheque.depositedOn} correction /></div>
             ) : null}
             {waiting ? <div className="py-2"><StatusForm id={cheque.id} to="cancelled" label="Cancel this cheque" confirm="Cancel this cheque?" /></div> : null}
             {cheque.status !== "waiting" ? (

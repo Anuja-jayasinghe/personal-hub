@@ -47,14 +47,14 @@ const form = (fields: Record<string, string>) => {
   for (const [k, v] of Object.entries(fields)) fd.set(k, v);
   return fd;
 };
-const made = { fromParty: "Made-Up Traders", amount: "25000.50", chequeDate: "2026-12-10", bank: "Test Bank", chequeNumber: "000111", note: "a note" };
+const made = { fromParty: "Made-Up Traders", amount: "25000.50", chequeDate: "2026-12-10", bank: "Test Bank", note: "a note" };
 const rows = () => h.db.select().from(cheques);
 const byId = async (id: string) => (await h.db.select().from(cheques).where(eq(cheques.id, id)))[0];
 async function add(over: Partial<typeof cheques.$inferInsert> = {}) {
   const [row] = await h.db.insert(cheques).values({ fromParty: "Made-Up Traders", amount: "100.00", chequeDate: "2026-11-01", ...over, completedOn: over.status === "cleared" || over.status === "settled" ? (over.completedOn ?? "2026-11-24") : null }).returning();
   return row;
 }
-const move = (id: string, status: string, depositedOn?: string) => setChequeStatus({ ok: false }, form({ id, status, ...(depositedOn ? { depositedOn } : {}) }));
+const move = (id: string, status: string, depositedOn?: string, settlementNote?: string) => setChequeStatus({ ok: false }, form({ id, status, ...(depositedOn ? { depositedOn } : {}), ...(settlementNote ? { settlementNote } : {}) }));
 
 beforeEach(async () => {
   ({ db: h.db } = await makeTestDb());
@@ -84,7 +84,7 @@ describe("every cheque action is for the owner alone", () => {
 describe("createCheque and updateCheque", () => {
   it("saves a valid cheque as waiting", async () => {
     expect(await createCheque({ ok: false }, form(made))).toEqual({ ok: true });
-    expect(await rows()).toMatchObject([{ fromParty: "Made-Up Traders", amount: "25000.50", chequeDate: "2026-12-10", bank: "Test Bank", chequeNumber: "000111", status: "waiting", depositedOn: null }]);
+    expect(await rows()).toMatchObject([{ fromParty: "Made-Up Traders", amount: "25000.50", chequeDate: "2026-12-10", bank: "Test Bank", status: "waiting", depositedOn: null }]);
   });
 
   it("saves a signed blank cheque without an amount or written date", async () => {
@@ -132,11 +132,13 @@ describe("setChequeStatus", () => {
     const row = await add();
     expect(await move(row.id, "deposited", "2026-11-20")).toEqual({ ok: true });
     expect(await move(row.id, "unrealised")).toEqual({ ok: true });
-    expect(await move(row.id, "settled")).toEqual({ ok: true });
+    expect(await move(row.id, "settled", undefined, "Paid by transfer")).toEqual({ ok: true });
     expect(await byId(row.id)).toMatchObject({ status: "settled", completedOn: "2026-11-24" });
     expect(await move(row.id, "waiting")).toEqual({ ok: true });
     const corrected = await byId(row.id);
     expect(corrected).toMatchObject({ status: "waiting", depositedOn: null, completedOn: null });
+    expect(corrected.settlementNote).toBeNull();
+    expect(corrected.statusHistory[2].settlementNote).toBe("Paid by transfer");
     expect(corrected.statusHistory.map((event) => [event.from, event.to, event.depositedOn])).toEqual([
       ["waiting", "deposited", "2026-11-20"],
       ["deposited", "unrealised", "2026-11-20"],
@@ -227,11 +229,11 @@ describe("deleteCheque", () => {
 describe("what the actions log", () => {
   it("never logs a cheque's name, amount or number when something unexpected fails", async () => {
     const spy = vi.spyOn(console, "error").mockImplementation((...args) => void h.logged.push(args.map(String).join(" ")));
-    h.db = { select: () => { throw Object.assign(new Error('insert into "cheques" values (Made-Up Traders, 25000.50, 000111)'), { code: "08006" }); } } as unknown as Db;
+    h.db = { select: () => { throw Object.assign(new Error('insert into "cheques" values (Made-Up Traders, 25000.50)'), { code: "08006" }); } } as unknown as Db;
     const r = await updateCheque({ ok: false }, form({ ...made, id: "11111111-1111-4111-8111-111111111111" }));
     spy.mockRestore();
     expect(r).toEqual({ ok: false, error: "Something went wrong. Please try again." });
     expect(h.logged.join("\n")).toMatch(/Cheque action failed: Error \(08006\)/);
-    expect(h.logged.join("\n")).not.toMatch(/Made-Up|25000|000111/);
+    expect(h.logged.join("\n")).not.toMatch(/Made-Up|25000/);
   });
 });

@@ -5,7 +5,7 @@ import { toCents } from "@/lib/decimal";
 
 /**
  * Validation for received cheques (issue #178, C158). Pure: plain strings in, plain values out. The
- * messages never repeat what was typed (a name, an amount, a cheque number), so an error can be shown or
+ * messages never repeat what was typed (a name or amount), so an error can be shown or
  * logged without leaking it.
  */
 
@@ -16,7 +16,6 @@ export type ChequeFields = {
   fromParty: string | null;
   amount: string | null;
   bank: string | null;
-  chequeNumber: string | null;
   chequeDate: string | null;
   note: string | null;
 };
@@ -46,11 +45,6 @@ export function parseCheque(raw: Record<string, string | undefined>, today: stri
   if (bank.length > 60) return { ok: false, error: "The bank must be at most 60 characters." };
   if (looksLikeCardNumber(bank)) return { ok: false, error: "The bank name looks like it contains a card number. Card numbers are never stored." };
 
-  const chequeNumber = clean(raw.chequeNumber);
-  if (chequeNumber.length > 20) return { ok: false, error: "The cheque number must be at most 20 characters." };
-  if (chequeNumber && !/^[A-Za-z0-9][A-Za-z0-9 -]*$/.test(chequeNumber)) return { ok: false, error: "The cheque number can only have letters, digits, spaces and dashes." };
-  if (chequeNumber && looksLikeCardNumber(chequeNumber)) return { ok: false, error: "That looks like a card number. Card numbers are never stored." };
-
   const chequeDate = (raw.chequeDate ?? "").trim();
   if (chequeDate && !isValidDate(chequeDate)) return { ok: false, error: "The cheque date must be a valid date." };
   if (kind === "blank" && chequeDate) return { ok: false, error: "A blank cheque cannot have a date. Change its type when it is filled in." };
@@ -63,11 +57,11 @@ export function parseCheque(raw: Record<string, string | undefined>, today: stri
   if (note.length > 300) return { ok: false, error: "The note must be at most 300 characters." };
   if (looksLikeCardNumber(note)) return { ok: false, error: "The note looks like it contains a card number. Card numbers are never stored: remove it." };
 
-  if (kind === "regular" && !fromParty && !amountRaw && !bank && !chequeNumber && !chequeDate && !note) {
+  if (kind === "regular" && !fromParty && !amountRaw && !bank && !chequeDate && !note) {
     return { ok: false, error: "Add at least one known detail, or choose Blank cheque." };
   }
 
-  return { ok: true, value: { kind, fromParty: fromParty || null, amount: amountRaw || null, bank: bank || null, chequeNumber: chequeNumber || null, chequeDate: chequeDate || null, note: note || null } };
+  return { ok: true, value: { kind, fromParty: fromParty || null, amount: amountRaw || null, bank: bank || null, chequeDate: chequeDate || null, note: note || null } };
 }
 
 export type StatusChange = { status: ChequeStatus; depositedOn: string | null; completedOn?: string | null; settlementNote?: string | null };

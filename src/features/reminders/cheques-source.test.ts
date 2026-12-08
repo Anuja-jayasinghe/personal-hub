@@ -21,14 +21,14 @@ vi.mock("@/db/read", () => ({
 const { loadSources, reminderSources, SOURCE_AREA } = await import("./sources");
 
 const TODAY = "2026-11-23";
-const PRIVATE = /Zebra|Quokka|184,?250|99,?999|roof|700123|700124|LKR/i;
+const PRIVATE = /Zebra|Quokka|184,?250|99,?999|roof|LKR/i;
 let db: Db;
 
 beforeAll(async () => {
   ({ db } = await makeTestDb());
   await db.insert(cheques).values([
-    { fromParty: "Zebra Hardware (Pvt) Ltd", amount: "184250.50", bank: "Zebra Bank", chequeNumber: "700123", chequeDate: addDays(TODAY, 3), note: "for the roof job", status: "waiting" },
-    { fromParty: "Quokka Traders", amount: "99999.00", chequeNumber: "700124", chequeDate: addDays(TODAY, 2), status: "deposited", depositedOn: addDays(TODAY, 2) },
+    { fromParty: "Zebra Hardware (Pvt) Ltd", amount: "184250.50", bank: "Zebra Bank", chequeDate: addDays(TODAY, 3), note: "for the roof job", status: "waiting" },
+    { fromParty: "Quokka Traders", amount: "99999.00", chequeDate: addDays(TODAY, 2), status: "deposited", depositedOn: addDays(TODAY, 2) },
   ]);
 }, 60_000);
 
@@ -48,13 +48,13 @@ describe("the cheques source", () => {
     // The owner's own screen may name who and the amount; the deposited cheque is not listed at all.
     expect(items[0].title).toMatch(/Zebra Hardware/);
     expect(items[0].title).toMatch(/184,250\.50/);
-    expect(items.some((i) => /Quokka|700124/.test(i.title))).toBe(false);
+    expect(items.some((i) => /Quokka/.test(i.title))).toBe(false);
     for (const i of items) expect(i.href).toMatch(/^\/cheques#cheque-[0-9a-f-]{36}$/);
   });
 
-  it("the cheque number and the note are never in a reminder title", async () => {
+  it("the bank and note are never in a reminder title", async () => {
     const { items } = await chequeItems();
-    for (const i of items) expect(i.title).not.toMatch(/700123|roof|Zebra Bank/);
+    for (const i of items) expect(i.title).not.toMatch(/roof|Zebra Bank/);
   });
 
   it("stays on the list, overdue, every day after the cheque date until it is deposited", async () => {

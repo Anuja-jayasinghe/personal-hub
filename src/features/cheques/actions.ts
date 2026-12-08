@@ -18,7 +18,7 @@ import { depositedOnAfter, parseCheque, parseStatusChange } from "./validate";
 
 /**
  * An error as the form's result. Unlike `toActionState` it never logs the error itself: a failed query's
- * message carries its parameters, which here are a name, an amount and a cheque number (issue #178).
+ * message may carry its parameters, including a name or amount (issue #178).
  */
 function failure(err: unknown): ActionState {
   if (err instanceof ValidationError) return { ok: false, error: err.message };
@@ -26,7 +26,7 @@ function failure(err: unknown): ActionState {
   return { ok: false, error: "Something went wrong. Please try again." };
 }
 
-const KEYS = ["kind", "fromParty", "amount", "bank", "chequeNumber", "chequeDate", "note"];
+const KEYS = ["kind", "fromParty", "amount", "bank", "chequeDate", "note"];
 
 function rawFrom(fd: FormData, keys: readonly string[]) {
   const raw: Record<string, string | undefined> = {};
@@ -85,10 +85,10 @@ export async function setChequeStatus(_prev: ActionState, fd: FormData): Promise
     if (!canMove(existing.status, change.value.status)) throw new ValidationError("That cheque cannot move to that status from where it is. Reload the page.");
     const nextDeposit = depositedOnAfter(change.value.status, change.value, existing.depositedOn);
     if (change.value.completedOn && nextDeposit && change.value.completedOn < nextDeposit) throw new ValidationError("The completion date cannot be before the deposit date.");
-    const event = { from: existing.status, to: change.value.status, at: new Date().toISOString(), depositedOn: nextDeposit, completedOn: change.value.completedOn ?? null };
+    const event = { from: existing.status, to: change.value.status, at: new Date().toISOString(), depositedOn: nextDeposit, completedOn: change.value.completedOn ?? null, settlementNote: change.value.status === "settled" ? change.value.settlementNote ?? null : null };
     const updated = await db
       .update(cheques)
-      .set({ status: change.value.status, depositedOn: nextDeposit, completedOn: change.value.completedOn, settlementNote: change.value.status === "settled" ? change.value.settlementNote : existing.settlementNote, statusHistory: sql`${cheques.statusHistory} || ${JSON.stringify(event)}::jsonb` })
+      .set({ status: change.value.status, depositedOn: nextDeposit, completedOn: change.value.completedOn, settlementNote: change.value.status === "settled" ? change.value.settlementNote : null, statusHistory: sql`${cheques.statusHistory} || ${JSON.stringify(event)}::jsonb` })
       .where(and(eq(cheques.id, id), eq(cheques.status, existing.status)))
       .returning({ id: cheques.id });
     if (updated.length === 0) throw new ValidationError("That cheque changed in the meantime. Reload the page.");

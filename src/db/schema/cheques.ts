@@ -6,13 +6,12 @@ export const CHEQUE_KINDS = ["regular", "blank"] as const;
 export type ChequeKind = (typeof CHEQUE_KINDS)[number];
 export const CHEQUE_STATUSES = ["waiting", "deposited", "cleared", "bounced", "unrealised", "settled", "cancelled"] as const;
 export type ChequeStatus = (typeof CHEQUE_STATUSES)[number];
-export type ChequeStatusEvent = { from: ChequeStatus; to: ChequeStatus; at: string; depositedOn: string | null; completedOn: string | null };
+export type ChequeStatusEvent = { from: ChequeStatus; to: ChequeStatus; at: string; depositedOn: string | null; completedOn: string | null; settlementNote?: string | null };
 
 /**
  * Cheques the owner has received (issue #178, DECISIONS C158). `cheque_date` is the earliest day the
  * cheque can be deposited (the date written on it); it goes stale six months after that date. `amount` is
- * LKR (C21). `from_party` is who gave it. `cheque_number` is optional personal financial data: it is shown
- * only on the owner's own page and never appears in a notice, a reminder title, an error or a URL. The
+ * LKR (C21). `from_party` is who gave it. The
  * photos of the cheque are attachments with owner type `cheque` (private bucket). Owners only: there is
  * no access area for it. Row-level security on (C27).
  */
@@ -24,7 +23,6 @@ export const cheques = pgTable(
     fromParty: text("from_party"),
     amount: numeric("amount", { precision: 14, scale: 2 }),
     bank: text("bank"),
-    chequeNumber: text("cheque_number"),
     chequeDate: date("cheque_date", { mode: "string" }),
     note: text("note"),
     status: text("status").$type<ChequeStatus>().notNull().default("waiting"),
