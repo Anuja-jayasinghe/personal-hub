@@ -1,4 +1,5 @@
 import { daysBetween } from "@/lib/dates";
+import { formatDate } from "@/lib/format";
 
 /**
  * "When did I last check this meter?" (2b.4, C83). Pure: dates in, words out. Only a reading someone
@@ -18,26 +19,19 @@ export function isOverdue(c: LastChecked): boolean {
   return c.state === "never" || c.overdue;
 }
 
-/** "Checked today", "Checked yesterday", "Checked 3 days ago", or "Never checked". */
+/** The recorded check date, or "Never checked" when there is no reading. */
 export function checkedText(c: LastChecked): string {
   if (c.state === "never") return "Never checked";
-  if (c.days === 0) return "Checked today";
-  if (c.days === 1) return "Checked yesterday";
-  return `Checked ${c.days} days ago`;
-}
-
-/** How long ago, without the word "Checked": "today", "yesterday", "6 days ago". */
-function ago(c: Extract<LastChecked, { state: "known" }>): string {
-  return c.days === 0 ? "today" : c.days === 1 ? "yesterday" : `${c.days} days ago`;
+  return `Checked ${formatDate(c.date)}`;
 }
 
 /**
  * One sentence when any meter is overdue for a check, naming each one; null when all are fresh.
- * "Time to read the meters: Meter A was last checked 6 days ago, Meter B has no reading yet."
+ * "Time to read the meters: Meter A was last checked on Nov 10, 2026, Meter B has no reading yet."
  */
 export function checkNudge(items: readonly { name: string; check: LastChecked }[]): string | null {
   const due = items.filter((i) => isOverdue(i.check));
   if (due.length === 0) return null;
-  const parts = due.map((i) => (i.check.state === "never" ? `${i.name} has no reading yet` : `${i.name} was last checked ${ago(i.check)}`));
+  const parts = due.map((i) => (i.check.state === "never" ? `${i.name} has no reading yet` : `${i.name} was last checked on ${formatDate(i.check.date)}`));
   return `Time to read the meters: ${parts.join(", ")}.`;
 }

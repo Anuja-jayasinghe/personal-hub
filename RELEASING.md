@@ -17,6 +17,20 @@ and writes the **live Supabase database and private file storage**. The signed-o
 visual review. Use labelled disposable TEST rows for any signed-in write test and remove them afterward.
 Do not treat the preview as an isolated data sandbox.
 
+### Received cheques (issue #178)
+
+Before merging the cheques feature into `staging`, apply migrations `0021` through `0027` in that order
+with `pnpm db:migrate` against the configured database. The preview shares the live database; its page,
+reminder loader and notification planner read `cheques` as soon as the new code deploys. The migrations
+create the owner-only table, prevent concurrent uploads from taking the same photo or return CRN slot, enforce valid lifecycle dates, and remove the unused cheque number column. They were applied to the shared database on 8 December 2026 after verified backups; the cheque table was empty before the column was removed.
+
+On the PR preview, check an owner at phone and desktop widths: create dated, undated and blank disposable cheques; attach front/back images; record a deposit and return; attach a private return CRN; settle and realise; inspect the archive; correct a status and remove the test records. Also verify that a shared
+person with broad section access cannot open `/cheques` or a copied cheque-photo or return-CRN link. Check the
+staging branch preview again after merging and before proposing the 1.1.0 production release.
+The cheque RC follows [the lifecycle spec](docs/cheques-lifecycle.md): dated, undated and signed blank cheques; deposited awaiting result; realised, bounced, unrealised and settled outcomes; private return CRN; completed archive. Automatic deletion remains undecided in issue #300. Confirm the combined release scope and owner approval before opening a `staging` to `main` PR.
+Merge this feature PR with **Create a merge commit**: the owner-requested December 4, 5 and 7
+commit history has explicit retrospective footers and must stay visible in `staging` and `main`.
+
 ## Publish the batch
 
 1. Check that the latest staging preview is ready, the CI checks are green, and any database migration needed

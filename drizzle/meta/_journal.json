@@ -148,6 +148,55 @@
       "when": 1795532263492,
       "tag": "0020_medical_nico_minoru",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1795543645763,
+      "tag": "0021_windy_green_goblin",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796720549313,
+      "tag": "0022_crazy_lord_tyger",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796720598991,
+      "tag": "0023_real_peter_quill",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796721539422,
+      "tag": "0024_equal_quasar",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796732567998,
+      "tag": "0025_mushy_azazel",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796732775480,
+      "tag": "0026_burly_meltdown",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796733638520,
+      "tag": "0027_unknown_vanisher",
+      "breakpoints": true
     }
   ]
 }
