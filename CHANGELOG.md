@@ -2,6 +2,18 @@
 
 Versions follow semver: **major** for changes that break how the hub is used or stored, **minor** for new features, **patch** for fixes (while below 1.0, breaking changes bump the minor). Since 0.6.1 they are automatic (DECISIONS C123): pull request titles follow Conventional Commits (`feat: …`, `fix: …`), release-please keeps a release pull request with the next version and its notes, and merging it tags `vX.Y.Z` and publishes the GitHub release (pre-release below 1.0). 0.6.0 and 0.6.1 were versioned by hand (C120).
 
+## [1.1.0](https://github.com/Anuja-jayasinghe/personal-hub/compare/v1.0.2...v1.1.0) (2026-12-08)
+
+### Features
+
+* **Cheques:** record dated, undated and signed blank/security cheques; get deposit reminders that stop when marked deposited; track realisation, bounce and settlement; attach private images and return CRNs; archive completed records ([#299](https://github.com/Anuja-jayasinghe/personal-hub/pull/299)).
+
+### Fixes
+
+* **Cheques:** validate deposit dates, protect owner access and private files, and prevent duplicate image slots ([#299](https://github.com/Anuja-jayasinghe/personal-hub/pull/299)).
+* **Electricity:** show recorded meter check dates on Electricity and Home instead of relative wording ([#301](https://github.com/Anuja-jayasinghe/personal-hub/pull/301)).
+* **Dependencies:** patch audited development dependencies ([5e5afcb](https://github.com/Anuja-jayasinghe/personal-hub/commit/5e5afcbc6633a13ec559016712cbdd1a04001135)).
+
 ## [1.0.2](https://github.com/Anuja-jayasinghe/personal-hub/compare/v1.0.1...v1.0.2) (2026-12-06)
 
 
