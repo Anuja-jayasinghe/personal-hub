@@ -169,6 +169,13 @@
       "when": 1796720598991,
       "tag": "0023_real_peter_quill",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796721539422,
+      "tag": "0024_equal_quasar",
+      "breakpoints": true
     }
   ]
 }

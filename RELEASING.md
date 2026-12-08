@@ -19,10 +19,10 @@ Do not treat the preview as an isolated data sandbox.
 
 ### Received cheques (issue #178)
 
-Before merging the cheques feature into `staging`, apply migrations `0021`, `0022` and `0023` in that order
+Before merging the cheques feature into `staging`, apply migrations `0021` through `0024` in that order
 with `pnpm db:migrate` against the configured database. The preview shares the live database; its page,
 reminder loader and notification planner read `cheques` as soon as the new code deploys. The migrations
-create the owner-only table, prevent concurrent uploads from taking the same photo slot, and enforce that
+create the owner-only table, prevent concurrent uploads with different image extensions from taking the same photo slot, and enforce that
 a recorded deposit cannot precede the cheque date. They are additive for the currently live code.
 
 On the PR preview, check an owner at phone and desktop widths: create a disposable cheque, attach front

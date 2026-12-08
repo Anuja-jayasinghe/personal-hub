@@ -1,0 +1,21 @@
+import { describe, expect, it } from "vitest";
+import { attachments, cheques } from "@/db/schema";
+import { makeTestDb } from "@/test/pglite";
+
+describe("cheque photo slot index", () => {
+  it("refuses two uploads for the same side even when their image extensions differ", async () => {
+    const { db } = await makeTestDb();
+    const [cheque] = await db.insert(cheques).values({ fromParty: "Example Payer", amount: "100.00", chequeDate: "2026-12-05" }).returning({ id: cheques.id });
+    const photo = (fileName: string) => ({
+      ownerType: "cheque",
+      ownerId: cheque.id,
+      storagePath: `cheque/${cheque.id}/${crypto.randomUUID()}-${fileName}`,
+      fileName,
+      mimeType: "image/jpeg",
+      sizeBytes: 1000,
+    });
+    await db.insert(attachments).values(photo("cheque_2026-12-05_1.jpg"));
+    await expect(db.insert(attachments).values(photo("cheque_2026-12-05_1.png"))).rejects.toMatchObject({ cause: { code: "23505", constraint: "attachments_cheque_slot_unique" } });
+    await expect(db.insert(attachments).values(photo("cheque_2026-12-05_2.png"))).resolves.toBeDefined();
+  }, 60_000);
+});
