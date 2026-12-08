@@ -1,6 +1,6 @@
 import { checkedText, isOverdue, type LastChecked } from "@/features/electricity/last-checked";
 
-/** "Checked 3 days ago" in the mono label style; amber once a check is overdue (2b.4). */
+/** Shows the recorded check date; amber once a check is overdue (2b.4). */
 export function LastCheckedLine({ check }: { check: LastChecked }) {
   const overdue = isOverdue(check);
   return (
