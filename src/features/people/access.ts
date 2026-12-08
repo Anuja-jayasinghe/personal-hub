@@ -59,7 +59,7 @@ export function visibleAreas(access: Access): Area[] {
  * there is no access section for them and nobody else can be given one. Files, tasks and notes attached
  * to such a record follow the same rule: every check that maps an owner type to a section must ask this first.
  */
-export const OWNER_ONLY_OWNER_TYPES: readonly OwnerType[] = ["cheque"];
+export const OWNER_ONLY_OWNER_TYPES: readonly OwnerType[] = ["cheque", "cheque_return"];
 
 export function isOwnerOnlyOwner(ownerType: string | null): boolean {
   return ownerType !== null && (OWNER_ONLY_OWNER_TYPES as readonly string[]).includes(ownerType);

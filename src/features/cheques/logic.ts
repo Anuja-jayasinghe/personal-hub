@@ -22,21 +22,24 @@ export function staleDate(chequeDate: string): string {
 export const STATUS_LABELS: Record<ChequeStatus, string> = {
   waiting: "Waiting",
   deposited: "Deposited",
-  cleared: "Cleared",
+  cleared: "Realised",
   bounced: "Bounced",
+  unrealised: "Unrealised",
+  settled: "Settled",
   cancelled: "Cancelled",
 };
 
 /**
- * Where a cheque may go next. Waiting goes to deposited, or ends as bounced or cancelled; deposited goes to
- * cleared, or ends as bounced or cancelled; and any later state may go back to waiting, which is how a
- * mistake is corrected (the deposit date is then forgotten).
+ * Where a cheque may go next. A returned cheque remains unresolved until settled. Any later state may
+ * go back to waiting to correct a mistake; the transition history keeps the former deposit date.
  */
 const NEXT: Record<ChequeStatus, readonly ChequeStatus[]> = {
-  waiting: ["deposited", "bounced", "cancelled"],
-  deposited: ["cleared", "bounced", "cancelled", "waiting"],
+  waiting: ["deposited", "cancelled"],
+  deposited: ["cleared", "bounced", "unrealised", "cancelled", "waiting"],
   cleared: ["waiting"],
-  bounced: ["waiting"],
+  bounced: ["settled", "deposited", "waiting"],
+  unrealised: ["settled", "deposited", "waiting"],
+  settled: ["waiting"],
   cancelled: ["waiting"],
 };
 
@@ -44,8 +47,8 @@ export function canMove(from: ChequeStatus, to: ChequeStatus): boolean {
   return NEXT[from].includes(to);
 }
 
-/** Done with: nothing more to do about it (these are tucked away on the page). */
-export const isFinished = (status: ChequeStatus): boolean => status === "cleared" || status === "bounced" || status === "cancelled";
+/** Complete transactions in the archive. Cancelled records are grouped separately. */
+export const isFinished = (status: ChequeStatus): boolean => status === "cleared" || status === "settled";
 
 // ---- How a waiting cheque stands --------------------------------------------------------------
 
@@ -58,20 +61,24 @@ export type ChequeState =
   | "late"
   /** It goes stale within `GOING_STALE_DAYS` days. */
   | "going-stale"
-  /** It went stale: a bank will no longer take it. */
+  /** It passed the usual stale date and needs review. */
   | "stale"
+  | "undated"
+  | "blank"
   | "deposited"
   | "cleared"
   | "bounced"
+  | "unrealised"
+  | "settled"
   | "cancelled";
 
 export type ChequeView = {
   state: ChequeState;
   /** The day it goes stale. */
-  staleOn: string;
+  staleOn: string | null;
   /** Days to the cheque date (negative once it has passed) and to the stale date. */
-  daysToDate: number;
-  daysToStale: number;
+  daysToDate: number | null;
+  daysToStale: number | null;
   /** The number the ring shows and what it counts out of (see DaysRing): days to deposit, days late, or days to go stale. Null once it is no longer waiting. */
   ring: { days: number; ofDays: number } | null;
   /** The state in a few words, for the chip on the card. */
@@ -83,52 +90,60 @@ export type ChequeView = {
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /** How a cheque stands today: the state, the number for its ring, and the words that go with it. */
-export function viewOf(cheque: { status: ChequeStatus; chequeDate: string }, today: string): ChequeView {
-  const staleOn = staleDate(cheque.chequeDate);
-  const daysToDate = daysBetween(today, cheque.chequeDate);
-  const daysToStale = daysBetween(today, staleOn);
+export function viewOf(cheque: { status: ChequeStatus; chequeDate: string | null; kind?: "regular" | "blank" }, today: string): ChequeView {
+  const staleOn = cheque.chequeDate ? staleDate(cheque.chequeDate) : null;
+  const daysToDate = cheque.chequeDate ? daysBetween(today, cheque.chequeDate) : null;
+  const daysToStale = staleOn ? daysBetween(today, staleOn) : null;
   const base = { staleOn, daysToDate, daysToStale };
 
   if (cheque.status !== "waiting") {
     const label = STATUS_LABELS[cheque.status];
     return { ...base, state: cheque.status, ring: null, chip: label, spoken: label };
   }
-  if (daysToStale < 0) {
+  if (!cheque.chequeDate || cheque.kind === "blank") {
+    const blank = cheque.kind === "blank";
+    const chip = blank ? "Blank cheque" : "No date yet";
+    return { ...base, state: blank ? "blank" : "undated", ring: null, chip, spoken: chip };
+  }
+  // The date branch above narrows both calculated day counts and the stale date.
+  const datedDaysToDate = daysToDate!;
+  const datedDaysToStale = daysToStale!;
+  if (datedDaysToStale < 0) {
     return {
       ...base,
       state: "stale",
-      ring: { days: daysToStale, ofDays: 30 },
+      ring: { days: datedDaysToStale, ofDays: 30 },
       chip: "Went stale",
-      spoken: `Went stale ${plural(-daysToStale, "day")} ago`,
+      spoken: `Went stale ${plural(-datedDaysToStale, "day")} ago`,
     };
   }
-  if (daysToStale <= GOING_STALE_DAYS) {
+  if (datedDaysToStale <= GOING_STALE_DAYS) {
     return {
       ...base,
       state: "going-stale",
-      ring: { days: daysToStale, ofDays: GOING_STALE_DAYS },
-      chip: daysToStale === 0 ? "Goes stale today" : `Goes stale in ${plural(daysToStale, "day")}`,
-      spoken: daysToStale === 0 ? "Goes stale today" : `${plural(daysToStale, "day")} until it goes stale`,
+      ring: { days: datedDaysToStale, ofDays: GOING_STALE_DAYS },
+      chip: datedDaysToStale === 0 ? "Goes stale today" : `Goes stale in ${plural(datedDaysToStale, "day")}`,
+      spoken: datedDaysToStale === 0 ? "Goes stale today" : `${plural(datedDaysToStale, "day")} until it goes stale`,
     };
   }
-  if (daysToDate < 0) {
+  if (datedDaysToDate < 0) {
     return {
       ...base,
       state: "late",
-      ring: { days: daysToDate, ofDays: 30 },
+      ring: { days: datedDaysToDate, ofDays: 30 },
       chip: "Deposit now",
-      spoken: `${plural(-daysToDate, "day")} late, deposit it now`,
+      spoken: `${plural(-datedDaysToDate, "day")} late, deposit it now`,
     };
   }
-  if (daysToDate === 0) {
+  if (datedDaysToDate === 0) {
     return { ...base, state: "today", ring: { days: 0, ofDays: 30 }, chip: "Deposit today", spoken: "Can be deposited today" };
   }
   return {
     ...base,
     state: "waiting",
-    ring: { days: daysToDate, ofDays: 365 },
+    ring: { days: datedDaysToDate, ofDays: 365 },
     chip: `Can be deposited ${dayMonthIn(cheque.chequeDate, today)}`,
-    spoken: `${plural(daysToDate, "day")} until it can be deposited`,
+    spoken: `${plural(datedDaysToDate, "day")} until it can be deposited`,
   };
 }
 
@@ -139,11 +154,11 @@ export function staleLine(staleOn: string, today: string): string {
 
 // ---- Sorting and totals -----------------------------------------------------------------------
 
-type Row = { status: ChequeStatus; chequeDate: string; depositedOn: string | null };
+type Row = { status: ChequeStatus; chequeDate: string | null; depositedOn: string | null };
 
 /** Waiting cheques, the one to deposit first on top. */
 export function waitingFirst<T extends Row>(rows: readonly T[]): T[] {
-  return rows.filter((r) => r.status === "waiting").sort((a, b) => a.chequeDate.localeCompare(b.chequeDate));
+  return rows.filter((r) => r.status === "waiting").sort((a, b) => (a.chequeDate ?? "9999").localeCompare(b.chequeDate ?? "9999"));
 }
 
 /** Deposited cheques that have not cleared yet, the longest-waiting first. */
@@ -151,7 +166,12 @@ export function inTheBank<T extends Row>(rows: readonly T[]): T[] {
   return rows.filter((r) => r.status === "deposited").sort((a, b) => (a.depositedOn ?? "").localeCompare(b.depositedOn ?? ""));
 }
 
-/** Cleared, bounced and cancelled cheques, the latest first. */
+/** Realised and settled cheques in the completed archive, latest date first. */
 export function finished<T extends Row>(rows: readonly T[]): T[] {
-  return rows.filter((r) => isFinished(r.status)).sort((a, b) => b.chequeDate.localeCompare(a.chequeDate));
+  return rows.filter((r) => isFinished(r.status)).sort((a, b) => (b.chequeDate ?? "").localeCompare(a.chequeDate ?? ""));
+}
+
+/** Returned cheques still needing a settlement. */
+export function unresolved<T extends Row>(rows: readonly T[]): T[] {
+  return rows.filter((r) => r.status === "bounced" || r.status === "unrealised").sort((a, b) => (a.depositedOn ?? "").localeCompare(b.depositedOn ?? ""));
 }

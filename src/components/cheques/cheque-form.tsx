@@ -30,22 +30,30 @@ export function ChequeForm({ cheque, today, onDone }: { cheque?: Cheque; today: 
     <form ref={formRef} action={formAction} onSubmit={onSubmit} className="flex flex-col gap-3">
       {cheque ? <input type="hidden" name="id" value={cheque.id} /> : null}
       <label className={labelClass}>
-        <span className={labelTextClass}>Who gave it to you</span>
-        <Input name="fromParty" required maxLength={80} defaultValue={cheque?.fromParty} placeholder="e.g. Perera Hardware" autoComplete="off" />
+        <span className={labelTextClass}>Cheque type</span>
+        <select name="kind" defaultValue={cheque?.kind ?? "regular"} className="h-11 rounded-md border bg-background px-3 text-sm">
+          <option value="regular">Regular or undated cheque</option>
+          <option value="blank">Signed blank cheque · security</option>
+        </select>
+      </label>
+      <p className="text-xs text-muted-foreground">For a blank cheque, leave amount and date empty. You can add known details now and complete them later.</p>
+      <label className={labelClass}>
+        <span className={labelTextClass}>Who gave it to you (if known)</span>
+        <Input name="fromParty" maxLength={80} defaultValue={cheque?.fromParty ?? ""} placeholder="e.g. Perera Hardware" autoComplete="off" />
       </label>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className={labelClass}>
           <span className={labelTextClass}>Amount (LKR)</span>
-          <Input name="amount" required inputMode="decimal" defaultValue={cheque?.amount} placeholder="0.00" autoComplete="off" />
+          <Input name="amount" inputMode="decimal" defaultValue={cheque?.amount ?? ""} placeholder="If known" autoComplete="off" />
         </label>
         <label className={labelClass}>
           <span className={labelTextClass}>Cheque date</span>
-          <Input type="date" name="chequeDate" required defaultValue={cheque?.chequeDate ?? today} />
+          <Input type="date" name="chequeDate" defaultValue={cheque?.chequeDate ?? ""} />
         </label>
       </div>
       <p className="-mt-1 text-xs text-muted-foreground">
         The date written on it: the earliest day it can be deposited. It goes stale six months later
-        {cheque ? ` (${dayMonthIn(staleDate(cheque.chequeDate), today)} for this one)` : ""}.
+        {cheque?.chequeDate ? ` (${dayMonthIn(staleDate(cheque.chequeDate), today)} for this one)` : ""}. Leave empty if undated.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className={labelClass}>

@@ -19,12 +19,13 @@ import { staleDate } from "./logic";
  * say (C139): only the word "Cheque", never an amount, a name, a bank or a number.
  */
 
-type WaitingCheque = { id: string; fromParty: string; amount: string; chequeDate: string };
+type WaitingCheque = { id: string; fromParty: string | null; amount: string | null; chequeDate: string | null; kind?: "regular" | "blank" };
 
 export function chequeReminders(rows: readonly WaitingCheque[], today: string): ReminderItem[] {
   return rows.flatMap((c): ReminderItem[] => {
+    if (!c.chequeDate || c.kind === "blank") return [];
     const staleOn = staleDate(c.chequeDate);
-    const detail = `${c.fromParty} · ${formatMoney(Number(c.amount))}`;
+    const detail = [c.fromParty, c.amount ? formatMoney(Number(c.amount)) : null].filter(Boolean).join(" · ") || "Date recorded";
     const stale: ReminderItem = {
       id: `cheque-stale:${c.id}`,
       title: `${daysBetween(today, staleOn) < 0 ? "Cheque went stale" : "Cheque goes stale"} · ${detail}`,

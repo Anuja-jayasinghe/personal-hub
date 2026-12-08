@@ -7,7 +7,7 @@ const ok = { fromParty: "Made-Up Traders", amount: "25,000.50", chequeDate: "202
 describe("parseCheque", () => {
   it("accepts the three required parts and tidies them", () => {
     const r = parseCheque({ ...ok, fromParty: "  Made-Up   Traders ", bank: "", chequeNumber: " ", note: "" }, TODAY);
-    expect(r).toEqual({ ok: true, value: { fromParty: "Made-Up Traders", amount: "25000.50", bank: null, chequeNumber: null, chequeDate: "2027-02-10", note: null } });
+    expect(r).toEqual({ ok: true, value: { kind: "regular", fromParty: "Made-Up Traders", amount: "25000.50", bank: null, chequeNumber: null, chequeDate: "2027-02-10", note: null } });
   });
 
   it("keeps the optional parts when given", () => {
@@ -16,17 +16,14 @@ describe("parseCheque", () => {
   });
 
   it.each([
-    [{ fromParty: " " }, /Who gave you/],
     [{ fromParty: "x".repeat(81) }, /at most 80/],
     [{ fromParty: "4111 1111 1111 1111" }, /card number/],
-    [{ amount: "" }, /amount is required/],
     [{ amount: "abc" }, /must be a number/],
     [{ amount: "12.345" }, /must be a number/],
     [{ amount: "-5" }, /must be a number/],
     [{ amount: "0" }, /more than zero/],
     [{ amount: "0.00" }, /more than zero/],
     [{ amount: "1".repeat(13) }, /must be a number/],
-    [{ chequeDate: "" }, /date is required/],
     [{ chequeDate: "2027-02-30" }, /valid date/],
     [{ chequeDate: "10/02/2027" }, /valid date/],
     [{ bank: "b".repeat(61) }, /bank must be at most 60/],
@@ -59,14 +56,22 @@ describe("parseCheque", () => {
     expect(parseCheque({ ...ok, chequeDate: "2025-11-24" }, TODAY).ok).toBe(true); // exactly a year back
     expect(parseCheque({ ...ok, chequeDate: "2028-11-23" }, TODAY).ok).toBe(true); // just under two years ahead
   });
+
+  it("saves undated and signed blank cheques without invented values", () => {
+    expect(parseCheque({ fromParty: "Issuer", bank: "Bank" }, TODAY)).toMatchObject({ ok: true, value: { kind: "regular", amount: null, chequeDate: null } });
+    expect(parseCheque({ kind: "blank", bank: "Bank", note: "Insurance security" }, TODAY)).toMatchObject({ ok: true, value: { kind: "blank", amount: null, chequeDate: null } });
+    expect(parseCheque({ kind: "blank", amount: "100" }, TODAY).ok).toBe(false);
+    expect(parseCheque({ kind: "blank", chequeDate: TODAY }, TODAY).ok).toBe(false);
+    expect(parseCheque({}, TODAY).ok).toBe(false);
+  });
 });
 
 describe("parseStatusChange", () => {
   const chequeDate = "2026-11-01";
   it("marks deposited on the day given, or today when none is", () => {
-    expect(parseStatusChange({ status: "deposited", depositedOn: "2026-11-20" }, TODAY, chequeDate)).toEqual({ ok: true, value: { status: "deposited", depositedOn: "2026-11-20" } });
-    expect(parseStatusChange({ status: "deposited" }, TODAY, chequeDate)).toEqual({ ok: true, value: { status: "deposited", depositedOn: TODAY } });
-    expect(parseStatusChange({ status: "deposited", depositedOn: " " }, TODAY, chequeDate)).toEqual({ ok: true, value: { status: "deposited", depositedOn: TODAY } });
+    expect(parseStatusChange({ status: "deposited", depositedOn: "2026-11-20" }, TODAY, chequeDate)).toMatchObject({ ok: true, value: { status: "deposited", depositedOn: "2026-11-20" } });
+    expect(parseStatusChange({ status: "deposited" }, TODAY, chequeDate)).toMatchObject({ ok: true, value: { status: "deposited", depositedOn: TODAY } });
+    expect(parseStatusChange({ status: "deposited", depositedOn: " " }, TODAY, chequeDate)).toMatchObject({ ok: true, value: { status: "deposited", depositedOn: TODAY } });
   });
 
   it("refuses a deposit date in the future or one that is not a day", () => {
@@ -75,15 +80,18 @@ describe("parseStatusChange", () => {
     expect(parseStatusChange({ status: "deposited", depositedOn: "2026-10-31" }, TODAY, chequeDate)).toEqual({ ok: false, error: "The deposit date cannot be before the cheque date." });
   });
 
-  it("can record a past deposit of a now-stale cheque, but not a deposit after it went stale", () => {
+  it("records an actual late deposit even after the stale warning", () => {
     expect(parseStatusChange({ status: "deposited", depositedOn: "2026-11-01" }, TODAY, "2026-05-01").ok).toBe(true);
-    expect(parseStatusChange({ status: "deposited", depositedOn: "2026-11-02" }, TODAY, "2026-05-01")).toEqual({ ok: false, error: "The deposit date is after the cheque went stale. Check the date or update the cheque details." });
+    expect(parseStatusChange({ status: "deposited", depositedOn: "2026-11-02" }, TODAY, "2026-05-01").ok).toBe(true);
+    expect(parseStatusChange({ status: "deposited" }, TODAY, null).ok).toBe(false);
   });
 
   it("takes any other status as it is, ignoring a date sent with it", () => {
-    for (const status of ["waiting", "cleared", "bounced", "cancelled"]) {
-      expect(parseStatusChange({ status, depositedOn: "2026-11-20" }, TODAY, chequeDate)).toEqual({ ok: true, value: { status, depositedOn: null } });
+    for (const status of ["waiting", "bounced", "unrealised", "cancelled"]) {
+      expect(parseStatusChange({ status, depositedOn: "2026-11-20" }, TODAY, chequeDate)).toMatchObject({ ok: true, value: { status, depositedOn: null, completedOn: null } });
     }
+    expect(parseStatusChange({ status: "cleared" }, TODAY, chequeDate)).toMatchObject({ ok: true, value: { status: "cleared", completedOn: TODAY } });
+    expect(parseStatusChange({ status: "settled", settlementNote: "Paid by transfer" }, TODAY, chequeDate)).toMatchObject({ ok: true, value: { status: "settled", completedOn: TODAY, settlementNote: "Paid by transfer" } });
   });
 
   it("refuses an unknown status", () => {

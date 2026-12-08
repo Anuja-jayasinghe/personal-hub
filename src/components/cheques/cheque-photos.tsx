@@ -44,7 +44,7 @@ export function ChequeThumbs({ photos }: { photos: readonly Photo[] }) {
 }
 
 /** The photos of one cheque: delete one, or add the front, then the back (at most two). Sits in the card's "More" row. */
-export function ChequePhotos({ chequeId, chequeDate, photos }: { chequeId: string; chequeDate: string; photos: readonly Photo[] }) {
+export function ChequePhotos({ chequeId, chequeDate, photos }: { chequeId: string; chequeDate: string | null; photos: readonly Photo[] }) {
   const full = photos.length >= MAX_CHEQUE_PHOTOS;
   return (
     <div className="flex flex-col gap-3">

@@ -297,7 +297,7 @@ Goal: the hub reaches you only when something is new. At most three notices per 
 
 ## Received cheques — lifecycle follow-up (C169, issue #178)
 
-Draft PR #299 builds the dated-cheque reminder and deposit path. The [owner's lifecycle spec](docs/cheques-lifecycle.md) also requires undated and signed blank/security cheques, a deposited state that waits without repeat reminders, a realised outcome, unresolved bounced/unrealised records, a separate private return CRM, and settlement before those returns are archived. Track these gaps under #178 when choosing the production release scope. In a later sprint, [issue #300](https://github.com/Anuja-jayasinghe/personal-hub/issues/300) decides archive retention and whether automatic deletion should exist; implement no deletion before that decision.
+PR #299 implements the [owner's lifecycle spec](docs/cheques-lifecycle.md): dated, undated and signed blank/security cheques; deposited awaiting result without repeat reminders; a realised outcome; unresolved bounced/unrealised records; a private return CRN; settlement and a completed archive. In a later sprint, [issue #300](https://github.com/Anuja-jayasinghe/personal-hub/issues/300) decides archive retention and whether automatic deletion should exist; implement no deletion before that decision.
 
 ## Phase 5 — Sharing and roles (C83, P40)
 

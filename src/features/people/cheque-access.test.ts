@@ -17,7 +17,8 @@ describe("the cheque owner type", () => {
   it("is known to the hub and marked owner-only", () => {
     expect(OWNER_TYPES).toContain("cheque");
     expect(isOwnerOnlyOwner("cheque")).toBe(true);
-    for (const t of OWNER_TYPES.filter((t) => t !== "cheque")) expect(isOwnerOnlyOwner(t)).toBe(false);
+    expect(isOwnerOnlyOwner("cheque_return")).toBe(true);
+    for (const t of OWNER_TYPES.filter((t) => t !== "cheque" && t !== "cheque_return")) expect(isOwnerOnlyOwner(t)).toBe(false);
     expect(isOwnerOnlyOwner(null)).toBe(false);
   });
 

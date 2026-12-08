@@ -57,6 +57,14 @@ describe("GET /files/<id> for a cheque's photo", () => {
     expect(state.signed).toEqual([]);
   });
 
+  it("keeps a return CRN private too", async () => {
+    state.attachments[A] = { ...photo(A, "11111111-1111-4111-8111-111111111111"), ownerType: "cheque_return", storagePath: `cheque_return/11111111-1111-4111-8111-111111111111/${A}-x.pdf` };
+    state.auth = { status: "ok", access: everything };
+    expect((await call(A)).status).toBe(404);
+    state.auth = { status: "ok", access: { owner: true } };
+    expect((await call(A)).status).toBe(302);
+  });
+
   it("answers not found to a person with no sections", async () => {
     state.auth = { status: "ok", access: accessFromGrants([]) };
     expect((await call(A)).status).toBe(404);

@@ -35,7 +35,7 @@ Utility apps and budgeting apps do not model two hand-read meters against a two-
 
 ### Received cheques
 
-The [cheque lifecycle spec](docs/cheques-lifecycle.md) records the owner's rules for dated, undated and signed blank cheques; deposit, realisation, returned cheques, settlement and private return documents. Draft PR #299 implements only the dated-cheque subset. Archive retention and possible automatic deletion are an open decision in [issue #300](https://github.com/Anuja-jayasinghe/personal-hub/issues/300).
+The [cheque lifecycle spec](docs/cheques-lifecycle.md) records the owner's rules for dated, undated and signed blank cheques; deposit, realisation, returned cheques, settlement and private return CRN documents. PR #299 implements the lifecycle as a release candidate. Archive retention and possible automatic deletion are an open decision in [issue #300](https://github.com/Anuja-jayasinghe/personal-hub/issues/300).
 
 - Built: login (Clerk plus an allowed-email list), Reminders, Tasks and notes with file attachments, Vehicles (renewals, services, odometer history, documents with titles), Electricity (meters, readings, bills, usage since the last bill), Bills and subscriptions.
 - Planned in order: Electricity targets (one-step entry of both readings, the limits rule, last checked), hosting, shared access with roles, vehicle alerts, warranties.

@@ -19,17 +19,15 @@ Do not treat the preview as an isolated data sandbox.
 
 ### Received cheques (issue #178)
 
-Before merging the cheques feature into `staging`, apply migrations `0021` through `0024` in that order
+Before merging the cheques feature into `staging`, apply migrations `0021` through `0026` in that order
 with `pnpm db:migrate` against the configured database. The preview shares the live database; its page,
 reminder loader and notification planner read `cheques` as soon as the new code deploys. The migrations
-create the owner-only table, prevent concurrent uploads with different image extensions from taking the same photo slot, and enforce that
-a recorded deposit cannot precede the cheque date. They are additive for the currently live code.
+create the owner-only table, prevent concurrent uploads from taking the same photo or return CRN slot, and enforce valid lifecycle dates. They are additive for the currently live code. They were applied to the shared database on 8 December 2026 after a verified backup.
 
-On the PR preview, check an owner at phone and desktop widths: create a disposable cheque, attach front
-and back images, record a deposit, correct a status, and remove the test record. Also verify that a shared
-person with broad section access cannot open `/cheques` or a copied cheque-photo link. Check the
+On the PR preview, check an owner at phone and desktop widths: create dated, undated and blank disposable cheques; attach front/back images; record a deposit and return; attach a private return CRN; settle and realise; inspect the archive; correct a status and remove the test records. Also verify that a shared
+person with broad section access cannot open `/cheques` or a copied cheque-photo or return-CRN link. Check the
 staging branch preview again after merging and before proposing the 1.1.0 production release.
-The owner has since clarified a broader cheque lifecycle in [the spec](docs/cheques-lifecycle.md): undated and signed blank cheques, unresolved returns and return CRM documents are not implemented in this PR. Confirm which of those paths must be in the production release before opening its `staging` to `main` PR.
+The cheque RC follows [the lifecycle spec](docs/cheques-lifecycle.md): dated, undated and signed blank cheques; deposited awaiting result; realised, bounced, unrealised and settled outcomes; private return CRN; completed archive. Automatic deletion remains undecided in issue #300. Confirm the combined release scope and owner approval before opening a `staging` to `main` PR.
 Merge this feature PR with **Create a merge commit**: the owner-requested December 4, 5 and 7
 commit history has explicit retrospective footers and must stay visible in `staging` and `main`.
 

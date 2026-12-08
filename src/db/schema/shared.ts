@@ -80,6 +80,7 @@ export const attachments = pgTable(
   (t) => [
     index("attachments_owner_idx").on(t.ownerType, t.ownerId),
     uniqueIndex("attachments_cheque_slot_unique").on(t.ownerId, sql`split_part(${t.fileName}, '.', 1)`).where(sql`${t.ownerType} = 'cheque'`),
+    uniqueIndex("attachments_one_cheque_return_crn_idx").on(t.ownerId).where(sql`${t.ownerType} = 'cheque_return'`),
     check("attachments_size_check", sql`${t.sizeBytes} >= 0`),
   ],
 ).enableRLS();

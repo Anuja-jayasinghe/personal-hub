@@ -76,4 +76,7 @@ describe("chequeReminders", () => {
   });
 
   it("nothing for no cheques", () => expect(chequeReminders([], "2026-11-24")).toEqual([]));
+  it("does not invent reminders for undated or blank cheques", () => {
+    expect(chequeReminders([{ ...c, chequeDate: null }, { ...c, kind: "blank" }], "2026-11-24")).toEqual([]);
+  });
 });

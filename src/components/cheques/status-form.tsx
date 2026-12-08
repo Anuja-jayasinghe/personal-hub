@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { Input } from "@/components/ui/input";
+import { textareaClass } from "@/components/shared/form-styles";
 import { setChequeStatus } from "@/features/cheques/actions";
 import { initialActionState } from "@/features/shared/types";
 import type { ChequeStatus } from "@/db/schema/cheques";
@@ -22,6 +23,7 @@ export function StatusForm({
   depositDate,
   depositMin,
   depositMax,
+  completedDate,
   onDone,
   className,
 }: {
@@ -35,6 +37,7 @@ export function StatusForm({
   depositDate?: string;
   depositMin?: string;
   depositMax?: string;
+  completedDate?: string;
   onDone?: () => void;
   className?: string;
 }) {
@@ -54,6 +57,18 @@ export function StatusForm({
         <label className="flex flex-col gap-1 text-sm">
           <span className="text-muted-foreground">Deposited on</span>
           <Input type="date" name="depositedOn" required defaultValue={depositDate} min={depositMin} max={depositMax ?? depositDate} />
+        </label>
+      ) : null}
+      {completedDate ? (
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-muted-foreground">{to === "settled" ? "Settled on" : "Realised on"}</span>
+          <Input type="date" name="completedOn" required defaultValue={completedDate} max={completedDate} />
+        </label>
+      ) : null}
+      {to === "settled" ? (
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-muted-foreground">How it was settled (optional)</span>
+          <textarea name="settlementNote" maxLength={300} className={textareaClass} placeholder="e.g. Replaced cheque or bank transfer" />
         </label>
       ) : null}
       <SubmitButton variant={variant} size={size} pendingLabel="Saving…" confirm={confirm}>

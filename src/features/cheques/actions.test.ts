@@ -51,7 +51,7 @@ const made = { fromParty: "Made-Up Traders", amount: "25000.50", chequeDate: "20
 const rows = () => h.db.select().from(cheques);
 const byId = async (id: string) => (await h.db.select().from(cheques).where(eq(cheques.id, id)))[0];
 async function add(over: Partial<typeof cheques.$inferInsert> = {}) {
-  const [row] = await h.db.insert(cheques).values({ fromParty: "Made-Up Traders", amount: "100.00", chequeDate: "2026-11-01", ...over }).returning();
+  const [row] = await h.db.insert(cheques).values({ fromParty: "Made-Up Traders", amount: "100.00", chequeDate: "2026-11-01", ...over, completedOn: over.status === "cleared" || over.status === "settled" ? (over.completedOn ?? "2026-11-24") : null }).returning();
   return row;
 }
 const move = (id: string, status: string, depositedOn?: string) => setChequeStatus({ ok: false }, form({ id, status, ...(depositedOn ? { depositedOn } : {}) }));
@@ -87,8 +87,15 @@ describe("createCheque and updateCheque", () => {
     expect(await rows()).toMatchObject([{ fromParty: "Made-Up Traders", amount: "25000.50", chequeDate: "2026-12-10", bank: "Test Bank", chequeNumber: "000111", status: "waiting", depositedOn: null }]);
   });
 
+  it("saves a signed blank cheque without an amount or written date", async () => {
+    expect(await createCheque({ ok: false }, form({ kind: "blank", bank: "Test Bank", note: "Insurance security" }))).toEqual({ ok: true });
+    const [row] = await rows();
+    expect(row).toMatchObject({ kind: "blank", amount: null, chequeDate: null, status: "waiting" });
+    expect((await move(row.id, "deposited")).ok).toBe(false);
+  });
+
   it("validates every input and saves nothing when one is wrong", async () => {
-    for (const bad of [{ amount: "0" }, { amount: "x" }, { fromParty: "" }, { chequeDate: "2062-01-01" }, { chequeDate: "nonsense" }, { note: "4111 1111 1111 1111" }]) {
+    for (const bad of [{ amount: "0" }, { amount: "x" }, { chequeDate: "2062-01-01" }, { chequeDate: "nonsense" }, { note: "4111 1111 1111 1111" }]) {
       const r = await createCheque({ ok: false }, form({ ...made, ...bad }));
       expect(r.ok).toBe(false);
     }
@@ -107,11 +114,11 @@ describe("createCheque and updateCheque", () => {
     expect((await byId(row.id)).note).toBe("fixed");
   });
 
-  it("refuses an edit that would put a recorded deposit outside the cheque's valid dates", async () => {
+  it("refuses an edit that moves the written date after an actual deposit", async () => {
     const row = await add({ status: "deposited", depositedOn: "2026-11-20" });
     expect(await updateCheque({ ok: false }, form({ ...made, id: row.id, chequeDate: "2026-11-21" }))).toEqual({ ok: false, error: "The cheque date cannot be after its recorded deposit date." });
-    expect(await updateCheque({ ok: false }, form({ ...made, id: row.id, chequeDate: "2026-05-19" }))).toEqual({ ok: false, error: "The cheque date would put its recorded deposit after the stale date." });
-    expect((await byId(row.id)).chequeDate).toBe("2026-11-01");
+    expect(await updateCheque({ ok: false }, form({ ...made, id: row.id, chequeDate: "2026-05-19" }))).toEqual({ ok: true });
+    expect((await byId(row.id)).chequeDate).toBe("2026-05-19");
   });
 
   it("refuses a cheque that is not there", async () => {
@@ -121,6 +128,22 @@ describe("createCheque and updateCheque", () => {
 });
 
 describe("setChequeStatus", () => {
+  it("keeps returned cheques unresolved until settlement and preserves correction history", async () => {
+    const row = await add();
+    expect(await move(row.id, "deposited", "2026-11-20")).toEqual({ ok: true });
+    expect(await move(row.id, "unrealised")).toEqual({ ok: true });
+    expect(await move(row.id, "settled")).toEqual({ ok: true });
+    expect(await byId(row.id)).toMatchObject({ status: "settled", completedOn: "2026-11-24" });
+    expect(await move(row.id, "waiting")).toEqual({ ok: true });
+    const corrected = await byId(row.id);
+    expect(corrected).toMatchObject({ status: "waiting", depositedOn: null, completedOn: null });
+    expect(corrected.statusHistory.map((event) => [event.from, event.to, event.depositedOn])).toEqual([
+      ["waiting", "deposited", "2026-11-20"],
+      ["deposited", "unrealised", "2026-11-20"],
+      ["unrealised", "settled", "2026-11-20"],
+      ["settled", "waiting", null],
+    ]);
+  });
   it("waiting to deposited records the day, today when none is given", async () => {
     const a = await add({ chequeDate: "2026-11-01" });
     const b = await add({ chequeDate: "2026-11-01" });
@@ -136,12 +159,14 @@ describe("setChequeStatus", () => {
     expect((await byId(a.id)).status).toBe("waiting");
   });
 
-  it("deposited to cleared keeps the deposit date; bounced and cancelled work from waiting and deposited", async () => {
+  it("deposited to realised keeps the deposit date; returned stays unresolved", async () => {
     const a = await add({ chequeDate: "2026-11-01" });
     await move(a.id, "deposited", "2026-11-20");
     expect(await move(a.id, "cleared")).toEqual({ ok: true });
-    expect(await byId(a.id)).toMatchObject({ status: "cleared", depositedOn: "2026-11-20" });
+    expect(await byId(a.id)).toMatchObject({ status: "cleared", depositedOn: "2026-11-20", completedOn: "2026-11-24" });
     const w = await add();
+    expect((await move(w.id, "bounced")).ok).toBe(false);
+    await move(w.id, "deposited");
     expect(await move(w.id, "bounced")).toEqual({ ok: true });
     expect((await byId(w.id)).status).toBe("bounced");
     const d = await add({ chequeDate: "2026-11-01" });
@@ -189,7 +214,7 @@ describe("deleteCheque", () => {
     const a = await add();
     const b = await add();
     await deleteCheque(form({ id: a.id }));
-    expect(h.cleaned).toEqual([["cheque", a.id]]);
+    expect(h.cleaned).toEqual([["cheque", a.id], ["cheque_return", a.id]]);
     expect((await rows()).map((r) => r.id)).toEqual([b.id]);
   });
 

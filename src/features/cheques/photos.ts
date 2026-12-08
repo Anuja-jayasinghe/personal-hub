@@ -8,7 +8,8 @@ export const CHEQUE_PHOTO_TYPE_MESSAGE = "A cheque photo must be a JPEG, PNG, We
  * the first one not used by `taken` (names with any extension), so deleting the first photo and adding
  * another never makes two files with the same name. Pure.
  */
-export function chequePhotoName(chequeDate: string, taken: readonly string[], ext: string): string {
+export function chequePhotoName(chequeDate: string | null, taken: readonly string[], ext: string): string {
+  chequeDate ??= "undated";
   const used = new Set(taken.map((n) => n.replace(/\.[^.]*$/, "")));
   let n = 1;
   while (used.has(`cheque_${chequeDate}_${n}`)) n++;

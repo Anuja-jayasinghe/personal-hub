@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { vehicles } from "@/db/schema";
 import { needOfFile } from "@/features/people/access";
 import { chequeFileName } from "@/features/cheques/file-name";
+import { chequeReturnFileName } from "@/features/cheques/return-file";
 import { CHEQUE_PHOTO_TYPES, CHEQUE_PHOTO_TYPE_MESSAGE } from "@/features/cheques/photos";
 import { renewalFileName, serviceFileName } from "@/features/vehicles/doc-naming";
 import { requireUser } from "@/lib/auth";
@@ -52,6 +53,8 @@ export async function prepareUpload(input: PrepareUploadInput): Promise<PrepareU
             ? { ...file, fileName: await serviceFileName(owner.ownerId, file.mimeType) }
             : owner.ownerType === "cheque"
               ? { ...file, fileName: await chequeFileName(owner.ownerId, file.mimeType) }
+              : owner.ownerType === "cheque_return"
+                ? { ...file, fileName: await chequeReturnFileName(owner.ownerId, file.mimeType) }
               : file;
       return { ok: true, ...(await signUpload(owner, named, owner.ownerType === "cheque" ? CHEQUE_PHOTO_TYPES : undefined, owner.ownerType === "cheque" ? CHEQUE_PHOTO_TYPE_MESSAGE : undefined)) };
     }

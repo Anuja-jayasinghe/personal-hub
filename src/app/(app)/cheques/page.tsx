@@ -17,7 +17,8 @@ export const metadata: Metadata = { title: "Cheques" };
 async function ChequesContent({ today }: { today: string }) {
   const rows = await listCheques();
   const photos = await attachmentsByOwner("cheque", rows.map((r) => r.id));
-  return <ChequesView rows={rows} photos={photos} today={today} />;
+  const returns = await attachmentsByOwner("cheque_return", rows.map((r) => r.id));
+  return <ChequesView rows={rows} photos={photos} returns={returns} today={today} />;
 }
 
 async function ChequesOwnerPage() {

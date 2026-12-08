@@ -124,6 +124,25 @@ describe("prepareUpload for a cheque photo", () => {
   });
 });
 
+describe("return CRN upload", () => {
+  it("is a separate owner-only document that accepts a PDF on a returned cheque", async () => {
+    state.selects = [[{ status: "bounced" }], []];
+    expect(await prepareUpload(input({ ownerType: "cheque_return", fileName: "bank.pdf", mimeType: "application/pdf" }))).toMatchObject({ ok: true });
+    expect(state.signed[0]).toMatchObject({ owner: { ownerType: "cheque_return", ownerId: CHEQUE }, file: { fileName: "cheque_return_crn.pdf" } });
+    state.access = everything;
+    expect((await prepareUpload(input({ ownerType: "cheque_return", mimeType: "application/pdf" }))).ok).toBe(false);
+    expect(state.signed).toHaveLength(1);
+  });
+
+  it("refuses a CRN before return or when one is already attached", async () => {
+    state.selects = [[{ status: "deposited" }]];
+    expect((await prepareUpload(input({ ownerType: "cheque_return" }))).ok).toBe(false);
+    state.selects = [[{ status: "unrealised" }], [{ id: "existing" }]];
+    expect((await prepareUpload(input({ ownerType: "cheque_return" }))).ok).toBe(false);
+    expect(state.signed).toEqual([]);
+  });
+});
+
 describe("uploadAttachment (recording the photo) on a cheque", () => {
   const form = (ownerId = CHEQUE) => {
     const fd = new FormData();

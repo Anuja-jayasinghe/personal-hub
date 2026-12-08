@@ -24,6 +24,7 @@ export const OWNER_TYPES = [
   // A received cheque can carry its photos (front, back) (issue #178, C158). Owners only: see
   // `OWNER_ONLY_OWNER_TYPES` in src/features/people/access.ts.
   "cheque",
+  "cheque_return",
 ] as const;
 
 export type OwnerType = (typeof OWNER_TYPES)[number];

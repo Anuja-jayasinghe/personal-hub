@@ -176,6 +176,20 @@
       "when": 1796721539422,
       "tag": "0024_equal_quasar",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796732567998,
+      "tag": "0025_mushy_azazel",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796732775480,
+      "tag": "0026_burly_meltdown",
+      "breakpoints": true
     }
   ]
 }

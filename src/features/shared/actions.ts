@@ -11,6 +11,7 @@ import type { ActionState } from "./types";
 import { isOwnerOnlyOwner, needOfFile, needOfOwner, type Level } from "@/features/people/access";
 import { fileArea } from "@/features/people/file-area";
 import { chequeFileName } from "@/features/cheques/file-name";
+import { chequeReturnFileName } from "@/features/cheques/return-file";
 import { CHEQUE_PHOTO_TYPES, CHEQUE_PHOTO_TYPE_MESSAGE } from "@/features/cheques/photos";
 import { renewalFileName, serviceFileName } from "@/features/vehicles/doc-naming";
 import { isOwnerType } from "@/lib/owners";
@@ -189,6 +190,8 @@ export async function uploadAttachment(_prev: ActionState, fd: FormData): Promis
           ? (mimeType: string) => serviceFileName(owner.ownerId, mimeType)
           : owner.ownerType === "cheque"
             ? (mimeType: string) => chequeFileName(owner.ownerId, mimeType)
+            : owner.ownerType === "cheque_return"
+              ? (mimeType: string) => chequeReturnFileName(owner.ownerId, mimeType)
             : undefined;
     await recordUpload(owner, uploadedFrom(fd), owner.ownerType === "cheque" ? CHEQUE_PHOTO_TYPES : undefined, owner.ownerType === "cheque" ? CHEQUE_PHOTO_TYPE_MESSAGE : undefined, null, nameFor);
     refresh();

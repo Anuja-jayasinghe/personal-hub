@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { db } from "@/db";
 import { cheques } from "@/db/schema";
@@ -10,7 +10,7 @@ import { idFrom, ValidationError } from "@/features/shared/validation";
 import { requireUser } from "@/lib/auth";
 import { safeErrorSummary } from "@/lib/errors";
 import { todayInAppTz } from "@/lib/format";
-import { canMove, staleDate } from "./logic";
+import { canMove } from "./logic";
 import { depositedOnAfter, parseCheque, parseStatusChange } from "./validate";
 
 // Cheques are owners only (issue #178, C158): every action asks for "owner" first. Server Actions are
@@ -26,7 +26,7 @@ function failure(err: unknown): ActionState {
   return { ok: false, error: "Something went wrong. Please try again." };
 }
 
-const KEYS = ["fromParty", "amount", "bank", "chequeNumber", "chequeDate", "note"];
+const KEYS = ["kind", "fromParty", "amount", "bank", "chequeNumber", "chequeDate", "note"];
 
 function rawFrom(fd: FormData, keys: readonly string[]) {
   const raw: Record<string, string | undefined> = {};
@@ -58,11 +58,8 @@ export async function updateCheque(_prev: ActionState, fd: FormData): Promise<Ac
     if (!existing) throw new ValidationError("That cheque could not be found.");
     const r = parseCheque(rawFrom(fd, KEYS), todayInAppTz(), existing.chequeDate);
     if (!r.ok) throw new ValidationError(r.error);
-    if (existing.depositedOn && r.value.chequeDate > existing.depositedOn) {
+    if (existing.depositedOn && (!r.value.chequeDate || r.value.kind === "blank" || r.value.chequeDate > existing.depositedOn)) {
       throw new ValidationError("The cheque date cannot be after its recorded deposit date.");
-    }
-    if (existing.depositedOn && staleDate(r.value.chequeDate) < existing.depositedOn) {
-      throw new ValidationError("The cheque date would put its recorded deposit after the stale date.");
     }
     await db.update(cheques).set(r.value).where(eq(cheques.id, id));
     refresh();
@@ -73,9 +70,9 @@ export async function updateCheque(_prev: ActionState, fd: FormData): Promise<Ac
 }
 
 /**
- * Moves a cheque to another status (the one place that does): waiting to deposited (with the deposit date),
- * on to cleared, or ending as bounced or cancelled, and back to waiting to correct a mistake. The update only
- * applies if the status is still the one that was read, so two taps at once cannot both win.
+ * Moves a cheque to another status and appends the transition to its history. A returned cheque remains
+ * unresolved until settled. The update only applies if the status is still the one that was read, so two
+ * taps at once cannot both win.
  */
 export async function setChequeStatus(_prev: ActionState, fd: FormData): Promise<ActionState> {
   try {
@@ -83,12 +80,15 @@ export async function setChequeStatus(_prev: ActionState, fd: FormData): Promise
     const id = idFrom(fd);
     const [existing] = await db.select().from(cheques).where(eq(cheques.id, id));
     if (!existing) throw new ValidationError("That cheque could not be found.");
-    const change = parseStatusChange(rawFrom(fd, ["status", "depositedOn"]), todayInAppTz(), existing.chequeDate);
+    const change = parseStatusChange(rawFrom(fd, ["status", "depositedOn", "completedOn", "settlementNote"]), todayInAppTz(), existing.chequeDate);
     if (!change.ok) throw new ValidationError(change.error);
     if (!canMove(existing.status, change.value.status)) throw new ValidationError("That cheque cannot move to that status from where it is. Reload the page.");
+    const nextDeposit = depositedOnAfter(change.value.status, change.value, existing.depositedOn);
+    if (change.value.completedOn && nextDeposit && change.value.completedOn < nextDeposit) throw new ValidationError("The completion date cannot be before the deposit date.");
+    const event = { from: existing.status, to: change.value.status, at: new Date().toISOString(), depositedOn: nextDeposit, completedOn: change.value.completedOn ?? null };
     const updated = await db
       .update(cheques)
-      .set({ status: change.value.status, depositedOn: depositedOnAfter(change.value.status, change.value, existing.depositedOn) })
+      .set({ status: change.value.status, depositedOn: nextDeposit, completedOn: change.value.completedOn, settlementNote: change.value.status === "settled" ? change.value.settlementNote : existing.settlementNote, statusHistory: sql`${cheques.statusHistory} || ${JSON.stringify(event)}::jsonb` })
       .where(and(eq(cheques.id, id), eq(cheques.status, existing.status)))
       .returning({ id: cheques.id });
     if (updated.length === 0) throw new ValidationError("That cheque changed in the meantime. Reload the page.");
@@ -99,12 +99,13 @@ export async function setChequeStatus(_prev: ActionState, fd: FormData): Promise
   }
 }
 
-/** Permanent: the cheque and its photos. */
+/** Permanent: the cheque, its photos and its private return document. */
 export async function deleteCheque(fd: FormData): Promise<void> {
   await requireUser("owner");
   const id = idFrom(fd);
-  // The photos are attachments the database cannot cascade to: files in storage first, then the rows.
+  // Polymorphic attachments cannot cascade from cheques: remove private files before their record.
   await deleteSharedDataOf("cheque", id);
+  await deleteSharedDataOf("cheque_return", id);
   await db.delete(cheques).where(eq(cheques.id, id));
   refresh();
 }

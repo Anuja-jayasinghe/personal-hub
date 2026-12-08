@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ChequeStatus } from "@/db/schema/cheques";
 import { CHEQUE_STATUSES } from "@/db/schema/cheques";
-import { canMove, finished, inTheBank, staleDate, staleLine, viewOf, waitingFirst } from "./logic";
+import { canMove, finished, inTheBank, staleDate, staleLine, unresolved, viewOf, waitingFirst } from "./logic";
 
 describe("staleDate: the cheque date plus six calendar months", () => {
   it("adds six months to an ordinary date", () => {
@@ -36,16 +36,18 @@ describe("status changes", () => {
   const all = CHEQUE_STATUSES;
   const allowed = (from: ChequeStatus) => all.filter((to) => canMove(from, to));
 
-  it("waiting goes to deposited, or ends as bounced or cancelled", () => {
-    expect(allowed("waiting")).toEqual(["deposited", "bounced", "cancelled"]);
+  it("waiting goes to deposited or cancelled", () => {
+    expect(allowed("waiting")).toEqual(["deposited", "cancelled"]);
   });
 
   it("deposited goes to cleared, ends as bounced or cancelled, or goes back to waiting", () => {
-    expect(allowed("deposited")).toEqual(["waiting", "cleared", "bounced", "cancelled"]);
+    expect(allowed("deposited")).toEqual(["waiting", "cleared", "bounced", "unrealised", "cancelled"]);
   });
 
   it("a finished cheque can only be put back to waiting (to correct a mistake)", () => {
-    for (const s of ["cleared", "bounced", "cancelled"] as const) expect(allowed(s)).toEqual(["waiting"]);
+    for (const s of ["cleared", "settled", "cancelled"] as const) expect(allowed(s)).toEqual(["waiting"]);
+    expect(allowed("bounced")).toEqual(["waiting", "deposited", "settled"]);
+    expect(allowed("unrealised")).toEqual(["waiting", "deposited", "settled"]);
   });
 
   it("nothing moves to itself, and waiting cannot jump to cleared", () => {
@@ -111,6 +113,11 @@ describe("viewOf: how a cheque stands today", () => {
     expect(staleLine("2026-12-10", "2026-11-24")).toBe("Goes stale 10 Dec");
     expect(staleLine("2026-11-01", "2026-11-24")).toBe("Went stale 1 Nov");
   });
+
+  it("labels undated and blank cheques without a countdown", () => {
+    expect(viewOf({ status: "waiting", chequeDate: null }, "2026-11-24")).toMatchObject({ state: "undated", ring: null, staleOn: null });
+    expect(viewOf({ status: "waiting", chequeDate: null, kind: "blank" }, "2026-11-24")).toMatchObject({ state: "blank", ring: null, staleOn: null });
+  });
 });
 
 describe("grouping and order", () => {
@@ -127,5 +134,6 @@ describe("grouping and order", () => {
 
   it("waiting: the earliest date first", () => expect(waitingFirst(rows).map((r) => r.id)).toEqual(["b", "a"]));
   it("deposited: the longest in the bank first", () => expect(inTheBank(rows).map((r) => r.id)).toEqual(["d", "c"]));
-  it("finished: the latest cheque date first", () => expect(finished(rows).map((r) => r.id)).toEqual(["f", "e", "g"]));
+  it("finished: only realised or settled", () => expect(finished(rows).map((r) => r.id)).toEqual(["e"]));
+  it("returned cheques stay unresolved", () => expect(unresolved(rows).map((r) => r.id)).toEqual(["f"]));
 });
