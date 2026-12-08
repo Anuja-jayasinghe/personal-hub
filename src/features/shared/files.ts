@@ -131,7 +131,10 @@ export async function recordUpload(
     return await insertAttachment(db, owner, { path: uploaded.path, fileName }, stored, title);
   } catch (dbError) {
     // A duplicate path means another row owns that object (e.g. two submits racing): leave it alone.
-    if (isUniqueViolation(dbError)) throw new ValidationError("Already saved.");
+    if (isUniqueViolation(dbError)) {
+      await discardUpload(uploaded.path);
+      throw new ValidationError("Already saved.");
+    }
     await discardUpload(uploaded.path);
     throw dbError;
   }

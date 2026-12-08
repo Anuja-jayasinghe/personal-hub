@@ -1,0 +1,1 @@
+ALTER TABLE "cheques" DROP COLUMN "cheque_number";

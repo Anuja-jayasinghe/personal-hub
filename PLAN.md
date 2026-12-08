@@ -295,6 +295,10 @@ Goal: the hub reaches you only when something is new. At most three notices per 
 | N.4 | #196 | ✅ **More sources** (C142): a push when a meter nears its slab limit and when it crosses it (once per cycle per meter), a push when a meter reading is overdue (once per last reading), and an instant push when someone is waiting for sign-up approval (held for the daily run if a push already went that day); all push, owners only, no new migration. Cheques are left for when the hub has them |
 | N.5 | #197 | ✅ **Notifications for shared people** (C144): the daily run also notifies active people with a live device (never pending or blocked, never one the owner switched off), each only about what their grants let them see (due dates need Reminders plus the item's own section; slab events at See, "reading due" at Add, neither needing Reminders), by push only (no email to people, and no sign-up requests); their own page `/notifications` (this device, a test, devices, what they will be told about); the push actions work for any signed-in allowed person, bound to their own email; Settings › People shows each person's devices and switches their notifications off (migration 0019, applied before merge). Also the N.2 review follow-ups (L1 to L4) |
 
+## Received cheques — lifecycle follow-up (C169, issue #178)
+
+PR #299 implements the [owner's lifecycle spec](docs/cheques-lifecycle.md): dated, undated and signed blank/security cheques; deposited awaiting result without repeat reminders; a realised outcome; unresolved bounced/unrealised records; a private return CRN; settlement and a completed archive. In a later sprint, [issue #300](https://github.com/Anuja-jayasinghe/personal-hub/issues/300) decides archive retention and whether automatic deletion should exist; implement no deletion before that decision.
+
 ## Phase 5 — Sharing and roles (C83, P40)
 
 Goal: your father and one other person can add readings and see usage, and you control exactly what each person can see and do. Needs the Hub hosted (4.2) and a roles and permissions model on top of the login; the questions to settle first are in P40. Not planned in detail yet.

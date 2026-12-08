@@ -1,4 +1,4 @@
-import { allows } from "@/features/people/access";
+import { allows, isOwnerOnlyOwner } from "@/features/people/access";
 import { fileArea } from "@/features/people/file-area";
 import { getAttachment } from "@/features/shared/queries";
 import { getAuthState } from "@/lib/auth";
@@ -17,13 +17,17 @@ export async function GET(request: Request, ctx: RouteContext<"/files/[id]">) {
   // Documents are private: only a signed-in, allowed person may open them (C61), and only when they
   // may see the section the file belongs to (S.8, C114).
   const state = await getAuthState();
-  if (state.status !== "ok") return new Response("Not allowed", { status: 403, headers: { "Cache-Control": "no-store" } });
+  if (state.status !== "ok") return new Response("Not allowed", { status: 403, headers: noStore });
 
   const { id } = await ctx.params;
-  if (!UUID_RE.test(id)) return new Response("Not found", { status: 404 });
+  if (!UUID_RE.test(id)) return new Response("Not found", { status: 404, headers: noStore });
 
   const attachment = await getAttachment(id);
-  if (!attachment) return new Response("Not found", { status: 404 });
+  if (!attachment) return new Response("Not found", { status: 404, headers: noStore });
+  // A cheque's photos are money: owners only, whatever sections a person has (issue #178, C158).
+  if (isOwnerOnlyOwner(attachment.ownerType) && !state.access.owner) {
+    return new Response("Not found", { status: 404, headers: noStore });
+  }
   const area = await fileArea(attachment);
   if (!allows(state.access, area, "see")) return new Response("Not found", { status: 404, headers: noStore });
 
@@ -57,10 +61,10 @@ export async function GET(request: Request, ctx: RouteContext<"/files/[id]">) {
   const { data, error } = await storageClient()
     .storage.from(attachment.bucket)
     .createSignedUrl(attachment.storagePath, 60, download ? { download: attachment.fileName } : undefined);
-  if (error || !data) return new Response("Could not open file", { status: 502 });
+  if (error || !data) return new Response("Could not open file", { status: 502, headers: noStore });
 
   return new Response(null, {
     status: 302,
-    headers: { Location: data.signedUrl, "Cache-Control": "no-store" },
+    headers: { Location: data.signedUrl, ...noStore },
   });
 }

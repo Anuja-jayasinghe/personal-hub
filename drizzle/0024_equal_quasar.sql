@@ -1,0 +1,2 @@
+DROP INDEX "attachments_cheque_slot_unique";--> statement-breakpoint
+CREATE UNIQUE INDEX "attachments_cheque_slot_unique" ON "attachments" USING btree ("owner_id",split_part("file_name", '.', 1)) WHERE "attachments"."owner_type" = 'cheque';

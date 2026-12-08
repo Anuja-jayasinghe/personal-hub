@@ -1,0 +1,3 @@
+ALTER TABLE "cheques" ADD COLUMN "status_history" jsonb DEFAULT '[]'::jsonb NOT NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX "attachments_one_cheque_return_crn_idx" ON "attachments" USING btree ("owner_id") WHERE "attachments"."owner_type" = 'cheque_return';--> statement-breakpoint
+ALTER TABLE "cheques" ADD CONSTRAINT "cheques_completion_after_deposit_check" CHECK ("cheques"."completed_on" is null or "cheques"."deposited_on" is null or "cheques"."completed_on" >= "cheques"."deposited_on");
