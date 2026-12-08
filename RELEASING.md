@@ -29,6 +29,8 @@ On the PR preview, check an owner at phone and desktop widths: create a disposab
 and back images, record a deposit, correct a status, and remove the test record. Also verify that a shared
 person with broad section access cannot open `/cheques` or a copied cheque-photo link. Check the
 staging branch preview again after merging and before proposing the 1.1.0 production release.
+Merge this feature PR with **Create a merge commit**: the owner-requested December 4, 5 and 7
+commit history has explicit retrospective footers and must stay visible in `staging` and `main`.
 
 ## Publish the batch
 
