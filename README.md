@@ -100,6 +100,7 @@ and how much room is left?* The limits are editable in Settings, because tariffs
 | **Electricity** | Readings for both meters, the live meter, usage per cycle against the 120 / 180 limits, a projection to the end of the cycle, bills with due dates |
 | **Vehicles** | Each vehicle under its plate number, with two tabs. **Overview**: what needs you, renewals (revenue licence, insurance, emission test) as countdowns, services and mileage. **Documents**: every paper in one place, by kind. One **Add** button adds a paper, a service, a reading or a note; one flow for papers: pick the file and what it is, and the hub names it and, if you may, creates its renewal or service record from it |
 | **Bills & subscriptions** | Everything paid again and again: what is due, what is late, a calendar, and what it costs per month. A monthly bill follows its **bill day**: it is processed on that day, so it is listed and reminded only once it can be paid (autopay items and subscriptions are shown ahead), and the screens speak in bill dates ("Bill of 6 Nov, pay by 6 Dec") |
+| **Cheques (staging)** | Record cheques received, their earliest deposit date, status and up to two private photos. Waiting cheques appear in Reminders and the owner gets deposit and stale-date notices; the page separates stale cheques for review. Owners only |
 | **Reminders** | One list of everything due soon across every part, with lead times you choose |
 | **Tasks** | To-dos, on their own or attached to a vehicle, a meter or a bill, with files |
 | **Notifications** | A daily run each morning (Colombo time) sends a plan-ahead email and an iPhone push when something is due, a meter nears its limit or someone is waiting for approval. Both are off until switched on in Settings, and the email goes to the owner only |
@@ -234,7 +235,7 @@ live code until the release-please version PR is merged. What each release chang
 
 What 1.0.0 does not have yet, on purpose:
 
-- **Received-cheque reminders** (issue #178) are built but wait for 1.1.
+- **Received-cheque reminders** (issue #178) are on the staging path for 1.1; they are not live in 1.0.0.
 - **Scheduled backups** (issue #41): back up by hand with `pnpm backup` (see [BACKUP.md](BACKUP.md)); an automatic, private copy comes later.
 - **Real-phone checks:** the phone layout, gestures and installed-app behaviour were tested in a browser, not yet on every real device (issue #42).
 

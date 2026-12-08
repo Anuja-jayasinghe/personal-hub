@@ -17,6 +17,19 @@ and writes the **live Supabase database and private file storage**. The signed-o
 visual review. Use labelled disposable TEST rows for any signed-in write test and remove them afterward.
 Do not treat the preview as an isolated data sandbox.
 
+### Received cheques (issue #178)
+
+Before merging the cheques feature into `staging`, apply migrations `0021`, `0022` and `0023` in that order
+with `pnpm db:migrate` against the configured database. The preview shares the live database; its page,
+reminder loader and notification planner read `cheques` as soon as the new code deploys. The migrations
+create the owner-only table, prevent concurrent uploads from taking the same photo slot, and enforce that
+a recorded deposit cannot precede the cheque date. They are additive for the currently live code.
+
+On the PR preview, check an owner at phone and desktop widths: create a disposable cheque, attach front
+and back images, record a deposit, correct a status, and remove the test record. Also verify that a shared
+person with broad section access cannot open `/cheques` or a copied cheque-photo link. Check the
+staging branch preview again after merging and before proposing the 1.1.0 production release.
+
 ## Publish the batch
 
 1. Check that the latest staging preview is ready, the CI checks are green, and any database migration needed
