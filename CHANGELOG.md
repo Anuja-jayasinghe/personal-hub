@@ -4,26 +4,15 @@ Versions follow semver: **major** for changes that break how the hub is used or 
 
 ## [1.1.0](https://github.com/Anuja-jayasinghe/personal-hub/compare/v1.0.2...v1.1.0) (2026-12-08)
 
-
 ### Features
 
-* **cheques:** complete received-cheque lifecycle for RC ([83355fc](https://github.com/Anuja-jayasinghe/personal-hub/commit/83355fc30c8c7d44878dbff08a192bfc7465654f))
-* **cheques:** stage received cheque tracking and reminders ([b73293d](https://github.com/Anuja-jayasinghe/personal-hub/commit/b73293d8b03d70101c2801db0cb0a732dd8c8de1))
-* release Cheques and meter check dates ([4beda24](https://github.com/Anuja-jayasinghe/personal-hub/commit/4beda24f2591b39719ee8d555472cf2c371a59b9))
-
+* **Cheques:** record dated, undated and signed blank/security cheques; get deposit reminders that stop when marked deposited; track realisation, bounce and settlement; attach private images and return CRNs; archive completed records ([#299](https://github.com/Anuja-jayasinghe/personal-hub/pull/299)).
 
 ### Fixes
 
-* **cheques:** block deposits recorded after the stale date ([cd578eb](https://github.com/Anuja-jayasinghe/personal-hub/commit/cd578eb72dde28895dcf3cae283ed3f7197b4d92))
-* **cheques:** enforce deposit chronology in the database ([d30b20d](https://github.com/Anuja-jayasinghe/personal-hub/commit/d30b20de6470e4d420a8c8476bcdedb47ab5bbcf))
-* **cheques:** enforce unique photo slots across concurrent uploads ([ad4473c](https://github.com/Anuja-jayasinghe/personal-hub/commit/ad4473c012122553ebc4b43be53efe4d77e4fe21))
-* **cheques:** guide deposit dates within the valid window ([38610d3](https://github.com/Anuja-jayasinghe/personal-hub/commit/38610d347d142577cb13afaad093c71d91502ba7))
-* **cheques:** preserve valid deposit dates when editing records ([1bc89eb](https://github.com/Anuja-jayasinghe/personal-hub/commit/1bc89eb962c55c26cc8254c7dab16e7e7d920990))
-* **cheques:** reserve photo slots across image formats ([ff020ef](https://github.com/Anuja-jayasinghe/personal-hub/commit/ff020ef0e54afcd37fce7adb1a082c4393092742))
-* **cheques:** resolve owner access at request time ([f3bad62](https://github.com/Anuja-jayasinghe/personal-hub/commit/f3bad625535d100f13b2e088c4ba00926f2eec14))
-* **deps:** patch audited development dependencies ([5e5afcb](https://github.com/Anuja-jayasinghe/personal-hub/commit/5e5afcbc6633a13ec559016712cbdd1a04001135))
-* **electricity:** show recorded meter check dates ([9080c41](https://github.com/Anuja-jayasinghe/personal-hub/commit/9080c41f580e6c085f4577ccb3895d6ba48c14f0))
-* **electricity:** show recorded meter check dates ([5e8a8d5](https://github.com/Anuja-jayasinghe/personal-hub/commit/5e8a8d5eb11d5afe8340de899084f19f84e6d1bb))
+* **Cheques:** validate deposit dates, protect owner access and private files, and prevent duplicate image slots ([#299](https://github.com/Anuja-jayasinghe/personal-hub/pull/299)).
+* **Electricity:** show recorded meter check dates on Electricity and Home instead of relative wording ([#301](https://github.com/Anuja-jayasinghe/personal-hub/pull/301)).
+* **Dependencies:** patch audited development dependencies ([5e5afcb](https://github.com/Anuja-jayasinghe/personal-hub/commit/5e5afcbc6633a13ec559016712cbdd1a04001135)).
 
 ## [1.0.2](https://github.com/Anuja-jayasinghe/personal-hub/compare/v1.0.1...v1.0.2) (2026-12-06)
 
