@@ -41,9 +41,9 @@ async function VehicleList({ showArchived }: { showArchived: boolean }) {
         />
       ) : (
         <div className="@container">
-          <ul className="vehicle-grid">
+          <ul className={`vehicle-grid ${list.length >= 16 ? "vehicle-grid--dense" : list.length >= 10 ? "vehicle-grid--balanced" : "vehicle-grid--few"}`}>
             {list.map((v, index) => (
-              <VehicleCard key={v.id} vehicle={v} due={due.get(v.id)} eager={index < 4} />
+              <VehicleCard key={v.id} vehicle={v} due={due.get(v.id)} eager={index < 4} density={list.length >= 16 ? "dense" : list.length >= 10 ? "balanced" : "few"} />
             ))}
           </ul>
         </div>

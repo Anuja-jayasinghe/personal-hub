@@ -31,6 +31,8 @@ The cheque RC follows [the lifecycle spec](docs/cheques-lifecycle.md): dated, un
 Merge this feature PR with **Create a merge commit**: the owner-requested December 4, 5 and 7
 commit history has explicit retrospective footers and must stay visible in `staging` and `main`.
 
+Migration `0028_cool_avengers.sql` adds the returned-to-issuer and discarded/lost outcomes for blank cheques. It was applied to the shared database on 9 December 2026 after a verified backup; existing records remained intact and row-level security stayed enabled. The three-dot card menu and write-and-deposit flow still need signed-in preview review before the next production release.
+
 ## Publish the batch
 
 1. Check that the latest staging preview is ready, the CI checks are green, and any database migration needed

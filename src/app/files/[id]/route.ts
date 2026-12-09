@@ -35,6 +35,16 @@ export async function GET(request: Request, ctx: RouteContext<"/files/[id]">) {
   const params = new URL(request.url).searchParams;
   const download = params.get("download") === "1";
   const cover = params.get("cover");
+  if (!download && !cover && attachment.mimeType.startsWith("image/")) {
+    // Private image responses are cacheable only in this browser, after current access has been checked.
+    const variant = cover === "hero" ? "hero" : "card";
+    const etag = `"private-image-v1-${id}-${variant}"`;
+    const headers = { "Cache-Control": "private, max-age=3600, stale-while-revalidate=86400", ETag: etag, Vary: "Cookie" };
+    if (request.headers.get("if-none-match") === etag) return new Response(null, { status: 304, headers });
+    const started = performance.now();
+    const { image, source } = await getCoverImage(attachment, variant);
+    if (image) return new Response(image, { headers: { ...headers, "Content-Type": "image/webp", "Server-Timing": `private-image-${source};dur=${Math.round(performance.now() - started)}` } });
+  }
   if (!download && (cover === "card" || cover === "hero")) {
     if (attachment.ownerType !== "vehicle" || area !== "vehicles") {
       return new Response("Not found", { status: 404, headers: noStore });

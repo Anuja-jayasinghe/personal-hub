@@ -182,7 +182,7 @@ export async function deleteReading(fd: FormData): Promise<void> {
 
 // ---- Bills ----
 
-const BILL_KEYS = ["billDate", "readingDate", "previousReading", "currentReading", "units", "amount", "dueDate", "paidDate", "notes"];
+const BILL_KEYS = ["billDate", "readingDate", "previousReading", "currentReading", "units", "amount", "paidDate", "notes"];
 
 function billFields(fd: FormData) {
   const r = parseBill(raw(fd, BILL_KEYS));

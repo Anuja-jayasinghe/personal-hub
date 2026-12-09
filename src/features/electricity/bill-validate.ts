@@ -1,5 +1,6 @@
-import { daysBetween, isValidDate } from "@/lib/dates";
+import { isValidDate } from "@/lib/dates";
 import { defaultUnits } from "./bill-logic";
+import { electricityDueDate } from "./dates";
 
 /** Validation for a bill. Pure (plain strings in, plain values out), so it is testable. */
 
@@ -52,13 +53,7 @@ export function parseBill(raw: Record<string, string | undefined>): BillResult {
     if (amount === null) return { ok: false, error: "Amount must be a number like 4850 or 4850.50." };
   }
 
-  const dueRaw = (raw.dueDate ?? "").trim();
-  let dueDate: string | null = null;
-  if (dueRaw) {
-    if (!isValidDate(dueRaw)) return { ok: false, error: "Due date must be a valid date." };
-    if (daysBetween(billDate, dueRaw) < 0) return { ok: false, error: "Due date cannot be before the bill date." };
-    dueDate = dueRaw;
-  }
+  const dueDate = electricityDueDate(billDate);
 
   const paidRaw = (raw.paidDate ?? "").trim();
   let paidDate: string | null = null;

@@ -1,0 +1,3 @@
+ALTER TABLE "cheques" DROP CONSTRAINT "cheques_status_check";--> statement-breakpoint
+ALTER TABLE "cheques" ADD CONSTRAINT "cheques_blank_outcome_check" CHECK ("cheques"."status" not in ('returned_to_issuer', 'discarded') or "cheques"."kind" = 'blank');--> statement-breakpoint
+ALTER TABLE "cheques" ADD CONSTRAINT "cheques_status_check" CHECK ("cheques"."status" in ('waiting', 'deposited', 'cleared', 'bounced', 'unrealised', 'settled', 'cancelled', 'returned_to_issuer', 'discarded'));

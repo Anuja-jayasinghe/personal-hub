@@ -1,156 +1,84 @@
-import { Trash2 } from "lucide-react";
-import { ChequeForm } from "@/components/cheques/cheque-form";
-import { ChequeReturn } from "@/components/cheques/cheque-return";
-import { ChequePhotos, ChequeThumbs } from "@/components/cheques/cheque-photos";
-import { DepositSheet } from "@/components/cheques/cheque-sheets";
-import { StatusForm } from "@/components/cheques/status-form";
-import { DaysRing } from "@/components/shared/days-ring";
-import { SubmitButton } from "@/components/shared/submit-button";
+import { ChequeManageMenu } from "@/components/cheques/cheque-manage-menu";
 import type { Attachment, Cheque } from "@/db/schema";
-import { deleteCheque } from "@/features/cheques/actions";
-import { STATUS_LABELS, staleLine, viewOf, type ChequeState } from "@/features/cheques/logic";
+import { staleLine, viewOf, type ChequeState } from "@/features/cheques/logic";
 import { dayMonthIn } from "@/lib/dates";
 import { formatMoney } from "@/lib/format";
 
-/** Chip colours by how a waiting cheque stands: calm until the day, amber on it, red once it is late or close to stale. */
 const CHIP: Partial<Record<ChequeState, string>> = {
   today: "bg-status-soon-soft text-status-soon",
   late: "bg-status-overdue-soft text-status-overdue",
   "going-stale": "bg-status-overdue-soft text-status-overdue",
   stale: "bg-status-overdue-soft text-status-overdue",
+  bounced: "bg-status-overdue-soft text-status-overdue",
+  unrealised: "bg-status-overdue-soft text-status-overdue",
+  discarded: "bg-status-overdue-soft text-status-overdue",
+  cleared: "bg-status-ok-soft text-status-ok",
+  settled: "bg-status-ok-soft text-status-ok",
 };
 
-/** The stub's lamp and word for a cheque that is no longer waiting. */
-const STUB: Partial<Record<ChequeState, { lamp: string; word: string }>> = {
-  deposited: { lamp: "bg-primary", word: "In the bank" },
-  cleared: { lamp: "bg-status-ok", word: "Realised" },
-  bounced: { lamp: "bg-status-overdue", word: "Bounced" },
-  unrealised: { lamp: "bg-status-overdue", word: "Unrealised" },
-  settled: { lamp: "bg-status-ok", word: "Settled" },
-  cancelled: { lamp: "bg-quiet", word: "Cancelled" },
-};
+type Photo = Pick<Attachment, "id" | "fileName" | "mimeType">;
 
-const row = "flex min-h-11 items-center justify-between gap-3 py-1 text-sm";
-
-/**
- * A received cheque as a small ticket (issue #178): a stub on the left with the countdown ring (days until
- * it can be deposited, days late, or days until it goes stale) and a perforated edge, then who gave it, the
- * amount, the date and the one thing to do next. Everything else (edit, photos, the other outcomes,
- * delete) is tucked in "More", so each action has one home.
- */
-export function ChequeCard({ cheque, photos, returnDocument, today }: { cheque: Cheque; photos: Pick<Attachment, "id" | "fileName" | "mimeType">[]; returnDocument?: Pick<Attachment, "id" | "fileName">; today: string }) {
+/** A recognisable photo first, then a read-only summary. Changes live in the three-dot menu. */
+export function ChequeCard({ cheque, photos, returnDocument, today }: { cheque: Cheque; photos: Photo[]; returnDocument?: Pick<Attachment, "id" | "fileName">; today: string }) {
   const view = viewOf(cheque, today);
-  const waiting = cheque.status === "waiting";
-  const stub = STUB[view.state];
-  const meta = [cheque.kind === "blank" ? "Blank cheque · security" : null, cheque.bank, cheque.chequeDate ? `dated ${dayMonthIn(cheque.chequeDate, today)}` : "undated"].filter(Boolean).join(" · ");
+  const front = photos[0];
+  const previewable = front && ["image/jpeg", "image/png", "image/webp"].includes(front.mimeType);
+  const amount = cheque.amount ? formatMoney(Number(cheque.amount)) : "Amount not recorded";
+  const discardReason = cheque.status === "discarded" ? cheque.statusHistory.findLast((event) => event.to === "discarded")?.discardReason : null;
+  const status = discardReason ? `Discarded · ${discardReason}` : cheque.kind === "blank" && cheque.status === "waiting" ? "Blank · held as security" : view.chip;
 
   return (
-    <li id={`cheque-${cheque.id}`} className="relative flex scroll-mt-20 overflow-hidden rounded-2xl border bg-card text-card-foreground">
-      {/* The stub */}
-      <div className="relative flex w-[88px] shrink-0 flex-col items-center justify-start gap-1 border-r border-dashed border-quiet bg-raised/40 px-2 py-3">
-        {view.ring ? (
-          <DaysRing days={view.ring.days} ofDays={view.ring.ofDays} size={64} label={view.spoken} />
-        ) : stub ? (
-          <>
-            <span aria-hidden className={`size-3 rounded-full ${stub.lamp}`} />
-            <span className="text-center font-mono text-xs leading-tight text-muted-foreground">{stub.word}</span>
-            {cheque.depositedOn ? <span className="text-center font-mono text-xs text-muted-foreground">{dayMonthIn(cheque.depositedOn, today)}</span> : null}
-          </>
-        ) : null}
-        {/* The notches that make it a ticket */}
-        <span aria-hidden className="absolute -top-2 -right-2 size-4 rounded-full border bg-background" />
-        <span aria-hidden className="absolute -right-2 -bottom-2 size-4 rounded-full border bg-background" />
-      </div>
-
-      <div className="flex min-w-0 flex-1 flex-col gap-2 p-3.5">
-        <div>
-          <h3 className="text-[15px] leading-snug font-semibold break-words">{cheque.fromParty ?? "Issuer not recorded"}</h3>
-          <p className="mt-0.5 font-mono text-lg font-semibold tabular-nums">{cheque.amount ? formatMoney(Number(cheque.amount)) : "Amount not recorded"}</p>
-        </div>
-        <p className="font-mono text-xs leading-relaxed text-muted-foreground">{meta}</p>
-
-        {/* A chip only when there is something to act on: before the date the ring and the date above already say it all. */}
-        {waiting && view.state !== "waiting" ? (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${CHIP[view.state] ?? ""}`}>{view.chip}</span>
-            {/* The stale date is the chip itself once it is close or past; before that it is one small line. */}
-            {(view.state === "today" || view.state === "late") && view.staleOn ? <span className="text-xs text-muted-foreground">{staleLine(view.staleOn, today)}</span> : null}
+    <li id={`cheque-${cheque.id}`} className="scroll-mt-20 overflow-hidden rounded-[22px] border bg-card text-card-foreground shadow-sm transition-colors hover:border-primary/40">
+      {front ? (
+        <a href={`/files/${front.id}`} target="_blank" rel="noreferrer" aria-label="Open the front photo of this cheque" className="block overflow-hidden border-b bg-[#ede8db] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+          {previewable ? (
+            // The private file route redirects to a short-lived signed URL; Next's image optimiser cannot follow it.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={`/files/${front.id}`} alt="Front of the cheque" loading="lazy" className="aspect-[2.05/1] w-full object-contain" />
+          ) : (
+            <span className="flex aspect-[2.05/1] items-center justify-center font-mono text-xs tracking-wider text-slate-700 uppercase">Open front photo</span>
+          )}
+          <span className="block px-3 py-1.5 font-mono text-[10px] tracking-wide text-slate-700">{photos.length === 2 ? "Front · back also saved" : "Front photo · view full size"}</span>
+        </a>
+      ) : (
+        <div className="relative flex aspect-[2.05/1] flex-col justify-between overflow-hidden border-b border-amber-950/10 bg-[#f4f0e5] p-4 text-slate-800 sm:p-5">
+          <div className="flex items-start justify-between gap-2 border-b border-slate-500/30 pb-2">
+            <span className="max-w-[65%] truncate font-display text-base font-semibold">{cheque.bank ?? "Bank not recorded"}</span>
+            <span className="font-mono text-[10px] tracking-[0.2em] uppercase">Cheque</span>
           </div>
-        ) : waiting ? (
-          view.staleOn ? <p className="text-xs text-muted-foreground">{staleLine(view.staleOn, today)}</p> : null
-        ) : null}
-        {cheque.note ? <p className="text-sm break-words whitespace-pre-wrap text-muted-foreground">{cheque.note}</p> : null}
-
-        <div className="flex flex-wrap items-center gap-3">
-          {waiting && cheque.kind === "regular" && cheque.chequeDate && cheque.chequeDate <= today ? <DepositSheet id={cheque.id} today={today} chequeDate={cheque.chequeDate} /> : null}
-          {cheque.status === "deposited" ? <StatusForm id={cheque.id} to="cleared" label="Mark realised" completedDate={today} variant="default" /> : null}
-          {(cheque.status === "bounced" || cheque.status === "unrealised") ? <StatusForm id={cheque.id} to="settled" label="Mark settled" completedDate={today} variant="default" /> : null}
-          <ChequeThumbs photos={photos} />
-        </div>
-
-        <details className="border-t border-raised">
-          <summary className="flex min-h-11 cursor-pointer items-center text-sm text-muted-foreground">More</summary>
-          <div className="flex flex-col divide-y border-t">
-            <details className="py-1">
-              <summary className={`${row} cursor-pointer`}>Edit the details</summary>
-              <div className="pb-3">
-                <ChequeForm cheque={cheque} today={today} />
-              </div>
-            </details>
-            {(cheque.status === "bounced" || cheque.status === "unrealised" || cheque.status === "settled" || returnDocument) ? (
-              <details className="py-1">
-                <summary className={`${row} cursor-pointer`}>Return CRN {returnDocument ? "· attached" : "· add document"}</summary>
-                <div className="pb-3"><ChequeReturn chequeId={cheque.id} document={returnDocument} /></div>
-              </details>
-            ) : null}
-            <details className="py-1">
-              <summary className={`${row} cursor-pointer`}>
-                <span>Photos</span>
-                <span className="font-mono text-xs text-muted-foreground">{photos.length} of 2</span>
-              </summary>
-              <div className="pb-3">
-                <ChequePhotos chequeId={cheque.id} chequeDate={cheque.chequeDate} photos={photos} />
-              </div>
-            </details>
-            {cheque.settlementNote ? <p className="py-2 text-sm text-muted-foreground">Settlement: {cheque.settlementNote}</p> : null}
-            {cheque.statusHistory.length > 0 ? (
-              <details className="py-1">
-                <summary className={`${row} cursor-pointer`}>Status history · {cheque.statusHistory.length} changes</summary>
-                <ol className="space-y-1 pb-3 text-xs text-muted-foreground">
-                  {cheque.statusHistory.map((event, index) => <li key={index}>{STATUS_LABELS[event.from]} → {STATUS_LABELS[event.to]} · {new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Colombo", dateStyle: "medium" }).format(new Date(event.at))} {event.depositedOn ? `· deposited ${event.depositedOn}` : ""} {event.completedOn ? `· completed ${event.completedOn}` : ""} {event.settlementNote ? `· ${event.settlementNote}` : ""}</li>)}
-                </ol>
-              </details>
-            ) : null}
-            {cheque.status === "deposited" ? (
-              <div className="flex flex-col gap-2 py-2">
-                <StatusForm id={cheque.id} to="bounced" label="It bounced" confirm="Mark this cheque as bounced?" />
-                <StatusForm id={cheque.id} to="unrealised" label="It was unrealised" confirm="Mark this cheque as unrealised?" />
-                <StatusForm id={cheque.id} to="cancelled" label="Cancel this cheque" confirm="Cancel this cheque? It stops reminding. You can put it back to waiting later." />
-              </div>
-            ) : null}
-            {(cheque.status === "bounced" || cheque.status === "unrealised") && cheque.chequeDate ? (
-              <div className="py-2"><DepositSheet id={cheque.id} today={today} chequeDate={cheque.chequeDate} depositedOn={cheque.depositedOn} correction /></div>
-            ) : null}
-            {waiting ? <div className="py-2"><StatusForm id={cheque.id} to="cancelled" label="Cancel this cheque" confirm="Cancel this cheque?" /></div> : null}
-            {cheque.status !== "waiting" ? (
-              <div className="py-2">
-                <StatusForm
-                  id={cheque.id}
-                  to="waiting"
-                  label="Put it back to waiting"
-                  variant="ghost"
-                  confirm="Put this cheque back to waiting? Its deposit date is forgotten and it reminds again."
-                />
-              </div>
-            ) : null}
-            <form action={deleteCheque} className="py-2">
-              <input type="hidden" name="id" value={cheque.id} />
-              <SubmitButton variant="ghost" className="text-destructive" confirm="Permanently delete this cheque and its private files? This cannot be undone.">
-                <Trash2 aria-hidden /> Delete
-              </SubmitButton>
-            </form>
+          <div className="space-y-2 font-mono text-[11px] sm:text-xs">
+            <p className="border-b border-slate-500/30 pb-1">Issued by <span className="font-semibold">{cheque.fromParty ?? "Not recorded"}</span></p>
+            <div className="flex justify-between gap-3 border-b border-slate-500/30 pb-1"><span>{amount}</span><span>{cheque.chequeDate ?? "Undated"}</span></div>
           </div>
-        </details>
+          <span className="absolute right-4 bottom-1 font-mono text-[9px] text-slate-500">No front photo</span>
+        </div>
+      )}
+
+      <div className="flex flex-col gap-3 p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="font-mono text-[10px] tracking-[0.12em] text-muted-foreground uppercase">Received from</p>
+            <h3 className="mt-0.5 font-display text-lg leading-tight font-semibold break-words">{cheque.fromParty ?? "Issuer not recorded"}</h3>
+            <p className="mt-1 text-xs text-muted-foreground">{cheque.bank ?? "Bank not recorded"}</p>
+          </div>
+          <ChequeManageMenu cheque={cheque} photos={photos} returnDocument={returnDocument} today={today} />
+        </div>
+        <div className="flex items-end justify-between gap-3 border-t border-dashed pt-3">
+          <div className="min-w-0">
+            <p className="font-mono text-[10px] tracking-[0.1em] text-muted-foreground uppercase">Amount</p>
+            <p className="font-display text-xl font-semibold tabular-nums">{amount}</p>
+          </div>
+          <div className="shrink-0 text-right">
+            <p className="font-mono text-[10px] tracking-[0.1em] text-muted-foreground uppercase">Cheque date</p>
+            <p className="font-mono text-xs">{cheque.chequeDate ? dayMonthIn(cheque.chequeDate, today) : "Undated"}</p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${CHIP[view.state] ?? "bg-raised text-foreground"}`}>{status}</span>
+          {cheque.status === "waiting" && view.staleOn ? <span className="text-xs text-muted-foreground">{staleLine(view.staleOn, today)}</span> : null}
+          {cheque.status === "deposited" && cheque.depositedOn ? <span className="text-xs text-muted-foreground">Deposited {dayMonthIn(cheque.depositedOn, today)} · awaiting result</span> : null}
+        </div>
+        {cheque.note ? <p className="line-clamp-2 text-xs text-muted-foreground">{cheque.note}</p> : null}
       </div>
     </li>
   );

@@ -11,7 +11,7 @@ import { findVehicleType } from "@/features/vehicles/vehicle-type";
  * have a real photo; the government-style Sri Lankan plate (C130) sits on the photo; then the name, make / model / year and what
  * is due. Without a photo, a drawing that looks like the vehicle (VehicleCover) or the type's icon.
  */
-export function VehicleCard({ vehicle, due, eager = false }: { vehicle: Vehicle; due?: { total: number; overdue: number }; eager?: boolean }) {
+export function VehicleCard({ vehicle, due, eager = false, density = "few" }: { vehicle: Vehicle; due?: { total: number; overdue: number }; eager?: boolean; density?: "few" | "balanced" | "dense" }) {
   const subtitle = [vehicle.make, vehicle.model, vehicle.year].filter(Boolean).join(" ");
   const type = findVehicleType(appConfig.vehicles.types, vehicle.vehicleType);
   return (
@@ -25,14 +25,14 @@ export function VehicleCard({ vehicle, due, eager = false }: { vehicle: Vehicle;
             vehicle={vehicle}
             alt=""
             eager={eager}
-            className="aspect-[16/10] w-full @xl:aspect-auto @xl:h-[clamp(12rem,16cqw,22rem)]"
+            className="aspect-[16/10] w-full"
           />
-          {vehicle.registrationNumber ? <GovPlate registration={vehicle.registrationNumber} className="absolute bottom-3 left-3" /> : null}
+          {vehicle.registrationNumber ? <GovPlate registration={vehicle.registrationNumber} height={density === "dense" ? 30 : density === "balanced" ? 36 : 44} className="absolute bottom-2.5 left-2.5 sm:bottom-3 sm:left-3" /> : null}
         </div>
-        <span className="flex items-center gap-3 px-4 pt-3.5 pb-4">
+        <span className={`flex items-center gap-3 ${density === "dense" ? "px-2.5 pt-2.5 pb-3" : density === "balanced" ? "px-3 pt-3 pb-3.5" : "px-4 pt-3.5 pb-4"}`}>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="truncate font-display text-xl font-semibold tracking-tight">{vehicle.nickname}</span>
-            <span className="truncate font-mono text-[10.5px] tracking-wide text-label uppercase">
+            <span className={`truncate font-display font-semibold tracking-tight ${density === "dense" ? "text-base" : density === "balanced" ? "text-lg" : "text-xl"}`}>{vehicle.nickname}</span>
+            <span className={`truncate font-mono tracking-wide text-label uppercase ${density === "dense" ? "text-[9px]" : "text-[10.5px]"}`}>
               {[subtitle, type?.label].filter(Boolean).join(" · ")}
               {vehicle.archivedAt ? " · archived" : ""}
             </span>

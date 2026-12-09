@@ -8,6 +8,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Product rules and specs
+
+- Before changing product behavior, read [`CORE_RULES.md`](CORE_RULES.md) and the relevant feature spec and decision entries. The decision log is historical: a later confirmed decision supersedes an earlier one.
+- If the current rule is unclear or documents conflict, stop the dependent behavior change and record the question in [`docs/RULES_GOVERNANCE.md`](docs/RULES_GOVERNANCE.md) for the owner. Do not infer product behavior from code alone.
+- Update the feature spec and its acceptance examples in the same pull request as any approved behavior change. Record new or superseding owner decisions in `DECISIONS.md`; update `CORE_RULES.md` when a cross-feature invariant changes.
+- Pull requests that affect product behavior include a short “Rules affected” note and state what was verified and what remains unverified.
+
 ## Staging and releases
 
 - Merge ordinary changes into `staging` and review the combined Vercel preview. Use a separate staging-to-main PR for production.

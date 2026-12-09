@@ -5,6 +5,7 @@ import { finished, inTheBank, unresolved, viewOf, waitingFirst } from "@/feature
 import { dayMonthIn } from "@/lib/dates";
 import { toCents } from "@/lib/decimal";
 import { formatMoney } from "@/lib/format";
+import { ChequeTabs } from "@/components/cheques/cheque-tabs";
 
 type Photo = Pick<Attachment, "id" | "fileName" | "mimeType">;
 
@@ -18,13 +19,16 @@ export function ChequesView({ rows, photos, returns, today }: { rows: readonly C
   const bank = inTheBank(rows);
   const returned = unresolved(rows);
   const done = finished(rows);
-  const cancelled = rows.filter((c) => c.status === "cancelled");
+  const cancelled = rows.filter((c) => c.kind === "regular" && c.status === "cancelled");
+  const regularCount = rows.filter((c) => c.kind === "regular").length;
+  const blankCount = rows.filter((c) => c.kind === "blank").length;
+  const closedBlanks = rows.filter((c) => c.kind === "blank" && (c.status === "returned_to_issuer" || c.status === "discarded")).sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
   const states = waiting.map((c) => viewOf(c, today).state);
   const stale = states.filter((s) => s === "stale").length;
-  const active = waiting.filter((_, i) => states[i] !== "stale" && states[i] !== "undated" && states[i] !== "blank");
-  const staleRows = waiting.filter((_, i) => states[i] === "stale");
-  const undated = waiting.filter((_, i) => states[i] === "undated");
-  const blank = waiting.filter((_, i) => states[i] === "blank");
+  const active = waiting.filter((c, i) => c.kind === "regular" && states[i] !== "stale" && states[i] !== "undated");
+  const staleRows = waiting.filter((c, i) => c.kind === "regular" && states[i] === "stale");
+  const undated = waiting.filter((c, i) => c.kind === "regular" && states[i] === "undated");
+  const blank = waiting.filter((c) => c.kind === "blank");
   // Ready: a written date has arrived and is within the usual deposit window.
   const ready = waiting.filter((c, i) => c.chequeDate && c.chequeDate <= today && states[i] !== "stale").length;
   const closing = states.filter((s) => s === "going-stale").length;
@@ -69,7 +73,12 @@ export function ChequesView({ rows, photos, returns, today }: { rows: readonly C
           hint="Add a received cheque with whatever details are known. Dated cheques receive deposit reminders; undated and blank cheques stay visible without date based notices."
         />
       ) : (
+        <ChequeTabs
+          regularCount={regularCount}
+          blankCount={blankCount}
+          regular={
         <>
+          {regularCount === 0 ? <p className="rounded-2xl border border-dashed p-5 text-sm text-muted-foreground">No deposit cheques yet.</p> : null}
           {active.length > 0 ? (
             <section aria-label="Waiting" className="flex flex-col gap-3">
               <h2 className={h2}>Waiting</h2>
@@ -83,12 +92,7 @@ export function ChequesView({ rows, photos, returns, today }: { rows: readonly C
               <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-2">{staleRows.map(card)}</ul>
             </section>
           ) : null}
-          {undated.length > 0 ? (
-            <section aria-label="Undated cheques" className="flex flex-col gap-3"><h2 className={h2}>Undated · add the written date when known</h2><ul className="grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-2">{undated.map(card)}</ul></section>
-          ) : null}
-          {blank.length > 0 ? (
-            <section aria-label="Blank security cheques" className="flex flex-col gap-3"><h2 className={h2}>Blank cheques · security</h2><ul className="grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-2">{blank.map(card)}</ul></section>
-          ) : null}
+          {undated.length > 0 ? <section aria-label="Undated cheques" className="flex flex-col gap-3"><h2 className={h2}>Undated · add the written date when known</h2><ul className="grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-2">{undated.map(card)}</ul></section> : null}
           {bank.length > 0 ? (
             <section aria-label="In the bank" className="flex flex-col gap-3">
               <h2 className={h2}>Deposited · awaiting result</h2>
@@ -105,7 +109,16 @@ export function ChequesView({ rows, photos, returns, today }: { rows: readonly C
             </details>
           ) : null}
           {cancelled.length > 0 ? <details><summary className={`flex min-h-11 cursor-pointer items-center ${h2}`}>Cancelled ({cancelled.length})</summary><ul className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-2">{cancelled.map(card)}</ul></details> : null}
+          {closedBlanks.length > 0 ? <details><summary className={`flex min-h-11 cursor-pointer items-center ${h2}`}>Closed blank cheques ({closedBlanks.length})</summary><ul className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-2">{closedBlanks.map(card)}</ul></details> : null}
         </>
+          }
+          blank={
+            <div className="flex flex-col gap-4">
+              {blank.length ? <section aria-label="Blank security cheques" className="flex flex-col gap-3"><h2 className={h2}>Held as security · {blank.length}</h2><ul className="grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-2">{blank.map(card)}</ul></section> : <p className="rounded-2xl border border-dashed p-5 text-sm text-muted-foreground">No blank security cheques are waiting.</p>}
+              {closedBlanks.length ? <details><summary className={`flex min-h-11 cursor-pointer items-center ${h2}`}>Returned or discarded ({closedBlanks.length})</summary><ul className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-2">{closedBlanks.map(card)}</ul></details> : null}
+            </div>
+          }
+        />
       )}
     </>
   );

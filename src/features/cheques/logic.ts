@@ -27,6 +27,8 @@ export const STATUS_LABELS: Record<ChequeStatus, string> = {
   unrealised: "Unrealised",
   settled: "Settled",
   cancelled: "Cancelled",
+  returned_to_issuer: "Returned to issuer",
+  discarded: "Discarded / lost",
 };
 
 /**
@@ -34,16 +36,20 @@ export const STATUS_LABELS: Record<ChequeStatus, string> = {
  * go back to waiting to correct a mistake; the transition history keeps the former deposit date.
  */
 const NEXT: Record<ChequeStatus, readonly ChequeStatus[]> = {
-  waiting: ["deposited", "cancelled"],
+  waiting: ["deposited", "cancelled", "returned_to_issuer", "discarded"],
   deposited: ["cleared", "bounced", "unrealised", "cancelled", "waiting"],
   cleared: ["waiting"],
   bounced: ["settled", "deposited", "waiting"],
   unrealised: ["settled", "deposited", "waiting"],
   settled: ["waiting"],
   cancelled: ["waiting"],
+  returned_to_issuer: ["waiting"],
+  discarded: ["waiting"],
 };
 
-export function canMove(from: ChequeStatus, to: ChequeStatus): boolean {
+export function canMove(from: ChequeStatus, to: ChequeStatus, kind: "regular" | "blank" = "regular"): boolean {
+  if ((to === "returned_to_issuer" || to === "discarded" || from === "returned_to_issuer" || from === "discarded") && kind !== "blank") return false;
+  if (kind === "blank" && from === "waiting" && (to === "deposited" || to === "cancelled")) return false;
   return NEXT[from].includes(to);
 }
 
@@ -70,7 +76,9 @@ export type ChequeState =
   | "bounced"
   | "unrealised"
   | "settled"
-  | "cancelled";
+  | "cancelled"
+  | "returned_to_issuer"
+  | "discarded";
 
 export type ChequeView = {
   state: ChequeState;

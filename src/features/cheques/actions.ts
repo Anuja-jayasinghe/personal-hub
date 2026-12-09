@@ -4,12 +4,16 @@ import { and, eq, sql } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { db } from "@/db";
 import { cheques } from "@/db/schema";
+import { CHEQUE_PHOTO_TYPES, CHEQUE_PHOTO_TYPE_MESSAGE, chequePhotoName } from "@/features/cheques/photos";
 import { deleteSharedDataOf } from "@/features/shared/cleanup";
+import { discardUpload, insertAttachment, signUpload, verifyUpload, type UploadInfo } from "@/features/shared/files";
 import type { ActionState } from "@/features/shared/types";
-import { idFrom, ValidationError } from "@/features/shared/validation";
+import { idFrom, UUID_RE, ValidationError } from "@/features/shared/validation";
+import { extensionFor } from "@/features/vehicles/doc-names";
 import { requireUser } from "@/lib/auth";
 import { safeErrorSummary } from "@/lib/errors";
 import { todayInAppTz } from "@/lib/format";
+import { pathBelongsTo } from "@/lib/upload-rules";
 import { canMove } from "./logic";
 import { depositedOnAfter, parseCheque, parseStatusChange } from "./validate";
 
@@ -37,15 +41,49 @@ function rawFrom(fd: FormData, keys: readonly string[]) {
   return raw;
 }
 
-export async function createCheque(_prev: ActionState, fd: FormData): Promise<ActionState> {
+/** Reserves a private upload path before the cheque exists. Saving later verifies the actual stored file. */
+export async function prepareChequePhoto(input: { fields: Record<string, string>; file: UploadInfo }): Promise<{ ok: true; id: string; path: string; signedUrl: string } | { ok: false; error: string }> {
   try {
     await requireUser("owner");
+    const parsed = parseCheque(input.fields, todayInAppTz());
+    if (!parsed.ok) throw new ValidationError(parsed.error);
+    const id = crypto.randomUUID();
+    const signed = await signUpload({ ownerType: "cheque", ownerId: id }, input.file, CHEQUE_PHOTO_TYPES, CHEQUE_PHOTO_TYPE_MESSAGE);
+    return { ok: true, id, ...signed };
+  } catch (err) {
+    const result = failure(err);
+    return { ok: false, error: result.error ?? "Something went wrong. Please try again." };
+  }
+}
+
+export async function createCheque(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  let authorized = false;
+  try {
+    await requireUser("owner");
+    authorized = true;
     const r = parseCheque(rawFrom(fd, KEYS), todayInAppTz());
     if (!r.ok) throw new ValidationError(r.error);
-    await db.insert(cheques).values(r.value);
+    const path = fd.get("uploadedPath");
+    if (path !== null) {
+      if (typeof path !== "string" || !path) throw new ValidationError("Choose a photo to upload.");
+      const id = idFrom(fd, "uploadId");
+      const owner = { ownerType: "cheque" as const, ownerId: id };
+      const stored = await verifyUpload(owner, path, CHEQUE_PHOTO_TYPES, CHEQUE_PHOTO_TYPE_MESSAGE);
+      await db.transaction(async (tx) => {
+        await tx.insert(cheques).values({ id, ...r.value });
+        await insertAttachment(tx, owner, { path, fileName: chequePhotoName(r.value.chequeDate, [], extensionFor(stored.mimeType)) }, stored);
+      });
+    } else {
+      await db.insert(cheques).values(r.value);
+    }
     refresh();
     return { ok: true };
   } catch (err) {
+    const id = fd.get("uploadId");
+    const path = fd.get("uploadedPath");
+    if (authorized && typeof id === "string" && UUID_RE.test(id) && typeof path === "string" && pathBelongsTo(path, { ownerType: "cheque", ownerId: id })) {
+      await discardUpload(path);
+    }
     return failure(err);
   }
 }
@@ -58,10 +96,38 @@ export async function updateCheque(_prev: ActionState, fd: FormData): Promise<Ac
     if (!existing) throw new ValidationError("That cheque could not be found.");
     const r = parseCheque(rawFrom(fd, KEYS), todayInAppTz(), existing.chequeDate);
     if (!r.ok) throw new ValidationError(r.error);
+    if ((existing.status === "returned_to_issuer" || existing.status === "discarded") && r.value.kind !== "blank") {
+      throw new ValidationError("Put this blank cheque back to waiting before changing its type.");
+    }
     if (existing.depositedOn && (!r.value.chequeDate || r.value.kind === "blank" || r.value.chequeDate > existing.depositedOn)) {
       throw new ValidationError("The cheque date cannot be after its recorded deposit date.");
     }
-    await db.update(cheques).set(r.value).where(eq(cheques.id, id));
+    const updated = await db.update(cheques).set(r.value).where(and(eq(cheques.id, id), eq(cheques.status, existing.status), eq(cheques.kind, existing.kind))).returning({ id: cheques.id });
+    if (updated.length === 0) throw new ValidationError("That cheque changed in the meantime. Reload the page.");
+    refresh();
+    return { ok: true };
+  } catch (err) {
+    return failure(err);
+  }
+}
+
+/** A signed blank cheque was filled in and taken to the bank in one step. Keep its identity and photos. */
+export async function writeAndDepositCheque(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    await requireUser("owner");
+    const id = idFrom(fd);
+    const [existing] = await db.select().from(cheques).where(eq(cheques.id, id));
+    if (!existing) throw new ValidationError("That cheque could not be found.");
+    if (existing.kind !== "blank" || existing.status !== "waiting") throw new ValidationError("That blank cheque changed. Reload the page.");
+    const fields = parseCheque({ kind: "regular", fromParty: existing.fromParty ?? "", bank: existing.bank ?? "", note: existing.note ?? "", ...rawFrom(fd, ["amount", "chequeDate"]) }, todayInAppTz());
+    if (!fields.ok) throw new ValidationError(fields.error);
+    if (!fields.value.amount || !fields.value.chequeDate) throw new ValidationError("Enter the written amount and date before recording the deposit.");
+    const change = parseStatusChange({ ...rawFrom(fd, ["depositedOn"]), status: "deposited" }, todayInAppTz(), fields.value.chequeDate);
+    if (!change.ok) throw new ValidationError(change.error);
+    const event = { from: "waiting" as const, to: "deposited" as const, at: new Date().toISOString(), depositedOn: change.value.depositedOn, completedOn: null, kindFrom: "blank" as const, kindTo: "regular" as const };
+    const updated = await db.update(cheques).set({ kind: "regular", amount: fields.value.amount, chequeDate: fields.value.chequeDate, status: "deposited", depositedOn: change.value.depositedOn, statusHistory: sql`${cheques.statusHistory} || ${JSON.stringify(event)}::jsonb` })
+      .where(and(eq(cheques.id, id), eq(cheques.kind, "blank"), eq(cheques.status, "waiting"))).returning({ id: cheques.id });
+    if (updated.length === 0) throw new ValidationError("That blank cheque changed. Reload the page.");
     refresh();
     return { ok: true };
   } catch (err) {
@@ -80,16 +146,16 @@ export async function setChequeStatus(_prev: ActionState, fd: FormData): Promise
     const id = idFrom(fd);
     const [existing] = await db.select().from(cheques).where(eq(cheques.id, id));
     if (!existing) throw new ValidationError("That cheque could not be found.");
-    const change = parseStatusChange(rawFrom(fd, ["status", "depositedOn", "completedOn", "settlementNote"]), todayInAppTz(), existing.chequeDate);
+    const change = parseStatusChange(rawFrom(fd, ["status", "depositedOn", "completedOn", "settlementNote", "discardReason"]), todayInAppTz(), existing.chequeDate);
     if (!change.ok) throw new ValidationError(change.error);
-    if (!canMove(existing.status, change.value.status)) throw new ValidationError("That cheque cannot move to that status from where it is. Reload the page.");
+    if (!canMove(existing.status, change.value.status, existing.kind)) throw new ValidationError("That cheque cannot move to that status from where it is. Reload the page.");
     const nextDeposit = depositedOnAfter(change.value.status, change.value, existing.depositedOn);
     if (change.value.completedOn && nextDeposit && change.value.completedOn < nextDeposit) throw new ValidationError("The completion date cannot be before the deposit date.");
-    const event = { from: existing.status, to: change.value.status, at: new Date().toISOString(), depositedOn: nextDeposit, completedOn: change.value.completedOn ?? null, settlementNote: change.value.status === "settled" ? change.value.settlementNote ?? null : null };
+    const event = { from: existing.status, to: change.value.status, at: new Date().toISOString(), depositedOn: nextDeposit, completedOn: change.value.completedOn ?? null, settlementNote: change.value.status === "settled" ? change.value.settlementNote ?? null : null, ...(change.value.discardReason ? { discardReason: change.value.discardReason } : {}) };
     const updated = await db
       .update(cheques)
       .set({ status: change.value.status, depositedOn: nextDeposit, completedOn: change.value.completedOn, settlementNote: change.value.status === "settled" ? change.value.settlementNote : null, statusHistory: sql`${cheques.statusHistory} || ${JSON.stringify(event)}::jsonb` })
-      .where(and(eq(cheques.id, id), eq(cheques.status, existing.status)))
+      .where(and(eq(cheques.id, id), eq(cheques.status, existing.status), eq(cheques.kind, existing.kind)))
       .returning({ id: cheques.id });
     if (updated.length === 0) throw new ValidationError("That cheque changed in the meantime. Reload the page.");
     refresh();
