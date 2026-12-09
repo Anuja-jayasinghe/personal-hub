@@ -102,7 +102,8 @@ export async function updateCheque(_prev: ActionState, fd: FormData): Promise<Ac
     if (existing.depositedOn && (!r.value.chequeDate || r.value.kind === "blank" || r.value.chequeDate > existing.depositedOn)) {
       throw new ValidationError("The cheque date cannot be after its recorded deposit date.");
     }
-    await db.update(cheques).set(r.value).where(eq(cheques.id, id));
+    const updated = await db.update(cheques).set(r.value).where(and(eq(cheques.id, id), eq(cheques.status, existing.status), eq(cheques.kind, existing.kind))).returning({ id: cheques.id });
+    if (updated.length === 0) throw new ValidationError("That cheque changed in the meantime. Reload the page.");
     refresh();
     return { ok: true };
   } catch (err) {
@@ -154,7 +155,7 @@ export async function setChequeStatus(_prev: ActionState, fd: FormData): Promise
     const updated = await db
       .update(cheques)
       .set({ status: change.value.status, depositedOn: nextDeposit, completedOn: change.value.completedOn, settlementNote: change.value.status === "settled" ? change.value.settlementNote : null, statusHistory: sql`${cheques.statusHistory} || ${JSON.stringify(event)}::jsonb` })
-      .where(and(eq(cheques.id, id), eq(cheques.status, existing.status)))
+      .where(and(eq(cheques.id, id), eq(cheques.status, existing.status), eq(cheques.kind, existing.kind)))
       .returning({ id: cheques.id });
     if (updated.length === 0) throw new ValidationError("That cheque changed in the meantime. Reload the page.");
     refresh();
