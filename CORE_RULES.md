@@ -1,0 +1,120 @@
+# Core Product Rules
+
+**Status:** Working baseline, assembled 2026-12-09 from current owner instructions, feature specs, and confirmed decisions. This is the cross-feature rules index; it does not replace detailed feature specs or the decision history.
+
+## How to use this document
+
+- Read this file and the relevant feature spec before changing product behavior.
+- Stable rule IDs below name invariants. Detailed steps and edge cases stay in the linked feature spec.
+- `DECISIONS.md` is a chronological record. A later confirmed decision supersedes an earlier one; do not treat an old row as current just because it appears in the log.
+- `PRODUCT.md` explains purpose and users. `DESIGN.md` governs visual and interaction design. Feature specs govern their workflows. `PLAN.md` orders work; it does not authorize a behavior change.
+- If these sources disagree, pause the affected behavior change, record the conflict in `docs/RULES_GOVERNANCE.md`, and get the owner’s decision. Do not resolve a product conflict by guessing from the current code.
+- A feature change that affects a rule updates the relevant spec and its acceptance criteria in the same pull request. Code is evidence of implementation, not the authority for intended behavior.
+
+Rule status: **Current** means supported by current owner-approved product intent; **Review** means this baseline needs a specific reconciliation before implementation relies on it.
+
+## Product-wide invariants
+
+| ID | Status | Rule |
+| --- | --- | --- |
+| HUB-001 | Current | The Hub is a private household admin tool. Keep household records and documents private; do not expose service secrets in the browser. |
+| HUB-002 | Current | Use Asia/Colombo to interpret “today” and display time-based events. Store calendar-only business dates as dates, not timestamps, so they do not shift across time zones. |
+| HUB-003 | Current | Money is in LKR. Keep units, thresholds, and other changeable product settings in configuration when the rule calls for it; do not scatter constants through screens. |
+| HUB-004 | Current | Record what the user knows. Do not invent dates, measurements, payment outcomes, or estimates that cannot be explained. Make assumptions visible and correctable. |
+| HUB-005 | Current | Preserve useful history when a record changes state. Do not silently overwrite dates or erase evidence needed to understand an earlier state. |
+| HUB-006 | Current | Destructive changes, retention periods, and automatic deletion require an explicit decision. Until then, preserve records and private files. |
+| HUB-007 | Current | Access is checked at the page, action, and private-file boundary. A visible control is not authorization; the server decides access. |
+| HUB-008 | Current | Forms and screens must handle incomplete data and empty collections as normal states, with a clear next action and no fabricated values. |
+| HUB-009 | Current | Keep the app usable on phones and keyboards. Provide visible focus, readable contrast, labelled controls, adequate touch targets, and respect reduced-motion preferences. |
+
+## Domain rules
+
+### Electricity
+
+**Spec sources:** `DECISIONS.md` C82–C88 and the electricity rules in `PRODUCT.md` / `PLAN.md`.
+
+| ID | Status | Rule |
+| --- | --- | --- |
+| ELEC-001 | Current | Meter readings are entered by a person; the system does not read meters automatically. Each meter is cumulative kWh, and a reading cannot be lower than its previous valid reading unless the record explicitly models a meter replacement. |
+| ELEC-002 | Current | The household has two meters and only one is live at a time. The configured slab rule keeps one meter at or below 120 units and permits the other up to 180; the first meter to pass 120 becomes the 180-unit meter for that cycle. |
+| ELEC-003 | Current | Lead with units remaining to the meter’s current limit, the combined headroom, the live-meter role, and when each meter was last checked. Calculations must be explainable from recorded readings and the configured rule. |
+| ELEC-004 | Current | In the paired-reading form, if one meter is left blank and has a valid latest reading on or before the chosen reading date, suggest that value for the same day. Highlight the suggestion and require the user to review it before saving; allow editing it. Never silently save a carried-forward value. If there is no valid prior reading, ask the user to enter it. |
+| ELEC-005 | Current | Do not add tariff or cost estimates until the tariff rule is explicitly decided. |
+
+### Tasks and Reminders
+
+**Spec sources:** `DECISIONS.md` C35–C39 and C139–C144; `src/features/reminders/` and shared task implementation.
+
+| ID | Status | Rule |
+| --- | --- | --- |
+| TASK-001 | Current | A task may stand alone or belong to a supported record. A standalone task has no owner; attached tasks inherit the relevant record’s access rules. |
+| TASK-002 | Current | Tasks have `todo`, `doing`, or `done` status; `low`, `normal`, or `high` priority; an optional due date; and optional estimated and actual costs. |
+| TASK-003 | Current | Open standalone tasks with a due date feed the task reminder source. Done tasks stop reminding. A module owns its own reminder rules for its records; do not duplicate the same due item in the shared task source. |
+| REM-001 | Current | Reminder dates use the configured app time zone and are derived from active source records. A source supplies a destination link and meaningful item identity. |
+| REM-002 | Current | Notifications are event-driven by the current notification rules: send nothing when there is nothing new, avoid repeats beyond the approved per-item limits, and honor each recipient’s current access and channel settings. C139–C144 supersede the early in-app-only notification decisions. This governs notification delivery, not a navigation shortcut to the Reminders page. |
+| TASK-004 | Review | The task page, cross-record visibility, and navigation placement have changed since early Phase 0 notes. Reconcile current task and notes page behavior with C35 and `DESIGN.md` before using old sidebar/page descriptions. |
+
+### Vehicles
+
+**Spec sources:** `DECISIONS.md` C24, C46, C71–C72, C112, C150; `src/features/vehicles/`.
+
+| ID | Status | Rule |
+| --- | --- | --- |
+| VEH-001 | Current | Service reminders are date-based. Odometer values are history and validation context only; the system does not issue kilometre-based reminders. |
+| VEH-002 | Current | Renewing a license, insurance, or emission record creates a new dated record and preserves the previous record as history. |
+| VEH-003 | Current | Archived vehicles and superseded renewal records do not produce active vehicle reminders. Do not remove their retained history as a side effect. |
+| VEH-004 | Current | Keep vehicle photos proportional and uncropped unless the owner chooses a crop. Responsive grids may change card size and count per row, but must not stretch the image or individual cards to fill a short row. |
+
+### Bills and subscriptions
+
+**Spec sources:** `DECISIONS.md` C56–C59, C74 and the Bills sections of `PLAN.md`.
+
+| ID | Status | Rule |
+| --- | --- | --- |
+| BILL-001 | Current | Track recurring and one-off items in LKR, including the due date, frequency, autopay state, and payment method label. Never store payment-card numbers. |
+| BILL-002 | Current | Marking an item paid records a dated payment and advances recurring items according to their frequency; one-off items become complete. Keep payment history. |
+| BILL-003 | Current | Electricity bills remain managed from Electricity and may be shown read-only in Bills. They are not double-counted in recurring commitments. Bill statement PDFs are not stored. |
+
+### Received cheques
+
+**Spec source:** [`docs/cheques-lifecycle.md`](docs/cheques-lifecycle.md), the owner’s clarifications of 2026-12-08 and 2026-12-09.
+
+| ID | Status | Rule |
+| --- | --- | --- |
+| CHEQ-001 | Current | Store only known cheque details. A blank signed cheque is distinct from a regular deposit cheque; a regular cheque may be undated. Do not require or collect a cheque number. |
+| CHEQ-002 | Current | The written cheque date is the earliest usual deposit day, not proof of actual deposit. Recording the actual deposit date stops deposit reminders while the bank result is pending. |
+| CHEQ-003 | Current | Realised cheques and settled bounced/unrealised cheques are complete. Bounced/unrealised cheques remain unresolved and retained until settled. Keep return CRN documents separate from front/back photos. |
+| CHEQ-004 | Current | Blank cheques can be written and deposited, returned to issuer, or marked discarded/lost. These outcomes remain distinct and reversible through the documented lifecycle. |
+| CHEQ-005 | Current | No automatic retention or deletion is approved. Follow the open retention decision in issue #300 and the lifecycle spec. |
+
+### Files, images, and storage
+
+**Spec sources:** `DECISIONS.md` C19, C27, C33–C34 and current upload/access code.
+
+| ID | Status | Rule |
+| --- | --- | --- |
+| FILE-001 | Current | User files live in private storage. The database stores file metadata and an object path; viewers get access-checked, short-lived or private responses. |
+| FILE-002 | Current | Validate file type and size on the server before granting an upload path, then validate the stored object before recording it. |
+| FILE-003 | Review | Optimize new image uploads for storage and display while preserving legibility and orientation. Agree on HEIC fallback, output dimensions/quality, legacy-file conversion, and original-file retention before calling the policy complete. |
+
+## Feature-spec minimum
+
+Every feature spec should state:
+
+1. Owner intent and scope, with links to relevant decision IDs.
+2. Entities, allowed states, and state transitions.
+3. Required, optional, unknown, and invalid data.
+4. Access rules for viewing, changing, deleting, and opening files.
+5. Reminder or notification behavior, including when an item stops reminding.
+6. History, archive, retention, and deletion rules.
+7. Edge cases and user-visible error recovery.
+8. Acceptance examples, including empty, incomplete, and corrected records.
+9. Code entry points and verification evidence, kept separate from the normative rules.
+
+## Open rule reviews
+
+These are not decisions. Track and resolve them through the plan in [`docs/RULES_GOVERNANCE.md`](docs/RULES_GOVERNANCE.md):
+
+- Current Tasks & Notes page behavior and old navigation descriptions (TASK-004).
+- Image compression, HEIC handling, legacy files, and original retention (FILE-003).
+- Conflicts between historical decision entries, current product intent, and implementation.
