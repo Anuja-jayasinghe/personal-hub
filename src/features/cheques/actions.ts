@@ -4,12 +4,16 @@ import { and, eq, sql } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { db } from "@/db";
 import { cheques } from "@/db/schema";
+import { CHEQUE_PHOTO_TYPES, CHEQUE_PHOTO_TYPE_MESSAGE, chequePhotoName } from "@/features/cheques/photos";
 import { deleteSharedDataOf } from "@/features/shared/cleanup";
+import { discardUpload, insertAttachment, signUpload, verifyUpload, type UploadInfo } from "@/features/shared/files";
 import type { ActionState } from "@/features/shared/types";
-import { idFrom, ValidationError } from "@/features/shared/validation";
+import { idFrom, UUID_RE, ValidationError } from "@/features/shared/validation";
+import { extensionFor } from "@/features/vehicles/doc-names";
 import { requireUser } from "@/lib/auth";
 import { safeErrorSummary } from "@/lib/errors";
 import { todayInAppTz } from "@/lib/format";
+import { pathBelongsTo } from "@/lib/upload-rules";
 import { canMove } from "./logic";
 import { depositedOnAfter, parseCheque, parseStatusChange } from "./validate";
 
@@ -37,15 +41,49 @@ function rawFrom(fd: FormData, keys: readonly string[]) {
   return raw;
 }
 
-export async function createCheque(_prev: ActionState, fd: FormData): Promise<ActionState> {
+/** Reserves a private upload path before the cheque exists. Saving later verifies the actual stored file. */
+export async function prepareChequePhoto(input: { fields: Record<string, string>; file: UploadInfo }): Promise<{ ok: true; id: string; path: string; signedUrl: string } | { ok: false; error: string }> {
   try {
     await requireUser("owner");
+    const parsed = parseCheque(input.fields, todayInAppTz());
+    if (!parsed.ok) throw new ValidationError(parsed.error);
+    const id = crypto.randomUUID();
+    const signed = await signUpload({ ownerType: "cheque", ownerId: id }, input.file, CHEQUE_PHOTO_TYPES, CHEQUE_PHOTO_TYPE_MESSAGE);
+    return { ok: true, id, ...signed };
+  } catch (err) {
+    const result = failure(err);
+    return { ok: false, error: result.error ?? "Something went wrong. Please try again." };
+  }
+}
+
+export async function createCheque(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  let authorized = false;
+  try {
+    await requireUser("owner");
+    authorized = true;
     const r = parseCheque(rawFrom(fd, KEYS), todayInAppTz());
     if (!r.ok) throw new ValidationError(r.error);
-    await db.insert(cheques).values(r.value);
+    const path = fd.get("uploadedPath");
+    if (path !== null) {
+      if (typeof path !== "string" || !path) throw new ValidationError("Choose a photo to upload.");
+      const id = idFrom(fd, "uploadId");
+      const owner = { ownerType: "cheque" as const, ownerId: id };
+      const stored = await verifyUpload(owner, path, CHEQUE_PHOTO_TYPES, CHEQUE_PHOTO_TYPE_MESSAGE);
+      await db.transaction(async (tx) => {
+        await tx.insert(cheques).values({ id, ...r.value });
+        await insertAttachment(tx, owner, { path, fileName: chequePhotoName(r.value.chequeDate, [], extensionFor(stored.mimeType)) }, stored);
+      });
+    } else {
+      await db.insert(cheques).values(r.value);
+    }
     refresh();
     return { ok: true };
   } catch (err) {
+    const id = fd.get("uploadId");
+    const path = fd.get("uploadedPath");
+    if (authorized && typeof id === "string" && UUID_RE.test(id) && typeof path === "string" && pathBelongsTo(path, { ownerType: "cheque", ownerId: id })) {
+      await discardUpload(path);
+    }
     return failure(err);
   }
 }

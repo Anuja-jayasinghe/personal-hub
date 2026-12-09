@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Db } from "@/db/read";
-import { cheques } from "@/db/schema";
+import { attachments, cheques } from "@/db/schema";
 import { makeTestDb } from "@/test/pglite";
 
 /**
@@ -16,6 +16,10 @@ const h = vi.hoisted(() => ({
   needs: [] as unknown[],
   cleaned: [] as [string, string][],
   logged: [] as string[],
+  signed: [] as unknown[],
+  verified: [] as unknown[],
+  discarded: [] as string[],
+  failPhotoInsert: false,
 }));
 
 vi.mock("server-only", () => ({}));
@@ -38,9 +42,24 @@ vi.mock("@/lib/auth", async () => {
 vi.mock("@/features/shared/cleanup", () => ({
   deleteSharedDataOf: async (type: string, id: string) => void h.cleaned.push([type, id]),
 }));
+vi.mock("@/features/shared/files", () => ({
+  signUpload: async (owner: { ownerId: string }, file: unknown) => {
+    h.signed.push({ owner, file });
+    return { path: `cheque/${owner.ownerId}/11111111-1111-4111-8111-111111111111-front.png`, signedUrl: "https://storage.test/upload" };
+  },
+  verifyUpload: async (owner: unknown, path: string) => {
+    h.verified.push({ owner, path });
+    return { size: 2000, mimeType: "image/png" };
+  },
+  insertAttachment: async (writer: Pick<Db, "insert">, owner: { ownerType: string; ownerId: string }, uploaded: { path: string; fileName: string }, stored: { size: number; mimeType: string }) => {
+    if (h.failPhotoInsert) throw new Error("photo row failed");
+    return writer.insert(attachments).values({ ownerType: owner.ownerType, ownerId: owner.ownerId, bucket: "attachments", storagePath: uploaded.path, fileName: uploaded.fileName, mimeType: stored.mimeType, sizeBytes: stored.size }).returning();
+  },
+  discardUpload: async (path: string) => void h.discarded.push(path),
+}));
 vi.mock("@/lib/format", async (original) => ({ ...(await original<typeof import("@/lib/format")>()), todayInAppTz: () => h.today }));
 
-const { createCheque, updateCheque, setChequeStatus, deleteCheque } = await import("./actions");
+const { createCheque, prepareChequePhoto, updateCheque, setChequeStatus, deleteCheque } = await import("./actions");
 
 const form = (fields: Record<string, string>) => {
   const fd = new FormData();
@@ -63,6 +82,10 @@ beforeEach(async () => {
   h.needs = [];
   h.cleaned = [];
   h.logged = [];
+  h.signed = [];
+  h.verified = [];
+  h.discarded = [];
+  h.failPhotoInsert = false;
 }, 60_000);
 
 describe("every cheque action is for the owner alone", () => {
@@ -82,6 +105,37 @@ describe("every cheque action is for the owner alone", () => {
 });
 
 describe("createCheque and updateCheque", () => {
+  it("prepares a private front photo only after checking owner and cheque details", async () => {
+    const file = { fileName: "front.png", mimeType: "image/png", size: 2000 };
+    expect((await prepareChequePhoto({ fields: { ...made, amount: "bad" }, file })).ok).toBe(false);
+    expect(h.signed).toHaveLength(0);
+    const result = await prepareChequePhoto({ fields: made, file });
+    expect(result).toMatchObject({ ok: true, signedUrl: "https://storage.test/upload" });
+    expect(h.signed).toHaveLength(1);
+    h.owner = false;
+    expect((await prepareChequePhoto({ fields: made, file })).ok).toBe(false);
+    expect(h.signed).toHaveLength(1);
+  });
+
+  it("saves a cheque and its front photo together", async () => {
+    const prepared = await prepareChequePhoto({ fields: made, file: { fileName: "front.png", mimeType: "image/png", size: 2000 } });
+    if (!prepared.ok) throw new Error("prepare failed");
+    expect(await createCheque({ ok: false }, form({ ...made, uploadId: prepared.id, uploadedPath: prepared.path }))).toEqual({ ok: true });
+    expect(await rows()).toHaveLength(1);
+    expect(await h.db.select().from(attachments)).toMatchObject([{ ownerId: prepared.id, fileName: "cheque_2026-12-10_1.png", storagePath: prepared.path }]);
+    expect(h.verified).toHaveLength(1);
+  });
+
+  it("rolls back the cheque and discards the uploaded photo if attachment saving fails", async () => {
+    const prepared = await prepareChequePhoto({ fields: made, file: { fileName: "front.png", mimeType: "image/png", size: 2000 } });
+    if (!prepared.ok) throw new Error("prepare failed");
+    h.failPhotoInsert = true;
+    expect((await createCheque({ ok: false }, form({ ...made, uploadId: prepared.id, uploadedPath: prepared.path }))).ok).toBe(false);
+    expect(await rows()).toHaveLength(0);
+    expect(await h.db.select().from(attachments)).toHaveLength(0);
+    expect(h.discarded).toEqual([prepared.path]);
+  });
+
   it("saves a valid cheque as waiting", async () => {
     expect(await createCheque({ ok: false }, form(made))).toEqual({ ok: true });
     expect(await rows()).toMatchObject([{ fromParty: "Made-Up Traders", amount: "25000.50", chequeDate: "2026-12-10", bank: "Test Bank", status: "waiting", depositedOn: null }]);
