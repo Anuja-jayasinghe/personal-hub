@@ -71,7 +71,7 @@ export async function loadHome() {
   const brief = homeBrief({ needs, ahead, electricity: note, windowDays: WINDOW_DAYS, settingUp });
 
   // Only areas that are switched on and that this person may see.
-  const areaOn = (area: "vehicles" | "bills" | "tasks") => (area === "tasks" ? appConfig.sharedPages.some((p) => p.key === "tasks") : isModuleEnabled(area));
+  const areaOn = (area: "vehicles" | "cheques" | "bills" | "tasks") => (area === "tasks" ? appConfig.sharedPages.some((p) => p.key === "tasks") : isModuleEnabled(area));
   const areas = areaGlances(results, WINDOW_DAYS).filter((g) => areaOn(g.area) && navItemVisible(access, g.area));
 
   const entries = meters.map((m, i) => {

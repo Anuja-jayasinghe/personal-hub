@@ -39,15 +39,15 @@ export function NextDaysLine({
   return (
     <section
       aria-labelledby="next-days-title"
-      className={framed ? "flex flex-col gap-2 rounded-2xl border bg-card px-4 pt-3 pb-2.5" : "flex flex-col gap-2"}
+      className={framed ? "flex flex-col gap-3 rounded-xl border bg-card p-4" : "flex flex-col gap-2"}
       style={{ "--ring-bg": framed ? "var(--card)" : "var(--deepest)" } as React.CSSProperties}
     >
       <div className="flex items-baseline">
-        <h2 id="next-days-title" className="font-mono text-[10.5px] font-normal tracking-[0.14em] text-label uppercase">
+        <h2 id="next-days-title" className="text-sm font-semibold">
           {title ?? `Next ${windowDays} days`}
         </h2>
         {link ? (
-          <Link href={link.href} className="hit-44 ml-auto text-xs font-semibold text-primary hover:underline">
+          <Link href={link.href} className="hit-44 ml-auto text-sm font-medium text-primary hover:underline">
             {link.label}
           </Link>
         ) : null}
@@ -100,8 +100,8 @@ export function NextDaysLine({
             })}
           </div>
           <div aria-hidden className="flex justify-between font-mono text-[11px] text-label">
-            <span className="text-foreground">TODAY</span>
-            <span>+{windowDays} DAYS</span>
+          <span className="text-foreground">Today</span>
+          <span>+{windowDays} days</span>
           </div>
           <ul className="sr-only">
             {days.flatMap((d) =>

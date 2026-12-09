@@ -1,9 +1,20 @@
 import Link from "next/link";
+import { Archive, ArrowLeft, Bell, CarFront, FileCheck2, Gauge, ListChecks, ReceiptText, Settings2 } from "lucide-react";
 import { getAuthState } from "@/lib/auth";
 import { allows } from "@/features/people/access";
-import { Bell } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { AccountMenu } from "@/components/shell/account-menu";
+
+const pageIcons: Record<string, React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>> = {
+  Electricity: Gauge,
+  Vehicles: CarFront,
+  "Bills & subscriptions": ReceiptText,
+  "Archived bills": Archive,
+  Cheques: FileCheck2,
+  Tasks: ListChecks,
+  Reminders: Bell,
+  Settings: Settings2,
+};
 
 /** The J mark on a phone (the rail carries it on desktop), linking to Home (S.1). */
 export function PhoneMark() {
@@ -33,7 +44,7 @@ export async function HeaderAccount() {
 }
 
 /**
- * A page's title row: the J mark on a phone, the title in Oxanium (DESIGN.md, Typography), the page's
+ * A page's title row: the J mark on a phone, the page title, the page's
  * own buttons, and your profile circle at the far right, in the same place on every page.
  * `parent` adds the mono breadcrumb above the title on a sub-page ("/ Settings /"), linking back.
  */
@@ -49,13 +60,17 @@ export function PageHeader({
   /** Buttons for this page (e.g. "Add vehicle"), shown before the profile circle. */
   actions?: React.ReactNode;
 }) {
+  const Icon = pageIcons[title];
   return (
-    <header className="flex items-start gap-3">
+    <header className="flex flex-wrap items-start gap-3">
       <PhoneMark />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         {parent ? <Crumb parent={parent} /> : null}
-        <h1 className="font-display text-[1.75rem] leading-none font-semibold tracking-tight md:text-4xl">{title}</h1>
-        {description ? <p className="text-muted-foreground">{description}</p> : null}
+        <h1 className="flex items-center gap-2.5 text-[1.75rem] leading-tight font-semibold tracking-tight md:text-3xl">
+          {Icon ? <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" /> : null}
+          {title}
+        </h1>
+        {description ? <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">{description}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
       <HeaderAccount />
@@ -65,12 +80,11 @@ export function PageHeader({
 
 function Crumb({ parent }: { parent: { href: string; label: string } }) {
   return (
-    <p className="font-mono text-[11px] tracking-[0.12em] text-label uppercase">
-      /{" "}
-      <Link href={parent.href} className="hit-44 rounded-sm outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring">
-        {parent.label}
+    <p className="text-sm text-muted-foreground">
+      <Link href={parent.href} className="hit-44 inline-flex items-center gap-1 rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+        <ArrowLeft aria-hidden className="size-3.5" />
+        <span>{parent.label}</span>
       </Link>{" "}
-      /
     </p>
   );
 }

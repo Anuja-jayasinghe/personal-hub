@@ -100,7 +100,7 @@ export function ElectricityBills({
   if (meters.length === 0) return null;
   return (
     <section id="electricity" aria-labelledby="electricity-bills-title" className="flex scroll-mt-24 flex-col gap-3">
-      <h2 id="electricity-bills-title" className="font-mono text-[10.5px] font-normal tracking-[0.14em] text-label uppercase">
+      <h2 id="electricity-bills-title" className="text-lg font-semibold tracking-tight text-foreground">
         Electricity bills
       </h2>
       <div className="grid gap-3 lg:grid-cols-2">
@@ -108,7 +108,7 @@ export function ElectricityBills({
           const own = bills.filter((b) => b.meterId === m.id).sort((a, b) => (a.readingDate < b.readingDate ? 1 : -1));
           const last = own[0];
           return (
-            <div key={m.id} className="flex flex-col rounded-2xl border bg-card px-4 pb-1">
+            <div key={m.id} className="flex flex-col rounded-xl border bg-card px-4 pb-1">
               <div className="flex flex-wrap items-center gap-2.5 py-3">
                 <MeterBadge name={m.name} />
                 <span className="min-w-0 flex-1">

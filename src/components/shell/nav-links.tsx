@@ -13,27 +13,20 @@ export function NavLinks({ items, pathname, variant }: { items: NavItem[]; pathn
     const Icon = getIcon(item.icon);
     const current = pathname !== null && isCurrent(item, pathname);
 
-    // Desktop rail: icons only (S.1). The name is the link's accessible name and shows as a small label
-    // beside the icon on hover or keyboard focus, so it is not printed twice on screen.
+    // Desktop navigation keeps the section name visible; icon-only navigation hid too much of the hub.
     if (variant === "rail") {
       return (
         <Link
           key={item.key}
           href={item.href}
-          aria-label={item.label}
           aria-current={current ? "page" : undefined}
           className={cn(
-            "group relative flex size-12 items-center justify-center rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            current ? "bg-accent text-primary ring-1 ring-primary/45" : "text-label hover:bg-raised/70 hover:text-foreground",
+            "group flex min-h-10 w-full items-center gap-3 rounded-md px-3 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+            current ? "bg-accent font-semibold text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
           )}
         >
-          <Icon className="size-[22px]" />
-          <span
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 left-full z-40 ml-3 -translate-y-1/2 rounded-lg border bg-popover px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-popover-foreground opacity-0 transition-opacity duration-100 group-hover:opacity-100 group-focus-visible:opacity-100"
-          >
-            {item.label}
-          </span>
+          <Icon aria-hidden className="size-[18px] shrink-0" />
+          <span className="truncate">{item.label}</span>
         </Link>
       );
     }

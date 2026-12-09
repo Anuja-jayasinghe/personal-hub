@@ -28,7 +28,7 @@ export function ChequeCard({ cheque, photos, returnDocument, today }: { cheque: 
   const status = discardReason ? `Discarded · ${discardReason}` : cheque.kind === "blank" && cheque.status === "waiting" ? "Blank · held as security" : view.chip;
 
   return (
-    <li id={`cheque-${cheque.id}`} className="scroll-mt-20 overflow-hidden rounded-[22px] border bg-card text-card-foreground shadow-sm transition-colors hover:border-primary/40">
+    <li id={`cheque-${cheque.id}`} className="scroll-mt-20 overflow-hidden rounded-xl border bg-card text-card-foreground transition-colors hover:border-primary/40">
       {front ? (
         <a href={`/files/${front.id}`} target="_blank" rel="noreferrer" aria-label="Open the front photo of this cheque" className="block overflow-hidden border-b bg-[#ede8db] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
           {previewable ? (
@@ -57,8 +57,7 @@ export function ChequeCard({ cheque, photos, returnDocument, today }: { cheque: 
       <div className="flex flex-col gap-3 p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="font-mono text-[10px] tracking-[0.12em] text-muted-foreground uppercase">Received from</p>
-            <h3 className="mt-0.5 font-display text-lg leading-tight font-semibold break-words">{cheque.fromParty ?? "Issuer not recorded"}</h3>
+            <h3 className="text-lg leading-tight font-semibold break-words">{cheque.fromParty ?? "Issuer not recorded"}</h3>
             <p className="mt-1 text-xs text-muted-foreground">{cheque.bank ?? "Bank not recorded"}</p>
           </div>
           <ChequeManageMenu cheque={cheque} photos={photos} returnDocument={returnDocument} today={today} />

@@ -4,7 +4,7 @@ import { VehicleCover } from "@/components/vehicles/vehicle-cover";
 import type { Vehicle } from "@/db/schema";
 
 /**
- * The hero at the top of a vehicle's page (issue #237): the plate, the name in Oxanium, the make / model / year
+ * The hero at the top of a vehicle's page (issue #237): the plate, the name in Geist, the make / model / year
  * line and the page's buttons on the left; the cover photo on the right as a tall panel that fades into the card
  * (on a phone the photo comes first, at 5:4, with the plate and a bottom scrim, and the name below it). With no
  * photo the same panel holds the drawing on its stage, so the card still looks finished. The panel's box is sized

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 /**
  * Building blocks of the Settings pages (R.6; boards HSettings, HSettingsMore): a section with a mono
- * label, a card of rows, a row that links on, and a read-only value in Oxanium.
+ * label, a card of rows, a row that links on, and a read-only value in Geist.
  */
 
 export const SETTINGS_PAGES = [

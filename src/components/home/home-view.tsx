@@ -10,12 +10,9 @@ import { dayStamp, greetingLine } from "@/features/home/home";
 import { WINDOW_DAYS, type HomeData } from "@/features/home/load";
 
 /**
- * Home (issue #218, C157; boards HHomePhone, HHome, HStates, redesigned): a centred column, at most 1560 px wide.
- * 1. The hero: the date, a greeting by the time of day (with the person's first name when the account has one), one
- *    line on how the day stands, and on a wide screen "Needs you" beside it (below it on a phone, so the most urgent
- *    thing is the first thing). With nothing needing the person the hero says "All clear" and shows the 30-day line.
- * 2. Electricity (or the first-day steps) beside a glance at each area, or stacked on a phone.
- * 3. The 30-day line as a card under Electricity, when "Needs you" took the hero's right side.
+ * Home (issue #218, C157): a short daily summary, then electricity and its paired-reading action first.
+ * Needs attention and section rollups follow. The 30-day line appears only when there is no urgent list,
+ * so the same due records are not repeated in two visualizations.
  * Every part is optional: a person who may not see Electricity gets no electricity card, an area they may not
  * see gets no glance, and an empty section is left out. Pure markup: `loadHome()` did the reading.
  */
@@ -29,10 +26,10 @@ export function HomeView({ data: h }: { data: HomeData }) {
   ) : null;
   const hasAreas = h.areas.length > 0;
 
-  const line = hasNeeds && hasDays ? <NextDaysLine days={h.days} windowDays={WINDOW_DAYS} /> : null;
+  const line = !hasNeeds && hasDays ? <NextDaysLine days={h.days} windowDays={WINDOW_DAYS} /> : null;
 
   return (
-    <div className="mx-auto flex w-full max-w-[1560px] flex-col gap-4 md:gap-5">
+    <div className="mx-auto flex w-full max-w-[1560px] flex-col gap-5 md:gap-6">
       <header className="flex items-center gap-3">
         <PhoneMark />
         <p className="min-w-0 flex-1 font-mono text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">
@@ -41,27 +38,12 @@ export function HomeView({ data: h }: { data: HomeData }) {
         <HeaderAccount />
       </header>
 
-      <HomeHero greeting={greetingLine(h.hour, h.firstName)} brief={h.brief}>
-        {hasNeeds ? <NeedsPanel needs={h.needs} /> : hasDays ? <NextDaysLine days={h.days} windowDays={WINDOW_DAYS} framed={false} /> : null}
-      </HomeHero>
+      <HomeHero greeting={greetingLine(h.hour, h.firstName)} brief={h.brief} />
 
-      {electricity || hasAreas ? (
-        <div className={`grid gap-4 md:gap-5 ${electricity && hasAreas ? "lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]" : ""}`}>
-          {electricity ? (
-            <div className="contents lg:flex lg:flex-col lg:gap-5">
-              <div className="order-1 lg:order-none lg:flex lg:flex-1 lg:flex-col [&>*]:flex-1">{electricity}</div>
-              {line ? <div className="order-3 lg:order-none">{line}</div> : null}
-            </div>
-          ) : null}
-          <AreaGlances
-            areas={h.areas}
-            windowDays={WINDOW_DAYS}
-            className={`order-2 grid content-start gap-3 lg:order-none lg:content-stretch ${electricity ? "lg:auto-rows-fr" : "lg:grid-cols-3"}`}
-          />
-        </div>
-      ) : null}
-
-      {electricity ? null : line}
+      {electricity}
+      {hasNeeds ? <NeedsPanel needs={h.needs} /> : null}
+      {hasAreas ? <AreaGlances areas={h.areas} windowDays={WINDOW_DAYS} className="grid content-start gap-0 lg:grid-cols-3 lg:gap-x-5" /> : null}
+      {line}
 
       {h.failedSources.length > 0 ? (
         <p role="alert" className="text-sm text-destructive">

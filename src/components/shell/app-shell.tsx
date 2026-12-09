@@ -12,8 +12,8 @@ import { getAccess, getAuthState, isDemoState } from "@/lib/auth";
 
 /**
  * The app frame (DESIGN.md, Navigation; boards HubRail and HubNav):
- * - desktop (md and up): a 72px rail on the left with the J mark (a link to Home), icon-only links and
- *   Settings pinned to the bottom (S.1); your profile sits at the top right of each page header;
+ * - desktop (md and up): a labelled section rail with the J mark (a link to Home) and Settings pinned
+ *   to the bottom; your profile sits at the top right of each page header;
  * - phone: a bar fixed to the bottom with Home, Vehicles, Electricity, Bills and More.
  * It replaces the collapsible sidebar and the slide-out panel (C30, C77; see C95).
  * The content area uses the width of the window (issue #105), so it fits at 80% to 110% browser zoom.
@@ -33,18 +33,18 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
       </a>
       <aside
         aria-label="Main"
-        className="fixed inset-y-0 left-0 z-30 hidden w-[72px] flex-col items-center gap-1.5 border-r border-sidebar-border bg-sidebar py-5 md:flex"
+        className="fixed inset-y-0 left-0 z-30 hidden w-56 flex-col items-stretch gap-5 border-r border-sidebar-border bg-sidebar px-3 py-4 md:flex"
       >
-        <Link href="/" aria-label="hub, go to Home" className="rounded-lg p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <Logo size={36} decorative />
+        <Link href="/" aria-label="Personal Hub, go to Home" className="flex min-h-11 items-center gap-3 rounded-lg px-2 outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Logo size={30} decorative />
+          <span className="text-sm font-semibold tracking-tight">Personal Hub</span>
         </Link>
-        <span className="h-4" aria-hidden />
-        <nav aria-label="Sections" className="flex flex-col items-center gap-1.5">
+        <nav aria-label="Sections" className="flex flex-col gap-1">
           <Suspense fallback={<NavLinks items={rail} pathname={null} variant="rail" />}>
             <CurrentNavLinks items={rail} variant="rail" />
           </Suspense>
         </nav>
-        <nav aria-label="Settings" className="mt-auto flex flex-col items-center">
+        <nav aria-label="Settings" className="mt-auto flex flex-col">
           <Suspense fallback={<NavLinks items={railBottom} pathname={null} variant="rail" />}>
             <CurrentNavLinks items={railBottom} variant="rail" />
           </Suspense>
@@ -54,7 +54,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
       {/* Desktop: the content starts right after the rail, padded 28 × 36 px as on the boards, and uses the
           whole width (issue #159: a 1600 px cap left the pages in the middle at 80% zoom, about 2400 px). Lists
           and cards add columns as the room grows, mostly through container queries (@container). */}
-      <main id="main-content" tabIndex={-1} className="flex w-full flex-1 flex-col pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pt-7 md:pr-9 md:pb-10 md:pl-[calc(72px+2.25rem)]">
+      <main id="main-content" tabIndex={-1} className="flex w-full flex-1 flex-col pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pt-7 md:pr-9 md:pb-10 md:pl-[calc(224px+2.25rem)]">
         <div className="flex w-full flex-1 flex-col gap-6">
           {isDemoState(state) ? <DemoBanner waitingAs={state.status === "pending" ? state.email : null} /> : null}
           <OfflineBanner />
@@ -65,7 +65,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-deepest/90 pl-[max(0.625rem,env(safe-area-inset-left))] pr-[max(0.625rem,env(safe-area-inset-right))] pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-background pl-[max(0.625rem,env(safe-area-inset-left))] pr-[max(0.625rem,env(safe-area-inset-right))] pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:hidden"
         style={{ gridTemplateColumns: `repeat(${bar.length}, minmax(0, 1fr))` }}
       >
         <Suspense fallback={<NavLinks items={bar} pathname={null} variant="bar" />}>

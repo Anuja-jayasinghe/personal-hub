@@ -1,0 +1,59 @@
+{
+  "name": "Personal Hub",
+  "direction": "Category standard, executed with product-specific clarity",
+  "themes": {
+    "default": "dark",
+    "supported": ["light", "dark", "system"]
+  },
+  "colors": {
+    "light": {
+      "background": "#F6F7F5",
+      "foreground": "#202824",
+      "surface": "#FFFFFF",
+      "raised": "#E6ECE8",
+      "border": "#D8E0DB",
+      "muted": "#53625A",
+      "primary": "#245E58",
+      "primaryForeground": "#FFFFFF",
+      "accent": "#E5F0ED",
+      "success": "#176B4C",
+      "soon": "#80500F",
+      "overdue": "#A93632"
+    },
+    "dark": {
+      "background": "#171D1B",
+      "foreground": "#EDF2EE",
+      "surface": "#202825",
+      "raised": "#29332F",
+      "border": "#39453F",
+      "muted": "#B7C3BC",
+      "primary": "#8AC9B9",
+      "primaryForeground": "#15211D",
+      "accent": "#263E38",
+      "success": "#8AC9A4",
+      "soon": "#F1C478",
+      "overdue": "#F08A80"
+    }
+  },
+  "typography": {
+    "sans": "Geist",
+    "mono": "Geist Mono",
+    "principle": "Use size, weight, and alignment for hierarchy; reserve mono for measurements and dates."
+  },
+  "shape": {
+    "baseRadius": "10px",
+    "controlRadius": "8px",
+    "surfaceRadius": "12-16px",
+    "touchTargetMin": "44px"
+  },
+  "visualization": {
+    "principle": "A visual encodes a real value or state and includes a readable explanation.",
+    "electricity": "Animated meter needles follow the recorded reading; limit marks represent configured thresholds.",
+    "motion": "Short, purposeful transitions; honor prefers-reduced-motion."
+  },
+  "navigation": {
+    "desktop": "Labeled left navigation with owner Settings separated.",
+    "phone": "Five-item bottom navigation ordered by the household's main tasks.",
+    "reminders": "Shortcut beside the profile control."
+  }
+}

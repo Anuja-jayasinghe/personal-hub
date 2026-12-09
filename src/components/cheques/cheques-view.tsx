@@ -43,14 +43,14 @@ export function ChequesView({ rows, photos, returns, today }: { rows: readonly C
     <>
       {/* With no cheques at all the empty state below takes this place (DESIGN.md, Layout). */}
       {rows.length > 0 ? (
-      <section aria-label="Cheques waiting" className="flex flex-col gap-1 rounded-3xl border border-border bg-deepest p-4 md:p-5 dark:border-raised">
-        <div className="flex items-baseline font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
+      <section aria-label="Cheques waiting" className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b pb-4">
+        <div className="flex w-full items-baseline text-sm text-muted-foreground">
           <span>Awaiting deposit</span>
           <span className="ml-auto">
             {active.length} cheque{active.length === 1 ? "" : "s"}
           </span>
         </div>
-        <p className="font-display text-4xl leading-none font-semibold tracking-tight md:text-5xl">{formatMoney(waitingCents / 100)}</p>
+        <p className="text-2xl leading-none font-semibold tracking-tight tabular-nums">{formatMoney(waitingCents / 100)}</p>
         <p className="text-sm text-muted-foreground">
           {waiting.length === 0
             ? "Nothing waiting."

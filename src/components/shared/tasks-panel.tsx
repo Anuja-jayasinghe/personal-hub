@@ -105,7 +105,7 @@ function TaskItem({ task, files, today, ownerLabel, showOwner, canEdit, canAddFi
   const overdue = !done && task.dueDate !== null && task.dueDate < today;
 
   return (
-    <li className={`rounded-2xl border bg-card p-3.5 text-card-foreground ${done ? "opacity-60" : ""}`}>
+    <li className={`rounded-xl border bg-card p-3.5 text-card-foreground ${done ? "opacity-60" : ""}`}>
       <div className="flex flex-wrap items-start gap-3">
         {canEdit ? <TickForm id={task.id} done={done} title={task.title} /> : null}
         <div className="min-w-0 flex-1">

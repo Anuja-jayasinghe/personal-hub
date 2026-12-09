@@ -33,7 +33,7 @@ export function railBottomItems(): NavItem[] {
 
 /** Phone bar: Home, Vehicles, Electricity, Bills, More (DESIGN.md). The rest lives on the More page. */
 export function phoneBarItems(): NavItem[] {
-  const phoneOrder = ["vehicles", "electricity", "bills"];
+  const phoneOrder = ["electricity", "bills", "vehicles"];
   // Only these three have a tab; the other modules (Cheques) are reached from More (issue #178).
   const mods = moduleItems().filter((m) => phoneOrder.includes(m.key)).sort((a, b) => phoneOrder.indexOf(a.key) - phoneOrder.indexOf(b.key));
   return [home, ...mods, more];

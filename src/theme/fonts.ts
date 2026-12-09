@@ -1,30 +1,20 @@
 /**
- * Fonts — the ONE place to change typefaces (DECISIONS C3, C90).
- *
- * The hub brand: Sora for everything you read and tap, JetBrains Mono for dates, readings and labels,
- * Oxanium for page titles and the big numbers (DESIGN.md). All three are variable fonts from
- * next/font/google, which downloads them at build time and serves them from this app (no request to
- * Google from the browser).
- *
- * Keep the `variable` names: src/app/globals.css reads --font-brand-sans, --font-brand-mono and
- * --font-brand-display (utilities font-sans, font-mono, font-display).
+ * Geist is used for interface text and titles; Geist Mono is reserved for dates and measurements.
+ * next/font downloads and serves the fonts with the app, without browser requests to Google.
  */
-import { JetBrains_Mono, Oxanium, Saira_Semi_Condensed, Sora } from "next/font/google";
+import { Geist, Geist_Mono, Saira_Semi_Condensed } from "next/font/google";
 
-export const brandSans = Sora({
+export const brandSans = Geist({
   variable: "--font-brand-sans",
   subsets: ["latin"],
 });
 
-export const brandMono = JetBrains_Mono({
+export const brandMono = Geist_Mono({
   variable: "--font-brand-mono",
   subsets: ["latin"],
 });
 
-export const brandDisplay = Oxanium({
-  variable: "--font-brand-display",
-  subsets: ["latin"],
-});
+export const brandDisplay = brandSans;
 
 /**
  * Saira Semi Condensed: only the number plate on the vehicle card (C130). The real plate uses FE-Schrift,
