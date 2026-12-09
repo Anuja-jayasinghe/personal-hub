@@ -44,8 +44,8 @@ export async function TasksPanel({
     // A container: the task columns follow the space the panel has (a page or a vehicle tab), not the window (#159).
     <section aria-labelledby="tasks-heading" className="@container flex flex-col gap-4">
       <div className="flex items-center gap-3">
-        <h2 id="tasks-heading" className="font-mono text-[10.5px] font-normal tracking-[0.14em] text-label uppercase">
-          {title} · {list.filter((t) => t.status !== "done").length} open
+        <h2 id="tasks-heading" className="text-base font-semibold tracking-tight">
+          {title} <span className="ml-1 font-normal text-muted-foreground">{list.filter((t) => t.status !== "done").length} open</span>
         </h2>
         <span className="ml-auto">
           {canAdd ? <AddTaskSheet owner={owner} itemName={itemName} /> : null}

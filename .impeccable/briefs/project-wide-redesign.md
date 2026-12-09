@@ -6,7 +6,7 @@ Scope: Replace the old visual system across the household hub while retaining it
 
 **THESIS:** A familiar household dashboard made trustworthy through plain labels, accurate status, and direct actions; it refuses repeated totals and decoration that obscures the record.
 
-**OWN-WORLD:** Warm white and charcoal-green surfaces, a restrained green action color, Geist typography, crisp Lucide icons, 12–16px surfaces, and real photography only where it identifies an owned object.
+**OWN-WORLD:** Preserve the Hub's signature blue across light and dark themes, with restrained blue accents on clear neutral surfaces, Geist typography, crisp Lucide icons, 12–16px surfaces, and real photography only where it identifies an owned object.
 
 **STORY:** The household sees Electricity & Bills first, then Vehicles and owner-only Cheques. Each person sees only the sections allowed by their existing grant. A dial tells the meter’s actual usage against its configured limit; lists carry the records and actions.
 

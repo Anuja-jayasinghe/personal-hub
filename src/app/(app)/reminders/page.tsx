@@ -61,9 +61,9 @@ async function Reminders() {
                   >
                     <h2
                       id={`g-${level}`}
-                      className={`font-mono text-[10.5px] font-normal tracking-[0.14em] uppercase ${level === "overdue" ? "text-status-overdue" : "text-label"}`}
+                      className={`flex items-center justify-between border-b border-border pb-2 text-base font-semibold tracking-tight ${level === "overdue" ? "text-status-overdue" : "text-foreground"}`}
                     >
-                      {groupTitles[level]} · {groups[level].length}
+                      <span>{groupTitles[level]}</span><span className="font-mono text-xs font-normal tabular-nums text-muted-foreground">{groups[level].length}</span>
                     </h2>
                     <ReminderList results={groups[level]} />
                   </section>

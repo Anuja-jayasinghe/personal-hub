@@ -37,7 +37,7 @@ export function ChequesView({ rows, photos, returns, today }: { rows: readonly C
   const next = waiting.find((c) => c.chequeDate && c.chequeDate > today);
 
   const card = (c: Cheque) => <ChequeCard key={c.id} cheque={c} photos={photos.get(c.id) ?? []} returnDocument={returns.get(c.id)?.[0]} today={today} />;
-  const h2 = "font-mono text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase";
+  const h2 = "text-base font-semibold tracking-tight";
 
   return (
     <>

@@ -15,8 +15,8 @@ export const SETTINGS_PAGES = [
 
 export function SettingsSection({ label, note, children }: { label: string; note?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section aria-label={label} className="flex flex-col gap-2.5">
-      <h2 className="font-mono text-[10.5px] tracking-[0.14em] text-label uppercase">{label}</h2>
+    <section aria-label={label} className="flex flex-col gap-3">
+      <h2 className="text-base font-semibold tracking-tight">{label}</h2>
       {children}
       {note ? <p className="text-xs text-muted-foreground">{note}</p> : null}
     </section>
@@ -35,7 +35,7 @@ export function SettingsColumn({ children }: { children: React.ReactNode }) {
 
 /** A card holding rows, each separated by a thin line. */
 export function RowCard({ children }: { children: React.ReactNode }) {
-  return <div className="flex flex-col divide-y divide-raised rounded-2xl border bg-card px-4">{children}</div>;
+  return <div className="flex flex-col divide-y divide-raised rounded-xl border bg-card px-4">{children}</div>;
 }
 
 /** One row: a label with a hint underneath, and something on the right (a value, a state, an arrow). */

@@ -67,7 +67,7 @@ export function PageHeader({
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         {parent ? <Crumb parent={parent} /> : null}
         <h1 className="flex items-center gap-2.5 text-[1.75rem] leading-tight font-semibold tracking-tight md:text-3xl">
-          {Icon ? <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" /> : null}
+          {Icon ? <Icon aria-hidden className="size-5 shrink-0 text-primary" /> : null}
           {title}
         </h1>
         {description ? <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">{description}</p> : null}

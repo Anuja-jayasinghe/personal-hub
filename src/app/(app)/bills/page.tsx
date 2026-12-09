@@ -115,8 +115,8 @@ async function BillsContent({ searchParams }: { searchParams: Promise<{ archived
       {!showArchived ? (
         <>
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(14rem,1fr)_minmax(0,2fr)]">
-            <section aria-labelledby="pay-now-title" className="flex flex-col gap-2 rounded-xl border bg-card p-4 md:p-5">
-              <h2 id="pay-now-title" className="text-sm font-semibold">To pay now</h2>
+            <section aria-labelledby="pay-now-title" className="flex min-h-36 flex-col justify-center gap-2 rounded-xl border border-primary/35 bg-accent/55 p-4 md:p-5">
+              <h2 id="pay-now-title" className="text-sm font-semibold text-muted-foreground">To pay now</h2>
               <p className="text-3xl leading-none font-semibold tracking-tight tabular-nums md:text-4xl">{formatMoney(due.cents / 100)}</p>
               {!due.cents && !due.withoutAmount ? <p className="text-sm text-muted-foreground">Nothing scheduled or unpaid.</p> : null}
               {partialBillAccess ? <p className="text-xs text-muted-foreground">Totals cover only the bill sections you can access.</p> : null}
@@ -124,8 +124,8 @@ async function BillsContent({ searchParams }: { searchParams: Promise<{ archived
             <UpcomingList occurrences={soon} today={today} days={horizon} />
           </div>
           <nav aria-label="Bills sections" className="flex flex-wrap gap-2 text-sm">
-            {electricityOn && metersWithBills.length ? <Link href="#electricity" className="min-h-10 content-center rounded-lg border px-3 text-foreground hover:bg-accent">Electricity bills</Link> : null}
-            {seeItems ? <Link href="#bill-items" className="min-h-10 content-center rounded-lg border px-3 text-foreground hover:bg-accent">Bills and subscriptions</Link> : null}
+            {electricityOn && metersWithBills.length ? <Link href="#electricity" className="inline-flex min-h-10 items-center rounded-lg border border-border bg-card px-3 font-medium transition-colors hover:border-primary/45 hover:bg-accent">Electricity bills <span className="ml-2 text-xs text-muted-foreground">{metersWithBills.length}</span></Link> : null}
+            {seeItems ? <Link href="#bill-items" className="inline-flex min-h-10 items-center rounded-lg border border-border bg-card px-3 font-medium transition-colors hover:border-primary/45 hover:bg-accent">Bills & subscriptions <span className="ml-2 text-xs text-muted-foreground">{items.filter((item) => !item.archivedAt).length}</span></Link> : null}
           </nav>
           <details id="bill-calendar" open={params.month ? true : undefined} className="scroll-mt-24 rounded-2xl border bg-card">
             <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">Calendar and totals</summary>

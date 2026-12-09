@@ -30,29 +30,18 @@ export function VehicleHero({
   return (
     <section
       aria-label={vehicle.nickname}
-      className={`relative isolate grid overflow-hidden rounded-3xl border border-border bg-deepest dark:border-raised md:grid-cols-[minmax(0,1fr)_minmax(0,46%)] ${hasPhoto ? "md:min-h-[380px] xl:min-h-[400px]" : "md:min-h-[300px] xl:min-h-[320px]"}`}
+      className={`relative grid overflow-hidden rounded-xl border border-border bg-card md:grid-cols-[minmax(0,1fr)_minmax(0,46%)] ${hasPhoto ? "md:min-h-[340px] xl:min-h-[380px]" : "md:min-h-[280px] xl:min-h-[300px]"}`}
     >
-      {/* The left side's floor: a 14 px dot grid fading to the right and a faint blue glow low on the left (DESIGN.md, Elevation). */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 hidden bg-[radial-gradient(60%_70%_at_12%_100%,color-mix(in_oklab,var(--primary)_14%,transparent),transparent_70%)] md:block"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 hidden [mask-image:linear-gradient(to_right,black,transparent_58%)] [background-image:radial-gradient(color-mix(in_oklab,var(--border)_85%,transparent)_1px,transparent_1.5px)] [background-size:14px_14px] md:block"
-      />
-
-      {/* The panel: a tall photo (46% of the card) or, with no photo, the drawing on its stage (a wider panel, so the vehicle is drawn big). */}
+      {/* The photo identifies the vehicle; keep it as a clear, bounded panel without decorative overlays. */}
       <div
         className={`relative order-1 md:absolute md:inset-y-0 md:right-0 md:order-none md:aspect-auto ${
           hasPhoto ? "aspect-[5/4] md:w-[46%]" : "aspect-[16/10] md:w-[60%]"
         }`}
       >
         {/* On a wide screen the picture dissolves into the card on its left edge (a mask, so no colour edge shows). */}
-        <div className="absolute inset-0 bg-raised/40 md:[mask-image:linear-gradient(to_right,transparent,rgba(0,0,0,0.55)_14%,black_38%)]">
+        <div className="absolute inset-0 bg-raised/40">
           <VehicleCover vehicle={vehicle} alt={`${vehicle.nickname} photo`} priority position="50% 55%" className="size-full" />
         </div>
-        {hasPhoto ? <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-deepest via-deepest/70 to-transparent md:hidden" /> : null}
         {vehicle.registrationNumber ? (
           <div className={`absolute md:hidden ${hasPhoto ? "right-3 bottom-3" : "top-3 left-3"}`}>
             <SriLankaPlate registration={vehicle.registrationNumber} size="md" />

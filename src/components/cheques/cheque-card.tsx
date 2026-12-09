@@ -28,7 +28,7 @@ export function ChequeCard({ cheque, photos, returnDocument, today }: { cheque: 
   const status = discardReason ? `Discarded · ${discardReason}` : cheque.kind === "blank" && cheque.status === "waiting" ? "Blank · held as security" : view.chip;
 
   return (
-    <li id={`cheque-${cheque.id}`} className="scroll-mt-20 overflow-hidden rounded-xl border bg-card text-card-foreground transition-colors hover:border-primary/40">
+    <li id={`cheque-${cheque.id}`} className="scroll-mt-20 overflow-hidden rounded-xl border border-border bg-card text-card-foreground transition-[border-color,box-shadow] hover:border-primary/50 hover:shadow-sm">
       {front ? (
         <a href={`/files/${front.id}`} target="_blank" rel="noreferrer" aria-label="Open the front photo of this cheque" className="block overflow-hidden border-b bg-[#ede8db] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
           {previewable ? (

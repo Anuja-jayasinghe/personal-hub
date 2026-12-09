@@ -49,7 +49,7 @@ export async function NotesPanel({
   return (
     <section aria-labelledby="notes-heading" className="flex flex-col gap-4">
       <div className="flex items-center gap-3">
-        <h2 id="notes-heading" className="font-mono text-[10.5px] font-normal tracking-[0.14em] text-label uppercase">
+        <h2 id="notes-heading" className="text-base font-semibold tracking-tight">
           {title} · {list.length}
         </h2>
         <span className="ml-auto">
