@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition, type FormEvent } from "react";
-import { putToStorage, typeOf } from "@/components/shared/direct-upload";
+import { optimizeImageUpload, putToStorage, typeOf } from "@/components/shared/direct-upload";
 import { labelClass, labelTextClass, textareaClass } from "@/components/shared/form-styles";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { useKeepValuesOnError } from "@/components/shared/use-keep-values-on-error";
@@ -40,10 +40,11 @@ export function ChequeForm({ cheque, today, onDone }: { cheque?: Cheque; today: 
       try {
         const fields: Record<string, string> = {};
         for (const [name, value] of fd) if (typeof value === "string") fields[name] = value;
-        const mimeType = typeOf(file);
-        const prepared = await prepareChequePhoto({ fields, file: { fileName: file.name, mimeType, size: file.size } });
+        const optimized = await optimizeImageUpload(file);
+        const mimeType = optimized.mimeType;
+        const prepared = await prepareChequePhoto({ fields, file: { fileName: optimized.file.name, mimeType, size: optimized.file.size } });
         if (!prepared.ok) throw new Error(prepared.error);
-        await putToStorage(prepared.signedUrl, file, mimeType);
+        await putToStorage(prepared.signedUrl, optimized.file, mimeType);
         fd.delete("frontPhoto");
         fd.set("uploadId", prepared.id);
         fd.set("uploadedPath", prepared.path);

@@ -5,8 +5,8 @@ import { MAX_ATTACHMENT_BYTES, storageClient } from "@/lib/storage";
 const widths = { card: 640, hero: 1280 } as const;
 export type CoverVariant = keyof typeof widths;
 
-const maxCachedCovers = 24;
-const maxCachedBytesPerCover = 1024 * 1024;
+const maxCachedCovers = 64;
+const maxCachedBytesPerCover = 2 * 1024 * 1024;
 const resized = new Map<string, Uint8Array<ArrayBuffer>>();
 const inFlight = new Map<string, Promise<Uint8Array<ArrayBuffer> | null>>();
 

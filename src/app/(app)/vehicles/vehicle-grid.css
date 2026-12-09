@@ -1,40 +1,12 @@
 .vehicle-grid {
-  --gap: 0.75rem;
-  --half: calc((100% - var(--gap)) / 2);
-  --third: calc((100% - 2 * var(--gap)) / 3);
-  --quarter: calc((100% - 3 * var(--gap)) / 4);
-
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 26rem));
+  justify-content: center;
+  align-items: start;
+  gap: 0.875rem;
 }
 
 .vehicle-grid > li {
   min-width: 0;
-  flex: 1 0 100%;
-}
-
-@container (width >= 36rem) {
-  .vehicle-grid > li { flex-basis: var(--half); }
-}
-
-@container (64rem <= width < 110rem) {
-  .vehicle-grid > li { flex-basis: var(--third); }
-
-  /* Rebalance the last two rows when the final row would contain a single card. */
-  .vehicle-grid:has(> li:last-child:nth-child(3n + 1)) > li:nth-last-child(-n + 4) {
-    flex-basis: var(--half);
-  }
-}
-
-@container (width >= 110rem) {
-  .vehicle-grid > li { flex-basis: var(--quarter); }
-
-  .vehicle-grid:has(> li:last-child:nth-child(4n + 1)) > li:nth-last-child(-n + 5) {
-    flex-basis: var(--third);
-  }
-
-  .vehicle-grid:has(> li:last-child:nth-child(4n + 1)) > li:nth-last-child(-n + 2) {
-    flex-basis: var(--half);
-  }
+  width: 100%;
 }

@@ -12,6 +12,33 @@ export function typeOf(file: File): string {
   return /\.heic$/i.test(file.name) ? "image/heic" : "";
 }
 
+/** Shrinks browser-decodable photos before they enter private storage. PDFs and unsupported formats remain untouched. */
+export async function optimizeImageUpload(file: File): Promise<{ file: File; mimeType: string }> {
+  const sourceType = typeOf(file);
+  if (!sourceType.startsWith("image/") || typeof createImageBitmap === "undefined") return { file, mimeType: sourceType };
+  try {
+    const bitmap = await createImageBitmap(file);
+    try {
+      const scale = Math.min(1, 1920 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext("2d");
+      if (!context) return { file, mimeType: sourceType };
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.82));
+      if (!blob || blob.size >= file.size * 0.92) return { file, mimeType: sourceType };
+      const name = file.name.replace(/\.[^.]+$/, "") || "image";
+      return { file: new File([blob], `${name}.webp`, { type: "image/webp", lastModified: file.lastModified }), mimeType: "image/webp" };
+    } finally {
+      bitmap.close();
+    }
+  } catch {
+    // Unsupported/invalid images fall back to the original; the server still validates their type and size.
+    return { file, mimeType: sourceType };
+  }
+}
+
 /** Puts a file at a one-time upload link the server handed out (C115). */
 export async function putToStorage(signedUrl: string, file: File, mimeType: string): Promise<void> {
   let res: Response;
@@ -29,7 +56,9 @@ export async function putToStorage(signedUrl: string, file: File, mimeType: stri
  * the link works once, for one new path.
  */
 export async function sendToStorage(file: File, target: UploadTarget): Promise<{ path: string; fileName: string }> {
-  const mimeType = typeOf(file);
+  const optimized = await optimizeImageUpload(file);
+  file = optimized.file;
+  const mimeType = optimized.mimeType;
   const prep = await prepareUpload({ ...target, fileName: file.name, mimeType, size: file.size });
   if (!prep.ok) throw new Error(prep.error);
   await putToStorage(prep.signedUrl, file, mimeType);
