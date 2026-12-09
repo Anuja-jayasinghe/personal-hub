@@ -19,6 +19,7 @@ export function ChequesView({ rows, photos, returns, today }: { rows: readonly C
   const returned = unresolved(rows);
   const done = finished(rows);
   const cancelled = rows.filter((c) => c.status === "cancelled");
+  const closedBlanks = rows.filter((c) => c.status === "returned_to_issuer" || c.status === "discarded").sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
   const states = waiting.map((c) => viewOf(c, today).state);
   const stale = states.filter((s) => s === "stale").length;
   const active = waiting.filter((_, i) => states[i] !== "stale" && states[i] !== "undated" && states[i] !== "blank");
@@ -105,6 +106,7 @@ export function ChequesView({ rows, photos, returns, today }: { rows: readonly C
             </details>
           ) : null}
           {cancelled.length > 0 ? <details><summary className={`flex min-h-11 cursor-pointer items-center ${h2}`}>Cancelled ({cancelled.length})</summary><ul className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-2">{cancelled.map(card)}</ul></details> : null}
+          {closedBlanks.length > 0 ? <details><summary className={`flex min-h-11 cursor-pointer items-center ${h2}`}>Closed blank cheques ({closedBlanks.length})</summary><ul className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-2">{closedBlanks.map(card)}</ul></details> : null}
         </>
       )}
     </>

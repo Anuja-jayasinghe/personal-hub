@@ -59,7 +59,7 @@ vi.mock("@/features/shared/files", () => ({
 }));
 vi.mock("@/lib/format", async (original) => ({ ...(await original<typeof import("@/lib/format")>()), todayInAppTz: () => h.today }));
 
-const { createCheque, prepareChequePhoto, updateCheque, setChequeStatus, deleteCheque } = await import("./actions");
+const { createCheque, prepareChequePhoto, updateCheque, writeAndDepositCheque, setChequeStatus, deleteCheque } = await import("./actions");
 
 const form = (fields: Record<string, string>) => {
   const fd = new FormData();
@@ -94,9 +94,10 @@ describe("every cheque action is for the owner alone", () => {
     h.owner = false;
     expect(await createCheque({ ok: false }, form(made))).toMatchObject({ ok: false, error: expect.stringContaining("do not have access") });
     expect(await updateCheque({ ok: false }, form({ ...made, id: row.id, fromParty: "Someone Else" }))).toMatchObject({ ok: false });
+    expect(await writeAndDepositCheque({ ok: false }, form({ id: row.id, amount: "100", chequeDate: "2026-11-20" }))).toMatchObject({ ok: false });
     expect(await move(row.id, "cancelled")).toMatchObject({ ok: false });
     await expect(deleteCheque(form({ id: row.id }))).rejects.toThrow("do not have access");
-    expect(h.needs).toEqual(["owner", "owner", "owner", "owner"]);
+    expect(h.needs).toEqual(["owner", "owner", "owner", "owner", "owner"]);
     expect(h.cleaned).toEqual([]);
     const all = await rows();
     expect(all).toHaveLength(1);
@@ -182,6 +183,28 @@ describe("createCheque and updateCheque", () => {
 });
 
 describe("setChequeStatus", () => {
+  it("records a held blank cheque returned to its issuer, or damaged/lost, and allows correction", async () => {
+    const blank = await add({ kind: "blank", amount: null, chequeDate: null, depositedOn: null });
+    expect(await move(blank.id, "returned_to_issuer")).toEqual({ ok: true });
+    expect(await byId(blank.id)).toMatchObject({ kind: "blank", status: "returned_to_issuer", depositedOn: null });
+    expect((await updateCheque({ ok: false }, form({ id: blank.id, kind: "regular", amount: "50", chequeDate: "2026-11-20" }))).ok).toBe(false);
+    expect(await move(blank.id, "waiting")).toEqual({ ok: true });
+    expect(await setChequeStatus({ ok: false }, form({ id: blank.id, status: "discarded", discardReason: "lost" }))).toEqual({ ok: true });
+    const closed = await byId(blank.id);
+    expect(closed).toMatchObject({ kind: "blank", status: "discarded", depositedOn: null });
+    expect(closed.statusHistory.at(-1)).toMatchObject({ from: "waiting", to: "discarded", discardReason: "lost" });
+  });
+
+  it("keeps blank-only outcomes off ordinary cheques", async () => {
+    const regular = await add();
+    expect((await move(regular.id, "returned_to_issuer")).ok).toBe(false);
+    expect((await setChequeStatus({ ok: false }, form({ id: regular.id, status: "discarded", discardReason: "damaged" }))).ok).toBe(false);
+    const blank = await add({ kind: "blank", amount: null, chequeDate: null });
+    expect((await move(blank.id, "cancelled")).ok).toBe(false);
+    expect((await move(blank.id, "deposited")).ok).toBe(false);
+    expect((await setChequeStatus({ ok: false }, form({ id: blank.id, status: "discarded" }))).ok).toBe(false);
+  });
+
   it("keeps returned cheques unresolved until settlement and preserves correction history", async () => {
     const row = await add();
     expect(await move(row.id, "deposited", "2026-11-20")).toEqual({ ok: true });
@@ -262,6 +285,37 @@ describe("setChequeStatus", () => {
 
   it("refuses a cheque that is not there", async () => {
     expect(await move("99999999-9999-4999-8999-999999999999", "deposited")).toEqual({ ok: false, error: "That cheque could not be found." });
+  });
+});
+
+describe("writeAndDepositCheque", () => {
+  it("fills in and deposits the same blank cheque, retaining its identity and history", async () => {
+    const blank = await add({ kind: "blank", amount: null, chequeDate: null, bank: "Test Bank" });
+    await h.db.insert(attachments).values({ ownerType: "cheque", ownerId: blank.id, bucket: "attachments", storagePath: `cheque/${blank.id}/11111111-1111-4111-8111-111111111111-front.png`, fileName: "cheque_undated_1.png", mimeType: "image/png", sizeBytes: 2000 });
+    const result = await writeAndDepositCheque({ ok: false }, form({ id: blank.id, amount: "1250.50", chequeDate: "2026-11-20", depositedOn: "2026-11-24" }));
+    expect(result).toEqual({ ok: true });
+    const saved = await byId(blank.id);
+    expect(saved).toMatchObject({ id: blank.id, kind: "regular", amount: "1250.50", chequeDate: "2026-11-20", depositedOn: "2026-11-24", status: "deposited", bank: "Test Bank" });
+    expect(saved.statusHistory.at(-1)).toMatchObject({ from: "waiting", to: "deposited", kindFrom: "blank", kindTo: "regular", depositedOn: "2026-11-24" });
+    expect(await h.db.select().from(attachments)).toMatchObject([{ ownerId: blank.id, fileName: "cheque_undated_1.png" }]);
+  });
+
+  it("requires the written amount and date and an actual deposit no earlier than the cheque date", async () => {
+    const blank = await add({ kind: "blank", amount: null, chequeDate: null });
+    for (const fields of [
+      { amount: "", chequeDate: "2026-11-20", depositedOn: "2026-11-24" },
+      { amount: "100", chequeDate: "", depositedOn: "2026-11-24" },
+      { amount: "100", chequeDate: "2026-11-24", depositedOn: "2026-11-20" },
+      { amount: "100", chequeDate: "2026-11-24", depositedOn: "2026-11-25" },
+    ]) expect((await writeAndDepositCheque({ ok: false }, form({ id: blank.id, ...fields }))).ok).toBe(false);
+    expect(await byId(blank.id)).toMatchObject({ kind: "blank", status: "waiting", amount: null, chequeDate: null });
+  });
+
+  it("refuses to write a blank cheque that was returned to its issuer", async () => {
+    const blank = await add({ kind: "blank", amount: null, chequeDate: null });
+    await move(blank.id, "returned_to_issuer");
+    expect((await writeAndDepositCheque({ ok: false }, form({ id: blank.id, amount: "100", chequeDate: "2026-11-20", depositedOn: "2026-11-24" }))).ok).toBe(false);
+    expect(await byId(blank.id)).toMatchObject({ kind: "blank", status: "returned_to_issuer" });
   });
 });
 

@@ -83,11 +83,18 @@ describe("parseStatusChange", () => {
   });
 
   it("takes any other status as it is, ignoring a date sent with it", () => {
-    for (const status of ["waiting", "bounced", "unrealised", "cancelled"]) {
+    for (const status of ["waiting", "bounced", "unrealised", "cancelled", "returned_to_issuer"]) {
       expect(parseStatusChange({ status, depositedOn: "2026-11-20" }, TODAY, chequeDate)).toMatchObject({ ok: true, value: { status, depositedOn: null, completedOn: null } });
     }
     expect(parseStatusChange({ status: "cleared" }, TODAY, chequeDate)).toMatchObject({ ok: true, value: { status: "cleared", completedOn: TODAY } });
     expect(parseStatusChange({ status: "settled", settlementNote: "Paid by transfer" }, TODAY, chequeDate)).toMatchObject({ ok: true, value: { status: "settled", completedOn: TODAY, settlementNote: "Paid by transfer" } });
+  });
+
+  it("requires a specific reason for a damaged or lost blank cheque", () => {
+    expect(parseStatusChange({ status: "discarded" }, TODAY, null).ok).toBe(false);
+    expect(parseStatusChange({ status: "discarded", discardReason: "other" }, TODAY, null).ok).toBe(false);
+    expect(parseStatusChange({ status: "discarded", discardReason: "damaged" }, TODAY, null)).toMatchObject({ ok: true, value: { discardReason: "damaged" } });
+    expect(parseStatusChange({ status: "discarded", discardReason: "lost" }, TODAY, null)).toMatchObject({ ok: true, value: { discardReason: "lost" } });
   });
 
   it("refuses an unknown status", () => {

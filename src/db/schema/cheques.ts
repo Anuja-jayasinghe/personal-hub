@@ -4,9 +4,9 @@ import { createdAt, updatedAt } from "./_columns";
 
 export const CHEQUE_KINDS = ["regular", "blank"] as const;
 export type ChequeKind = (typeof CHEQUE_KINDS)[number];
-export const CHEQUE_STATUSES = ["waiting", "deposited", "cleared", "bounced", "unrealised", "settled", "cancelled"] as const;
+export const CHEQUE_STATUSES = ["waiting", "deposited", "cleared", "bounced", "unrealised", "settled", "cancelled", "returned_to_issuer", "discarded"] as const;
 export type ChequeStatus = (typeof CHEQUE_STATUSES)[number];
-export type ChequeStatusEvent = { from: ChequeStatus; to: ChequeStatus; at: string; depositedOn: string | null; completedOn: string | null; settlementNote?: string | null };
+export type ChequeStatusEvent = { from: ChequeStatus; to: ChequeStatus; at: string; depositedOn: string | null; completedOn: string | null; settlementNote?: string | null; discardReason?: "damaged" | "lost"; kindFrom?: "blank"; kindTo?: "regular" };
 
 /**
  * Cheques the owner has received (issue #178, DECISIONS C158). `cheque_date` is the earliest day the
@@ -36,7 +36,8 @@ export const cheques = pgTable(
   (t) => [
     index("cheques_status_date_idx").on(t.status, t.chequeDate),
     check("cheques_kind_check", sql`${t.kind} in ('regular', 'blank')`),
-    check("cheques_status_check", sql`${t.status} in ('waiting', 'deposited', 'cleared', 'bounced', 'unrealised', 'settled', 'cancelled')`),
+    check("cheques_status_check", sql`${t.status} in ('waiting', 'deposited', 'cleared', 'bounced', 'unrealised', 'settled', 'cancelled', 'returned_to_issuer', 'discarded')`),
+    check("cheques_blank_outcome_check", sql`${t.status} not in ('returned_to_issuer', 'discarded') or ${t.kind} = 'blank'`),
     check("cheques_amount_check", sql`${t.amount} > 0`),
     check("cheques_from_check", sql`char_length(${t.fromParty}) between 1 and 80`),
     check("cheques_blank_fields_check", sql`${t.kind} <> 'blank' or (${t.amount} is null and ${t.chequeDate} is null)`),

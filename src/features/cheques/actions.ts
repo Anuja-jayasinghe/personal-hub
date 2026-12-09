@@ -96,10 +96,37 @@ export async function updateCheque(_prev: ActionState, fd: FormData): Promise<Ac
     if (!existing) throw new ValidationError("That cheque could not be found.");
     const r = parseCheque(rawFrom(fd, KEYS), todayInAppTz(), existing.chequeDate);
     if (!r.ok) throw new ValidationError(r.error);
+    if ((existing.status === "returned_to_issuer" || existing.status === "discarded") && r.value.kind !== "blank") {
+      throw new ValidationError("Put this blank cheque back to waiting before changing its type.");
+    }
     if (existing.depositedOn && (!r.value.chequeDate || r.value.kind === "blank" || r.value.chequeDate > existing.depositedOn)) {
       throw new ValidationError("The cheque date cannot be after its recorded deposit date.");
     }
     await db.update(cheques).set(r.value).where(eq(cheques.id, id));
+    refresh();
+    return { ok: true };
+  } catch (err) {
+    return failure(err);
+  }
+}
+
+/** A signed blank cheque was filled in and taken to the bank in one step. Keep its identity and photos. */
+export async function writeAndDepositCheque(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    await requireUser("owner");
+    const id = idFrom(fd);
+    const [existing] = await db.select().from(cheques).where(eq(cheques.id, id));
+    if (!existing) throw new ValidationError("That cheque could not be found.");
+    if (existing.kind !== "blank" || existing.status !== "waiting") throw new ValidationError("That blank cheque changed. Reload the page.");
+    const fields = parseCheque({ kind: "regular", fromParty: existing.fromParty ?? "", bank: existing.bank ?? "", note: existing.note ?? "", ...rawFrom(fd, ["amount", "chequeDate"]) }, todayInAppTz());
+    if (!fields.ok) throw new ValidationError(fields.error);
+    if (!fields.value.amount || !fields.value.chequeDate) throw new ValidationError("Enter the written amount and date before recording the deposit.");
+    const change = parseStatusChange({ ...rawFrom(fd, ["depositedOn"]), status: "deposited" }, todayInAppTz(), fields.value.chequeDate);
+    if (!change.ok) throw new ValidationError(change.error);
+    const event = { from: "waiting" as const, to: "deposited" as const, at: new Date().toISOString(), depositedOn: change.value.depositedOn, completedOn: null, kindFrom: "blank" as const, kindTo: "regular" as const };
+    const updated = await db.update(cheques).set({ kind: "regular", amount: fields.value.amount, chequeDate: fields.value.chequeDate, status: "deposited", depositedOn: change.value.depositedOn, statusHistory: sql`${cheques.statusHistory} || ${JSON.stringify(event)}::jsonb` })
+      .where(and(eq(cheques.id, id), eq(cheques.kind, "blank"), eq(cheques.status, "waiting"))).returning({ id: cheques.id });
+    if (updated.length === 0) throw new ValidationError("That blank cheque changed. Reload the page.");
     refresh();
     return { ok: true };
   } catch (err) {
@@ -118,12 +145,12 @@ export async function setChequeStatus(_prev: ActionState, fd: FormData): Promise
     const id = idFrom(fd);
     const [existing] = await db.select().from(cheques).where(eq(cheques.id, id));
     if (!existing) throw new ValidationError("That cheque could not be found.");
-    const change = parseStatusChange(rawFrom(fd, ["status", "depositedOn", "completedOn", "settlementNote"]), todayInAppTz(), existing.chequeDate);
+    const change = parseStatusChange(rawFrom(fd, ["status", "depositedOn", "completedOn", "settlementNote", "discardReason"]), todayInAppTz(), existing.chequeDate);
     if (!change.ok) throw new ValidationError(change.error);
-    if (!canMove(existing.status, change.value.status)) throw new ValidationError("That cheque cannot move to that status from where it is. Reload the page.");
+    if (!canMove(existing.status, change.value.status, existing.kind)) throw new ValidationError("That cheque cannot move to that status from where it is. Reload the page.");
     const nextDeposit = depositedOnAfter(change.value.status, change.value, existing.depositedOn);
     if (change.value.completedOn && nextDeposit && change.value.completedOn < nextDeposit) throw new ValidationError("The completion date cannot be before the deposit date.");
-    const event = { from: existing.status, to: change.value.status, at: new Date().toISOString(), depositedOn: nextDeposit, completedOn: change.value.completedOn ?? null, settlementNote: change.value.status === "settled" ? change.value.settlementNote ?? null : null };
+    const event = { from: existing.status, to: change.value.status, at: new Date().toISOString(), depositedOn: nextDeposit, completedOn: change.value.completedOn ?? null, settlementNote: change.value.status === "settled" ? change.value.settlementNote ?? null : null, ...(change.value.discardReason ? { discardReason: change.value.discardReason } : {}) };
     const updated = await db
       .update(cheques)
       .set({ status: change.value.status, depositedOn: nextDeposit, completedOn: change.value.completedOn, settlementNote: change.value.status === "settled" ? change.value.settlementNote : null, statusHistory: sql`${cheques.statusHistory} || ${JSON.stringify(event)}::jsonb` })
