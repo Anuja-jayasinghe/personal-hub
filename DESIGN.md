@@ -1,6 +1,6 @@
 # Personal Hub design system
 
-**Direction:** Category standard, executed with product-specific clarity. This replaces the former instrument-panel visual system while keeping the Hub’s domain visuals where they explain real data.
+**Direction:** Category standard, executed with product-specific clarity and the Hub's signature blue identity. Simplify layout and hierarchy without discarding the brand or meaningful instrument visuals.
 
 **Product truth:** The Hub is a private household workspace. Home prioritizes Electricity & Bills, then Vehicles and owner-only Cheques; Tasks & Notes follow when available. Each person sees or edits only the sections granted to them. Read `CORE_RULES.md` and the feature specifications before changing any behavior.
 
@@ -21,15 +21,15 @@ The source of truth is [`src/theme/theme.css`](src/theme/theme.css). Use semanti
 
 | Role | Light | Dark |
 |---|---|---|
-| Background | `#F6F7F5` | `#171D1B` |
-| Surface | `#FFFFFF` | `#202825` |
-| Raised surface | `#E6ECE8` | `#29332F` |
-| Text | `#202824` | `#EDF2EE` |
-| Secondary text | `#53625A` | `#B7C3BC` |
-| Border | `#D8E0DB` | `#39453F` |
-| Primary action | `#245E58` | `#8AC9B9` |
-| Selected surface | `#E5F0ED` | `#263E38` |
-| Success | `#176B4C` | `#8AC9A4` |
+| Background | `#ECF0F5` | `#11151D` |
+| Surface | `#FFFFFF` | `#1A2230` |
+| Raised surface | `#F5F7FA` | `#222D3D` |
+| Text | `#171D29` | `#F2F5FA` |
+| Secondary text | `#4B5566` | `#A3ADBD` |
+| Border | `#D5DBE4` | `#303B4B` |
+| Primary action | `#2869D8` | `#4388F5` |
+| Selected surface | `#DCE8FD` | `#1D355A` |
+| Success | `#167A52` | `#3DD68C` |
 | Due soon | `#80500F` | `#F1C478` |
 | Overdue | `#A93632` | `#F08A80` |
 

@@ -1,40 +1,60 @@
-/* Shared semantic palette for the light and dark household workspaces. */
-:root {
-  --radius: 0.625rem;
+/*
+ * Theme tokens — the ONE place for colours and radius (DECISIONS C3).
+ *
+ * The values are the hub brand (C90) with the four additions you approved (C92). The written spec
+ * is DESIGN.md at the repo root; the brand kit's own copy is design/brand/brand/tokens.css.
+ *
+ * The app opens dark: next-themes puts the "dark" class on <html> by default (src/components/providers.tsx).
+ * :root holds the light theme, .dark the dark one. shadcn/ui components read only the semantic names
+ * (--primary, --background, --border, ...), so changing a value here re-colours everything.
+ *
+ * Fonts live in src/theme/fonts.ts. The app name and logo live in src/config/app.config.ts.
+ */
 
-  --background: #f6f7f5;
-  --foreground: #202824;
+:root {
+  /* Base corner radius. Cards use rounded-xl (about 17px), buttons and inputs rounded-lg (12px). */
+  --radius: 0.75rem;
+
+  /* ===== Light (built from the light logo colours) ===== */
+  --background: #ecf0f5;
+  --foreground: #171d29;
   --card: #ffffff;
   --card-foreground: var(--foreground);
   --popover: #ffffff;
   --popover-foreground: var(--foreground);
 
-  --primary: #245e58;
+  --primary: #2869d8; /* white text on it is 5.1:1 */
   --primary-foreground: #ffffff;
-  --secondary: #e9efec;
-  --secondary-foreground: #28332e;
-  --accent: #e5f0ed;
-  --accent-foreground: #20342f;
-  --muted: #edf1ee;
-  --muted-foreground: #53625a;
-  --border: #d8e0db;
-  --input: #bdc9c2;
-  --ring: #245e58;
-  --destructive: #a93632;
+  --secondary: #e3e8ef;
+  --secondary-foreground: var(--foreground);
+  --accent: #dce8fd; /* selected / hover fill */
+  --accent-foreground: var(--foreground);
 
-  --deepest: #eef2ef;
-  --raised: #e6ece8;
-  --quiet: #7c8981;
-  --label: #59685f;
+  --muted: #e3e8ef;
+  --muted-foreground: #4b5566;
+  --border: #d5dbe4;
+  --input: #c5cdd8;
+  --ring: #2869d8;
 
-  --status-ok: #176b4c;
-  --status-ok-soft: #e0f1e7;
-  --status-soon: #80500f;
-  --status-soon-mark: #a96c13;
-  --status-soon-soft: #f6edd9;
-  --status-overdue: #a93632;
-  --status-overdue-soft: #f8e5e2;
+  --destructive: #d2453b;
 
+  /* Brand extras (DESIGN.md): deepest panels, raised fills, quiet lines. */
+  --deepest: #f8fafc;
+  --raised: #f5f7fa;
+  --quiet: #a3adbd;
+  --label: #687386;
+
+  /* State colours, only for limits and due dates (C92): the mark, its text shade, its soft fill. */
+  --status-ok: #167a52;
+  --status-ok-soft: #dcf3e8;
+  --status-soon: #8a5a12;
+  --status-soon-mark: #b7791f;
+  --status-soon-soft: #fbefd6;
+  --status-overdue: #d2453b;
+  --status-overdue-soft: #fbe3e0;
+
+  /* Paper colours for the small CSS drawings of vehicle papers (issue #187, C138): the colour of the real
+     paper and its ink. Paper is paper in both themes, so .dark does not change them. */
   --paper-book: #f6cfdc;
   --paper-book-ink: #782846;
   --paper-license: #ddd0f1;
@@ -48,11 +68,12 @@
   --paper-other: #e4e8ee;
   --paper-other-ink: #3a4352;
 
-  --chart-1: #2b7268;
-  --chart-2: #5576a9;
-  --chart-3: #c18832;
-  --chart-4: #7b6490;
-  --chart-5: #b84d3d;
+  /* Charts: blue first, then greys and the state colours. */
+  --chart-1: #2869d8;
+  --chart-2: #687386;
+  --chart-3: #7fb0ff;
+  --chart-4: #167a52;
+  --chart-5: #b7791f;
 
   --sidebar: #ffffff;
   --sidebar-foreground: var(--foreground);
@@ -63,50 +84,55 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 
+  /* Copies for Clerk's sign-in box, which sets its own --border and --primary inside its elements
+     (R.6, src/components/brand/clerk-appearance.ts). They resolve on <html>, so dark carries through. */
   --hub-edge: var(--border);
   --hub-blue: var(--primary);
 }
 
+/* ===== Dark, the default (applied by the "dark" class on <html>) ===== */
 .dark {
-  --background: #171d1b;
-  --foreground: #edf2ee;
-  --card: #202825;
+  --background: #11151d;
+  --foreground: #f2f5fa;
+  --card: #1a2230;
   --card-foreground: var(--foreground);
-  --popover: #29332f;
+  --popover: #222d3d;
   --popover-foreground: var(--foreground);
 
-  --primary: #8ac9b9;
-  --primary-foreground: #15211d;
-  --secondary: #29332f;
-  --secondary-foreground: #edf2ee;
-  --accent: #263e38;
-  --accent-foreground: #e5f4ed;
-  --muted: #29332f;
-  --muted-foreground: #b7c3bc;
-  --border: #39453f;
-  --input: #4a5750;
-  --ring: #8ac9b9;
-  --destructive: #f08a80;
+  --primary: #4388f5;
+  --primary-foreground: #0d1118; /* ink on blue, 5.4:1; white would be 3.5:1 (C92) */
+  --secondary: #222d3d;
+  --secondary-foreground: var(--foreground);
+  --accent: #1d355a; /* blue soft: selected / hover fill */
+  --accent-foreground: var(--foreground);
 
-  --deepest: #141a18;
-  --raised: #29332f;
-  --quiet: #728078;
-  --label: #b5c1b9;
+  --muted: #222d3d;
+  --muted-foreground: #a3adbd;
+  --border: #303b4b;
+  --input: #303b4b;
+  --ring: #4388f5;
 
-  --status-ok: #8ac9a4;
-  --status-ok-soft: #233a2f;
-  --status-soon: #f1c478;
-  --status-soon-mark: #dba84f;
-  --status-soon-soft: #3b3121;
-  --status-overdue: #f08a80;
-  --status-overdue-soft: #402825;
+  --destructive: #ff6b61;
 
-  --chart-1: #8ac9b9;
-  --chart-2: #9ab5e8;
-  --chart-3: #e5b96d;
-  --chart-4: #bba6d3;
-  --chart-5: #f08a80;
+  --deepest: #0d1118;
+  --raised: #222d3d;
+  --quiet: #4a5668;
+  --label: #929eaf;
 
-  --sidebar: #1c2421;
-  --sidebar-border: #39453f;
+  --status-ok: #3dd68c;
+  --status-ok-soft: #12352a;
+  --status-soon: #f5b94a;
+  --status-soon-mark: #f5b94a;
+  --status-soon-soft: #3a2e12;
+  --status-overdue: #ff6b61;
+  --status-overdue-soft: #3d1c1e;
+
+  --chart-1: #4388f5;
+  --chart-2: #929eaf;
+  --chart-3: #7fb0ff;
+  --chart-4: #3dd68c;
+  --chart-5: #f5b94a;
+
+  --sidebar: #0d1118;
+  --sidebar-border: #222d3d;
 }
