@@ -9,6 +9,12 @@ const EDITED_TASK = "TEST UI flow task updated";
 const BILL = "TEST UI flow bill";
 const secret = process.env.CLERK_SECRET_KEY;
 
+function shiftDate(ymd: string, days: number): string {
+  const date = new Date(`${ymd}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
 async function clerk<T>(method: string, path: string, body?: unknown): Promise<T> {
   const response = await fetch(`https://api.clerk.com/v1${path}`, {
     method,
@@ -51,7 +57,7 @@ test.describe("local signed-in task and bill flows", () => {
     await cleanRecords();
     await cleanAccount();
     const [person] = await sql<{ id: string }[]>`insert into people (email, status) values (${EMAIL}, 'active') returning id`;
-    await sql`insert into access_grants (person_id, area, level) values (${person.id}, 'tasks_notes', 'edit'), (${person.id}, 'bills', 'edit'), (${person.id}, 'electricity_readings', 'add'), (${person.id}, 'electricity_bills', 'add')`;
+    await sql`insert into access_grants (person_id, area, level) values (${person.id}, 'tasks_notes', 'edit'), (${person.id}, 'bills', 'edit'), (${person.id}, 'electricity_readings', 'add'), (${person.id}, 'electricity_bills', 'add'), (${person.id}, 'reminders', 'see')`;
     const user = await clerk<{ id: string }>("POST", "/users", { email_address: [EMAIL], first_name: "TEST", last_name: "Flow", skip_password_requirement: true });
     userId = user.id;
   });
@@ -77,16 +83,28 @@ test.describe("local signed-in task and bill flows", () => {
       const sheet = page.getByRole("dialog", { name: "What are you adding?" });
       await sheet.getByRole("button", { name: /^Electricity bill/ }).click();
       await sheet.getByLabel("Meter on the bill").selectOption(meterId);
+      const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Colombo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      const issueDate = shiftDate(today, -14);
+      await sheet.getByLabel("Issue date").fill(issueDate);
       await sheet.getByLabel("Previous reading (kWh)", { exact: false }).fill("300");
       await sheet.getByLabel("Current reading (kWh)").fill("350");
       await sheet.getByLabel("Amount (optional)").fill("125.00");
       await sheet.getByRole("button", { name: "Save the bill" }).click();
       await expect(sheet).toBeHidden();
 
-      const [bill] = await sql<{ id: string; currentReading: string }[]>`
-        select id, current_reading as "currentReading" from electricity_bills where meter_id = ${meterId}`;
+      const [bill] = await sql<{ id: string; currentReading: string; billDate: string; dueDate: string }[]>`
+        select id, current_reading as "currentReading", bill_date as "billDate", due_date as "dueDate" from electricity_bills where meter_id = ${meterId}`;
       expect(Number(bill.currentReading)).toBe(350);
-      await expect(page.locator(`#electricity-bill-${bill.id}`)).toContainText("50 kWh");
+      expect(bill.billDate).toBe(issueDate);
+      expect(bill.dueDate).toBe(shiftDate(issueDate, 30));
+      const billRow = page.locator(`#electricity-bill-${bill.id}`);
+      await expect(billRow).toContainText("50 kWh");
+      await expect(billRow).toContainText("due ");
+      await expect(billRow).not.toContainText("Due date not set");
+      const total = page.getByRole("region", { name: "To pay now" });
+      await expect(total).not.toContainText(/scheduled payment|unpaid electricity bill/);
+      await page.goto("/reminders");
+      await expect(page.getByText(new RegExp(`Electricity bill.*${meterName}`))).toBeVisible();
       await page.goto(`/electricity?meter=${meterId}`);
       await expect(page.locator(`a[href="/bills#electricity-bill-${bill.id}"]`).first()).toBeVisible();
 

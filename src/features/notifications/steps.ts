@@ -1,4 +1,5 @@
 import type { NoticeEvent, ReminderItem } from "@/features/reminders/engine";
+import { ELECTRICITY_REMINDER_LEAD_DAYS } from "@/features/electricity/dates";
 
 /**
  * When the hub reaches out, and how (Notifications N.1, DECISIONS C139). One map. Since N.4 (C142) it
@@ -89,7 +90,7 @@ const DATED_EVENTS = {
     past: "overdue",
     place: "Bills",
     steps: [
-      { step: "plan", channel: "email", daysBefore: 7 },
+      { step: "plan", channel: "email", daysBefore: ELECTRICITY_REMINDER_LEAD_DAYS },
       { step: "act", channel: "push", daysBefore: 1 },
       { step: "overdue", channel: "push" },
     ],

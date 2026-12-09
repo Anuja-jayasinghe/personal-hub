@@ -94,7 +94,6 @@ async function BillsContent({ searchParams }: { searchParams: Promise<{ archived
     cents: scheduledTotal.cents + electricityTotal.cents,
     withoutAmount: scheduledTotal.withoutAmount + electricityTotal.withoutAmount,
   };
-  const electricityWithoutDueDate = unpaidElectricityBills.filter((b) => b.dueDate === null).length;
   const partialBillAccess = (isModuleEnabled("bills") && !seeItems) || (isModuleEnabled("electricity") && !seeElectricity);
   const electricityOptions = canAddElectricity ? electricityMeters.map((meter) => {
     const latest = electricityBills.reduce<(typeof electricityBills)[number] | undefined>((latest, bill) =>
@@ -119,14 +118,7 @@ async function BillsContent({ searchParams }: { searchParams: Promise<{ archived
             <section aria-labelledby="pay-now-title" className="flex flex-col gap-2 rounded-2xl border bg-deepest p-4 md:p-5">
               <h2 id="pay-now-title" className="text-sm font-semibold">To pay now</h2>
               <p className="font-display text-4xl leading-none font-semibold tracking-tight">{formatMoney(due.cents / 100)}</p>
-              {payNow.length || unpaidElectricityBills.length ? (
-                <div className="space-y-1 text-sm text-muted-foreground">
-                  {payNow.length ? <p>{payNow.length} scheduled {payNow.length === 1 ? "payment" : "payments"} due this period or overdue</p> : null}
-                  {unpaidElectricityBills.length ? <p>{unpaidElectricityBills.length} unpaid electricity {unpaidElectricityBills.length === 1 ? "bill" : "bills"} included</p> : null}
-                  {electricityWithoutDueDate ? <p className="text-status-soon">{electricityWithoutDueDate} unpaid electricity {electricityWithoutDueDate === 1 ? "bill has" : "bills have"} no due date yet; {electricityWithoutDueDate === 1 ? "its amount is" : "their amounts are"} included.</p> : null}
-                  {due.withoutAmount ? <p>{due.withoutAmount} unpaid item{due.withoutAmount === 1 ? "" : "s"} without an amount; not included in the total.</p> : null}
-                </div>
-              ) : <p className="text-sm text-muted-foreground">Nothing scheduled or unpaid.</p>}
+              {!due.cents && !due.withoutAmount ? <p className="text-sm text-muted-foreground">Nothing scheduled or unpaid.</p> : null}
               {partialBillAccess ? <p className="text-xs text-muted-foreground">Totals cover only the bill sections you can access.</p> : null}
             </section>
             <UpcomingList occurrences={soon} today={today} days={horizon} />

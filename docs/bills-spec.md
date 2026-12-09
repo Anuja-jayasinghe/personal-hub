@@ -28,9 +28,10 @@ An item stores its kind, name, frequency, next due date, optional usual amount, 
 
 ### Electricity bills
 
-An invoice stores meter, bill date, reading date, previous/current reading, units, optional LKR amount, optional due date, optional paid date, and notes. Amounts use decimal-safe hundredths for totals.
+An invoice stores meter, issue (bill) date, reading date, previous/current reading, units, optional LKR amount, derived due date, optional paid date, and notes. Amounts use decimal-safe hundredths for totals.
 
-- A missing due date is allowed. It means the invoice cannot be placed on a date-based calendar or reminder schedule yet; it does not mean the invoice is paid or should be excluded from what remains unpaid.
+- Due date is 30 calendar days after issue date. The app calculates and saves it; a submitted due date is ignored. Legacy rows with no due date derive it from issue date when read.
+- The first reminder starts 10 calendar days after issue date (20 days before due). The normal due-day, pre-due push, and overdue handling continue until paid.
 - Paid means a valid paid date is present. Marking unpaid clears that date. Paid invoices remain in history and may appear as paid calendar marks.
 - An unpaid invoice remains owed when its meter is archived. Keep it visible and payable; do not let meter archival hide outstanding debt.
 - Do not create new invoices against an archived meter.
@@ -42,19 +43,19 @@ An invoice stores meter, bill date, reading date, previous/current reading, unit
 The Bills page’s **To pay now** figure is a combined current obligation view, with its two sources kept distinct:
 
 1. Include the next scheduled occurrence for each bill/subscription item if it is overdue or due within the current 31-day period. Include overdue occurrences once. This is the existing S.5 window rule.
-2. Add every unpaid recorded electricity invoice with a known amount, regardless of whether it has a due date or falls beyond the short-term calendar window. Electricity invoices are actual received bills, not forecasts.
+2. Add every unpaid recorded electricity invoice with a known amount, regardless of how far away its derived due date falls beyond the short-term calendar window. Electricity invoices are actual received bills, not forecasts.
 3. Count an unpaid electricity invoice without an amount as an item without an amount; do not invent or estimate the amount.
-4. If an unpaid electricity invoice has no due date, keep it out of date-based Upcoming, Calendar, and Reminders until a date is recorded, but make the absence visible and state that its amount is still included in the payable summary.
+4. Derive due date from issue date for every electricity invoice, including legacy rows with a null stored due date, and use it consistently in Upcoming, Calendar, Reminders, status, and notification scheduling.
 5. Do not count paid electricity invoices. Do not count electricity invoices twice by both adding them as scheduled occurrences and adding them as unpaid invoices.
 6. If the viewer cannot see one of the source sections, the summary must not imply that it is an unrestricted household-wide total. Use only authorized data and label its scope as needed.
 
-The supporting line should identify scheduled bill-item payments and unpaid electricity invoices separately. When dates or amounts are missing, show their counts next to the total so the person can understand exactly what the number covers.
+Keep the payable summary compact: show the total without per-category counts under it. Continue to report its scope when the viewer cannot see every source section.
 
 ## Calendar, upcoming, reminders, and commitments
 
 - Upcoming and calendar entries require a date. Undated electricity invoices are shown in the electricity invoice list, not assigned an invented day.
-- Electricity invoices with a due date appear as date-based upcoming/calendar entries while unpaid. Paid invoices may appear on the calendar by their paid date.
-- An unpaid electricity invoice remains in Reminders only when it has a due date. Marking it paid stops its unpaid reminder. An archived meter does not silence a dated unpaid invoice.
+- Unpaid electricity invoices appear as date-based upcoming/calendar entries on their derived due date. Paid invoices may appear on the calendar by their paid date.
+- An unpaid electricity invoice enters Reminders 10 days after issue, using its derived due date. Marking it paid stops its unpaid reminder. An archived meter does not silence it.
 - Bills/subscriptions use recurrence rules from `src/features/bills/schedule.ts` and `src/features/bills/upcoming.ts`. Autopay items are still visible as heads-up items; their notification lead time is shorter under C56/C139.
 - Electricity invoices may be displayed in Bills but are excluded from monthly commitments, which are based on recurring bill/subscription items only.
 
@@ -62,17 +63,18 @@ The supporting line should identify scheduled bill-item payments and unpaid elec
 
 - Bills and subscriptions require the `bills` section grant. Electricity invoices require `electricity_bills`. A viewer may see the combined page with access to either section; fetch and display each source only when allowed.
 - Payment, edit, archive, and delete actions check server-side access. A hidden button is not an access control.
-- Dates must be real calendar dates. Electricity due dates cannot precede the bill date. LKR amounts must be non-negative, valid decimals with at most two fractional digits.
-- Missing amount and missing due date are different states. Never infer one from the other.
+- Dates must be real calendar dates. An electricity due date is derived from its issue date and cannot be submitted independently. LKR amounts must be non-negative, valid decimals with at most two fractional digits.
+- Missing amount is distinct from a legacy null due date. Never infer an amount from a date; derive the date from the issue date.
 
 ## Acceptance cases
 
 | Case | Expected behavior |
 | --- | --- |
-| Two active-meter electricity bills are unpaid and have amounts, but no due dates | Both amounts are in **To pay now**. Both remain in the electricity bill list with an explicit missing-due-date state. Neither appears in date-based Upcoming, Calendar, or Reminders. |
+| An electricity bill is issued on 5 Nov 2026 | It is due 5 Dec and first enters Reminders/sends its plan-ahead email on 15 Nov 2026. |
+| A legacy unpaid electricity bill has a null stored due date and an issue date | Derive issue date +30 days for status, calendar, Upcoming, Reminders, and notifications. |
 | An unpaid electricity bill has a due date 45 days away | Its amount is included in the payable summary; it appears in Upcoming/Calendar when inside their horizon; it does not appear in the 31-day payable schedule unless overdue. |
 | An unpaid electricity bill is overdue | Its amount is included once in the payable summary and it appears in date-based overdue views. |
-| An unpaid electricity bill has no amount | It does not change the monetary total; the summary reports one unpaid bill without an amount. |
+| An unpaid electricity bill has no amount | It does not change the monetary total. |
 | An electricity bill is marked paid | It leaves the unpaid total and unpaid reminders; the dated payment remains available in history/calendar. |
 | An unpaid bill belongs to an archived meter | Keep it visible and actionable under an archived-meter heading; include its amount if known; do not offer Add bill for that meter. |
 | A recurring bill item is due within the next 31 days | Include its next occurrence once in the payable summary and show its explanatory bill-date/pay-by wording. |
@@ -90,6 +92,6 @@ The supporting line should identify scheduled bill-item payments and unpaid elec
 
 ## Verification status
 
-The missing-due-date omission was traced to `listUnpaidBillsWithDueDate()` being used as the source for the top summary. It filters out unpaid invoices whose optional due date is null. The Bills page now calculates the summary from all unpaid invoice records, while retaining the date filter for reminders and date-based views. It labels unpaid invoices without a due date, and shows archived meter bills whenever history exists, with Add disabled for archived meters. No live records were changed.
+The payable summary uses every unpaid invoice. Due dates derive from issue date +30 days, with the first reminder at issue date +10 days. The Bills page hides the count explanations under the total. Archived meter bills remain visible whenever history exists, with Add disabled for archived meters. No live records were changed.
 
-The implementation is in PR #306. CI and Vercel preview verification remain pending; no local test suite or visual browser pass was run for this correction. Do not mark this spec fully verified until the checks and preview are reviewed.
+Local checks: `pnpm lint` and `pnpm typecheck` pass (one existing unused import warning remains in `src/components/cheques/cheque-form.tsx`); focused rule tests pass (58/58); broader Vitest run excluding two unrelated file-route suites passes (1,471/1,471). Full Vitest has four failures in those file-route suites because test attachments have no `mimeType`. `pnpm build` passes. Playwright's browser grid test passes. The signed-in Bills flow is covered by a local Playwright test, but was skipped because this checkout has no local database or Clerk test credentials. CI and preview review remain pending.

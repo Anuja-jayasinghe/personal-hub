@@ -34,7 +34,6 @@ function BillRow({ bill, today, meterName, canEdit }: { bill: ElectricityBill; t
         </span>
         {amount ? <span className="block font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums sm:hidden">{amount}</span> : null}
         {showDue ? <span className="block text-xs text-muted-foreground">due {dayMonthIn(bill.dueDate!, today)}</span> : null}
-        {status.state === "no-due-date" ? <span className="block text-xs text-status-soon">Due date not set · {amount ? "amount included above" : "amount not recorded"} · not scheduled</span> : null}
       </span>
       {amount ? <span className="hidden font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums sm:inline">{amount}</span> : null}
       {status.state === "paid" ? (

@@ -20,6 +20,10 @@ describe("billStatus", () => {
   it("an unpaid bill without a due date has none", () => {
     expect(billStatus({ dueDate: null, paidDate: null }, TODAY)).toEqual({ state: "no-due-date" });
   });
+
+  it("derives the due date from issue date for a legacy null due date", () => {
+    expect(billStatus({ billDate: "2026-11-05", dueDate: null, paidDate: null }, TODAY)).toEqual({ state: "due", days: 22 });
+  });
 });
 
 describe("defaultUnits", () => {
