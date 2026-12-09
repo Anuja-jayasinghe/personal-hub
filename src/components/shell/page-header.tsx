@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { getAuthState } from "@/lib/auth";
+import { allows } from "@/features/people/access";
+import { Bell } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { AccountMenu } from "@/components/shell/account-menu";
 
@@ -21,8 +23,10 @@ export function PhoneMark() {
  */
 export async function HeaderAccount() {
   const state = await getAuthState();
+  const canSeeReminders = state.status === "ok" && allows(state.access, "reminders", "see");
   return (
-    <span className="flex size-10 shrink-0 items-center justify-center">
+    <span className="flex shrink-0 items-center gap-1.5">
+      {canSeeReminders ? <Link href="/reminders" aria-label="Open reminders" title="Reminders" className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-label outline-none transition-colors hover:bg-accent hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"><Bell aria-hidden className="size-[19px]" /></Link> : null}
       <AccountMenu notifications={state.status === "ok"} />
     </span>
   );

@@ -21,6 +21,7 @@ export function ChequesView({ rows, photos, returns, today }: { rows: readonly C
   const done = finished(rows);
   const cancelled = rows.filter((c) => c.kind === "regular" && c.status === "cancelled");
   const regularCount = rows.filter((c) => c.kind === "regular").length;
+  const blankCount = rows.filter((c) => c.kind === "blank").length;
   const closedBlanks = rows.filter((c) => c.kind === "blank" && (c.status === "returned_to_issuer" || c.status === "discarded")).sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
   const states = waiting.map((c) => viewOf(c, today).state);
   const stale = states.filter((s) => s === "stale").length;
@@ -73,6 +74,8 @@ export function ChequesView({ rows, photos, returns, today }: { rows: readonly C
         />
       ) : (
         <ChequeTabs
+          regularCount={regularCount}
+          blankCount={blankCount}
           regular={
         <>
           {regularCount === 0 ? <p className="rounded-2xl border border-dashed p-5 text-sm text-muted-foreground">No deposit cheques yet.</p> : null}

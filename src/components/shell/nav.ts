@@ -17,10 +17,11 @@ function moduleItems(): NavItem[] {
 }
 
 function sharedItems(): NavItem[] {
-  return appConfig.sharedPages.map((p) => ({ key: p.key, label: p.navLabel, href: p.href, icon: p.icon }));
+  // Reminders have a permanent shortcut beside the profile bubble in the page header.
+  return appConfig.sharedPages.filter((p) => p.key !== "reminders").map((p) => ({ key: p.key, label: p.navLabel, href: p.href, icon: p.icon }));
 }
 
-/** Desktop rail, top group: Home, Electricity, Vehicles, Bills, Reminders, Tasks (DESIGN.md order). */
+/** Desktop rail, top group: Home, enabled modules, and Tasks. Reminders sit beside the profile in the header. */
 export function railItems(): NavItem[] {
   return [home, ...moduleItems(), ...sharedItems()];
 }
