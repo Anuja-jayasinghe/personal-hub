@@ -35,7 +35,7 @@ export async function GET(request: Request, ctx: RouteContext<"/files/[id]">) {
   const params = new URL(request.url).searchParams;
   const download = params.get("download") === "1";
   const cover = params.get("cover");
-  if (!download && attachment.mimeType.startsWith("image/")) {
+  if (!download && !cover && attachment.mimeType.startsWith("image/")) {
     // Private image responses are cacheable only in this browser, after current access has been checked.
     const variant = cover === "hero" ? "hero" : "card";
     const etag = `"private-image-v1-${id}-${variant}"`;

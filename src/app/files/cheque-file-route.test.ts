@@ -19,6 +19,7 @@ vi.mock("@/db/read", () => ({ readDb: async () => ({}) }));
 vi.mock("@/lib/auth", () => ({ getAuthState: async () => state.auth }));
 vi.mock("@/features/shared/queries", () => ({ getAttachment: async (id: string) => state.attachments[id] ?? null }));
 vi.mock("@/lib/storage", () => ({
+  MAX_ATTACHMENT_BYTES: 10 * 1024 * 1024,
   storageClient: () => ({
     storage: { from: () => ({ createSignedUrl: async (path: string) => (state.signed.push(path), { data: { signedUrl: "https://storage.example/signed" }, error: null }) }) },
   }),
@@ -28,7 +29,7 @@ import { GET } from "./[id]/route";
 
 const A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
-const photo = (id: string, chequeId: string) => ({ id, ownerType: "cheque", ownerId: chequeId, bucket: "attachments", storagePath: `cheque/${chequeId}/${id}-x.jpg`, fileName: "cheque_2026-12-10_1.jpg" });
+const photo = (id: string, chequeId: string) => ({ id, ownerType: "cheque", ownerId: chequeId, bucket: "attachments", storagePath: `cheque/${chequeId}/${id}-x.jpg`, fileName: "cheque_2026-12-10_1.jpg", mimeType: "image/jpeg" });
 const call = (id: string) => GET(new Request(`http://localhost/files/${id}`), { params: Promise.resolve({ id }) } as never);
 const everything: Access = accessFromGrants(AREAS.map((a) => ({ area: a.key, level: "edit" })));
 
@@ -58,7 +59,7 @@ describe("GET /files/<id> for a cheque's photo", () => {
   });
 
   it("keeps a return CRN private too", async () => {
-    state.attachments[A] = { ...photo(A, "11111111-1111-4111-8111-111111111111"), ownerType: "cheque_return", storagePath: `cheque_return/11111111-1111-4111-8111-111111111111/${A}-x.pdf` };
+    state.attachments[A] = { ...photo(A, "11111111-1111-4111-8111-111111111111"), ownerType: "cheque_return", storagePath: `cheque_return/11111111-1111-4111-8111-111111111111/${A}-x.pdf`, mimeType: "application/pdf" };
     state.auth = { status: "ok", access: everything };
     expect((await call(A)).status).toBe(404);
     state.auth = { status: "ok", access: { owner: true } };
