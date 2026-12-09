@@ -67,13 +67,14 @@ Rule status: **Current** means supported by current owner-approved product inten
 
 ### Bills and subscriptions
 
-**Spec sources:** `DECISIONS.md` C56–C59, C74 and the Bills sections of `PLAN.md`.
+**Spec sources:** [`docs/bills-spec.md`](docs/bills-spec.md), `DECISIONS.md` C56–C59, C74, C106, and C110.
 
 | ID | Status | Rule |
 | --- | --- | --- |
 | BILL-001 | Current | Track recurring and one-off items in LKR, including the due date, frequency, autopay state, and payment method label. Never store payment-card numbers. |
 | BILL-002 | Current | Marking an item paid records a dated payment and advances recurring items according to their frequency; one-off items become complete. Keep payment history. |
 | BILL-003 | Current | Electricity bills remain managed from Electricity and may be shown read-only in Bills. They are not double-counted in recurring commitments. Bill statement PDFs are not stored. |
+| BILL-004 | Current | The Bills payable summary includes every unpaid recorded electricity bill with a known amount, even when its due date is missing or outside the short-term schedule window. Missing due dates suppress date-based scheduling/reminders, not the unpaid amount. Bills with no amount remain visible as an explicit count. |
 
 ### Received cheques
 

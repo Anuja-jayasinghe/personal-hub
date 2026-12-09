@@ -34,6 +34,7 @@ function BillRow({ bill, today, meterName, canEdit }: { bill: ElectricityBill; t
         </span>
         {amount ? <span className="block font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums sm:hidden">{amount}</span> : null}
         {showDue ? <span className="block text-xs text-muted-foreground">due {dayMonthIn(bill.dueDate!, today)}</span> : null}
+        {status.state === "no-due-date" ? <span className="block text-xs text-status-soon">Due date not set · {amount ? "amount included above" : "amount not recorded"} · not scheduled</span> : null}
       </span>
       {amount ? <span className="hidden font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums sm:inline">{amount}</span> : null}
       {status.state === "paid" ? (
@@ -114,8 +115,9 @@ export function ElectricityBills({
                 <span className="min-w-0 flex-1">
                   <span className="block text-[15px] leading-snug font-semibold break-words">{meterBillLabel(m)}</span>
                   {m.accountNumber ? <span className="block text-xs text-muted-foreground">{m.name}</span> : null}
+                    {m.archivedAt ? <span className="block text-xs text-muted-foreground">Archived meter · retained history</span> : null}
                 </span>
-                {can.add ? <AddBillButton meterId={m.id} meterName={m.name} defaultDate={today} defaultPrevious={last?.currentReading} previousDate={last?.readingDate} /> : null}
+                {can.add && !m.archivedAt ? <AddBillButton meterId={m.id} meterName={m.name} defaultDate={today} defaultPrevious={last?.currentReading} previousDate={last?.readingDate} /> : null}
               </div>
               {own.length === 0 ? (
                 <p className="border-t border-raised py-3 text-sm text-muted-foreground">No bills yet. Add the last one so the cycle has a start.</p>
