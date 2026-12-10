@@ -45,7 +45,7 @@ State colors communicate recorded state only and always appear with text or an i
 
 ## Layout and navigation
 
-- Desktop: a compact, labeled left navigation rail; Home, Electricity, Vehicles, Bills, Cheques, Tasks & Notes, with owner Settings separate. Keep Reminders beside the profile control in the page header.
+- Desktop: a compact, icon-only left navigation rail; Home, Electricity, Vehicles, Bills, Cheques, Tasks & Notes, with owner Settings separate. Keep accessible names and show labels on hover or keyboard focus. Keep Reminders beside the profile control in the page header.
 - Phone: retain a five-item bottom bar; put the most frequently used pages first and keep the current destination visibly selected.
 - Page headers use one title, optional short explanation, relevant page actions, reminders, and profile. Do not repeat the page name in decorative label rows.
 - Start with the task’s essential value and action, then supporting records and history. Use responsive columns only where they improve comparison or save scrolling.
