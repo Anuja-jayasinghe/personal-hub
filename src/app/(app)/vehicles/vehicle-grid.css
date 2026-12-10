@@ -12,6 +12,10 @@
   --vehicle-card-min: 17rem;
 }
 
+.vehicle-grid--quad {
+  --vehicle-card-min: 32rem;
+}
+
 .vehicle-grid--dense {
   --vehicle-card-min: 14rem;
 }

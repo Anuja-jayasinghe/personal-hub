@@ -13,7 +13,7 @@ test("vehicle cards stay large for a small fleet, then compact when more are add
     .wrap { width: 1280px; }
     .cover { aspect-ratio: 16 / 10; }
     ${css}
-  </style><main class="wrap"><ul id="cards" class="vehicle-grid vehicle-grid--few">${cards(7)}</ul></main>`);
+  </style><main class="wrap"><ul id="cards" class="vehicle-grid vehicle-grid--few">${cards(6)}</ul></main>`);
 
   const sizes = () => page.locator("#cards > li").evaluateAll((items) => items.map((item) => {
     const { x, y, width } = item.getBoundingClientRect();
@@ -24,6 +24,14 @@ test("vehicle cards stay large for a small fleet, then compact when more are add
   expect(new Set(smallFleet.map((card) => card.y)).size).toBeGreaterThan(1);
   expect(smallFleet.every((card) => card.width >= 300 && card.width <= 420)).toBe(true);
   expect(smallFleet.every((card) => Math.abs(card.ratio - 1.6) < 0.01)).toBe(true);
+
+  await page.locator("#cards").evaluate((list, html) => {
+    list.setAttribute("class", "vehicle-grid vehicle-grid--quad");
+    list.innerHTML = html;
+  }, cards(4));
+  const fourVehicleLayout = await sizes();
+  expect(new Set(fourVehicleLayout.map((card) => card.y)).size).toBe(2);
+  expect(fourVehicleLayout.every((card) => card.width > 500)).toBe(true);
 
   await page.locator("#cards").evaluate((list, html) => {
     list.setAttribute("class", "vehicle-grid vehicle-grid--balanced");
