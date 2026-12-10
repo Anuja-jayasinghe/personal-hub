@@ -258,7 +258,7 @@ describe("resendInvitationCore", () => {
     expect(row.inviteExpiresAt?.getTime()).toBe(later.getTime() + 14 * DAY);
     expect(sendEmail).toHaveBeenCalledTimes(2);
     expect(sent[1].text).toContain(`invite=${row.inviteCode}`);
-    expect(sent[1].text).toContain("See and add Vehicles");
+    expect(sent[1].text).toContain("Edit Vehicles");
     expect(sent[1].idempotencyKey).not.toBe(sent[0].idempotencyKey);
   });
 

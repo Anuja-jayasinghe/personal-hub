@@ -47,7 +47,7 @@ export function ReadingForm({ action, meterId, reading, defaultDate, onDone }: P
         </label>
         <label className={labelClass}>
           <span className={labelTextClass}>{replaced ? "New meter's starting reading (kWh)" : "Meter reading (kWh)"}</span>
-          <Input name="value" enterKeyHint="next" required inputMode="decimal" defaultValue={reading?.value ?? ""} placeholder="12345.6" />
+          <Input name="value" type="number" step="any" min="0" enterKeyHint="next" required inputMode="decimal" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} defaultValue={reading?.value ?? ""} placeholder="12345.6" className="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
         </label>
       </div>
 
@@ -64,7 +64,7 @@ export function ReadingForm({ action, meterId, reading, defaultDate, onDone }: P
       {replaced ? (
         <label className={labelClass}>
           <span className={labelTextClass}>Old meter&apos;s final reading (kWh)</span>
-          <Input name="replacedFinalValue" enterKeyHint="next" required inputMode="decimal" defaultValue={reading?.replacedFinalValue ?? ""} className="max-w-48" />
+          <Input name="replacedFinalValue" type="number" step="any" min="0" enterKeyHint="next" required inputMode="decimal" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} defaultValue={reading?.replacedFinalValue ?? ""} className="max-w-48 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
         </label>
       ) : null}
 

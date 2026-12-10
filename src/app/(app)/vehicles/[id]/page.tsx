@@ -61,6 +61,7 @@ async function VehicleContent({
   const hrefOf = (key: VehicleTab) => (key === "overview" ? vehiclePath(vehicle) : vehiclePath(vehicle, `?tab=${key}`));
   const prevTab = neighbourTab(tabs, current.key, "prev");
   const nextTab = neighbourTab(tabs, current.key, "next");
+  const tabLabel = (key: VehicleTab | null) => tabs.find((t) => t.key === key)?.label ?? null;
   const today = todayInAppTz(); // after the queries, which opt this render into request time
   // What the one flow for papers needs (V.1b): worked out here from the person's access, never in the browser.
   const paper = paperContext({
@@ -109,7 +110,7 @@ async function VehicleContent({
       ) : null}
 
       {/* The tab's content swipes to the neighbouring tab on a touch screen: GestureLayer reads these two attributes (the hero and the tab bar are outside it). */}
-      <div className="flex flex-col gap-6" data-tab-prev={prevTab ? hrefOf(prevTab) : undefined} data-tab-next={nextTab ? hrefOf(nextTab) : undefined}>
+      <div className="flex flex-col gap-6" data-tab-prev={prevTab ? hrefOf(prevTab) : undefined} data-tab-next={nextTab ? hrefOf(nextTab) : undefined} data-tab-prev-label={tabLabel(prevTab) ?? undefined} data-tab-next-label={tabLabel(nextTab) ?? undefined}>
         {current.key === "overview" ? (
           <VehicleOverview vehicle={vehicle} rules={rules} paper={paper} choices={choices} canEdit={allows(access, "vehicles", "edit")} />
         ) : (

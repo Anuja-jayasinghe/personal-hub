@@ -118,7 +118,6 @@ async function BillsContent({ searchParams }: { searchParams: Promise<{ archived
             <section aria-labelledby="pay-now-title" className="flex min-h-36 flex-col justify-center gap-2 rounded-xl border border-primary/35 bg-accent/55 p-4 md:p-5">
               <h2 id="pay-now-title" className="text-sm font-semibold text-muted-foreground">To pay now</h2>
               <p className="text-3xl leading-none font-semibold tracking-tight tabular-nums md:text-4xl">{formatMoney(due.cents / 100)}</p>
-              {!due.cents && !due.withoutAmount ? <p className="text-sm text-muted-foreground">Nothing scheduled or unpaid.</p> : null}
               {partialBillAccess ? <p className="text-xs text-muted-foreground">Totals cover only the bill sections you can access.</p> : null}
             </section>
             <UpcomingList occurrences={soon} today={today} days={horizon} />

@@ -34,7 +34,7 @@ export default async function MorePage() {
     <>
       <PageHeader title="More" />
 
-      <Suspense fallback={<div className="h-[74px] rounded-xl border bg-card" />}>
+      <Suspense fallback={<div aria-hidden className="min-h-20 rounded-xl border bg-card" />}>
         <AccountCard />
       </Suspense>
 
