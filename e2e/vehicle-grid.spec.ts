@@ -22,7 +22,7 @@ test("vehicle cards stay large for a small fleet, then compact when more are add
   }));
   const smallFleet = await sizes();
   expect(new Set(smallFleet.map((card) => card.y)).size).toBeGreaterThan(1);
-  expect(smallFleet.every((card) => card.width >= 300 && card.width <= 400)).toBe(true);
+  expect(smallFleet.every((card) => card.width >= 300 && card.width <= 420)).toBe(true);
   expect(smallFleet.every((card) => Math.abs(card.ratio - 1.6) < 0.01)).toBe(true);
 
   await page.locator("#cards").evaluate((list, html) => {

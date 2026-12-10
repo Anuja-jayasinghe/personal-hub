@@ -1,22 +1,19 @@
 .vehicle-grid {
-  /* Keep a small fleet balanced across the page; compact the cards as rows accumulate. */
-  --vehicle-card-min: 20rem;
-  --vehicle-card-max: 25rem;
+  /* Use the available width for a small fleet, then fit more cards per row as it grows. */
+  --vehicle-card-min: 19rem;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--vehicle-card-min)), var(--vehicle-card-max)));
-  justify-content: space-between;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--vehicle-card-min)), 1fr));
+  justify-content: start;
   align-items: start;
   gap: 0.875rem;
 }
 
 .vehicle-grid--balanced {
   --vehicle-card-min: 17rem;
-  --vehicle-card-max: 22rem;
 }
 
 .vehicle-grid--dense {
   --vehicle-card-min: 14rem;
-  --vehicle-card-max: 18rem;
 }
 
 .vehicle-grid > li {

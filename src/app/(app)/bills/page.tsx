@@ -154,7 +154,7 @@ async function BillsContent({ searchParams }: { searchParams: Promise<{ archived
           hint={showArchived ? "Items you archive show up here." : allows(access, "bills", "add") ? "Add a bill or subscription with its next due date to start tracking it." : "No bills or subscriptions have been shared here yet."}
         />
       ) : (
-        <ul className="flex flex-col gap-4">
+        <ul className="grid items-start gap-3 xl:grid-cols-2">
           {items.map((item) => (
             <BillItemCard key={item.id} item={item} files={files.get(item.id) ?? []} payments={payments.filter((p) => p.itemId === item.id)} receipts={receipts} today={today} can={{ add: allows(access, "bills", "add"), edit: allows(access, "bills", "edit") }} />
           ))}

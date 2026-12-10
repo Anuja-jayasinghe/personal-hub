@@ -26,6 +26,7 @@ async function Reminders() {
   await requirePage({ area: "reminders", level: "see" });
   const { today, results, failedSources } = await getReminders();
   const groups = groupByLevel(results);
+  const visibleGroups = groupOrder.filter((level) => groups[level].length > 0);
   const { leadDays } = await getRules();
   const strip = reminderStrip(results, today);
 
@@ -50,10 +51,8 @@ async function Reminders() {
         ) : (
           // The groups sit side by side when there is room, so the page uses its width (issue #159).
           <div className="order-1 @container md:order-2">
-            <div className="grid items-start gap-6 @4xl:grid-cols-2 @[110rem]:grid-cols-3">
-              {groupOrder
-                .filter((level) => groups[level].length > 0)
-                .map((level) => (
+            <div className={`grid items-start gap-6 ${visibleGroups.length === 3 ? "@[66rem]:grid-cols-3" : "@4xl:grid-cols-2 @[110rem]:grid-cols-3"}`}>
+              {visibleGroups.map((level) => (
                   <section
                     key={level}
                     aria-labelledby={`g-${level}`}
