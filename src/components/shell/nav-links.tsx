@@ -13,20 +13,24 @@ export function NavLinks({ items, pathname, variant }: { items: NavItem[]; pathn
     const Icon = getIcon(item.icon);
     const current = pathname !== null && isCurrent(item, pathname);
 
-    // Desktop navigation keeps the section name visible; icon-only navigation hid too much of the hub.
+    // Desktop rail matches the compact icon-only visual system; the name remains accessible and appears on hover.
     if (variant === "rail") {
       return (
         <Link
           key={item.key}
           href={item.href}
+          aria-label={item.label}
           aria-current={current ? "page" : undefined}
+          title={item.label}
           className={cn(
-            "group flex min-h-10 w-full items-center gap-3 rounded-md px-3 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-            current ? "bg-accent font-semibold text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            "group relative flex size-12 shrink-0 items-center justify-center rounded-2xl outline-none transition-[background-color,color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-ring",
+            current ? "bg-accent text-primary ring-1 ring-primary/45 shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground",
           )}
         >
-          <Icon aria-hidden className="size-[18px] shrink-0" />
-          <span className="truncate">{item.label}</span>
+          <Icon aria-hidden className="size-[25px] shrink-0" />
+          <span className="pointer-events-none absolute left-[calc(100%+0.55rem)] z-50 translate-x-1 rounded-md border bg-popover px-2.5 py-1.5 text-xs font-medium text-popover-foreground opacity-0 shadow-md transition-[opacity,transform] group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
+            {item.label}
+          </span>
         </Link>
       );
     }

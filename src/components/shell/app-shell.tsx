@@ -12,7 +12,7 @@ import { getAccess, getAuthState, isDemoState } from "@/lib/auth";
 
 /**
  * The app frame (DESIGN.md, Navigation; boards HubRail and HubNav):
- * - desktop (md and up): a labelled section rail with the J mark (a link to Home) and Settings pinned
+ * - desktop (md and up): a compact icon-only section rail with the J mark (a link to Home) and Settings pinned
  *   to the bottom; your profile sits at the top right of each page header;
  * - phone: a bar fixed to the bottom with Home, Electricity, Bills, Vehicles and More.
  * It replaces the collapsible sidebar and the slide-out panel (C30, C77; see C95).
@@ -33,18 +33,17 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
       </a>
       <aside
         aria-label="Main"
-        className="fixed inset-y-0 left-0 z-30 hidden w-56 flex-col items-stretch gap-5 border-r border-sidebar-border bg-sidebar px-3 py-4 md:flex"
+        className="fixed inset-y-0 left-0 z-30 hidden w-[4.5rem] flex-col items-center gap-5 border-r border-sidebar-border bg-sidebar px-2 py-4 md:flex"
       >
-        <Link href="/" aria-label="Personal Hub, go to Home" className="flex min-h-11 items-center gap-3 rounded-lg px-2 outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <Logo size={30} decorative />
-          <span className="text-sm font-semibold tracking-tight">Personal Hub</span>
+        <Link href="/" aria-label="Personal Hub, go to Home" title="Personal Hub · Home" className="flex size-11 shrink-0 items-center justify-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Logo size={38} decorative />
         </Link>
-        <nav aria-label="Sections" className="flex flex-col gap-1">
+        <nav aria-label="Sections" className="flex w-full flex-col items-center gap-2">
           <Suspense fallback={<NavLinks items={rail} pathname={null} variant="rail" />}>
             <CurrentNavLinks items={rail} variant="rail" />
           </Suspense>
         </nav>
-        <nav aria-label="Settings" className="mt-auto flex flex-col">
+        <nav aria-label="Settings" className="mt-auto flex w-full flex-col items-center">
           <Suspense fallback={<NavLinks items={railBottom} pathname={null} variant="rail" />}>
             <CurrentNavLinks items={railBottom} variant="rail" />
           </Suspense>
@@ -54,7 +53,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
       {/* Desktop: the content starts right after the rail, padded 28 × 36 px as on the boards, and uses the
           whole width (issue #159: a 1600 px cap left the pages in the middle at 80% zoom, about 2400 px). Lists
           and cards add columns as the room grows, mostly through container queries (@container). */}
-      <main id="main-content" tabIndex={-1} className="flex w-full flex-1 flex-col pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pt-7 md:pr-9 md:pb-10 md:pl-[calc(224px+2.25rem)]">
+      <main id="main-content" tabIndex={-1} className="flex w-full flex-1 flex-col pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pt-7 md:pr-9 md:pb-10 md:pl-[calc(4.5rem+2.25rem)]">
         <div className="flex w-full flex-1 flex-col gap-6">
           {isDemoState(state) ? <DemoBanner waitingAs={state.status === "pending" ? state.email : null} /> : null}
           <OfflineBanner />

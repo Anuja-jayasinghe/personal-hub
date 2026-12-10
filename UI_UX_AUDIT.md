@@ -62,6 +62,7 @@ The first vehicle detail visit showed a loading placeholder, and one list photo 
 
 ## Follow-up implementation, 10 December 2026
 
+- The desktop sidebar is now a compact, icon-only blue rail with a clear active state; labels stay available to assistive technology and appear on hover or keyboard focus.
 - The More account card now gives the avatar a stable-width slot and wraps long account details; its fallback matches the new minimum height.
 - Electricity, More, Vehicles, and vehicle-detail routes now show destination-specific skeletons with their headings and navigation shape. The generic fallback no longer says “Connecting.”
 - Vehicle tab swipes now show an accessible “Opening …” cue as soon as the gesture is recognized, then keep it briefly while navigation starts.
