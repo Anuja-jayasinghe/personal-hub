@@ -38,9 +38,8 @@ export function HomeView({ data: h }: { data: HomeData }) {
         <HeaderAccount />
       </header>
 
-      <HomeHero greeting={greetingLine(h.hour, h.firstName)} brief={h.brief} />
-
       {electricity}
+      <HomeHero greeting={greetingLine(h.hour, h.firstName)} brief={h.brief} />
       {hasNeeds ? <NeedsPanel needs={h.needs} /> : null}
       {hasAreas ? <AreaGlances areas={h.areas} windowDays={WINDOW_DAYS} className="grid content-start gap-0 lg:grid-cols-3 lg:gap-x-5" /> : null}
       {line}
