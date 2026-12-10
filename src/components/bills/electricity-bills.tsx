@@ -105,7 +105,17 @@ export function ElectricityBills({
       </h2>
       <div className="grid gap-3 lg:grid-cols-2">
         {meters.map((m) => {
-          const own = bills.filter((b) => b.meterId === m.id).sort((a, b) => (a.readingDate < b.readingDate ? 1 : -1));
+          const own = bills.filter((b) => b.meterId === m.id).sort((a, b) => {
+            const aStatus = billStatus(a, today);
+            const bStatus = billStatus(b, today);
+            const order = { overdue: 0, due: 1, "no-due-date": 2, paid: 3 };
+            const statusDifference = order[aStatus.state] - order[bStatus.state];
+            if (statusDifference !== 0) return statusDifference;
+            if (aStatus.state === "overdue" && bStatus.state === "overdue") return bStatus.days - aStatus.days;
+            if (aStatus.state === "due" && bStatus.state === "due") return aStatus.days - bStatus.days;
+            if (aStatus.state === "paid" && bStatus.state === "paid") return bStatus.paidDate.localeCompare(aStatus.paidDate);
+            return b.readingDate.localeCompare(a.readingDate);
+          });
           const last = own[0];
           return (
             <div key={m.id} className="flex flex-col rounded-xl border bg-card px-4 pb-1">

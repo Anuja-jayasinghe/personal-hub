@@ -8,7 +8,6 @@ import { BillItemCard } from "@/components/bills/bill-item-card";
 import { BillsCalendar, type PaidMark } from "@/components/bills/bills-calendar";
 import { CommitmentsCard } from "@/components/bills/commitments-card";
 import { ElectricityBills } from "@/components/bills/electricity-bills";
-import { UpcomingList } from "@/components/bills/upcoming-list";
 import { AddBillItemSheet } from "@/components/shared/add-sheets";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -114,27 +113,11 @@ async function BillsContent({ searchParams }: { searchParams: Promise<{ archived
         ) : undefined} />
       {!showArchived ? (
         <>
-          <div className="grid items-start gap-4 lg:grid-cols-[minmax(14rem,1fr)_minmax(0,2fr)]">
-            <section aria-labelledby="pay-now-title" className="flex min-h-36 flex-col justify-center gap-2 rounded-xl border border-primary/35 bg-accent/55 p-4 md:p-5">
-              <h2 id="pay-now-title" className="text-sm font-semibold text-muted-foreground">To pay now</h2>
-              <p className="text-3xl leading-none font-semibold tracking-tight tabular-nums md:text-4xl">{formatMoney(due.cents / 100)}</p>
-              {partialBillAccess ? <p className="text-xs text-muted-foreground">Totals cover only the bill sections you can access.</p> : null}
-            </section>
-            <UpcomingList occurrences={soon} today={today} days={horizon} />
-          </div>
-          <nav aria-label="Bills sections" className="flex flex-wrap gap-2 text-sm">
-            {electricityOn && metersWithBills.length ? <Link href="#electricity" className="inline-flex min-h-10 items-center rounded-lg border border-border bg-card px-3 font-medium transition-colors hover:border-primary/45 hover:bg-accent">Electricity bills</Link> : null}
-            {seeItems ? <Link href="#bill-items" className="inline-flex min-h-10 items-center rounded-lg border border-border bg-card px-3 font-medium transition-colors hover:border-primary/45 hover:bg-accent">Bills & subscriptions</Link> : null}
-          </nav>
-          <details id="bill-calendar" open={params.month ? true : undefined} className="scroll-mt-24 rounded-2xl border bg-card">
-            <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">Calendar and totals</summary>
-            <div className="grid gap-4 border-t p-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-              <BillsCalendar month={month} today={today} occurrences={inMonth} paid={paidMarks}
-                prevMonth={month > thisMonth ? addMonths(month, -1) : null}
-                nextMonth={month < lastMonth ? addMonths(month, 1) : null} />
-              {seeItems ? <CommitmentsCard data={commitments(bills)} /> : null}
-            </div>
-          </details>
+          <section aria-labelledby="pay-now-title" className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border pb-4">
+            <h2 id="pay-now-title" className="text-sm font-medium text-muted-foreground">To pay now</h2>
+            <p className="text-2xl font-semibold tracking-tight tabular-nums">{formatMoney(due.cents / 100)}</p>
+            {partialBillAccess ? <p className="basis-full text-xs text-muted-foreground">Total covers the bill sections you can access.</p> : null}
+          </section>
           {electricityOn ? (
             <ElectricityBills
               meters={metersWithBills}
@@ -153,12 +136,22 @@ async function BillsContent({ searchParams }: { searchParams: Promise<{ archived
           hint={showArchived ? "Items you archive show up here." : allows(access, "bills", "edit") ? "Add a bill or subscription with its next due date to start tracking it." : "No bills or subscriptions have been shared here yet."}
         />
       ) : (
-        <ul className="grid items-start gap-3 xl:grid-cols-2">
+        <ul className="divide-y divide-border border-y border-border">
           {items.map((item) => (
             <BillItemCard key={item.id} item={item} files={files.get(item.id) ?? []} payments={payments.filter((p) => p.itemId === item.id)} receipts={receipts} today={today} can={{ add: allows(access, "bills", "edit"), edit: allows(access, "bills", "edit") }} />
           ))}
         </ul>
       )}
+
+      {!showArchived ? <details id="bill-calendar" open={params.month ? true : undefined} className="scroll-mt-24 rounded-xl border bg-card">
+        <summary className="cursor-pointer px-4 py-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Calendar and totals</summary>
+        <div className="grid gap-4 border-t p-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <BillsCalendar month={month} today={today} occurrences={inMonth} paid={paidMarks}
+            prevMonth={month > thisMonth ? addMonths(month, -1) : null}
+            nextMonth={month < lastMonth ? addMonths(month, 1) : null} />
+          {seeItems ? <CommitmentsCard data={commitments(bills)} /> : null}
+        </div>
+      </details> : null}
 
       {showArchived ? (
         <Link href="/bills" className="text-sm underline-offset-2 hover:underline">
