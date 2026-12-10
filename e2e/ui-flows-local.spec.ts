@@ -103,6 +103,10 @@ test.describe("local signed-in task and bill flows", () => {
       await expect(billRow).not.toContainText("Due date not set");
       const total = page.getByRole("region", { name: "To pay now" });
       await expect(total).not.toContainText(/scheduled payment|unpaid electricity bill/);
+      await expect(total.getByText("Electricity bills")).toBeVisible();
+      await expect(total.getByText("Bills & subscriptions")).toBeVisible();
+      await expect(total).toContainText("All unpaid statements");
+      await expect(total).toContainText("Overdue and due this period");
       await page.goto("/reminders");
       await expect(page.getByText(new RegExp(`Electricity bill.*${meterName}`))).toBeVisible();
       await page.goto(`/electricity?meter=${meterId}`);
