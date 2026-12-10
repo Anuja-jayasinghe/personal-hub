@@ -55,6 +55,12 @@ async function DailyCheck() {
             {last.report.pushMessages === 0 ? "No new push messages were logged." : `${last.report.pushMessages} push message(s) logged across all recipients.`}
           </p>
         ) : null}
+        {last?.report.emailMessages !== undefined ? (
+          <p className="text-muted-foreground">
+            {last.report.emailLive ? "Email was on." : "Email was in dry run mode."}{" "}
+            {last.report.emailMessages === 0 ? "No new email messages were logged." : `${last.report.emailMessages} email message(s) logged across all recipients.`}
+          </p>
+        ) : null}
       </div>
     </SettingsSection>
   );
