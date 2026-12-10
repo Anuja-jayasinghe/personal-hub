@@ -8,7 +8,7 @@ const settings: NavItem = { key: "settings", label: "Settings", href: "/settings
 const more: NavItem = { key: "more", label: "More", href: "/more", icon: "more" };
 
 /** Electricity first: it is what the hub exists for (C83). Other modules keep their config order. */
-const moduleOrder = ["electricity", "vehicles", "bills", "cheques"];
+const moduleOrder = ["electricity", "bills", "vehicles", "cheques"];
 
 function moduleItems(): NavItem[] {
   return [...enabledModules]
@@ -31,7 +31,7 @@ export function railBottomItems(): NavItem[] {
   return [settings];
 }
 
-/** Phone bar: Home, Vehicles, Electricity, Bills, More (DESIGN.md). The rest lives on the More page. */
+/** Phone bar: Home, Electricity, Bills, Vehicles, More. The rest lives on the More page. */
 export function phoneBarItems(): NavItem[] {
   const phoneOrder = ["electricity", "bills", "vehicles"];
   // Only these three have a tab; the other modules (Cheques) are reached from More (issue #178).
@@ -41,7 +41,7 @@ export function phoneBarItems(): NavItem[] {
 
 /** Pages reached from the More tab, so the tab shows as current while you are on them: the modules with no tab of their own, the shared pages and Settings. */
 export function morePageItems(): NavItem[] {
-  const phoneOrder = ["vehicles", "electricity", "bills"];
+  const phoneOrder = ["electricity", "bills", "vehicles"];
   const extra = moduleItems().filter((m) => !phoneOrder.includes(m.key));
   return [...sharedItems(), ...extra, settings];
 }

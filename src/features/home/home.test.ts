@@ -163,14 +163,14 @@ describe("areaGlances", () => {
       30,
     );
     expect(g.map((x) => [x.area, x.due, x.overdue, x.records])).toEqual([
+      ["bills", 0, 0, 0],
       ["vehicles", 3, 1, 2],
       ["cheques", 1, 0, 1],
-      ["bills", 0, 0, 0],
       ["tasks", 1, 0, 1],
     ]);
-    expect(g[0].soonest).toMatchObject({ title: "r2", daysUntil: -1, href: "/vehicles/2" });
-    expect(g[1]).toMatchObject({ area: "cheques", soonest: { title: "c", href: "/cheques#cheque-1" } });
-    expect(g[2].soonest).toBeNull();
+    expect(g[0].soonest).toBeNull();
+    expect(g[1].soonest).toMatchObject({ title: "r2", daysUntil: -1, href: "/vehicles/2" });
+    expect(g[2]).toMatchObject({ area: "cheques", soonest: { title: "c", href: "/cheques#cheque-1" } });
   });
 });
 

@@ -103,12 +103,11 @@ export function ElectricityOverview({
 
         <div className="flex min-w-0 flex-col gap-3">
           <section aria-label="Used this cycle on both meters" className="flex flex-col gap-2 rounded-2xl border bg-card p-4">
-            <span className="font-mono text-[10.5px] tracking-[0.14em] text-label uppercase">Used this cycle · {meters.length === 2 ? "both meters" : "all meters"}</span>
+            <span className="font-mono text-[10.5px] tracking-[0.14em] text-label uppercase">Since each meter&apos;s last bill</span>
             <p className="flex items-baseline gap-2.5">
               <span className="font-display text-5xl leading-none font-semibold tracking-tight md:text-6xl">{counting.length > 0 ? totalUsed : "–"}</span>
-              <span className="text-sm text-muted-foreground">units since the bills</span>
+              <span className="text-sm text-muted-foreground">units used</span>
             </p>
-            <p className="text-xs leading-relaxed text-muted-foreground">Units only for now. Prices come once the tariff is added.</p>
           </section>
 
           {advice ? (

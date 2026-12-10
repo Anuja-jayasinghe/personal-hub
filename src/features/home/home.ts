@@ -196,7 +196,7 @@ export type AreaGlance = {
 
 /** For each area: how much is due in the window, how much is late, and the soonest item with where it opens. */
 export function areaGlances(reminders: readonly ReminderResult[], days: number): AreaGlance[] {
-  const areas: AreaGlance["area"][] = ["vehicles", "cheques", "bills", "tasks"];
+  const areas: AreaGlance["area"][] = ["bills", "vehicles", "cheques", "tasks"];
   return areas.map((area) => {
     const mine = reminders.filter((r) => r.daysUntil <= days && r.item.href.startsWith(`/${area}`)).sort((a, b) => a.daysUntil - b.daysUntil);
     const first = mine[0];

@@ -14,7 +14,7 @@ import { getAccess, getAuthState, isDemoState } from "@/lib/auth";
  * The app frame (DESIGN.md, Navigation; boards HubRail and HubNav):
  * - desktop (md and up): a labelled section rail with the J mark (a link to Home) and Settings pinned
  *   to the bottom; your profile sits at the top right of each page header;
- * - phone: a bar fixed to the bottom with Home, Vehicles, Electricity, Bills and More.
+ * - phone: a bar fixed to the bottom with Home, Electricity, Bills, Vehicles and More.
  * It replaces the collapsible sidebar and the slide-out panel (C30, C77; see C95).
  * The content area uses the width of the window (issue #105), so it fits at 80% to 110% browser zoom.
  */

@@ -124,8 +124,8 @@ async function BillsContent({ searchParams }: { searchParams: Promise<{ archived
             <UpcomingList occurrences={soon} today={today} days={horizon} />
           </div>
           <nav aria-label="Bills sections" className="flex flex-wrap gap-2 text-sm">
-            {electricityOn && metersWithBills.length ? <Link href="#electricity" className="inline-flex min-h-10 items-center rounded-lg border border-border bg-card px-3 font-medium transition-colors hover:border-primary/45 hover:bg-accent">Electricity bills <span className="ml-2 text-xs text-muted-foreground">{metersWithBills.length}</span></Link> : null}
-            {seeItems ? <Link href="#bill-items" className="inline-flex min-h-10 items-center rounded-lg border border-border bg-card px-3 font-medium transition-colors hover:border-primary/45 hover:bg-accent">Bills & subscriptions <span className="ml-2 text-xs text-muted-foreground">{items.filter((item) => !item.archivedAt).length}</span></Link> : null}
+            {electricityOn && metersWithBills.length ? <Link href="#electricity" className="inline-flex min-h-10 items-center rounded-lg border border-border bg-card px-3 font-medium transition-colors hover:border-primary/45 hover:bg-accent">Electricity bills</Link> : null}
+            {seeItems ? <Link href="#bill-items" className="inline-flex min-h-10 items-center rounded-lg border border-border bg-card px-3 font-medium transition-colors hover:border-primary/45 hover:bg-accent">Bills & subscriptions</Link> : null}
           </nav>
           <details id="bill-calendar" open={params.month ? true : undefined} className="scroll-mt-24 rounded-2xl border bg-card">
             <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">Calendar and totals</summary>
