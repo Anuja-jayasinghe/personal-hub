@@ -17,7 +17,7 @@ describe("the two tabs", () => {
     const canSee = (a: ReturnType<typeof grants> | { owner: true }) => vehicleTabs(allows(a, "vehicle_documents", "see")).map((t) => t.key);
     expect(canSee({ owner: true })).toEqual(["overview", "documents"]);
     expect(canSee(grants(["vehicles", "see"], ["vehicle_documents", "see"]))).toEqual(["overview", "documents"]);
-    expect(canSee(grants(["vehicles", "see"], ["vehicle_documents", "add"]))).toEqual(["overview", "documents"]);
+    expect(canSee(grants(["vehicles", "see"], ["vehicle_documents", "edit"]))).toEqual(["overview", "documents"]);
     expect(canSee(grants(["vehicles", "edit"]))).toEqual(["overview"]);
     expect(canSee(grants(["vehicles", "see"], ["tasks_notes", "edit"]))).toEqual(["overview"]);
   });

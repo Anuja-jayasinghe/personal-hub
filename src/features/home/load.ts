@@ -35,7 +35,7 @@ export async function loadHome() {
   await connection();
   const access = (await getAccess()) ?? { owner: false as const, grants: {} };
   const electricityOn = isModuleEnabled("electricity") && allows(access, "electricity_readings", "see");
-  const canRead = allows(access, "electricity_readings", "add");
+  const canRead = allows(access, "electricity_readings", "edit");
   const [meters, readings, bills, switches, reminders, firstName, rules] = await Promise.all([
     electricityOn ? listMeters(false) : Promise.resolve([]),
     electricityOn ? listAllReadings() : Promise.resolve([]),

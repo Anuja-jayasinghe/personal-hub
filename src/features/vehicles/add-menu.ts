@@ -9,24 +9,24 @@ import { allows, sharedVisible, type Access } from "@/features/people/access";
 
 export type AddChoices = {
   /**
-   * A paper (the one flow for papers, V.1b): Add in Vehicle documents (the file) or Add in Vehicles (the record);
+   * A paper (the one flow for papers, V.1b): Edit in Vehicle documents (the file) or Edit in Vehicles (the record);
    * what it saves depends on which of the two, and the sheet only offers what the person may do (`paper-flow.ts`).
    */
   paper: boolean;
-  /** A service: needs Add in Vehicles. */
+  /** A service: needs Edit in Vehicles. */
   service: boolean;
-  /** An odometer reading: needs Add in Vehicles. */
+  /** An odometer reading: needs Edit in Vehicles. */
   reading: boolean;
-  /** A note: what adding a note needs today, Add in Tasks & notes plus seeing the vehicle it is attached to. */
+  /** A note: Edit in Tasks & notes plus Read-only-or-better access to the vehicle it is attached to. */
   note: boolean;
 };
 
 export function addChoices(access: Access): AddChoices {
   return {
-    paper: allows(access, "vehicle_documents", "add") || allows(access, "vehicles", "add"),
-    service: allows(access, "vehicles", "add"),
-    reading: allows(access, "vehicles", "add"),
-    note: sharedVisible(access, "vehicle", "add"),
+    paper: allows(access, "vehicle_documents", "edit") || allows(access, "vehicles", "edit"),
+    service: allows(access, "vehicles", "edit"),
+    reading: allows(access, "vehicles", "edit"),
+    note: sharedVisible(access, "vehicle", "edit"),
   };
 }
 

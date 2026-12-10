@@ -12,11 +12,10 @@ describe("allows", () => {
   it("lets owners do everything", () => {
     expect(allows({ owner: true }, "electricity_bills", "edit")).toBe(true);
   });
-  it("grows from see to add to edit, and Hidden allows nothing", () => {
+  it("recognizes legacy Add grants as Edit, and Hidden allows nothing", () => {
     expect(allows(reader, "electricity_readings", "see")).toBe(true);
-    expect(allows(reader, "electricity_readings", "add")).toBe(true);
-    expect(allows(reader, "electricity_readings", "edit")).toBe(false);
-    expect(allows(reader, "bills", "add")).toBe(false);
+    expect(allows(reader, "electricity_readings", "edit")).toBe(true);
+    expect(allows(reader, "bills", "edit")).toBe(false);
     expect(allows(reader, "electricity_bills", "see")).toBe(false);
   });
   it("ignores unknown sections and levels", () => {
@@ -52,16 +51,15 @@ describe("areaOfFile", () => {
   it("does not let Vehicles alone add or delete vehicle papers", () => {
     const vehiclesOnly = accessFromGrants([{ area: "vehicles", level: "edit" }]);
     for (const ownerType of ["vehicle", "vehicle_renewal", "vehicle_service"] as const) {
-      expect(allows(vehiclesOnly, areaOfFile(ownerType), "add")).toBe(false);
       expect(allows(vehiclesOnly, areaOfFile(ownerType), "edit")).toBe(false);
     }
     expect(allows(vehiclesOnly, areaOfFile("vehicle", true), "edit")).toBe(true);
   });
 
-  it("a service's invoice follows Vehicle documents for seeing, adding and deleting, like a renewal's file (V.1a)", () => {
+  it("a service's invoice follows Vehicle documents for reading and editing, like a renewal's file (V.1a)", () => {
     expect(areaOfFile("vehicle_service")).toBe("vehicle_documents");
     expect(areaOfOwner("vehicle_service")).toBe("vehicles"); // a task or note on the service itself would follow Vehicles
-    const levels = ["see", "add", "edit"] as const;
+    const levels = ["see", "edit"] as const;
     for (const granted of levels) {
       const person = accessFromGrants([{ area: "vehicle_documents", level: granted }]);
       for (const needed of levels) {
@@ -89,11 +87,13 @@ describe("navItemVisible", () => {
 
 describe("sharedVisible", () => {
   it("needs Tasks & notes, plus the attached record's section", () => {
-    const a = accessFromGrants([{ area: "tasks_notes", level: "add" }, { area: "bills", level: "see" }]);
-    expect(sharedVisible(a, null)).toBe(true);
-    expect(sharedVisible(a, "bill_item")).toBe(true);
-    expect(sharedVisible(a, "vehicle")).toBe(false);
-    expect(sharedVisible(a, null, "edit")).toBe(false);
+    const readOnly = accessFromGrants([{ area: "tasks_notes", level: "see" }, { area: "bills", level: "see" }]);
+    expect(sharedVisible(readOnly, null)).toBe(true);
+    expect(sharedVisible(readOnly, "bill_item")).toBe(true);
+    expect(sharedVisible(readOnly, "vehicle")).toBe(false);
+    expect(sharedVisible(readOnly, null, "edit")).toBe(false);
+    const editor = accessFromGrants([{ area: "tasks_notes", level: "edit" }, { area: "bills", level: "see" }]);
+    expect(sharedVisible(editor, null, "edit")).toBe(true);
     expect(sharedVisible(accessFromGrants([{ area: "vehicles", level: "edit" }]), "vehicle")).toBe(false);
   });
 });

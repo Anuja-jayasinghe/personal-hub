@@ -42,14 +42,13 @@ export function AddPersonForm() {
 
 const CHOICES: { value: Level | "hidden"; label: string }[] = [
   { value: "hidden", label: "Hidden" },
-  { value: "see", label: "See" },
-  { value: "add", label: "Add" },
+  { value: "see", label: "Read only" },
   { value: "edit", label: "Edit" },
 ];
 
 /**
- * A row per section with Hidden / See / Add / Edit (S.8, C114; board HAdmin). See = look only; Add = also
- * add new things; Edit = also change and delete. It only reports the tap: the caller decides what to do
+ * A row per section with Hidden / Read only / Edit (S.8, C114; board HAdmin). Edit permits all actions
+ * in that section, including adding, changing and deleting. It only reports the tap: the caller decides what to do
  * with it (save it for a person, or hold it in the Invite form).
  */
 function AccessLevelsGrid({ levels, onChoose, error, busy }: { levels: Partial<Record<Area, Level>>; onChoose: (area: Area, value: Level | "hidden") => void; error?: string | null; busy?: boolean }) {
@@ -63,7 +62,7 @@ function AccessLevelsGrid({ levels, onChoose, error, busy }: { levels: Partial<R
               <span className="text-sm font-semibold">{a.label}</span>
               <span className="text-xs text-muted-foreground">{a.hint}</span>
             </span>
-            <span role="radiogroup" aria-label={`${a.label} access`} className="grid w-full grid-cols-4 gap-1 rounded-xl bg-deepest p-1 ring-1 ring-border sm:w-auto">
+            <span role="radiogroup" aria-label={`${a.label} access`} className="grid w-full grid-cols-3 gap-1 rounded-xl bg-deepest p-1 ring-1 ring-border sm:w-auto">
               {CHOICES.map((c) => {
                 const on = current === c.value;
                 return (

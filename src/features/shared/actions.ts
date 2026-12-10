@@ -63,7 +63,7 @@ function taskFields(fd: FormData) {
 
 export async function createTask(_prev: ActionState, fd: FormData): Promise<ActionState> {
   try {
-    await requireUser({ area: "tasks_notes", level: "add" });
+    await requireUser({ area: "tasks_notes", level: "edit" });
     const owner = optionalOwner(fd);
     await requireOwnerSection(owner, "see");
     await db.insert(tasks).values({
@@ -124,7 +124,7 @@ function noteFields(fd: FormData) {
 
 export async function createNote(_prev: ActionState, fd: FormData): Promise<ActionState> {
   try {
-    await requireUser({ area: "tasks_notes", level: "add" });
+    await requireUser({ area: "tasks_notes", level: "edit" });
     const owner = optionalOwner(fd);
     await requireOwnerSection(owner, "see");
     await db.insert(notes).values({
@@ -180,7 +180,7 @@ export async function uploadAttachment(_prev: ActionState, fd: FormData): Promis
     const owner = requiredOwner(fd);
     // The section the file will belong to, not just its record's: a file on a vehicle or a renewal is a
     // Vehicle document (C114), so it needs Add there.
-    await requireUser(needOfFile(owner.ownerType, "add"));
+    await requireUser(needOfFile(owner.ownerType, "edit"));
     // The browser has already put the file in storage (C115); this records it after checking it. A file on a
     // renewal or a service is named by the hub from that record (issue #179, V.1a), never by the uploader.
     const nameFor =

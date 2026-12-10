@@ -81,7 +81,7 @@ async function VehiclesContent({
         title="Vehicles"
         description="Services, licence and insurance renewals, and notes."
         actions={
-          allows(access, "vehicles", "add") ? (
+          allows(access, "vehicles", "edit") ? (
             <Link href="/vehicles/new" className={buttonVariants()}>
               Add vehicle
             </Link>

@@ -35,7 +35,7 @@ export function OdometerSection({
   readings: readonly VehicleOdometerReading[];
   services: readonly VehicleService[];
   renewals: readonly VehicleRenewal[];
-  /** Add in Vehicles: the "Add km" button. A person who may only see has none. */
+  /** Edit in Vehicles: the "Add km" button. A Read-only person has none. */
   canAdd: boolean;
   /** Edit in Vehicles: changing or deleting a typed reading. */
   canEdit: boolean;

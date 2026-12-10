@@ -11,10 +11,10 @@ const make = (access: Parameters<typeof paperContext>[0]["access"], over: Partia
   paperContext({ vehicle: { ...vehicle, ...over }, access, today: "2026-11-24", oil, renewals: [{ type: "Insurance", provider: "Test Insurer", startDate: "2026-01-01", expiryDate: "2026-12-31" }] });
 
 describe("paperContext", () => {
-  it("works out what the person may do from their access: records need Vehicles Add, files need Vehicle documents Add", () => {
+  it("works out what the person may do from their access: records need Vehicles Edit, files need Vehicle documents Edit", () => {
     expect(make({ owner: true }).can).toEqual({ records: true, files: true });
-    expect(make(grants(["vehicles", "add"], ["vehicle_documents", "see"])).can).toEqual({ records: true, files: false });
-    expect(make(grants(["vehicles", "see"], ["vehicle_documents", "add"])).can).toEqual({ records: false, files: true });
+    expect(make(grants(["vehicles", "edit"], ["vehicle_documents", "see"])).can).toEqual({ records: true, files: false });
+    expect(make(grants(["vehicles", "see"], ["vehicle_documents", "edit"])).can).toEqual({ records: false, files: true });
     expect(make(grants(["vehicles", "edit"], ["vehicle_documents", "edit"])).can).toEqual({ records: true, files: true });
     expect(make(grants(["vehicles", "see"], ["vehicle_documents", "see"])).can).toEqual({ records: false, files: false });
   });

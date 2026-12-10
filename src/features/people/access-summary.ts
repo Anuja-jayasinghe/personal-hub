@@ -2,11 +2,10 @@ import { AREAS, isArea, isLevel, type Area, type Level } from "./access";
 
 /**
  * What a set of grants lets a person do, in plain words (invitation email, the Invite form). Pure.
- * Grouped by the most they can do, most first: `["See and add Vehicles", "See Bills & subscriptions"]`.
- * Levels grow (see < add < edit), so "add" already means "see and add".
+ * Grouped by the most they can do, most first. Edit includes adding, changing and deleting.
  */
-const WORDS: Record<Level, string> = { edit: "See, add and edit", add: "See and add", see: "See" };
-const ORDER: readonly Level[] = ["edit", "add", "see"];
+const WORDS: Record<Level, string> = { edit: "Edit", see: "Read only" };
+const ORDER: readonly Level[] = ["edit", "see"];
 
 const andList = (items: readonly string[]) => (items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`);
 

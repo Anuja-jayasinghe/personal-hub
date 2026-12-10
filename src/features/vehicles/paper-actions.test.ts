@@ -84,7 +84,7 @@ const signIn = (email: string) => {
   h.userId = `user_${email}`;
   h.email = email;
 };
-async function addPerson(email: string, grants: [string, "see" | "add" | "edit"][]) {
+async function addPerson(email: string, grants: [string, "see" | "edit"][]) {
   const [p] = await h.db.insert(people).values({ email, status: "active" }).returning();
   for (const [area, level] of grants) await h.db.insert(accessGrants).values({ personId: p.id, area, level });
 }
@@ -141,9 +141,9 @@ beforeEach(async () => {
       { nickname: "Other car", registrationNumber: "WP TST-5678" },
     ])
     .returning({ id: vehicles.id });
-  await addPerson(DOCS_ONLY, [["vehicles", "see"], ["vehicle_documents", "add"]]);
-  await addPerson(RECORDS_ONLY, [["vehicles", "add"], ["vehicle_documents", "see"]]);
-  await addPerson(BOTH, [["vehicles", "add"], ["vehicle_documents", "add"]]);
+  await addPerson(DOCS_ONLY, [["vehicles", "see"], ["vehicle_documents", "edit"]]);
+  await addPerson(RECORDS_ONLY, [["vehicles", "edit"], ["vehicle_documents", "see"]]);
+  await addPerson(BOTH, [["vehicles", "edit"], ["vehicle_documents", "edit"]]);
   await addPerson(NEITHER, [["vehicles", "see"], ["vehicle_documents", "see"]]);
   signIn(OWNER);
 });

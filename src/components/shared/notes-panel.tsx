@@ -31,7 +31,7 @@ export async function NotesPanel({
   const access = (await getAccess()) ?? { owner: false as const, grants: {} };
   const owner0 = scope.kind === "owner" ? scope.owner : null;
   if (!sharedVisible(access, owner0?.ownerType ?? null)) return null;
-  const canAdd = sharedVisible(access, owner0?.ownerType ?? null, "add");
+  const canAdd = sharedVisible(access, owner0?.ownerType ?? null, "edit");
   const list = (await listNotes(scope)).filter((x) => sharedVisible(access, x.ownerType));
   const files = await attachmentsByOwner("note", list.map((n) => n.id));
   const labels = scope.kind === "all" ? await ownerLabels(list) : new Map<string, OwnerLabel>();
@@ -64,7 +64,7 @@ export async function NotesPanel({
       ) : (
         <ul className="grid items-start gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((note) => (
-            <NoteItem key={note.id} note={note} files={files.get(note.id) ?? []} ownerLabel={note.ownerType && note.ownerId ? labels.get(`${note.ownerType}:${note.ownerId}`) : undefined} showOwner={scope.kind === "all"} canEdit={sharedVisible(access, note.ownerType, "edit")} canAddFiles={sharedVisible(access, note.ownerType, "add")} />
+            <NoteItem key={note.id} note={note} files={files.get(note.id) ?? []} ownerLabel={note.ownerType && note.ownerId ? labels.get(`${note.ownerType}:${note.ownerId}`) : undefined} showOwner={scope.kind === "all"} canEdit={sharedVisible(access, note.ownerType, "edit")} canAddFiles={sharedVisible(access, note.ownerType, "edit")} />
           ))}
         </ul>
       )}

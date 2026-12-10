@@ -121,10 +121,10 @@ async function VehicleContent({
           query={q ?? ""}
           kind={isDocKind(kind) ? kind : null}
           access={{
-            canAdd: allows(access, "vehicle_documents", "add"),
+            canAdd: allows(access, "vehicle_documents", "edit"),
             canEdit: allows(access, "vehicle_documents", "edit"),
             canRenew: allows(access, "vehicles", "edit"),
-            canAddRenewal: allows(access, "vehicles", "add"),
+            canAddRenewal: allows(access, "vehicles", "edit"),
           }}
           askOdometer={!vehicle.ignoreEmissionOdometer}
           basePath={vehiclePath(vehicle)}

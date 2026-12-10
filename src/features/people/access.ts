@@ -5,13 +5,13 @@ import type { OwnerType } from "@/lib/owners";
  *
  * The owners (ALLOWED_EMAILS) may do everything, including the owner-only parts: meters and the slab
  * rules, Settings, Admin and the downloads. Anyone else gets a level per section: Hidden (no grant),
- * See, Add (see and add) or Edit (see, add, change and delete).
+ * Read only, or Edit (view, add, change and delete).
  */
 
 export const AREAS = [
-  { key: "electricity_readings", label: "Electricity readings", hint: "the meters, their readings and the usage" },
-  { key: "electricity_bills", label: "Electricity bills", hint: "amounts, due dates, paid or not" },
-  { key: "bills", label: "Bills & subscriptions", hint: "everything else that is paid again and again" },
+  { key: "electricity_readings", label: "Electricity readings", hint: "meters, readings and usage" },
+  { key: "electricity_bills", label: "Electricity bills", hint: "amounts, due dates and payment status" },
+  { key: "bills", label: "Bills & subscriptions", hint: "other bills and recurring payments" },
   { key: "vehicles", label: "Vehicles", hint: "the vehicles, renewals, services and mileage" },
   { key: "vehicle_documents", label: "Vehicle documents", hint: "licences, insurance papers and other files" },
   { key: "reminders", label: "Reminders", hint: "what is due soon, across the parts they can see" },
@@ -19,19 +19,19 @@ export const AREAS = [
 ] as const;
 
 export type Area = (typeof AREAS)[number]["key"];
-export type Level = "see" | "add" | "edit";
-export const LEVELS: readonly Level[] = ["see", "add", "edit"];
+export type Level = "see" | "edit";
+export const LEVELS: readonly Level[] = ["see", "edit"];
 
 export type Access = { owner: true } | { owner: false; grants: Partial<Record<Area, Level>> };
 
-const RANK: Record<Level, number> = { see: 1, add: 2, edit: 3 };
+const RANK: Record<Level, number> = { see: 1, edit: 2 };
 
 export function isArea(value: string): value is Area {
   return AREAS.some((a) => a.key === value);
 }
 
 export function isLevel(value: string): value is Level {
-  return value === "see" || value === "add" || value === "edit";
+  return value === "see" || value === "edit";
 }
 
 /** True when `access` reaches at least `level` in `area`. Owners always do. */
@@ -108,7 +108,12 @@ export function needOfFile(ownerType: OwnerType | null, level: Level, isCover = 
 /** Grants as a person's access, ignoring anything not a known section or level. */
 export function accessFromGrants(rows: readonly { area: string; level: string }[]): Access {
   const grants: Partial<Record<Area, Level>> = {};
-  for (const r of rows) if (isArea(r.area) && isLevel(r.level)) grants[r.area] = r.level;
+  for (const r of rows) {
+    if (!isArea(r.area)) continue;
+    if (isLevel(r.level)) grants[r.area] = r.level;
+    // Read compatibility during rollout; the migration converts stored Add-only grants to Edit.
+    else if (r.level === "add") grants[r.area] = "edit";
+  }
   return { owner: false, grants };
 }
 

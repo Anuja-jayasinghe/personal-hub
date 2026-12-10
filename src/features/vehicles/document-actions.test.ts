@@ -161,8 +161,8 @@ describe("replaceVehicleFile on a service's invoice", () => {
     expect(replacementName("CAB-1234_service_2026-06-14_3.pdf", "pdf", [])).toBe("CAB-1234_service_2026-06-14.pdf");
   });
 
-  it("needs Edit in Vehicle documents: a person who may only see or add there is refused before anything is read", async () => {
-    for (const level of ["see", "add"]) {
+  it("needs Edit in Vehicle documents: a read-only person is refused before anything is read", async () => {
+    for (const level of ["see"] as const) {
       state.person = person(["vehicle_documents", level], ["vehicles", "edit"]);
       state.selects = [[invoice], [{ id: SERVICE }]];
       state.calls = [];

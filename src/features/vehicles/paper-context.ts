@@ -27,7 +27,7 @@ export function paperContext(args: {
     serviceTypes: appConfig.vehicles.serviceTypes,
     renewalTypes: appConfig.vehicles.renewalTypes.map((t) => t.label),
     oil: args.oil,
-    can: { records: allows(access, "vehicles", "add"), files: allows(access, "vehicle_documents", "add") },
+    can: { records: allows(access, "vehicles", "edit"), files: allows(access, "vehicle_documents", "edit") },
     askOdometer: !vehicle.ignoreEmissionOdometer,
     prefill: prefillFrom(args.renewals),
   };

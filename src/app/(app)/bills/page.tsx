@@ -37,8 +37,8 @@ async function BillsContent({ searchParams }: { searchParams: Promise<{ archived
   const params = await searchParams;
   const showArchived = params.archived === "1";
   const electricityOn = !showArchived && isModuleEnabled("electricity") && seeElectricity;
-  const canAddItems = allows(access, "bills", "add");
-  const canAddElectricity = electricityOn && allows(access, "electricity_bills", "add");
+  const canAddItems = allows(access, "bills", "edit");
+  const canAddElectricity = electricityOn && allows(access, "electricity_bills", "edit");
   const [items, archivedItems, unpaidElectricityWithDueDate, electricityMeters, archivedElectricityMeters, electricityBills] = await Promise.all([
     seeItems ? listBillItems(showArchived) : Promise.resolve([]),
     seeItems ? listBillItems(true) : Promise.resolve([]),
@@ -141,7 +141,7 @@ async function BillsContent({ searchParams }: { searchParams: Promise<{ archived
               meters={metersWithBills}
               bills={electricityBills}
               today={today}
-              can={{ add: allows(access, "electricity_bills", "add"), edit: allows(access, "electricity_bills", "edit") }}
+              can={{ add: allows(access, "electricity_bills", "edit"), edit: allows(access, "electricity_bills", "edit") }}
             />
           ) : null}
           {seeItems ? <h2 id="bill-items" className="scroll-mt-24 text-lg font-semibold">Bills and subscriptions</h2> : null}
@@ -151,12 +151,12 @@ async function BillsContent({ searchParams }: { searchParams: Promise<{ archived
       {!seeItems ? null : items.length === 0 ? (
         <EmptyState
           title={showArchived ? "Nothing archived" : "Nothing here yet"}
-          hint={showArchived ? "Items you archive show up here." : allows(access, "bills", "add") ? "Add a bill or subscription with its next due date to start tracking it." : "No bills or subscriptions have been shared here yet."}
+          hint={showArchived ? "Items you archive show up here." : allows(access, "bills", "edit") ? "Add a bill or subscription with its next due date to start tracking it." : "No bills or subscriptions have been shared here yet."}
         />
       ) : (
         <ul className="grid items-start gap-3 xl:grid-cols-2">
           {items.map((item) => (
-            <BillItemCard key={item.id} item={item} files={files.get(item.id) ?? []} payments={payments.filter((p) => p.itemId === item.id)} receipts={receipts} today={today} can={{ add: allows(access, "bills", "add"), edit: allows(access, "bills", "edit") }} />
+            <BillItemCard key={item.id} item={item} files={files.get(item.id) ?? []} payments={payments.filter((p) => p.itemId === item.id)} receipts={receipts} today={today} can={{ add: allows(access, "bills", "edit"), edit: allows(access, "bills", "edit") }} />
           ))}
         </ul>
       )}

@@ -65,7 +65,7 @@ export function itemsFor<T = ReminderItem>(recipient: Recipient, loaded: readonl
  * reading (the person whose turn it is, P40), not to everyone who can only look. The slab events need
  * only See.
  */
-const EVENT_LEVEL: Partial<Record<NoticeEvent["event"], Level>> = { "reading-due": "add" };
+const EVENT_LEVEL: Partial<Record<NoticeEvent["event"], Level>> = { "reading-due": "edit" };
 
 /** Events only the owners may hear about, whatever section their source was filed under (fails closed). */
 const OWNER_ONLY_EVENTS: ReadonlySet<NoticeEvent["event"]> = new Set(["access-request"]);

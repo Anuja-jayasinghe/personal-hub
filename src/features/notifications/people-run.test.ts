@@ -82,7 +82,7 @@ const run = (day = TODAY, allowedEmails = OWNER) => {
   return runDaily({ db, now: at(day), allowedEmails, sources: reminderSources, noticeSources, senders: senders() });
 };
 
-type Grants = Record<string, "see" | "add" | "edit">;
+type Grants = Record<string, "see" | "edit">;
 async function addPerson(email: string, grants: Grants, over: { status?: "pending" | "active" | "blocked"; enabled?: boolean; device?: boolean; reminders?: boolean } = {}) {
   // Due dates need the Reminders section too (N.5): given by default, so each test is about the one thing it names.
   const all: Grants = over.reminders === false ? grants : { reminders: "see", ...grants };
@@ -158,7 +158,7 @@ describe("who the run writes to", () => {
   });
 
   it("electricity events do not need Reminders, and a batch of them opens Electricity", async () => {
-    await addPerson("meter@example.com", { electricity_readings: "add" }, { reminders: false });
+    await addPerson("meter@example.com", { electricity_readings: "edit" }, { reminders: false });
     await run();
     expect(await kindsOf("meter@example.com")).toEqual(["reading-due", "slab-near"]);
     const [m] = pushedTo("meter@example.com");
@@ -180,16 +180,16 @@ describe("who the run writes to", () => {
     expect(m.listHref).toBe("/reminders");
   });
 
-  it("electricity readings at See: slab events but not 'reading due'; at Add: both", async () => {
+  it("electricity readings at Read only: slab events but not 'reading due'; at Edit: both", async () => {
     await addPerson("see@example.com", { electricity_readings: "see" });
-    await addPerson("add@example.com", { electricity_readings: "add" });
+    await addPerson("add@example.com", { electricity_readings: "edit" });
     await run();
     expect(await kindsOf("see@example.com")).toEqual(["slab-near"]);
     expect(await kindsOf("add@example.com")).toEqual(["reading-due", "slab-near"]);
   });
 
   it("'reading due' stops for everyone once a reading is added (the event goes away)", async () => {
-    await addPerson("add@example.com", { electricity_readings: "add" });
+    await addPerson("add@example.com", { electricity_readings: "edit" });
     const gone: NoticeSource[] = [{ key: "electricity-notices", label: "Electricity", load: async () => [] }, noticeSources[1]];
     vi.setSystemTime(at(TODAY));
     await runDaily({ db, now: at(TODAY), allowedEmails: OWNER, sources: [], noticeSources: gone, senders: senders() });

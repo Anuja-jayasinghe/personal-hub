@@ -33,7 +33,7 @@ export async function TasksPanel({
   const access = (await getAccess()) ?? { owner: false as const, grants: {} };
   const owner0 = scope.kind === "owner" ? scope.owner : null;
   if (!sharedVisible(access, owner0?.ownerType ?? null)) return null;
-  const canAdd = sharedVisible(access, owner0?.ownerType ?? null, "add");
+  const canAdd = sharedVisible(access, owner0?.ownerType ?? null, "edit");
   const list = (await listTasks(scope)).filter((x) => sharedVisible(access, x.ownerType));
   const files = await attachmentsByOwner("task", list.map((t) => t.id));
   const labels = scope.kind === "all" ? await ownerLabels(list) : new Map<string, OwnerLabel>();
@@ -59,7 +59,7 @@ export async function TasksPanel({
       ) : (
         <ul className="divide-y divide-raised border-y">
           {list.map((task) => (
-            <TaskItem key={task.id} task={task} files={files.get(task.id) ?? []} today={today} ownerLabel={task.ownerType && task.ownerId ? labels.get(`${task.ownerType}:${task.ownerId}`) : undefined} showOwner={scope.kind === "all"} canEdit={sharedVisible(access, task.ownerType, "edit")} canAddFiles={sharedVisible(access, task.ownerType, "add")} />
+            <TaskItem key={task.id} task={task} files={files.get(task.id) ?? []} today={today} ownerLabel={task.ownerType && task.ownerId ? labels.get(`${task.ownerType}:${task.ownerId}`) : undefined} showOwner={scope.kind === "all"} canEdit={sharedVisible(access, task.ownerType, "edit")} canAddFiles={sharedVisible(access, task.ownerType, "edit")} />
           ))}
         </ul>
       )}

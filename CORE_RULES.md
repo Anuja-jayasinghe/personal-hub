@@ -27,6 +27,17 @@ Rule status: **Current** means supported by current owner-approved product inten
 | HUB-008 | Current | Forms and screens must handle incomplete data and empty collections as normal states, with a clear next action and no fabricated values. |
 | HUB-009 | Current | Keep the app usable on phones and keyboards. Provide visible focus, readable contrast, labelled controls, adequate touch targets, and respect reduced-motion preferences. |
 
+## Access and sharing
+
+**Spec source:** [`docs/access-spec.md`](docs/access-spec.md); owner decision 2026-12-10.
+
+| ID | Status | Rule |
+| --- | --- | --- |
+| ACCESS-001 | Current | A shared section is Hidden (no grant), Read only, or Edit. Edit includes every owner action within that section; there is no Add-only level. |
+| ACCESS-002 | Current | Existing Add-only grants convert to Edit with a protected rollback record. Cheques and cheque return documents remain owner-only. |
+| ACCESS-003 | Current | Electricity readings, electricity bills, and other bills can be granted independently; the standard invite preset groups them as Edit. Vehicles and vehicle documents remain separate. |
+| ACCESS-004 | Current | Enforce access on the server for pages, mutations, notifications, and private files. Attached records and files also obey the access of their parent section. |
+
 ## Domain rules
 
 ### Electricity

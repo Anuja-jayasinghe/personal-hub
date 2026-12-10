@@ -1,0 +1,49 @@
+# Access and sharing spec
+
+**Status:** Current owner decision (2026-12-10). This spec is normative with `CORE_RULES.md` HUB-007.
+
+## Grant levels
+
+Each shared section has three states:
+
+- **Hidden:** no grant row exists; the section and its records are unavailable.
+- **Read only:** the person can view records and files covered by the grant, but cannot create, change, delete, or upload.
+- **Edit:** the person can perform all actions an owner can perform within that section, including create, change, delete, and file upload/removal.
+
+There is no Add-only level. Existing Add grants are converted to Edit, as explicitly approved by the owner. Cheques and cheque return documents remain owner-only and cannot be granted.
+
+## Sections and relationships
+
+- Electricity readings, electricity bills, and other bills/subscriptions can be granted independently. The standard invite preset grants Edit to those three sections together because electricity and bills are the common household share.
+- Vehicles and vehicle documents remain separately grantable. A vehicle cover photo follows Vehicles; other vehicle papers follow Vehicle documents.
+- Reminders reflect the sections a person can see. Tasks and notes are separately grantable; attached tasks, notes, and files also obey the access of the record they belong to.
+- Cheques, including cheque photos and return CRN files, are owner-only.
+
+## Enforcement
+
+The server enforces access at page loads, actions, notifications, and private file routes. Hiding a control is not authorization. Read-only access may not trigger an action that asks the person to make a change, and an action must check Edit again when submitted.
+
+## Migration and rollback
+
+Migration `0029_quiet_access_levels` copies each Add grant's person and section into the RLS-protected `access_grant_add_rollback` table, then changes the grant to Edit. A database trigger also converts and records any Add written by an older app instance during rollout. Reads normalize any remaining legacy Add row to Edit; new application writes accept only Read only or Edit. Do not remove that compatibility until all deployed instances are upgraded and the rollback window is closed.
+
+To roll back safely, first drop the `access_grants_add_to_edit` trigger, then restore a grant to Add only when it still has Edit and its `(person_id, area)` is recorded in `access_grant_add_rollback`; leave all other Edit grants untouched. After a successful rollback or after the agreed rollback window, a separate contract migration can remove legacy Add acceptance and the rollback table.
+
+```sql
+DROP TRIGGER access_grants_add_to_edit ON public.access_grants;
+UPDATE public.access_grants AS grant_row
+SET level = 'add'
+FROM public.access_grant_add_rollback AS old_grant
+WHERE grant_row.person_id = old_grant.person_id
+  AND grant_row.area = old_grant.area
+  AND grant_row.level = 'edit';
+```
+
+## Acceptance checks
+
+- Settings only offers Hidden, Read only, and Edit.
+- Read only can view a section but server actions reject every write or file mutation for it.
+- Edit can use all section actions, including deletion and file management.
+- An old Add grant resolves as Edit, and migration preserves a rollback record before conversion.
+- Cheques remain inaccessible to every non-owner regardless of submitted form data.
+- Standard invite grants Edit to electricity readings, electricity bills, and bills/subscriptions; presets do not grant Cheques.

@@ -14,7 +14,7 @@ const item = (id: string): ReminderItem => ({ id, title: id, dueDate: "2026-11-2
 const event = (kind: NoticeEvent["event"], key: string = kind): NoticeEvent => ({ event: kind, key, anchor: "2026-11-23", from: "2026-11-23", until: "2026-11-23", href: "/", title: kind, body: "b" });
 
 const OWNER: Recipient = { email: "o@example.com", access: { owner: true }, channels: ["email", "push"], listHref: "/reminders" };
-const person = (grants: Record<string, "see" | "add" | "edit">): Recipient =>
+const person = (grants: Record<string, "see" | "edit">): Recipient =>
   personRecipient({ email: "p@example.com", status: "active", notificationsEnabled: true, grants: Object.entries(grants).map(([area, level]) => ({ area, level })) }, new Set())!;
 
 describe("recipients", () => {
@@ -59,7 +59,7 @@ describe("a shared person as a recipient (N.5, C144)", () => {
 
   it("opens Reminders for a batch of different pages only for someone who may see it, otherwise Home", () => {
     expect(person({ bills: "see" }).listHref).toBe("/");
-    expect(person({ electricity_readings: "add" }).listHref).toBe("/");
+    expect(person({ electricity_readings: "edit" }).listHref).toBe("/");
     expect(person({ reminders: "see", bills: "see" }).listHref).toBe("/reminders");
     expect(person({ reminders: "edit" }).listHref).toBe("/reminders");
     expect(OWNER.listHref).toBe("/reminders");
@@ -97,8 +97,7 @@ describe("events for a recipient", () => {
     expect(keys(person({ electricity_readings: "see" }))).toEqual(["a", "b"]);
   });
 
-  it("Electricity readings at add or edit also gives 'reading due'", () => {
-    expect(keys(person({ electricity_readings: "add" }))).toEqual(["a", "b", "c"]);
+  it("Electricity readings at Edit also gives 'reading due'", () => {
     expect(keys(person({ electricity_readings: "edit" }))).toEqual(["a", "b", "c"]);
   });
 
@@ -149,13 +148,13 @@ describe("what the notifications page says", () => {
     expect(new Set(TOPICS.map((t) => t.area))).toEqual(told);
   });
 
-  it("follows the grants, and 'readings due' needs Add", () => {
+  it("follows the grants, and 'readings due' needs Edit", () => {
     expect(topicsFor({ owner: false, grants: {} })).toEqual([]);
     // Due dates need Reminders too; electricity events do not.
     expect(topicsFor({ owner: false, grants: { bills: "see" } })).toEqual([]);
     expect(topicsFor({ owner: false, grants: { bills: "see", reminders: "see" } }).map((t) => t.key)).toEqual(["bills"]);
     expect(topicsFor({ owner: false, grants: { electricity_readings: "see" } }).map((t) => t.key)).toEqual(["slab"]);
-    expect(topicsFor({ owner: false, grants: { electricity_readings: "add" } }).map((t) => t.key)).toEqual(["readings-due", "slab"]);
+    expect(topicsFor({ owner: false, grants: { electricity_readings: "edit" } }).map((t) => t.key)).toEqual(["readings-due", "slab"]);
     expect(topicsFor({ owner: true })).toHaveLength(TOPICS.length);
   });
 
@@ -164,7 +163,7 @@ describe("what the notifications page says", () => {
     expect(topicsNeedingReminders({ owner: false, grants: { bills: "see", reminders: "see" } })).toEqual([]);
     expect(topicsNeedingReminders({ owner: true })).toEqual([]);
     expect(topicNeeds(TOPICS.find((t) => t.key === "vehicles")!)).toBe("Vehicles + Reminders");
-    expect(topicNeeds(TOPICS.find((t) => t.key === "readings-due")!)).toBe("Electricity readings at Add");
+    expect(topicNeeds(TOPICS.find((t) => t.key === "readings-due")!)).toBe("Electricity readings at Edit");
     expect(topicNeeds(TOPICS.find((t) => t.key === "slab")!)).toBe("Electricity readings");
   });
 

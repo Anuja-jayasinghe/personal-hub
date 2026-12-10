@@ -30,8 +30,8 @@ export type PrepareUploadResult = { ok: true; path: string; signedUrl: string } 
 /**
  * Step 1 of every upload (hosting prep, C115): checks who is asking and what for, then returns a one-time
  * link to put the file straight into the private bucket. Step 2 is the form's own action, which records
- * the file after checking what arrived. Same access as before: a file on a record needs Add in the section the file belongs to (`areaOfFile`),
- * a vehicle's cover photo needs Edit in Vehicles, a vehicle document needs Add in Vehicle documents.
+ * the file after checking what arrived. A file mutation needs Edit in the section the file belongs to (`areaOfFile`),
+ * a vehicle's cover photo needs Edit in Vehicles, and a vehicle document needs Edit in Vehicle documents.
  */
 export async function prepareUpload(input: PrepareUploadInput): Promise<PrepareUploadResult> {
   try {
@@ -44,7 +44,7 @@ export async function prepareUpload(input: PrepareUploadInput): Promise<PrepareU
     if (input.purpose === "attachment") {
       // A new file is never the cover photo (that is its own purpose below), so on a vehicle or a
       // renewal it is a Vehicle document and needs Add there, the same as the Documents tab.
-      await requireUser(needOfFile(owner.ownerType, "add"));
+      await requireUser(needOfFile(owner.ownerType, "edit"));
       // A renewal's or a service's file is stored under the name the hub gives it (issue #179, V.1a).
       const named =
         owner.ownerType === "vehicle_renewal"

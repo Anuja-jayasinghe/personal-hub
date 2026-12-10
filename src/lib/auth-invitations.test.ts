@@ -90,7 +90,7 @@ describe("signing in with an invitation", () => {
     const invited = await invite();
     signIn(INVITED);
     verifiedAs(INVITED);
-    expect(await getAuthState()).toEqual({ status: "ok", userId: "user_test", email: INVITED, access: { owner: false, grants: { vehicles: "add", bills: "see" } }, personId: invited.id });
+    expect(await getAuthState()).toEqual({ status: "ok", userId: "user_test", email: INVITED, access: { owner: false, grants: { vehicles: "edit", bills: "see" } }, personId: invited.id });
     const row = await rowOf();
     expect(row).toMatchObject({ status: "active", invitedBy: "owner@example.com", inviterName: "Asha", inviteCode: "abcdefghijklmnopqrstuv", inviteSendCount: 1 });
     expect(row.lastSeenAt?.getTime()).toBe(NOW.getTime());
@@ -182,7 +182,7 @@ describe("signing in with an invitation", () => {
 
     // The owner approves (setPersonStatus does exactly this): the stored grants apply at once.
     await db.update(people).set({ status: "active" }).where(eq(people.id, invited.id));
-    expect(await getAuthState()).toMatchObject({ status: "ok", access: { owner: false, grants: { vehicles: "add", bills: "see" } } });
+    expect(await getAuthState()).toMatchObject({ status: "ok", access: { owner: false, grants: { vehicles: "edit", bills: "see" } } });
   });
 
   it("an expired person is a new request on their next sign-in, announced once", async () => {

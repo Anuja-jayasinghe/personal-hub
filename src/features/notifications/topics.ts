@@ -10,7 +10,7 @@ import { allows, AREAS, type Access, type Area, type Level } from "@/features/pe
  *  - Due dates (vehicles, electricity bills, bills, tasks) need the Reminders section AND the item's own
  *    section, both at See. Without Reminders nothing about due dates is sent, because the page a batch
  *    opens would be "not found" for them.
- *  - Electricity events depend only on Electricity readings: slab limits at See, "reading due" at Add.
+ *  - Electricity events depend only on Electricity readings: slab limits at Read only, "reading due" at Edit.
  */
 export type Topic = {
   key: string;
@@ -25,7 +25,7 @@ export type Topic = {
 };
 
 export const TOPICS: readonly Topic[] = [
-  { key: "readings-due", area: "electricity_readings", level: "add", needsReminders: false, label: "Meter readings", detail: "A reading is overdue, so you can add it" },
+  { key: "readings-due", area: "electricity_readings", level: "edit", needsReminders: false, label: "Meter readings", detail: "A reading is overdue, so you can add it" },
   { key: "slab", area: "electricity_readings", level: "see", needsReminders: false, label: "Slab limit", detail: "A meter close to its limit, or over it" },
   { key: "electricity-bills", area: "electricity_bills", level: "see", needsReminders: true, label: "Electricity bills", detail: "A bill due tomorrow, or just overdue" },
   { key: "bills", area: "bills", level: "see", needsReminders: true, label: "Bills and subscriptions", detail: "One due tomorrow, or just overdue" },
@@ -47,9 +47,9 @@ export function topicsNeedingReminders(access: Access): Topic[] {
   return TOPICS.filter((t) => t.needsReminders && allows(access, t.area, t.level));
 }
 
-/** The grants a topic depends on, in words: "Vehicles + Reminders", "Electricity readings at Add". */
+/** The grants a topic depends on, in words: "Vehicles + Reminders", "Electricity readings at Edit". */
 export function topicNeeds(t: Topic): string {
   const label = AREAS.find((a) => a.key === t.area)?.label ?? t.area;
-  const own = t.level === "see" ? label : `${label} at ${t.level === "add" ? "Add" : "Edit"}`;
+  const own = t.level === "see" ? label : `${label} at Edit`;
   return t.needsReminders ? `${own} + Reminders` : own;
 }

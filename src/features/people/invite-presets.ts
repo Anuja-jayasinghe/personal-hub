@@ -14,10 +14,10 @@ export const INVITE_PRESETS: readonly InvitePreset[] = [
     grants: { electricity_readings: "see", electricity_bills: "see", bills: "see", vehicles: "see", reminders: "see" },
   },
   {
-    id: "see-add",
-    label: "See and add",
-    hint: "The same, and add readings, vehicle records, tasks and notes.",
-    grants: { electricity_readings: "add", electricity_bills: "see", bills: "see", vehicles: "add", vehicle_documents: "see", reminders: "see", tasks_notes: "add" },
+    id: "electricity-and-bills",
+    label: "Electricity & bills",
+    hint: "Edit electricity readings and bills, plus household bills and subscriptions.",
+    grants: { electricity_readings: "edit", electricity_bills: "edit", bills: "edit" },
   },
   {
     id: "no-money",

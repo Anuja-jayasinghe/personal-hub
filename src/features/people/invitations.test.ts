@@ -20,7 +20,7 @@ const OWNER = "owner@example.com";
 const SOMEONE = "someone@example.com";
 const P256DH = `B${"A".repeat(86)}`;
 const AUTH = "abcdefghijklmnopqrstuv";
-const GRANTS = { vehicles: "add", bills: "see" };
+const GRANTS = { vehicles: "edit", bills: "see" };
 
 let db: Db;
 let counter = 0;

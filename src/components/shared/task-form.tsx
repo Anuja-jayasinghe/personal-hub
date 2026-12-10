@@ -52,8 +52,8 @@ export function TaskForm({ action, owner, task, onDone, addLabel = "Add task" }:
         <textarea name="details" maxLength={5000} defaultValue={task?.details ?? ""} className={textareaClass} />
       </label>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <label className={labelClass}>
+      <div className="grid min-w-0 grid-cols-2 gap-3">
+        <label className={`${labelClass} min-w-0`}>
           <span className={labelTextClass}>Priority</span>
           <select name="priority" defaultValue={task?.priority ?? "normal"} className={selectClass}>
             <option value="low">Low</option>
@@ -61,15 +61,15 @@ export function TaskForm({ action, owner, task, onDone, addLabel = "Add task" }:
             <option value="high">High</option>
           </select>
         </label>
-        <label className={labelClass}>
+        <label className={`${labelClass} col-span-2 min-w-0`}>
           <span className={labelTextClass}>Due date</span>
-          <Input type="date" name="dueDate" defaultValue={task?.dueDate ?? ""} />
+          <Input type="date" name="dueDate" defaultValue={task?.dueDate ?? ""} className="max-w-full" />
         </label>
-        <label className={labelClass}>
+        <label className={`${labelClass} min-w-0`}>
           <span className={labelTextClass}>Estimated cost</span>
           <Input name="estimatedCost" enterKeyHint="next" inputMode="decimal" defaultValue={task?.estimatedCost ?? ""} placeholder="0.00" />
         </label>
-        <label className={labelClass}>
+        <label className={`${labelClass} min-w-0`}>
           <span className={labelTextClass}>Actual cost</span>
           <Input name="actualCost" enterKeyHint="next" inputMode="decimal" defaultValue={task?.actualCost ?? ""} placeholder="0.00" />
         </label>
