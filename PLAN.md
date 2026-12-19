@@ -349,6 +349,17 @@ In: everything on `main` plus the Home redesign (PR #249), and the live database
 3. **Deliver smaller private cover photos.** Measure time to the authenticated redirect, image transfer size, and decode. Use a small thumbnail on list cards, a larger responsive cover on details, and a reserved placeholder while loading. Preserve the private upload and its access checks.
 4. **Verify on staging.** Compare first visit and repeat navigation on Wi-Fi and cellular. Check scrolling, gestures, safe areas, keyboard, and resume from the Home Screen. Use sample or disposable records for staging write tests.
 
+## Phase W — Warranty vault (C171)
+
+Spec: [`docs/warranties-spec.md`](docs/warranties-spec.md). Version 1 is built on the redesign branch.
+
+| Step | What | State |
+| --- | --- | --- |
+| W.1 | Spec, access rules and research | Done |
+| W.2 | Tables, private or shared access, actions, files, reminders and notifications | Built, not merged |
+| W.3 | List and item pages, Home glance, demo data | Built, not merged |
+| W.4 | Owner gates: GitHub issue and pull request, apply migration 0030 to the live database, check on a phone | Open |
+
 ## Later (each needs its own decision)
 
 - **Vehicle photo treatment** (C104): make an uploaded photo look its best in-house (no outside AI service), for example cut-out, lighting and the stage around it. For now the photo is shown as it is.
@@ -357,4 +368,4 @@ In: everything on `main` plus the Home redesign (PR #249), and the live database
 - Global search
 - ~~Branding session~~ (done: C90, `DESIGN.md`)
 - Electricity tariff and cost estimates (C22), import API for your automation project (C54), a Documents page (C45), per-item currencies (C59)
-- More modules: warranties (purchased items, warranty periods, alerts before they end), home maintenance, documents
+- More modules: home maintenance, documents
