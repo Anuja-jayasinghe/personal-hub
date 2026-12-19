@@ -51,6 +51,8 @@ State colors communicate recorded state only and always appear with text or an i
 - Start with the task’s essential value and action, then supporting records and history. Use responsive columns only where they improve comparison or save scrolling.
 - Lists are the default for records that users compare or manage. Cards are reserved for media, distinct instruments, or grouped actions that benefit from separation.
 
+**Warranties** is a list of cards, items in use first. Each card shows the name, brand and room, one chip saying when the next cover ends (the words carry the meaning, the colour repeats it), and a Private tag for owners. The item page holds Cover, Receipt and warranty card, Details and Claims. It is reached from the desktop rail and from More on a phone.
+
 ## Data visuals and motion
 
 - Electricity meters use a real scale with a labeled reading, units used, current limit, live/idle state, and last-read date. Mark the 120 and 180 limits without relying on color alone. The needle follows the underlying reading and uses a short easing transition.
