@@ -14,3 +14,4 @@ export * from "./people";
 export * from "./notifications";
 export * from "./push-subscriptions";
 export * from "./cheques";
+export * from "./warranties";
