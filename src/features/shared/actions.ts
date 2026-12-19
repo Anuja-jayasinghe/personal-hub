@@ -14,6 +14,7 @@ import { chequeFileName } from "@/features/cheques/file-name";
 import { chequeReturnFileName } from "@/features/cheques/return-file";
 import { CHEQUE_PHOTO_TYPES, CHEQUE_PHOTO_TYPE_MESSAGE } from "@/features/cheques/photos";
 import { renewalFileName, serviceFileName } from "@/features/vehicles/doc-naming";
+import { canSeeWarranty } from "@/features/warranties/queries";
 import { isOwnerType } from "@/lib/owners";
 import { requireUser } from "@/lib/auth";
 import {
@@ -180,7 +181,8 @@ export async function uploadAttachment(_prev: ActionState, fd: FormData): Promis
     const owner = requiredOwner(fd);
     // The section the file will belong to, not just its record's: a file on a vehicle or a renewal is a
     // Vehicle document (C114), so it needs Add there.
-    await requireUser(needOfFile(owner.ownerType, "edit"));
+    const { access } = await requireUser(needOfFile(owner.ownerType, "edit"));
+    if (owner.ownerType === "warranty" && !(await canSeeWarranty(owner.ownerId, access))) throw new ValidationError("That item could not be found.");
     // The browser has already put the file in storage (C115); this records it after checking it. A file on a
     // renewal or a service is named by the hub from that record (issue #179, V.1a), never by the uploader.
     const nameFor =
@@ -207,7 +209,9 @@ export async function deleteAttachment(fd: FormData): Promise<void> {
   const [row] = await db.select().from(attachments).where(eq(attachments.id, id));
   if (!row) return;
   // Edit in the section the file belongs to: Vehicle documents for a vehicle's papers, Vehicles for its cover.
-  await requireUser(isOwnerOnlyOwner(row.ownerType) ? "owner" : { area: await fileArea(row), level: "edit" });
+  const { access } = await requireUser(isOwnerOnlyOwner(row.ownerType) ? "owner" : { area: await fileArea(row), level: "edit" });
+  // A private item's files are not there for anyone but the owners.
+  if (row.ownerType === "warranty" && !(await canSeeWarranty(row.ownerId, access))) return;
   await removeAttachment(row);
   refresh();
 }
