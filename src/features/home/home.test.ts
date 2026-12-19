@@ -166,6 +166,7 @@ describe("areaGlances", () => {
       ["bills", 0, 0, 0],
       ["vehicles", 3, 1, 2],
       ["cheques", 1, 0, 1],
+      ["warranties", 0, 0, 0],
       ["tasks", 1, 0, 1],
     ]);
     expect(g[0].soonest).toBeNull();
