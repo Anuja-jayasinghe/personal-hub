@@ -23,7 +23,7 @@ export const INVITE_PRESETS: readonly InvitePreset[] = [
     id: "no-money",
     label: "Everything except money",
     hint: "Full access to every section, but no bills and no electricity bills.",
-    grants: { electricity_readings: "edit", vehicles: "edit", vehicle_documents: "edit", reminders: "edit", tasks_notes: "edit" },
+    grants: { electricity_readings: "edit", vehicles: "edit", vehicle_documents: "edit", reminders: "edit", tasks_notes: "edit", warranties: "edit" },
   },
 ];
 
