@@ -2,6 +2,56 @@
 
 Versions follow semver: **major** for changes that break how the hub is used or stored, **minor** for new features, **patch** for fixes (while below 1.0, breaking changes bump the minor). Since 0.6.1 they are automatic (DECISIONS C123): pull request titles follow Conventional Commits (`feat: …`, `fix: …`), release-please keeps a release pull request with the next version and its notes, and merging it tags `vX.Y.Z` and publishes the GitHub release (pre-release below 1.0). 0.6.0 and 0.6.1 were versioned by hand (C120).
 
+## [1.2.0](https://github.com/Anuja-jayasinghe/personal-hub/compare/v1.1.0...v1.2.0) (2026-12-20)
+
+
+### Features
+
+* **access:** add a Warranties section ([#308](https://github.com/Anuja-jayasinghe/personal-hub/issues/308)) ([52da98c](https://github.com/Anuja-jayasinghe/personal-hub/commit/52da98cd6efd400529c36335733f27153386fa93))
+* **access:** simplify sharing to read-only and edit ([81a6f7d](https://github.com/Anuja-jayasinghe/personal-hub/commit/81a6f7db1005a5551644ce1e6bc2b790807eb804))
+* **bills:** show payment total breakdown ([a1d0dab](https://github.com/Anuja-jayasinghe/personal-hub/commit/a1d0dab3edb8010b3f7a0712cf0af4e4c846ce21))
+* **cheques:** manage blank outcomes on photo cards ([759887d](https://github.com/Anuja-jayasinghe/personal-hub/commit/759887dfecc41bfc83b9c661b074dd0a0a60c575))
+* **cheques:** photo cards and blank outcomes ([940ce87](https://github.com/Anuja-jayasinghe/personal-hub/commit/940ce87e4eae62ab5b3ca18cd83ffc42bc9adc7f))
+* **demo:** add invented warranties ([#308](https://github.com/Anuja-jayasinghe/personal-hub/issues/308)) ([dcf0d7b](https://github.com/Anuja-jayasinghe/personal-hub/commit/dcf0d7b861be1bdb1f7cb53b7b915cece29edeb9))
+* **files:** guard private warranty files ([#308](https://github.com/Anuja-jayasinghe/personal-hub/issues/308)) ([c9c8018](https://github.com/Anuja-jayasinghe/personal-hub/commit/c9c8018bcaf12ca13c74b41e361bf175cafd1e77))
+* **home:** show warranties at a glance ([#308](https://github.com/Anuja-jayasinghe/personal-hub/issues/308)) ([dda6d3d](https://github.com/Anuja-jayasinghe/personal-hub/commit/dda6d3d63e18ec4f5cb3f1a71573d3b40e3529de))
+* release the redesigned household pages and the warranty vault ([88a4835](https://github.com/Anuja-jayasinghe/personal-hub/commit/88a483503ef5987d4709d2b6614c247b901de66c))
+* **reminders:** list warranties, private ones for owners only ([#308](https://github.com/Anuja-jayasinghe/personal-hub/issues/308)) ([46bfebc](https://github.com/Anuja-jayasinghe/personal-hub/commit/46bfebc033a5469672da7111f2b803aa93cfa137))
+* **ui:** keep desktop sidebar icon only ([20890e2](https://github.com/Anuja-jayasinghe/personal-hub/commit/20890e2e683c0e1e35d43de10d4f251fbf9d1cd0))
+* **ui:** put meter actions first on home ([52f779d](https://github.com/Anuja-jayasinghe/personal-hub/commit/52f779dddd95e17ed082ccc4b7e590d913ea965c))
+* **ui:** rebalance bills vehicles and reminders ([2050ec7](https://github.com/Anuja-jayasinghe/personal-hub/commit/2050ec71cc88169e376b2543c4bd76f8bc930ff3))
+* **ui:** redesign household section pages ([398058d](https://github.com/Anuja-jayasinghe/personal-hub/commit/398058d253624287dc2c42e97dfa29612b93eda0))
+* **ui:** redesign hub around household workflows ([3bc8038](https://github.com/Anuja-jayasinghe/personal-hub/commit/3bc8038b619b8029956b49c7494cbdfc0721bbff))
+* **ui:** redesign the household pages and add the warranty vault ([97c591e](https://github.com/Anuja-jayasinghe/personal-hub/commit/97c591e9ab9183fd0898e5244e49f601cf456a5b))
+* **ui:** refine section hierarchy and density ([b47a3eb](https://github.com/Anuja-jayasinghe/personal-hub/commit/b47a3eba36dfb7258eb2ff7dd5f9fd7e0c07337c))
+* **warranties:** add item, cover and claim actions ([#308](https://github.com/Anuja-jayasinghe/personal-hub/issues/308)) ([3789b54](https://github.com/Anuja-jayasinghe/personal-hub/commit/3789b546a7fa2e8db50fd75d47a4ed2d34747693))
+* **warranties:** add tables with row-level security ([#308](https://github.com/Anuja-jayasinghe/personal-hub/issues/308)) ([9c16333](https://github.com/Anuja-jayasinghe/personal-hub/commit/9c1633372acb889ffeaf0a2dd2408c0a0662be49))
+* **warranties:** add the claim form ([#308](https://github.com/Anuja-jayasinghe/personal-hub/issues/308)) ([558e51b](https://github.com/Anuja-jayasinghe/personal-hub/commit/558e51b3569782d19cbb92d047f74ac9bc83bdd6))
+* **warranties:** add the item and cover forms ([#308](https://github.com/Anuja-jayasinghe/personal-hub/issues/308)) ([ed1b6d8](https://github.com/Anuja-jayasinghe/personal-hub/commit/ed1b6d8c21d779ee70c3f49744b1e62772f321f5))
+* **warranties:** add the item page with files and claims ([#308](https://github.com/Anuja-jayasinghe/personal-hub/issues/308)) ([e37ddd1](https://github.com/Anuja-jayasinghe/personal-hub/commit/e37ddd12fefeeecbd048036b743fbeb1378b1ae1))
+* **warranties:** add the list page ([#308](https://github.com/Anuja-jayasinghe/personal-hub/issues/308)) ([a713f78](https://github.com/Anuja-jayasinghe/personal-hub/commit/a713f78ff7425a81b463e1169410a4adcd032dc8))
+* **warranties:** add the module to navigation ([#308](https://github.com/Anuja-jayasinghe/personal-hub/issues/308)) ([831d782](https://github.com/Anuja-jayasinghe/personal-hub/commit/831d782645dcff85a6d871923bc2e37934462c04))
+* **warranties:** add the warranty vault with private and shared items ([4cd7836](https://github.com/Anuja-jayasinghe/personal-hub/commit/4cd7836df24f469407202aed25ff14c36fa1a5aa))
+* **warranties:** build end-of-cover reminders and notices ([#308](https://github.com/Anuja-jayasinghe/personal-hub/issues/308)) ([cc486f0](https://github.com/Anuja-jayasinghe/personal-hub/commit/cc486f008ed9bc62d62db5fe637f8d6d36857cff))
+* **warranties:** keep private items out of reads ([#308](https://github.com/Anuja-jayasinghe/personal-hub/issues/308)) ([2b34664](https://github.com/Anuja-jayasinghe/personal-hub/commit/2b34664b4bd2ca4232df7253a8edfe8334a1a32b))
+* **warranties:** validate items, covers and claims ([#308](https://github.com/Anuja-jayasinghe/personal-hub/issues/308)) ([f125719](https://github.com/Anuja-jayasinghe/personal-hub/commit/f12571951201b96e29629954f2cbed4577b73200))
+* **warranties:** work out cover end dates and states ([#308](https://github.com/Anuja-jayasinghe/personal-hub/issues/308)) ([9b1fa85](https://github.com/Anuja-jayasinghe/personal-hub/commit/9b1fa85236547b39026a33c1f4fa6ede7f7dc2c4))
+
+
+### Fixes
+
+* attach cheque front photo during creation ([e41bdbb](https://github.com/Anuja-jayasinghe/personal-hub/commit/e41bdbb2968392efe820853d9663cf596f472b2f))
+* **cheques:** guard concurrent blank status changes ([334372d](https://github.com/Anuja-jayasinghe/personal-hub/commit/334372d2db18ac2adbf913542aaef26c0d4d4e50))
+* clarify tabs and compact vehicle cards ([9e8b783](https://github.com/Anuja-jayasinghe/personal-hub/commit/9e8b783f59505516e3cdd9312e11b7a5583e7c1a))
+* derive electricity bill dates from issue date ([34edefb](https://github.com/Anuja-jayasinghe/personal-hub/commit/34edefb0f42a91d28a10c2769412ac84cb86634e))
+* include all unpaid electricity bills in total ([d516606](https://github.com/Anuja-jayasinghe/personal-hub/commit/d516606c435b2a4b9c68d56615b009d3b8a54b64))
+* **notifications:** retry uncertain email sends safely ([1d5ccfe](https://github.com/Anuja-jayasinghe/personal-hub/commit/1d5ccfefaf93d69c73931070f40ea2888e6487cc))
+* polish cheque actions and image handling ([7f42222](https://github.com/Anuja-jayasinghe/personal-hub/commit/7f42222937317382beea19ad3dd1f9d3ece68185))
+* preserve private image cover caching ([c30127a](https://github.com/Anuja-jayasinghe/personal-hub/commit/c30127a068e6e0f58910f7655bc46f334a84d28c))
+* **ui:** balance small vehicle collections ([e416d6f](https://github.com/Anuja-jayasinghe/personal-hub/commit/e416d6f1aecc96213d9b019a0ca836b7d8211fb0))
+* **ui:** polish mobile loading and navigation feedback ([eac0105](https://github.com/Anuja-jayasinghe/personal-hub/commit/eac01053a791fb844f2adcf8f072e41e42529a3e))
+* **ui:** restore signature blue theme ([30cbed3](https://github.com/Anuja-jayasinghe/personal-hub/commit/30cbed30cbbdc29411234b2c04472139deeab983))
+
 ## [1.1.0](https://github.com/Anuja-jayasinghe/personal-hub/compare/v1.0.2...v1.1.0) (2026-12-08)
 
 ### Features
