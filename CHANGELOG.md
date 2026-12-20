@@ -2,6 +2,15 @@
 
 Versions follow semver: **major** for changes that break how the hub is used or stored, **minor** for new features, **patch** for fixes (while below 1.0, breaking changes bump the minor). Since 0.6.1 they are automatic (DECISIONS C123): pull request titles follow Conventional Commits (`feat: …`, `fix: …`), release-please keeps a release pull request with the next version and its notes, and merging it tags `vX.Y.Z` and publishes the GitHub release (pre-release below 1.0). 0.6.0 and 0.6.1 were versioned by hand (C120).
 
+## [1.2.1](https://github.com/Anuja-jayasinghe/personal-hub/compare/v1.2.0...v1.2.1) (2026-12-20)
+
+
+### Fixes
+
+* release the phone page title fix ([fc1497d](https://github.com/Anuja-jayasinghe/personal-hub/commit/fc1497d287486de40520229c0f19a3afb2019d9b))
+* **ui:** keep page titles clear of their buttons on phones ([e319588](https://github.com/Anuja-jayasinghe/personal-hub/commit/e31958854c1d97787785e23d01c1a90d89d4ab53))
+* **ui:** keep page titles clear of their buttons on phones ([3e10328](https://github.com/Anuja-jayasinghe/personal-hub/commit/3e103280b8a72a8ec9c0dc9f8915e1870c95fa32))
+
 ## [1.2.0](https://github.com/Anuja-jayasinghe/personal-hub/compare/v1.1.0...v1.2.0) (2026-12-20)
 
 
