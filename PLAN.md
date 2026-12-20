@@ -356,9 +356,9 @@ Spec: [`docs/warranties-spec.md`](docs/warranties-spec.md). Version 1 is built o
 | Step | What | State |
 | --- | --- | --- |
 | W.1 | Spec, access rules and research | Done |
-| W.2 | Tables, private or shared access, actions, files, reminders and notifications | Built, not merged |
-| W.3 | List and item pages, Home glance, demo data | Built, not merged |
-| W.4 | Owner gates: GitHub issue and pull request, apply migration 0030 to the live database, check on a phone | Open |
+| W.2 | Tables, private or shared access, actions, files, reminders and notifications | In `staging` |
+| W.3 | List and item pages, Home glance, demo data | In `staging` |
+| W.4 | Owner gates: issue and pull requests (C172) and live migrations (C173) done; try the forms and uploads, check on a phone, release to `main` | Open |
 
 ## Later (each needs its own decision)
 
