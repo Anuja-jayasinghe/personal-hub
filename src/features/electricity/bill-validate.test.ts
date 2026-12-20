@@ -22,7 +22,7 @@ describe("parseBill", () => {
       currentReading: "12214.5",
       units: "214.50",
       amount: null,
-      dueDate: null,
+      dueDate: "2026-12-05",
       paidDate: null,
       notes: null,
     });
@@ -33,7 +33,7 @@ describe("parseBill", () => {
       readingDate: "2026-11-03",
       units: "215",
       amount: "4850.5",
-      dueDate: "2026-11-26",
+      dueDate: "2026-12-05",
       paidDate: "2026-11-20",
       notes: "ok",
     });
@@ -52,11 +52,11 @@ describe("parseBill", () => {
     expect(ok({ ...base, previousReading: "1250", currentReading: "30", units: "80" }).units).toBe("80");
   });
 
-  it("checks units, amount, due and paid dates", () => {
+  it("checks units, amount and paid dates; due date is fixed at 30 days after issue", () => {
     expect(err({ ...base, units: "abc" })).toMatch(/Units must be/);
     expect(err({ ...base, amount: "-5" })).toMatch(/Amount must be/);
-    expect(err({ ...base, dueDate: "2026-11-04" })).toMatch(/cannot be before the bill date/);
-    expect(ok({ ...base, dueDate: "2026-11-05" }).dueDate).toBe("2026-11-05");
+    expect(ok({ ...base, dueDate: "2026-11-04" }).dueDate).toBe("2026-12-05");
+    expect(ok({ ...base, dueDate: "2026-11-05" }).dueDate).toBe("2026-12-05");
     expect(err({ ...base, paidDate: "2026-13-01" })).toMatch(/Paid date/);
     expect(err({ ...base, notes: "x".repeat(501) })).toMatch(/at most 500/);
   });

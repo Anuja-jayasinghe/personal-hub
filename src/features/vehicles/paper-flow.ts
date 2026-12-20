@@ -11,8 +11,8 @@ import type { ServiceFields } from "./service-validate";
  * to say what is wrong early, the actions to decide, since the server never trusts the browser).
  *
  * A paper is one of six kinds. What saving it does depends on what the signed-in person may do:
- *   - Add in Vehicles lets them make the record (a renewal or a service),
- *   - Add in Vehicle documents lets them put the file on it,
+ *   - Edit in Vehicles lets them make the record (a renewal or a service),
+ *   - Edit in Vehicle documents lets them put the file on it,
  *   - both: the record and its file together; only documents: the paper is kept as an "on file" document with no
  *     record (the way the old Add a document form did); only vehicles: the record, with no scan yet; neither: refused.
  */
@@ -49,7 +49,7 @@ export function paperMode(kind: PaperKind, can: PaperCan): PaperMode | null {
   return can.files ? "document" : null;
 }
 
-/** The chips this person can use: someone who can only add records has no use for the book or "Other". */
+/** The chips this person can use: someone who can only edit documents has no use for record-only kinds. */
 export function kindsFor(can: PaperCan): readonly { key: PaperKind; label: string }[] {
   return PAPER_KINDS.filter((k) => paperMode(k.key, can) !== null);
 }

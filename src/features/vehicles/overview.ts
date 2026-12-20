@@ -121,7 +121,7 @@ export function sheetAccess(access: Access): SheetAccess {
   return {
     canEdit: allows(access, "vehicles", "edit"),
     canSeeFiles: allows(access, "vehicle_documents", "see"),
-    canAddFile: allows(access, "vehicle_documents", "add"),
+    canAddFile: allows(access, "vehicle_documents", "edit"),
     canEditFiles: allows(access, "vehicle_documents", "edit"),
   };
 }

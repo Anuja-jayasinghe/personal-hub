@@ -20,7 +20,7 @@ const OWNER = "owner@example.com";
 const SOMEONE = "someone@example.com";
 const P256DH = `B${"A".repeat(86)}`;
 const AUTH = "abcdefghijklmnopqrstuv";
-const GRANTS = { vehicles: "add", bills: "see" };
+const GRANTS = { vehicles: "edit", bills: "see" };
 
 let db: Db;
 let counter = 0;
@@ -258,7 +258,7 @@ describe("resendInvitationCore", () => {
     expect(row.inviteExpiresAt?.getTime()).toBe(later.getTime() + 14 * DAY);
     expect(sendEmail).toHaveBeenCalledTimes(2);
     expect(sent[1].text).toContain(`invite=${row.inviteCode}`);
-    expect(sent[1].text).toContain("See and add Vehicles");
+    expect(sent[1].text).toContain("Edit Vehicles");
     expect(sent[1].idempotencyKey).not.toBe(sent[0].idempotencyKey);
   });
 

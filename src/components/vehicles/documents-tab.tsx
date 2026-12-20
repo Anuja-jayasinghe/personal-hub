@@ -40,7 +40,7 @@ import { formatBytes, formatDate, formatMoney, formatMonth, todayInAppTz } from 
  * The renewal records are made by the one flow for papers and opened in the Overview's detail sheets (one home per
  * action, C102, C150): for a revenue license, emission test or insurance the current paper and its days come only
  * from renewals, "Renew" opens the renew form (inside 30 days of the end or overdue), and a plain upload of those
- * kinds is tucked away and shown as "on file". Adding needs Add in Vehicle documents, replacing and deleting need Edit there (C114),
+ * kinds is tucked away and shown as "on file". Any file mutation needs Edit in Vehicle documents (C114),
  * renewing needs Edit in Vehicles, the same as the actions check. Use inside <Suspense>.
  */
 
@@ -119,9 +119,9 @@ export async function DocumentsTab({
   return (
     <section id="vehicle-documents" tabIndex={-1} aria-label="Documents" className="flex flex-col gap-6 outline-none">
       {!selected && (papers.length > 2 || paper.can.files || paper.can.records) ? (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           {papers.length > 2 ? (
-            <form method="get" action={basePath} className="flex min-w-0 flex-1 items-center gap-2">
+            <form method="get" action={basePath} className="flex w-full min-w-0 flex-1 items-center gap-2">
               <input type="hidden" name="tab" value="documents" />
               <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl border bg-deepest px-3.5 text-label focus-within:border-primary">
                 <Search aria-hidden className="size-4 shrink-0" />
@@ -132,9 +132,9 @@ export async function DocumentsTab({
                   autoComplete="off"
                   autoCapitalize="none"
                   defaultValue={query}
-                  placeholder={`Search ${vehicleName}’s papers`}
+                  placeholder="Search papers"
                   aria-label={`Search ${vehicleName}’s papers`}
-                  className="min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-label md:text-sm"
+                  className="w-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-label md:text-sm"
                 />
               </label>
               {searching ? (
@@ -144,9 +144,11 @@ export async function DocumentsTab({
               ) : null}
             </form>
           ) : (
-            <span className="flex-1" />
+            <span className="hidden flex-1 sm:block" />
           )}
-          <AddPaperButton ctx={paper} />
+          <div className="flex justify-end sm:block">
+            <AddPaperButton ctx={paper} />
+          </div>
         </div>
       ) : null}
 

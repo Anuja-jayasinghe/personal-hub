@@ -80,10 +80,10 @@ describe("rule 2: at most three notices per item, ever", () => {
     ]);
   });
 
-  it("an electricity bill: email 7 days before, push the day before, push on the first day overdue", () => {
+  it("an electricity bill: email 20 days before due, push the day before, push on the first day overdue", () => {
     const due = "2027-01-10";
     expect(simulate([electricity(due)], addDays(due, -10), 30)).toEqual([
-      { date: addDays(due, -7), step: "plan", channel: "email", daysUntil: 7 },
+      { date: addDays(due, -10), step: "plan", channel: "email", daysUntil: 10 },
       { date: addDays(due, -1), step: "act", channel: "push", daysUntil: 1 },
       { date: addDays(due, 1), step: "overdue", channel: "push", daysUntil: -1 },
     ]);
@@ -127,6 +127,13 @@ describe("rule 2: at most three notices per item, ever", () => {
 });
 
 describe("rule 3: one channel per notice", () => {
+  it("plans the electricity bill email 10 days after issue (20 days before due)", () => {
+    const due = "2027-01-10";
+    expect(simulate([electricity(due)], addDays(due, -20), 1)).toEqual([
+      { date: addDays(due, -20), step: "plan", channel: "email", daysUntil: 20 },
+    ]);
+  });
+
   it("each notice has one channel, and an email and a push on the same day never share a notice", () => {
     const plan = planNotifications({ items: [renewal(addDays(TODAY, 30)), electricity(addDays(TODAY, 1))], today: TODAY, usedKeys: none });
     const email = plan.messages.find((m) => m.channel === "email")!;

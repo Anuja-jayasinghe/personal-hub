@@ -71,6 +71,16 @@ export function StatusForm({
           <textarea name="settlementNote" maxLength={300} className={textareaClass} placeholder="e.g. Replaced cheque or bank transfer" />
         </label>
       ) : null}
+      {to === "discarded" ? (
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-muted-foreground">What happened?</span>
+          <select name="discardReason" required defaultValue="" className="h-11 rounded-md border bg-background px-3 text-sm">
+            <option value="" disabled>Choose one</option>
+            <option value="damaged">Damaged</option>
+            <option value="lost">Lost</option>
+          </select>
+        </label>
+      ) : null}
       <SubmitButton variant={variant} size={size} pendingLabel="Saving…" confirm={confirm}>
         {label}
       </SubmitButton>

@@ -1,0 +1,6 @@
+# Local data and design review artifacts are not application inputs.
+backups/
+.impeccable/
+test-results/
+playwright-report/
+*.tsbuildinfo

@@ -2,7 +2,7 @@ import { plateParts } from "@/features/vehicles/plate";
 
 /**
  * A Sri Lankan number plate (S.6, C112; design board "Vehicles"): black on white like the front plate,
- * a heavy border, the registration in Oxanium, and the small province code on the left only when the
+ * a heavy border, the registration in Saira Semi Condensed, and the small province code on the left only when the
  * registration has one (new registrations dropped it).
  */
 export function SriLankaPlate({ registration, size = "md", className = "" }: { registration: string; size?: "sm" | "md" | "lg"; className?: string }) {

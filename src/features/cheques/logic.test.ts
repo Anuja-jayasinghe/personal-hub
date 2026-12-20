@@ -38,6 +38,9 @@ describe("status changes", () => {
 
   it("waiting goes to deposited or cancelled", () => {
     expect(allowed("waiting")).toEqual(["deposited", "cancelled"]);
+    expect(all.filter((to) => canMove("waiting", to, "blank"))).toEqual(["returned_to_issuer", "discarded"]);
+    expect(canMove("returned_to_issuer", "waiting", "blank")).toBe(true);
+    expect(canMove("discarded", "waiting", "blank")).toBe(true);
   });
 
   it("deposited goes to cleared, ends as bounced or cancelled, or goes back to waiting", () => {

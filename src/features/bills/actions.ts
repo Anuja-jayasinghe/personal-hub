@@ -31,7 +31,7 @@ function fieldsFrom(fd: FormData) {
 
 export async function createBillItem(_prev: ActionState, fd: FormData): Promise<ActionState> {
   try {
-    await requireUser({ area: "bills", level: "add" });
+    await requireUser({ area: "bills", level: "edit" });
     const f = fieldsFrom(fd);
     await db.insert(billItems).values({ ...f, anchorDay: f.anchorDay ?? anchorDayOf(f.nextDueDate) });
     refresh();
@@ -113,7 +113,7 @@ function paymentFields(fd: FormData) {
  */
 export async function markBillItemPaid(_prev: ActionState, fd: FormData): Promise<ActionState> {
   try {
-    await requireUser({ area: "bills", level: "add" });
+    await requireUser({ area: "bills", level: "edit" });
     const itemId = idFrom(fd, "itemId");
     const f = paymentFields(fd);
     await db.transaction(async (tx) => {

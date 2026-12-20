@@ -8,6 +8,7 @@ import { chequeFileName } from "@/features/cheques/file-name";
 import { chequeReturnFileName } from "@/features/cheques/return-file";
 import { CHEQUE_PHOTO_TYPES, CHEQUE_PHOTO_TYPE_MESSAGE } from "@/features/cheques/photos";
 import { renewalFileName, serviceFileName } from "@/features/vehicles/doc-naming";
+import { canSeeWarranty } from "@/features/warranties/queries";
 import { requireUser } from "@/lib/auth";
 import { isOwnerType, type OwnerRef } from "@/lib/owners";
 import { COVER_TYPE_MESSAGE, COVER_TYPES } from "@/lib/storage";
@@ -30,8 +31,8 @@ export type PrepareUploadResult = { ok: true; path: string; signedUrl: string } 
 /**
  * Step 1 of every upload (hosting prep, C115): checks who is asking and what for, then returns a one-time
  * link to put the file straight into the private bucket. Step 2 is the form's own action, which records
- * the file after checking what arrived. Same access as before: a file on a record needs Add in the section the file belongs to (`areaOfFile`),
- * a vehicle's cover photo needs Edit in Vehicles, a vehicle document needs Add in Vehicle documents.
+ * the file after checking what arrived. A file mutation needs Edit in the section the file belongs to (`areaOfFile`),
+ * a vehicle's cover photo needs Edit in Vehicles, and a vehicle document needs Edit in Vehicle documents.
  */
 export async function prepareUpload(input: PrepareUploadInput): Promise<PrepareUploadResult> {
   try {
@@ -44,7 +45,8 @@ export async function prepareUpload(input: PrepareUploadInput): Promise<PrepareU
     if (input.purpose === "attachment") {
       // A new file is never the cover photo (that is its own purpose below), so on a vehicle or a
       // renewal it is a Vehicle document and needs Add there, the same as the Documents tab.
-      await requireUser(needOfFile(owner.ownerType, "add"));
+      const { access } = await requireUser(needOfFile(owner.ownerType, "edit"));
+      if (owner.ownerType === "warranty" && !(await canSeeWarranty(owner.ownerId, access))) throw new ValidationError("That item could not be found.");
       // A renewal's or a service's file is stored under the name the hub gives it (issue #179, V.1a).
       const named =
         owner.ownerType === "vehicle_renewal"

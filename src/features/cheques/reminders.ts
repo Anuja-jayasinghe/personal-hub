@@ -6,7 +6,7 @@ import { staleDate } from "./logic";
 /**
  * The reminders a waiting cheque makes (issue #178, DECISIONS C158). Pure: the caller passes the rows and
  * `today`. Only a cheque that is still `waiting` reminds; once it is deposited, cleared, bounced or
- * cancelled, nothing is listed and nothing is sent.
+ * cancelled, returned to the issuer, or marked damaged/lost, nothing is listed and nothing is sent.
  *
  *  1. "Deposit" (`cheque:<id>`): due on the cheque date, the earliest day it can be deposited. It shows with
  *     the app-wide lead days and stays overdue every day after until the cheque is marked deposited or

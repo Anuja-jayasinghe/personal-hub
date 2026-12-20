@@ -54,7 +54,7 @@ export function inviterFirstName(raw: string | null | undefined): string | null 
 export type InvitationEmailInput = {
   /** A first name, never an address. Null: the email says "You have been invited". */
   inviterFirstName: string | null;
-  /** From `summariseAccess`: "See and add Vehicles". */
+  /** From `summariseAccess`, using the current Read only / Edit levels. */
   accessLines: readonly string[];
   /** The sign-up link with the invitation code. */
   link: string;

@@ -100,22 +100,33 @@ export function ElectricityBills({
   if (meters.length === 0) return null;
   return (
     <section id="electricity" aria-labelledby="electricity-bills-title" className="flex scroll-mt-24 flex-col gap-3">
-      <h2 id="electricity-bills-title" className="font-mono text-[10.5px] font-normal tracking-[0.14em] text-label uppercase">
+      <h2 id="electricity-bills-title" className="text-lg font-semibold tracking-tight text-foreground">
         Electricity bills
       </h2>
       <div className="grid gap-3 lg:grid-cols-2">
         {meters.map((m) => {
-          const own = bills.filter((b) => b.meterId === m.id).sort((a, b) => (a.readingDate < b.readingDate ? 1 : -1));
+          const own = bills.filter((b) => b.meterId === m.id).sort((a, b) => {
+            const aStatus = billStatus(a, today);
+            const bStatus = billStatus(b, today);
+            const order = { overdue: 0, due: 1, "no-due-date": 2, paid: 3 };
+            const statusDifference = order[aStatus.state] - order[bStatus.state];
+            if (statusDifference !== 0) return statusDifference;
+            if (aStatus.state === "overdue" && bStatus.state === "overdue") return bStatus.days - aStatus.days;
+            if (aStatus.state === "due" && bStatus.state === "due") return aStatus.days - bStatus.days;
+            if (aStatus.state === "paid" && bStatus.state === "paid") return bStatus.paidDate.localeCompare(aStatus.paidDate);
+            return b.readingDate.localeCompare(a.readingDate);
+          });
           const last = own[0];
           return (
-            <div key={m.id} className="flex flex-col rounded-2xl border bg-card px-4 pb-1">
+            <div key={m.id} className="flex flex-col rounded-xl border bg-card px-4 pb-1">
               <div className="flex flex-wrap items-center gap-2.5 py-3">
                 <MeterBadge name={m.name} />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[15px] leading-snug font-semibold break-words">{meterBillLabel(m)}</span>
                   {m.accountNumber ? <span className="block text-xs text-muted-foreground">{m.name}</span> : null}
+                    {m.archivedAt ? <span className="block text-xs text-muted-foreground">Archived meter · retained history</span> : null}
                 </span>
-                {can.add ? <AddBillButton meterId={m.id} meterName={m.name} defaultDate={today} defaultPrevious={last?.currentReading} previousDate={last?.readingDate} /> : null}
+                {can.add && !m.archivedAt ? <AddBillButton meterId={m.id} meterName={m.name} defaultDate={today} defaultPrevious={last?.currentReading} previousDate={last?.readingDate} /> : null}
               </div>
               {own.length === 0 ? (
                 <p className="border-t border-raised py-3 text-sm text-muted-foreground">No bills yet. Add the last one so the cycle has a start.</p>

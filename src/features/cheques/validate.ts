@@ -64,7 +64,7 @@ export function parseCheque(raw: Record<string, string | undefined>, today: stri
   return { ok: true, value: { kind, fromParty: fromParty || null, amount: amountRaw || null, bank: bank || null, chequeDate: chequeDate || null, note: note || null } };
 }
 
-export type StatusChange = { status: ChequeStatus; depositedOn: string | null; completedOn?: string | null; settlementNote?: string | null };
+export type StatusChange = { status: ChequeStatus; depositedOn: string | null; completedOn?: string | null; settlementNote?: string | null; discardReason?: "damaged" | "lost" };
 export type StatusResult = { ok: true; value: StatusChange } | { ok: false; error: string };
 
 /**
@@ -82,6 +82,11 @@ export function parseStatusChange(raw: Record<string, string | undefined>, today
     const completedOn = (raw.completedOn ?? "").trim() || today;
     if (!isValidDate(completedOn) || completedOn > today) return { ok: false, error: "The completion date must be a valid day no later than today." };
     return { ok: true, value: { status, depositedOn: null, completedOn, settlementNote: status === "settled" ? settlementNote || null : null } };
+  }
+  if (status === "discarded") {
+    const reason = (raw.discardReason ?? "").trim();
+    if (reason !== "damaged" && reason !== "lost") return { ok: false, error: "Choose whether the blank cheque was damaged or lost." };
+    return { ok: true, value: { status, depositedOn: null, completedOn: null, settlementNote: null, discardReason: reason } };
   }
   if (status !== "deposited") return { ok: true, value: { status: status as ChequeStatus, depositedOn: null, completedOn: null, settlementNote: null } };
   if (!chequeDate) return { ok: false, error: "Add the date written on the cheque before recording a deposit." };

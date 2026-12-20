@@ -29,7 +29,7 @@ vi.mock("@/lib/storage", () => ({
 import { GET } from "./[id]/route";
 
 const ID = "44444444-4444-4444-8444-444444444444";
-const SERVICE_FILE = { id: ID, ownerType: "vehicle_service", ownerId: "22222222-2222-4222-8222-222222222222", bucket: "attachments", storagePath: "vehicle_service/x/y.pdf", fileName: "ABC-1234_service_2026-06-14.pdf" };
+const SERVICE_FILE = { id: ID, ownerType: "vehicle_service", ownerId: "22222222-2222-4222-8222-222222222222", bucket: "attachments", storagePath: "vehicle_service/x/y.pdf", fileName: "ABC-1234_service_2026-06-14.pdf", mimeType: "application/pdf" };
 const call = (query = "", headers?: HeadersInit) => GET(new Request(`http://localhost/files/${ID}${query}`, { headers }), { params: Promise.resolve({ id: ID }) } as never);
 const person = (...g: [string, string][]): Access => accessFromGrants(g.map(([area, level]) => ({ area, level })));
 
@@ -43,7 +43,7 @@ beforeEach(() => {
 it("resizes a private cover and checks access again before sending a 304", async () => {
   const original = await sharp({ create: { width: 1600, height: 800, channels: 3, background: "blue" } }).png().toBuffer();
   state.cover = ID;
-  state.attachment = { ...SERVICE_FILE, ownerType: "vehicle", sizeBytes: original.length };
+  state.attachment = { ...SERVICE_FILE, ownerType: "vehicle", sizeBytes: original.length, mimeType: "image/png" };
   state.download.mockResolvedValue({ data: new Blob([new Uint8Array(original)]) });
   state.auth = { status: "ok", access: person(["vehicles", "see"]) };
   const response = await call("?cover=card");

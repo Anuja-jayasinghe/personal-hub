@@ -53,13 +53,13 @@ describe("event sources", () => {
     expect(SOURCE_AREA["electricity-notices"]).toBe("electricity_readings");
     expect(SOURCE_AREA["access-requests"]).toBe("owner");
 
-    // Even with a meter near its limit and someone waiting, the reminders are only the dated ones.
+    // Electricity bills are dated reminders, but immediate meter/request events remain separate.
     await addBill(meterA, "2026-11-01", "1000");
     await addReading(meterA, "2026-11-19", "1108");
     await db.insert(people).values({ email: "stranger@example.net", status: "pending" });
     const { loaded } = await loadSources(reminderSources, { db, today: "2026-11-20" });
-    expect(loaded.flatMap((l) => l.items)).toEqual([]);
-    expect(computeReminders(loaded.flatMap((l) => l.items), "2026-11-20", [30, 14, 7, 1, 0])).toEqual([]);
+    expect(loaded.flatMap((l) => l.items)).toMatchObject([{ id: expect.stringMatching(/^electricity-bill:/), dueDate: "2026-12-01", leadDays: [20] }]);
+    expect(computeReminders(loaded.flatMap((l) => l.items), "2026-11-20", [30, 14, 7, 1, 0])).toHaveLength(1);
   });
 
   it("read the passed database, never readDb()", async () => {
@@ -80,6 +80,10 @@ describe("the daily run with events", () => {
     await addReading(meterA, "2026-11-19", "1108");
 
     const first = await run("2026-11-20");
+    // PGlite uses the host clock for SQL `now()`, even while this test advances JavaScript's clock.
+    // Keep the log timestamp aligned with the simulated run day so the next-cycle run is not mistaken
+    // for a second push on the same day.
+    await db.update(notifications).set({ createdAt: at("2026-11-20") }).where(sql`${notifications.recipient} = ${OWNER}`);
     expect(first.messages.push).toBe(1);
     const rows = await rowsOf();
     expect(rows.filter((r) => r.kind === "slab-near").map((r) => ({ key: r.dedupeKey, title: r.title, body: r.body, channel: r.channel, status: r.status }))).toEqual([

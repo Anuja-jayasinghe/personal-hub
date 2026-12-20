@@ -2,6 +2,8 @@
 
 <!-- impeccable:product-schema 1 -->
 
+Current cross-feature invariants are indexed in [`CORE_RULES.md`](CORE_RULES.md). Detailed behavior belongs in feature specs; [`DECISIONS.md`](DECISIONS.md) remains the dated decision history, including superseded choices.
+
 ## Platform
 
 web

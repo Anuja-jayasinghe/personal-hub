@@ -1,0 +1,123 @@
+{
+  "title": "Choose the visual world for the redesign",
+  "question": "This choice will shape Home, Electricity & Bills, Vehicles, Cheques, Tasks & Notes, and Settings. It keeps your confirmed workflows and both light and dark themes.",
+  "options": [
+    {
+      "id": "assigned",
+      "label": "Household Passbook",
+      "kicker": "THE ROLL",
+      "lineage": "Family account books and household record registers",
+      "thesis": "One clear household record, organized around what needs attention now.",
+      "palette": ["#F4F1E8", "#202A32", "#315B67", "#B74736"],
+      "materials": ["quiet ruled pages", "indexed section dividers"],
+      "viewport": "Home leads with the next meter reading, current headroom, and due bills. Vehicles and cheques remain one tap away in their own sections.",
+      "risk": "Can feel like a finance ledger if every record becomes a dense table.",
+      "comp": ".impeccable/mocks/decision/assigned.png",
+      "raised": [
+        { "from": "Saville Catalog Sleeve", "raise": "One figure earns the page: show the electricity action and its evidence first, then keep secondary detail behind the relevant section." }
+      ],
+      "wireframe": { "cols": 12, "rows": 10, "regions": [
+        { "label": "Household header + date", "x": 0, "y": 0, "w": 12, "h": 1 },
+        { "label": "Meter headroom + record reading", "x": 0, "y": 1, "w": 8, "h": 4, "accent": true },
+        { "label": "Bills due", "x": 8, "y": 1, "w": 4, "h": 4 },
+        { "label": "Vehicles + cheques", "x": 0, "y": 5, "w": 8, "h": 3 },
+        { "label": "Household activity", "x": 8, "y": 5, "w": 4, "h": 3 }
+      ]}
+    },
+    {
+      "id": "model-pick",
+      "label": "Meter Reader’s Field Sheet",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "Field sheets used to record readings at the meter",
+      "thesis": "A practical working surface that makes the next household action unmistakable.",
+      "palette": ["#F6F4ED", "#252B2C", "#365D64", "#C2533C"],
+      "materials": ["precise field notation", "open paper-like space"],
+      "viewport": "The current live meter and units to the limit lead. A paired reading action is immediate; bills and recent history follow below.",
+      "risk": "The strongest fit for the meter workflow, but may feel too utility-specific across vehicles and cheques.",
+      "comp": ".impeccable/mocks/decision/model-pick.png",
+      "wireframe": { "cols": 12, "rows": 10, "regions": [
+        { "label": "Date + household navigation", "x": 0, "y": 0, "w": 12, "h": 1 },
+        { "label": "Live meter / units remaining", "x": 0, "y": 1, "w": 7, "h": 4, "accent": true },
+        { "label": "Read both meters", "x": 7, "y": 1, "w": 5, "h": 2 },
+        { "label": "Second meter + cycle context", "x": 7, "y": 3, "w": 5, "h": 2 },
+        { "label": "Bills and household records", "x": 0, "y": 5, "w": 12, "h": 4 }
+      ]}
+    },
+    {
+      "id": "challenger-transit",
+      "label": "Household Wayfinding Map",
+      "verdict": "competitive",
+      "lineage": "Public transport maps and clear interchange signage",
+      "thesis": "Four independent household sections, joined by shared navigation and access rules.",
+      "palette": ["#F4F2EB", "#20313B", "#32626E", "#B74B3D"],
+      "materials": ["disciplined route lines", "compact wayfinding labels"],
+      "viewport": "A persistent section rail makes Electricity & Bills, Vehicles, Cheques, and Tasks & Notes easy to reach; each page shows only the route-relevant records.",
+      "case": "Strong section wayfinding and a clear model for independent access grants; weaker personal recognition for a private household tool.",
+      "risk": "Could make ordinary page navigation feel like a diagram that needs decoding.",
+      "comp": ".impeccable/mocks/decision/challenger-transit.png",
+      "wireframe": { "cols": 12, "rows": 10, "regions": [
+        { "label": "Section rail", "x": 0, "y": 0, "w": 2, "h": 10 },
+        { "label": "Current section + action", "x": 2, "y": 0, "w": 10, "h": 2, "accent": true },
+        { "label": "Primary record", "x": 2, "y": 2, "w": 7, "h": 4 },
+        { "label": "Due / status list", "x": 9, "y": 2, "w": 3, "h": 4 },
+        { "label": "History", "x": 2, "y": 6, "w": 10, "h": 3 }
+      ]}
+    },
+    {
+      "id": "challenger-splitflap",
+      "label": "Household Status Board",
+      "verdict": "competitive",
+      "lineage": "Rail-concourse departure boards and their fixed status columns",
+      "thesis": "Scan due dates, unpaid bills, open cheques, and vehicle renewals in aligned rows.",
+      "palette": ["#F4F1E8", "#21282C", "#385D61", "#B94739"],
+      "materials": ["fixed information columns", "quiet state marks"],
+      "viewport": "A short action queue sits above a clean list of current household records with dates and status aligned for quick scanning.",
+      "case": "Strong at comparing state and due dates; less suited to entering a meter reading or reviewing detailed records.",
+      "risk": "A status board can overemphasize alerts and make the hub feel transactional.",
+      "comp": ".impeccable/mocks/decision/challenger-splitflap.png",
+      "wireframe": { "cols": 12, "rows": 10, "regions": [
+        { "label": "Action queue", "x": 0, "y": 0, "w": 12, "h": 2, "accent": true },
+        { "label": "Record name", "x": 0, "y": 2, "w": 5, "h": 6 },
+        { "label": "Date", "x": 5, "y": 2, "w": 3, "h": 6 },
+        { "label": "Amount / status", "x": 8, "y": 2, "w": 4, "h": 6 }
+      ]}
+    },
+    {
+      "id": "challenger-cassette",
+      "label": "Cassette J-Card",
+      "verdict": "declined",
+      "lineage": "Handwritten cassette inserts with a folded, two-sided index",
+      "thesis": "Treat each household section like a compact side of a personal record.",
+      "palette": ["#F5F2E8", "#27333A", "#315B67"],
+      "materials": ["folded index", "handwritten running notes"],
+      "viewport": "A fold-out index leads into each record group, with recent activity as the running tracklist.",
+      "case": "Too focused on personal media ritual to clarify a household's practical records.",
+      "kept": "Keep navigation compact and make each section's identity unmistakable.",
+      "risk": "The metaphor would compete with ordinary household tasks.",
+      "wireframe": { "cols": 12, "rows": 8, "regions": [
+        { "label": "Section spine", "x": 0, "y": 0, "w": 2, "h": 8 },
+        { "label": "Current records", "x": 2, "y": 0, "w": 10, "h": 6, "accent": true },
+        { "label": "Recent activity", "x": 2, "y": 6, "w": 10, "h": 2 }
+      ]}
+    }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "buildPath": { "value": "comp", "toggle": true },
+  "canon": true,
+  "canonCard": {
+    "label": "The category standard",
+    "thesis": "A familiar, clean dashboard with conventional sidebar navigation and a grid of cards.",
+    "palette": ["#FFFFFF", "#17202B", "#2869D8"],
+    "materials": ["neutral surfaces", "standard dashboard grid"],
+    "viewport": "A page title, summary cards, and a conventional list of recent household activity.",
+    "risk": "Familiar by design, with less product-specific character.",
+    "comp": ".impeccable/mocks/decision/canon.png",
+    "wireframe": { "cols": 12, "rows": 10, "regions": [
+      { "label": "Sidebar", "x": 0, "y": 0, "w": 2, "h": 10 },
+      { "label": "Page heading", "x": 2, "y": 0, "w": 10, "h": 1 },
+      { "label": "Summary cards", "x": 2, "y": 1, "w": 10, "h": 3, "accent": true },
+      { "label": "Recent activity", "x": 2, "y": 4, "w": 10, "h": 5 }
+    ]}
+  },
+  "steer": true
+}

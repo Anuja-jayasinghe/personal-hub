@@ -39,6 +39,8 @@ export async function runNotifications(now: Date = new Date()): Promise<RunRepor
     const partial = report.failedSources + report.failedRecipients + report.rows.failed + report.rows.unknown > 0;
     const health: RunHealth = {
       status: partial ? "partial" : "complete",
+      emailMessages: report.messages.email,
+      emailLive: report.modes.email === "live",
       pushMessages: report.messages.push,
       pushLive: report.modes.push === "live",
       held: report.held,

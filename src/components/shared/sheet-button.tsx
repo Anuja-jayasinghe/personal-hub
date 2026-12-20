@@ -7,7 +7,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHandle, SheetTitle, SheetTr
 
 /**
  * A button that opens a bottom sheet (DESIGN.md, Sheets; boards HAddReadings, HBillForms): a grab
- * handle, a blue mono breadcrumb, the title in Oxanium, a close button, then the form. On a wide
+ * handle, a mono breadcrumb, the title in Geist, a close button, then the form. On a wide
  * screen it opens as a larger window in the middle of the screen instead of a strip at the bottom
  * (S.1, owner's list item 6). `children` may be a function that receives `close`, for
  * forms that should close the sheet after saving.

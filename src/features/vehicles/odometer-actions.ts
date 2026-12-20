@@ -28,7 +28,7 @@ function fieldsFrom(fd: FormData) {
 
 export async function addOdometerReading(_prev: ActionState, fd: FormData): Promise<ActionState> {
   try {
-    await requireUser({ area: "vehicles", level: "add" });
+    await requireUser({ area: "vehicles", level: "edit" });
     const vehicleId = idFrom(fd, "vehicleId");
     const [vehicle] = await db.select({ id: vehicles.id }).from(vehicles).where(eq(vehicles.id, vehicleId));
     if (!vehicle) throw new ValidationError("That vehicle could not be found.");

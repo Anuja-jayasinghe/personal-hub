@@ -2,7 +2,7 @@
 
 import { Camera, Check, FileText } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { putToStorage, typeOf } from "@/components/shared/direct-upload";
+import { optimizeImageUpload, putToStorage, typeOf } from "@/components/shared/direct-upload";
 import { labelClass, labelTextClass } from "@/components/shared/form-styles";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -146,14 +146,15 @@ export function PaperForm({ ctx, kind: preset, onDone }: { ctx: PaperContext; ki
     try {
       let result;
       if (file && can.files) {
-        const mimeType = typeOf(file);
-        const prepared = await preparePaper({ ...input, file: { fileName: file.name, mimeType, size: file.size } });
+        const optimized = await optimizeImageUpload(file);
+        const mimeType = optimized.mimeType;
+        const prepared = await preparePaper({ ...input, file: { fileName: optimized.file.name, mimeType, size: optimized.file.size } });
         if (!prepared.ok) {
           setError(prepared.error);
           setOffer(prepared.canAttach === true);
           return;
         }
-        await putToStorage(prepared.signedUrl, file, mimeType);
+        await putToStorage(prepared.signedUrl, optimized.file, mimeType);
         result = await savePaper({ ...input, upload: { path: prepared.path, ownerId: prepared.ownerId } });
       } else {
         result = await savePaper(input);

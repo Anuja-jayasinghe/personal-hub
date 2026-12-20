@@ -1,5 +1,6 @@
 import { daysBetween } from "@/lib/dates";
 import { fromCents, toCents } from "@/lib/decimal";
+import { electricityDueDate } from "./dates";
 
 /** Rules for electricity bills. Pure (no database, no clock), so they can be tested. */
 
@@ -13,10 +14,11 @@ export type BillStatus =
  * Where a bill stands as of `today`: paid (any paid date), otherwise overdue (past its due date),
  * due (days left, 0 = today), or "no-due-date". `days` is days overdue or days remaining.
  */
-export function billStatus(bill: { dueDate: string | null; paidDate: string | null }, today: string): BillStatus {
+export function billStatus(bill: { billDate?: string; dueDate: string | null; paidDate: string | null }, today: string): BillStatus {
   if (bill.paidDate) return { state: "paid", paidDate: bill.paidDate };
-  if (!bill.dueDate) return { state: "no-due-date" };
-  const left = daysBetween(today, bill.dueDate);
+  const dueDate = bill.billDate ? electricityDueDate(bill.billDate) : bill.dueDate;
+  if (!dueDate) return { state: "no-due-date" };
+  const left = daysBetween(today, dueDate);
   return left < 0 ? { state: "overdue", days: -left } : { state: "due", days: left };
 }
 

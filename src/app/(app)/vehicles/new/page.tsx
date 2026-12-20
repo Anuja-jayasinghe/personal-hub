@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Add vehicle" };
 
 export default async function NewVehiclePage() {
   if (!isModuleEnabled("vehicles")) notFound();
-  await requirePage({ area: "vehicles", level: "add" });
+  await requirePage({ area: "vehicles", level: "edit" });
   return (
     <>
       <PageHeader title="Add vehicle" description="Only the nickname is required; fill in the rest if you like." />

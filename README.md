@@ -10,7 +10,7 @@
 Two electricity meters on a slab tariff, the bills that come back every month, the vehicles and their
 renewals, and one list of everything that is due. Built for one household in Sri Lanka, by one person.
 
-[**Live demo**](https://hub.anujajay.com) · [**Changelog**](CHANGELOG.md) · [**Plan**](PLAN.md) · [**Decisions**](DECISIONS.md) · [**Design**](DESIGN.md) · [**Hosting**](HOSTING.md)
+[**Live demo**](https://hub.anujajay.com) · [**Core rules**](CORE_RULES.md) · [**Rules plan**](docs/RULES_GOVERNANCE.md) · [**Changelog**](CHANGELOG.md) · [**Plan**](PLAN.md) · [**Decisions**](DECISIONS.md) · [**Design**](DESIGN.md) · [**Hosting**](HOSTING.md)
 
 <br>
 

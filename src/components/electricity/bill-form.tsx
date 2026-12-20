@@ -44,7 +44,7 @@ export function BillForm({ action, meterId, bill, defaultDate, defaultPrevious, 
 
       <div className="grid gap-3 @sm:grid-cols-2">
         <label className={labelClass}>
-          <span className={labelTextClass}>Bill date</span>
+          <span className={labelTextClass}>Issue date</span>
           <Input type="date" name="billDate" required defaultValue={bill?.billDate ?? defaultDate} />
         </label>
         <label className={labelClass}>
@@ -87,10 +87,7 @@ export function BillForm({ action, meterId, bill, defaultDate, defaultPrevious, 
           <span className={labelTextClass}>Amount (optional)</span>
           <Input name="amount" enterKeyHint="next" inputMode="decimal" defaultValue={bill?.amount ?? ""} placeholder="0.00" />
         </label>
-        <label className={labelClass}>
-          <span className={labelTextClass}>Due date (optional)</span>
-          <Input type="date" name="dueDate" defaultValue={bill?.dueDate ?? ""} />
-        </label>
+        <p className="self-center text-xs text-muted-foreground">Due 30 days after issue date · reminder after 10 days</p>
         <label className={labelClass}>
           <span className={labelTextClass}>Paid on (optional)</span>
           <Input type="date" name="paidDate" defaultValue={bill?.paidDate ?? ""} />

@@ -124,7 +124,7 @@ test.describe("sharing with a person who signs in by themselves", () => {
     await expect(page.getByText("This page isn’t connected to anything.")).toBeVisible();
 
     // 4. An upload: allowed to add documents, it puts a TEST file on a vehicle and the file opens.
-    await sql`insert into access_grants (person_id, area, level) values (${waiting.id}, 'vehicle_documents', 'add')`;
+    await sql`insert into access_grants (person_id, area, level) values (${waiting.id}, 'vehicle_documents', 'edit')`;
     const [vehicle] = await sql<{ id: string }[]>`select id from vehicles where archived_at is null order by created_at limit 1`;
     test.skip(!vehicle, "the hub has no vehicle to attach the TEST file to");
     // The one flow for papers (V.1b, C148): Add, "A paper", the file, what it is, its details, Save. This person may add

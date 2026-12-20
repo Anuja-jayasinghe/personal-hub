@@ -106,7 +106,7 @@ export function ElectricityBody({
       ) : (
         <>
           {meters.length > 1 || selected ? (
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card/70 p-2">
               <ElectricityTabs
                 meters={meters}
                 selectedId={selected?.id ?? null}

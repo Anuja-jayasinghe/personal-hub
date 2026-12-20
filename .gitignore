@@ -43,6 +43,10 @@ yarn-debug.log*
 .idea/
 *.swp
 
+# Impeccable per-developer hook consent and detector cache (the shared config remains committed)
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+
 # --- Testing / misc ---
 coverage/
 .vercel/

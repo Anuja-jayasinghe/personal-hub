@@ -27,7 +27,7 @@ type Props = {
    * change" card instead of the plain next-due field. Editing never shows the card: it never recomputes a date.
    */
   oil?: OilRules;
-  /** Create: whether this person may attach the invoice (Add in Vehicle documents); shows the optional file field. */
+  /** Create: whether this person may attach the invoice (Edit in Vehicle documents); shows the optional file field. */
   canAttach?: boolean;
 };
 
