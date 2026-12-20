@@ -10,11 +10,12 @@ import { electricityNoticesSource } from "./sources/electricity-notices";
 import { tasksSource } from "./sources/tasks";
 import { vehicleRenewalsSource } from "./sources/vehicle-renewals";
 import { vehicleServicesSource } from "./sources/vehicle-services";
+import { privateWarrantiesSource, warrantiesSource } from "./sources/warranties";
 
 /**
  * Every module that has dates worth reminding about adds one line here.
  */
-export const reminderSources: ReminderSource[] = [tasksSource, vehicleServicesSource, vehicleRenewalsSource, electricityBillsSource, billItemsSource, chequesSource];
+export const reminderSources: ReminderSource[] = [tasksSource, vehicleServicesSource, vehicleRenewalsSource, electricityBillsSource, billItemsSource, chequesSource, warrantiesSource, privateWarrantiesSource];
 
 /**
  * Events for the notification planner only (N.4, C142): a slab limit, a reading overdue, a sign-up
@@ -35,6 +36,9 @@ export const SOURCE_AREA: Record<string, SourceArea> = {
   "bill-items": "bills",
   // Money: owners only, there is no section for it (issue #178, C158).
   cheques: "owner",
+  // Warranties: shared items follow the section; private ones are the owners' alone (WARR-003).
+  warranties: "warranties",
+  "warranties-private": "owner",
   // Events (N.4): the meters' area, and the owner alone for sign-up requests.
   "electricity-notices": "electricity_readings",
   "access-requests": "owner",

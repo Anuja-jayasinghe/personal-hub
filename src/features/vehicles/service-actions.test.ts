@@ -74,10 +74,10 @@ beforeEach(() => {
 });
 
 describe("createService and the oil-change marker", () => {
-  it("needs Add in Vehicles before anything else", async () => {
+  it("needs Edit in Vehicles before anything else", async () => {
     state.denied = true;
     expect(await create({})).toEqual({ ok: false, error: "Not allowed." });
-    expect(state.calls).toEqual(['requireUser {"area":"vehicles","level":"add"}']);
+    expect(state.calls).toEqual(['requireUser {"area":"vehicles","level":"edit"}']);
     expect(state.inserted).toEqual([]);
   });
 

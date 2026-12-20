@@ -71,7 +71,7 @@ describe("a renewal's sheet", () => {
   });
   it("no scan yet: Add the scan only for someone who may add files", () => {
     expect(build(sheetAccess(person(["vehicles", "see"], ["vehicle_documents", "see"])), { withFile: false }).model.can.addScan).toBe(false);
-    const adder = build(sheetAccess(person(["vehicles", "see"], ["vehicle_documents", "add"])), { withFile: false }).model;
+    const adder = build(sheetAccess(person(["vehicles", "see"], ["vehicle_documents", "edit"])), { withFile: false }).model;
     expect(adder.files).toEqual([]);
     expect(adder.can).toMatchObject({ addScan: true, download: false });
   });
@@ -80,7 +80,7 @@ describe("a renewal's sheet", () => {
     expect(build(edit, { expiresIn: 31 }).model.can.renew).toBe(false);
     expect(build(edit, { expiresIn: 30 }).model.can.renew).toBe(true);
     expect(build(edit, { expiresIn: -4 }).model.can.renew).toBe(true);
-    expect(build(sheetAccess(person(["vehicles", "add"])), { expiresIn: 5 }).model.can.renew).toBe(false);
+    expect(build(sheetAccess(person(["vehicles", "edit"])), { expiresIn: 5 }).model.can.renew).toBe(true);
     // an earlier record never offers Renew
     const { old, r, older } = build(edit);
     const model = renewalSheet({ renewal: old, renewals: [r, old, older], files: [], today: TODAY, access: edit, sample: false });
@@ -134,7 +134,7 @@ describe("a service's sheet", () => {
     const s = service("Tyres", 10);
     const f = file(s.id, "TEST-1_service_2026-11-14.pdf");
     const run = (access: ReturnType<typeof sheetAccess>, files = [f]) => serviceSheet({ service: s, services: [s], oil: oilOf([s]), rules, files, today: TODAY, access, sample: false }).can.manageFiles;
-    expect(run(sheetAccess(person(["vehicles", "see"], ["vehicle_documents", "add"])))).toBe(true);
+    expect(run(sheetAccess(person(["vehicles", "see"], ["vehicle_documents", "edit"])))).toBe(true);
     expect(run(sheetAccess(person(["vehicles", "see"], ["vehicle_documents", "edit"])))).toBe(true);
     expect(run(sheetAccess(person(["vehicles", "edit"], ["vehicle_documents", "see"])))).toBe(false);
     expect(run(sheetAccess(person(["vehicles", "edit"])))).toBe(false);
@@ -143,7 +143,7 @@ describe("a service's sheet", () => {
   it("Add the invoice shows for a service with no file, only for someone who may add files", () => {
     const s = service("Tyres", 10);
     const run = (access: ReturnType<typeof sheetAccess>) => serviceSheet({ service: s, services: [s], oil: oilOf([s]), rules, files: [], today: TODAY, access, sample: false }).can.addInvoice;
-    expect(run(sheetAccess(person(["vehicles", "see"], ["vehicle_documents", "add"])))).toBe(true);
+    expect(run(sheetAccess(person(["vehicles", "see"], ["vehicle_documents", "edit"])))).toBe(true);
     expect(run(sheetAccess(person(["vehicles", "edit"], ["vehicle_documents", "see"])))).toBe(false);
     expect(run(sheetAccess(person(["vehicles", "edit"])))).toBe(false);
   });

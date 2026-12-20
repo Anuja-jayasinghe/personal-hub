@@ -40,9 +40,9 @@ export function OverviewTimeline({ rows }: { rows: readonly TimelineRow[] }) {
   const { visible, hidden } = pageOf(rows, shown);
 
   return (
-    <section aria-label="Timeline" className="flex flex-col gap-1 rounded-[18px] border bg-card p-4 md:rounded-[20px] md:p-5">
+    <section aria-label="Timeline" className="flex flex-col gap-1 rounded-xl border bg-card p-4 md:p-5">
       <div className="flex items-baseline justify-between pb-2">
-        <h2 className="font-mono text-[10.5px] font-normal tracking-[0.14em] text-label uppercase md:text-[11px]">Timeline</h2>
+        <h2 className="text-base font-semibold tracking-tight">Timeline</h2>
         <span className="text-[12.5px] text-label">newest first</span>
       </div>
       <ul className="flex flex-col">

@@ -7,9 +7,9 @@ const money = (hundredths: number) => formatMoney(hundredths / 100);
 /** What your recurring bills and subscriptions cost per month (and per year), item by item. */
 export function CommitmentsCard({ data }: { data: Commitments }) {
   return (
-    <section aria-labelledby="commitments-title" className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
+    <section aria-labelledby="commitments-title" className="flex flex-col gap-3 rounded-xl border bg-card p-4">
       <div>
-        <h2 id="commitments-title" className="font-mono text-[10.5px] font-normal tracking-[0.14em] text-label uppercase">
+        <h2 id="commitments-title" className="text-base font-semibold tracking-tight text-foreground">
           Monthly commitments
         </h2>
         <p className="text-xs text-muted-foreground">Recurring items with a usual amount, as a monthly figure.</p>
@@ -19,7 +19,7 @@ export function CommitmentsCard({ data }: { data: Commitments }) {
         ) : (
           <>
             <div>
-              <p className="flex items-baseline gap-2"><span className="font-display text-3xl font-semibold tracking-tight">{money(data.total)}</span> <span className="text-sm text-muted-foreground">a month</span></p>
+              <p className="flex items-baseline gap-2"><span className="text-2xl font-semibold tracking-tight tabular-nums">{money(data.total)}</span> <span className="text-sm text-muted-foreground">a month</span></p>
               <p className="text-sm text-muted-foreground">
                 About {money(data.perYear)} a year · Bills {money(data.bills)} · Subscriptions {money(data.subscriptions)}
               </p>

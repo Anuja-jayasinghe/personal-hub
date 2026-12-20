@@ -18,7 +18,7 @@ export function VehicleCard({ vehicle, due, eager = false, density = "few" }: { 
     <li>
       <Link
         href={vehiclePath(vehicle)}
-        className="flex h-full flex-col overflow-hidden rounded-3xl border bg-card text-card-foreground outline-none hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex h-full flex-col overflow-hidden rounded-xl border bg-card text-card-foreground outline-none transition-colors hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring"
       >
         <div className="relative">
           <VehicleCover

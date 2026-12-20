@@ -31,7 +31,7 @@ describe("Server Actions", () => {
         const name = part.slice(0, part.indexOf("("));
         // the call must come before any database access or other work: within the first lines of the body
         const body = part.slice(part.indexOf("{") + 1).split("\n").slice(0, 4).join("\n");
-        expect(body, `${file}: ${name}()`).toMatch(/await requireUser\((?:"owner"|"signed-in"|\{ area: "[a-z_]+", level: "(?:see|add|edit)" \})\);/);
+        expect(body, `${file}: ${name}()`).toMatch(/await requireUser\((?:"owner"|"signed-in"|\{ area: "[a-z_]+", level: "(?:see|edit)" \})\);/);
       }
     });
   }

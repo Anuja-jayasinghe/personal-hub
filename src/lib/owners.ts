@@ -25,6 +25,9 @@ export const OWNER_TYPES = [
   // `OWNER_ONLY_OWNER_TYPES` in src/features/people/access.ts.
   "cheque",
   "cheque_return",
+  // Something with a warranty (receipt, warranty card, claim papers). A private one is the owners' alone,
+  // checked per record with `canSeeWarranty`; its tasks and notes are always owners only.
+  "warranty",
 ] as const;
 
 export type OwnerType = (typeof OWNER_TYPES)[number];

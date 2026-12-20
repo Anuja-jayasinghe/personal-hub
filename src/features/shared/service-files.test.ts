@@ -96,14 +96,14 @@ describe("prepareUpload for a file on a service", () => {
     expect(state.signed).toEqual([]);
   });
 
-  it("needs Add in Vehicle documents, not Vehicles", async () => {
+  it("needs Edit in Vehicle documents, not Vehicles", async () => {
     state.access = person(["vehicles", "edit"]);
     state.selects = [[serviceRow], []];
     expect(await prepareUpload(input())).toEqual({ ok: false, error: "Not allowed." });
     state.access = person(["vehicle_documents", "see"]);
     expect(await prepareUpload(input())).toEqual({ ok: false, error: "Not allowed." });
     expect(state.signed).toEqual([]);
-    state.access = person(["vehicle_documents", "add"]);
+    state.access = person(["vehicle_documents", "edit"]);
     expect((await prepareUpload(input())).ok).toBe(true);
   });
 });
@@ -124,7 +124,7 @@ describe("uploadAttachment (recording the file) on a service", () => {
     expect(state.recorded).toEqual([{ owner: { ownerType: "vehicle_service", ownerId: SERVICE }, name: "BAA-5678_service_2026-06-14.pdf" }]);
   });
 
-  it("is refused without Add in Vehicle documents", async () => {
+  it("is refused without Edit in Vehicle documents", async () => {
     state.access = person(["vehicles", "edit"], ["tasks_notes", "edit"]);
     expect(await uploadAttachment({ ok: false }, form())).toEqual({ ok: false, error: "Not allowed." });
     expect(state.recorded).toEqual([]);
@@ -145,7 +145,7 @@ describe("deleting a service file", () => {
   const row = { id: "44444444-4444-4444-8444-444444444444", ownerType: "vehicle_service", ownerId: SERVICE };
 
   it("needs Edit in Vehicle documents", async () => {
-    state.access = person(["vehicles", "edit"], ["vehicle_documents", "add"]);
+    state.access = person(["vehicles", "edit"]);
     state.selects = [[row]];
     await expect(deleteAttachment(form())).rejects.toThrow("Not allowed.");
     expect(state.removed).toEqual([]);

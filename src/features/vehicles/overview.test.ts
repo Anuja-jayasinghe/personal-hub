@@ -104,7 +104,6 @@ describe("what a person may do in a sheet", () => {
   it("files follow Vehicle documents, never Vehicles", () => {
     expect(sheetAccess(person(["vehicles", "edit"]))).toMatchObject({ canEdit: true, canSeeFiles: false });
     expect(sheetAccess(person(["vehicles", "see"], ["vehicle_documents", "see"]))).toEqual({ canEdit: false, canSeeFiles: true, canAddFile: false, canEditFiles: false });
-    expect(sheetAccess(person(["vehicles", "see"], ["vehicle_documents", "add"]))).toMatchObject({ canSeeFiles: true, canAddFile: true, canEditFiles: false });
     expect(sheetAccess(person(["vehicles", "see"], ["vehicle_documents", "edit"]))).toMatchObject({ canEditFiles: true });
   });
 });

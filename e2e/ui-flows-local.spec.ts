@@ -57,7 +57,7 @@ test.describe("local signed-in task and bill flows", () => {
     await cleanRecords();
     await cleanAccount();
     const [person] = await sql<{ id: string }[]>`insert into people (email, status) values (${EMAIL}, 'active') returning id`;
-    await sql`insert into access_grants (person_id, area, level) values (${person.id}, 'tasks_notes', 'edit'), (${person.id}, 'bills', 'edit'), (${person.id}, 'electricity_readings', 'add'), (${person.id}, 'electricity_bills', 'add'), (${person.id}, 'reminders', 'see')`;
+    await sql`insert into access_grants (person_id, area, level) values (${person.id}, 'tasks_notes', 'edit'), (${person.id}, 'bills', 'edit'), (${person.id}, 'electricity_readings', 'edit'), (${person.id}, 'electricity_bills', 'edit'), (${person.id}, 'reminders', 'see')`;
     const user = await clerk<{ id: string }>("POST", "/users", { email_address: [EMAIL], first_name: "TEST", last_name: "Flow", skip_password_requirement: true });
     userId = user.id;
   });
@@ -103,6 +103,10 @@ test.describe("local signed-in task and bill flows", () => {
       await expect(billRow).not.toContainText("Due date not set");
       const total = page.getByRole("region", { name: "To pay now" });
       await expect(total).not.toContainText(/scheduled payment|unpaid electricity bill/);
+      await expect(total.getByText("Electricity bills")).toBeVisible();
+      await expect(total.getByText("Bills & subscriptions")).toBeVisible();
+      await expect(total).toContainText("All unpaid statements");
+      await expect(total).toContainText("Overdue and due this period");
       await page.goto("/reminders");
       await expect(page.getByText(new RegExp(`Electricity bill.*${meterName}`))).toBeVisible();
       await page.goto(`/electricity?meter=${meterId}`);

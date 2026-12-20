@@ -18,9 +18,9 @@ import type { Message, Notice } from "./planner";
  *  - 2xx: sent;
  *  - 400, 401, 403, 404, 422, 429: Resend refused it, nothing went out: `NotSentError` (retried while
  *    timely, at most MAX_FAILED_TRIES times);
- *  - anything else: an unknown outcome, never repeated. That includes 409 (a request with the same
- *    idempotency key is in progress, or the key was used with another body: the first one may have
- *    gone out), a 5xx, a timeout and a network error.
+ *  - anything else: retry up to three times immediately with the exact same body and idempotency key.
+ *    This safely recovers transient 409, 5xx, timeout and network failures within Resend's idempotency
+ *    window. If the outcome remains unknown, the log keeps it pending and the daily run never repeats it.
  *
  * The message words come from the planner, which never puts an amount, a plate or free text in them.
  * Names people typed (bill names, service types, vehicle nicknames) are escaped in the HTML, and a
@@ -29,6 +29,8 @@ import type { Message, Notice } from "./planner";
 
 export const RESEND_URL = "https://api.resend.com/emails";
 export const SEND_TIMEOUT_MS = 10_000;
+export const RESEND_ATTEMPTS = 3;
+const RETRY_WAIT_MS = [200, 800] as const;
 
 /** The statuses where Resend says it did not accept the message. 409 is not one of them (see above). */
 const REFUSED = new Set([400, 401, 403, 404, 422, 429]);
@@ -254,37 +256,51 @@ async function refusalDetail(res: Response, secrets: readonly string[]): Promise
 
 /**
  * POSTs one email to Resend. Resolves when Resend accepted it; throws `NotSentError` when Resend
- * refused it; throws a plain Error (an unknown outcome) on a 409, a 5xx, a timeout or a network error.
+ * refused it; retries unknown 409/5xx/timeout/network outcomes up to three times with the same request,
+ * then throws a plain Error so the send log records an unknown outcome.
  * Error messages never include the key, the address or the body. Nothing is logged here.
  */
 export async function postToResend(setup: EmailSetup, email: OutgoingEmail, deps: SendDeps = {}): Promise<void> {
   const doFetch = deps.fetch ?? fetch;
   const secrets = [setup.apiKey, setup.notifyTo, email.to];
-  let res: Response;
-  try {
-    res = await doFetch(RESEND_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${setup.apiKey}`,
-        "Content-Type": "application/json",
-        "Idempotency-Key": email.idempotencyKey,
-      },
-      body: JSON.stringify({ from: appConfig.emailFrom, to: [email.to], subject: email.subject, text: email.text, html: email.html }),
-      signal: AbortSignal.timeout(deps.timeoutMs ?? SEND_TIMEOUT_MS),
-      cache: "no-store",
-    });
-  } catch (err) {
-    const name = err instanceof Error ? err.name : "";
-    if (name === "TimeoutError" || name === "AbortError") throw new Error(`Resend did not answer within ${Math.round((deps.timeoutMs ?? SEND_TIMEOUT_MS) / 1000)} s`);
-    throw new Error("Could not reach Resend (network error)");
+  const body = JSON.stringify({ from: appConfig.emailFrom, to: [email.to], subject: email.subject, text: email.text, html: email.html });
+  let lastTransient: Error | null = null;
+  for (let attempt = 0; attempt < RESEND_ATTEMPTS; attempt++) {
+    let res: Response;
+    try {
+      res = await doFetch(RESEND_URL, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${setup.apiKey}`,
+          "Content-Type": "application/json",
+          "Idempotency-Key": email.idempotencyKey,
+        },
+        body,
+        signal: AbortSignal.timeout(deps.timeoutMs ?? SEND_TIMEOUT_MS),
+        cache: "no-store",
+      });
+    } catch (err) {
+      const name = err instanceof Error ? err.name : "";
+      lastTransient = name === "TimeoutError" || name === "AbortError"
+        ? new Error(`Resend did not answer within ${Math.round((deps.timeoutMs ?? SEND_TIMEOUT_MS) / 1000)} s`)
+        : new Error("Could not reach Resend (network error)");
+    }
+    if (lastTransient === null && res!.ok) return;
+    if (lastTransient === null && REFUSED.has(res!.status)) {
+      const detail = await refusalDetail(res!, secrets);
+      throw new NotSentError(`Resend refused it (${res!.status}${detail ? `, ${detail}` : ""})`);
+    }
+    if (lastTransient === null) {
+      lastTransient = new Error(res!.status === 409
+        ? "Resend answered 409 (the same request may be in progress or done)"
+        : `Resend answered ${res!.status}`);
+    }
+    if (attempt < RESEND_ATTEMPTS - 1) {
+      await new Promise((resolve) => setTimeout(resolve, RETRY_WAIT_MS[attempt]));
+      lastTransient = null;
+    }
   }
-  if (res.ok) return;
-  if (REFUSED.has(res.status)) {
-    const detail = await refusalDetail(res, secrets);
-    throw new NotSentError(`Resend refused it (${res.status}${detail ? `, ${detail}` : ""})`);
-  }
-  if (res.status === 409) throw new Error("Resend answered 409 (the same request may be in progress or done)");
-  throw new Error(`Resend answered ${res.status}`);
+  throw lastTransient ?? new Error("Resend could not confirm delivery after safe retries");
 }
 
 /**

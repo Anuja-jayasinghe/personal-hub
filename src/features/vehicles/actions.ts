@@ -58,7 +58,7 @@ function vehicleAndOdometer(fd: FormData) {
 export async function createVehicle(_prev: ActionState, fd: FormData): Promise<ActionState> {
   let path: string;
   try {
-    await requireUser({ area: "vehicles", level: "add" });
+    await requireUser({ area: "vehicles", level: "edit" });
     // The odometer typed on the form becomes the first dated reading (today); the old undated
     // column is no longer written.
     const { fields, odometerKm } = vehicleAndOdometer(fd);

@@ -131,13 +131,15 @@ describe("switching email on", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("a 409 stays pending (unknown) and is never sent again", async () => {
+  it("a 409 is retried with its stable idempotency key, then stays pending if still unknown", async () => {
     await switchEmail(true);
-    const conflict = vi.fn(async () => Response.json({ name: "concurrent_idempotent_requests", message: "in progress" }, { status: 409 }));
+    const conflict = vi.fn<typeof globalThis.fetch>(async () => Response.json({ name: "concurrent_idempotent_requests", message: "in progress" }, { status: 409 }));
     await runDaily({ db, now: at(TODAY), allowedEmails: OWNER, sources: [source], senders: { ...SENDERS, email: emailSender(() => ENV, { fetch: conflict }) } });
     const rows = await db.select().from(notifications).where(sql`${notifications.channel} = 'email'`);
     expect(rows.length).toBe(4);
     expect(rows.every((r) => r.status === "pending" && r.error?.startsWith("Unknown outcome: Resend answered 409"))).toBe(true);
+    expect(conflict).toHaveBeenCalledTimes(3);
+    expect(conflict.mock.calls.map((call) => (call[1]?.headers as Record<string, string>)["Idempotency-Key"]).every((key, _, keys) => key === keys[0])).toBe(true);
 
     const { fetch, senders } = liveSenders();
     await runDaily({ db, now: at(addDays(TODAY, 1)), allowedEmails: OWNER, sources: [source], senders });
@@ -186,12 +188,13 @@ describe("switching email on", () => {
     expect(vi.mocked(console.error).mock.calls.flat().join(" ")).not.toContain(OWNER);
   });
 
-  it("a 5xx stays pending (unknown) and is never sent again", async () => {
+  it("a 5xx is retried safely, then stays pending (unknown) if Resend remains unavailable", async () => {
     await switchEmail(true);
-    const broken = vi.fn(async () => new Response("", { status: 503 }));
+    const broken = vi.fn<typeof globalThis.fetch>(async () => new Response("", { status: 503 }));
     await runDaily({ db, now: at(TODAY), allowedEmails: OWNER, sources: [source], senders: { ...SENDERS, email: emailSender(() => ENV, { fetch: broken }) } });
     const rows = await db.select().from(notifications).where(sql`${notifications.channel} = 'email'`);
     expect(rows.every((r) => r.status === "pending" && r.error === "Unknown outcome: Resend answered 503")).toBe(true);
+    expect(broken).toHaveBeenCalledTimes(3);
 
     const { fetch, senders } = liveSenders();
     await runDaily({ db, now: at(addDays(TODAY, 1)), allowedEmails: OWNER, sources: [source], senders });

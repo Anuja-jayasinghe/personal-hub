@@ -125,7 +125,8 @@ export async function recordDryRun(db: Db, message: Message): Promise<WriteResul
  * Sends one message for real: writes a `pending` row per notice FIRST (the unique index refuses a key
  * that is pending or sent, so a second run or a crash cannot send it again), sends only the notices
  * whose row was written, then stamps them `sent`. If the sender says nothing went out (`NotSentError`)
- * they become `failed` and may be retried; any other error leaves them `pending` with the error noted.
+ * they become `failed` and may be retried; any other error leaves them `pending` with the error noted
+ * after the sender has exhausted its own bounded, provider-idempotent retries.
  */
 export async function sendLive(
   db: Db,

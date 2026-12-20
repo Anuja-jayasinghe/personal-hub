@@ -35,7 +35,7 @@ export async function loadHome() {
   await connection();
   const access = (await getAccess()) ?? { owner: false as const, grants: {} };
   const electricityOn = isModuleEnabled("electricity") && allows(access, "electricity_readings", "see");
-  const canRead = allows(access, "electricity_readings", "add");
+  const canRead = allows(access, "electricity_readings", "edit");
   const [meters, readings, bills, switches, reminders, firstName, rules] = await Promise.all([
     electricityOn ? listMeters(false) : Promise.resolve([]),
     electricityOn ? listAllReadings() : Promise.resolve([]),
@@ -71,7 +71,7 @@ export async function loadHome() {
   const brief = homeBrief({ needs, ahead, electricity: note, windowDays: WINDOW_DAYS, settingUp });
 
   // Only areas that are switched on and that this person may see.
-  const areaOn = (area: "vehicles" | "bills" | "tasks") => (area === "tasks" ? appConfig.sharedPages.some((p) => p.key === "tasks") : isModuleEnabled(area));
+  const areaOn = (area: "vehicles" | "cheques" | "warranties" | "bills" | "tasks") => (area === "tasks" ? appConfig.sharedPages.some((p) => p.key === "tasks") : isModuleEnabled(area));
   const areas = areaGlances(results, WINDOW_DAYS).filter((g) => areaOn(g.area) && navItemVisible(access, g.area));
 
   const entries = meters.map((m, i) => {

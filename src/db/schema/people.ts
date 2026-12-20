@@ -55,7 +55,7 @@ export const people = pgTable(
 ).enableRLS();
 
 /**
- * What a person may do in each section (S.8, C114). No row = Hidden. Levels grow: see < add < edit.
+ * What a person may do in each section (S.8, C114). No row = Hidden. Product levels are Read only or Edit.
  * Sections are the keys in src/features/people/access.ts.
  */
 export const accessGrants = pgTable(
@@ -65,6 +65,7 @@ export const accessGrants = pgTable(
       .notNull()
       .references(() => people.id, { onDelete: "cascade" }),
     area: text("area").notNull(),
+    // "add" remains accepted by the database during rollout for older app instances; access.ts maps it to Edit.
     level: text("level").$type<"see" | "add" | "edit">().notNull(),
     updatedAt: updatedAt(),
   },
@@ -73,6 +74,17 @@ export const accessGrants = pgTable(
     index("access_grants_person_idx").on(t.personId),
     check("access_grants_level_check", sql`${t.level} in ('see', 'add', 'edit')`),
   ],
+).enableRLS();
+
+/** Temporary protected record of grants converted from Add to Edit; retained for a safe rollback window. */
+export const accessGrantAddRollback = pgTable(
+  "access_grant_add_rollback",
+  {
+    personId: uuid("person_id").notNull().references(() => people.id, { onDelete: "cascade" }),
+    area: text("area").notNull(),
+    migratedAt: timestamp("migrated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.personId, t.area] })],
 ).enableRLS();
 
 export type Person = typeof people.$inferSelect;

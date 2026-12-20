@@ -13,8 +13,7 @@ export function NavLinks({ items, pathname, variant }: { items: NavItem[]; pathn
     const Icon = getIcon(item.icon);
     const current = pathname !== null && isCurrent(item, pathname);
 
-    // Desktop rail: icons only (S.1). The name is the link's accessible name and shows as a small label
-    // beside the icon on hover or keyboard focus, so it is not printed twice on screen.
+    // Desktop rail matches the compact icon-only visual system; the name remains accessible and appears on hover.
     if (variant === "rail") {
       return (
         <Link
@@ -22,16 +21,14 @@ export function NavLinks({ items, pathname, variant }: { items: NavItem[]; pathn
           href={item.href}
           aria-label={item.label}
           aria-current={current ? "page" : undefined}
+          title={item.label}
           className={cn(
-            "group relative flex size-12 items-center justify-center rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            current ? "bg-accent text-primary ring-1 ring-primary/45" : "text-label hover:bg-raised/70 hover:text-foreground",
+            "group relative flex size-12 shrink-0 items-center justify-center rounded-2xl outline-none transition-[background-color,color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-ring",
+            current ? "bg-accent text-primary ring-1 ring-primary/45 shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground",
           )}
         >
-          <Icon className="size-[22px]" />
-          <span
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 left-full z-40 ml-3 -translate-y-1/2 rounded-lg border bg-popover px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-popover-foreground opacity-0 transition-opacity duration-100 group-hover:opacity-100 group-focus-visible:opacity-100"
-          >
+          <Icon aria-hidden className="size-[25px] shrink-0" />
+          <span className="pointer-events-none absolute left-[calc(100%+0.55rem)] z-50 translate-x-1 rounded-md border bg-popover px-2.5 py-1.5 text-xs font-medium text-popover-foreground opacity-0 shadow-md transition-[opacity,transform] group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
             {item.label}
           </span>
         </Link>

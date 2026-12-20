@@ -97,7 +97,7 @@ async function readingToSave(fd: FormData, meterId: string, editingId?: string) 
 
 export async function addReading(_prev: ActionState, fd: FormData): Promise<ActionState> {
   try {
-    await requireUser({ area: "electricity_readings", level: "add" });
+    await requireUser({ area: "electricity_readings", level: "edit" });
     const meterId = idFrom(fd, "meterId");
     const [meter] = await db.select({ id: electricityMeters.id }).from(electricityMeters).where(eq(electricityMeters.id, meterId));
     if (!meter) throw new ValidationError("That meter could not be found.");
@@ -116,7 +116,7 @@ export async function addReading(_prev: ActionState, fd: FormData): Promise<Acti
  */
 export async function addReadings(_prev: ActionState, fd: FormData): Promise<ActionState> {
   try {
-    await requireUser({ area: "electricity_readings", level: "add" });
+    await requireUser({ area: "electricity_readings", level: "edit" });
     const meters = await db
       .select({ id: electricityMeters.id, name: electricityMeters.name })
       .from(electricityMeters)
@@ -192,7 +192,7 @@ function billFields(fd: FormData) {
 
 export async function createBill(_prev: ActionState, fd: FormData): Promise<ActionState> {
   try {
-    await requireUser({ area: "electricity_bills", level: "add" });
+    await requireUser({ area: "electricity_bills", level: "edit" });
     const meterId = idFrom(fd, "meterId");
     const [meter] = await db.select({ id: electricityMeters.id }).from(electricityMeters).where(eq(electricityMeters.id, meterId));
     if (!meter) throw new ValidationError("That meter could not be found.");

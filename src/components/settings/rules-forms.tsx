@@ -22,7 +22,7 @@ function Saved({ state }: { state: { ok: boolean; error?: string } }) {
   ) : null;
 }
 
-/** −, the number in Oxanium, + (DESIGN.md "Steppers"); also typeable. Sends its value under `name`. */
+/** −, the number in Geist, + (DESIGN.md "Steppers"); also typeable. Sends its value under `name`. */
 function Stepper({
   name,
   label,

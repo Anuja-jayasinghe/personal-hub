@@ -17,7 +17,7 @@ describe("invite presets", () => {
   });
 
   it("are three distinct choices, from the least to the most", () => {
-    expect(INVITE_PRESETS.map((p) => p.id)).toEqual(["see-only", "see-add", "no-money"]);
+    expect(INVITE_PRESETS.map((p) => p.id)).toEqual(["see-only", "electricity-and-bills", "no-money"]);
     expect(DEFAULT_PRESET.id).toBe("see-only");
     expect(Object.values(DEFAULT_PRESET.grants).every((l) => l === "see")).toBe(true);
   });
@@ -39,22 +39,21 @@ describe("invite presets", () => {
 
 describe("summariseAccess", () => {
   it("groups by the most they can do, most first, in plain words", () => {
-    expect(summariseAccess({ vehicles: "add", bills: "see" })).toEqual(["See and add Vehicles", "See Bills & subscriptions"]);
-    expect(summariseAccess({ vehicles: "edit", tasks_notes: "edit", bills: "add", reminders: "see", electricity_readings: "see" })).toEqual([
-      "See, add and edit Vehicles and Tasks & notes",
-      "See and add Bills & subscriptions",
-      "See Electricity readings and Reminders",
+    expect(summariseAccess({ vehicles: "edit", bills: "see" })).toEqual(["Edit Vehicles", "Read only Bills & subscriptions"]);
+    expect(summariseAccess({ vehicles: "edit", tasks_notes: "edit", bills: "edit", reminders: "see", electricity_readings: "see" })).toEqual([
+      "Edit Bills & subscriptions, Vehicles and Tasks & notes",
+      "Read only Electricity readings and Reminders",
     ]);
     expect(summariseAccess({})).toEqual([]);
   });
 
   it("names every section of every preset without a private word", () => {
-    for (const p of INVITE_PRESETS) expect(summariseAccess(p.grants).join(" ")).toMatch(/See/);
+    for (const p of INVITE_PRESETS) expect(summariseAccess(p.grants).join(" ")).toMatch(/Edit|Read only/);
   });
 });
 
 describe("cleanGrants", () => {
   it("keeps only real sections at real levels", () => {
-    expect(cleanGrants({ vehicles: "edit", bills: "hidden", nonsense: "see", reminders: "root", tasks_notes: 3, electricity_readings: "add" })).toEqual({ vehicles: "edit", electricity_readings: "add" });
+    expect(cleanGrants({ vehicles: "edit", bills: "hidden", nonsense: "see", reminders: "root", tasks_notes: 3, electricity_readings: "add" })).toEqual({ vehicles: "edit" });
   });
 });

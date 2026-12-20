@@ -23,19 +23,19 @@ describe("the cheque owner type", () => {
   });
 
   it("a file or a task or note on a cheque needs the owner, whatever else a person may do", () => {
-    for (const level of ["see", "add", "edit"] as const) {
+    for (const level of ["see", "edit"] as const) {
       expect(needOfFile("cheque", level)).toBe("owner");
       expect(needOfOwner("cheque", level)).toBe("owner");
     }
     // Other owner types still map to their section, as before.
-    expect(needOfFile("vehicle_service", "add")).toEqual({ area: "vehicle_documents", level: "add" });
+    expect(needOfFile("vehicle_service", "edit")).toEqual({ area: "vehicle_documents", level: "edit" });
     expect(needOfOwner("bill_item", "edit")).toEqual({ area: "bills", level: "edit" });
   });
 
   it("a task or note attached to a cheque is visible to the owner only", () => {
     expect(sharedVisible(owner, "cheque")).toBe(true);
     expect(sharedVisible(everything, "cheque")).toBe(false);
-    expect(sharedVisible(everything, "cheque", "add")).toBe(false);
+    expect(sharedVisible(everything, "cheque", "edit")).toBe(false);
     expect(sharedVisible(demo, "cheque")).toBe(false);
     expect(sharedVisible(everything, "bill_item")).toBe(true); // others unchanged
   });
@@ -64,7 +64,7 @@ describe("the Cheques module", () => {
   });
 
   it("has no tab in the phone bar, which stays at five tabs", () => {
-    expect(phoneBarItems().map((i) => i.key)).toEqual(["home", "vehicles", "electricity", "bills", "more"]);
+    expect(phoneBarItems().map((i) => i.key)).toEqual(["home", "electricity", "bills", "vehicles", "more"]);
   });
 
   it("is not an access area: there is nothing to grant", () => {

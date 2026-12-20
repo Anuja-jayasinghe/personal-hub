@@ -33,7 +33,7 @@ export async function TasksPanel({
   const access = (await getAccess()) ?? { owner: false as const, grants: {} };
   const owner0 = scope.kind === "owner" ? scope.owner : null;
   if (!sharedVisible(access, owner0?.ownerType ?? null)) return null;
-  const canAdd = sharedVisible(access, owner0?.ownerType ?? null, "add");
+  const canAdd = sharedVisible(access, owner0?.ownerType ?? null, "edit");
   const list = (await listTasks(scope)).filter((x) => sharedVisible(access, x.ownerType));
   const files = await attachmentsByOwner("task", list.map((t) => t.id));
   const labels = scope.kind === "all" ? await ownerLabels(list) : new Map<string, OwnerLabel>();
@@ -44,8 +44,8 @@ export async function TasksPanel({
     // A container: the task columns follow the space the panel has (a page or a vehicle tab), not the window (#159).
     <section aria-labelledby="tasks-heading" className="@container flex flex-col gap-4">
       <div className="flex items-center gap-3">
-        <h2 id="tasks-heading" className="font-mono text-[10.5px] font-normal tracking-[0.14em] text-label uppercase">
-          {title} · {list.filter((t) => t.status !== "done").length} open
+        <h2 id="tasks-heading" className="text-base font-semibold tracking-tight">
+          {title} <span className="ml-1 font-normal text-muted-foreground">{list.filter((t) => t.status !== "done").length} open</span>
         </h2>
         <span className="ml-auto">
           {canAdd ? <AddTaskSheet owner={owner} itemName={itemName} /> : null}
@@ -57,9 +57,9 @@ export async function TasksPanel({
           {canAdd ? `No ${itemNamePlural} yet. Add one to keep track of the next step.` : `No ${itemNamePlural} have been shared here yet.`}
         </p>
       ) : (
-        <ul className="grid items-start gap-2.5 @4xl:grid-cols-2 @[110rem]:grid-cols-3">
+        <ul className="divide-y divide-raised border-y">
           {list.map((task) => (
-            <TaskItem key={task.id} task={task} files={files.get(task.id) ?? []} today={today} ownerLabel={task.ownerType && task.ownerId ? labels.get(`${task.ownerType}:${task.ownerId}`) : undefined} showOwner={scope.kind === "all"} canEdit={sharedVisible(access, task.ownerType, "edit")} canAddFiles={sharedVisible(access, task.ownerType, "add")} />
+            <TaskItem key={task.id} task={task} files={files.get(task.id) ?? []} today={today} ownerLabel={task.ownerType && task.ownerId ? labels.get(`${task.ownerType}:${task.ownerId}`) : undefined} showOwner={scope.kind === "all"} canEdit={sharedVisible(access, task.ownerType, "edit")} canAddFiles={sharedVisible(access, task.ownerType, "edit")} />
           ))}
         </ul>
       )}
@@ -105,7 +105,7 @@ function TaskItem({ task, files, today, ownerLabel, showOwner, canEdit, canAddFi
   const overdue = !done && task.dueDate !== null && task.dueDate < today;
 
   return (
-    <li className={`rounded-2xl border bg-card p-3.5 text-card-foreground ${done ? "opacity-60" : ""}`}>
+    <li className={`py-4 text-card-foreground first:pt-3 last:pb-3 ${done ? "opacity-60" : ""}`}>
       <div className="flex flex-wrap items-start gap-3">
         {canEdit ? <TickForm id={task.id} done={done} title={task.title} /> : null}
         <div className="min-w-0 flex-1">
@@ -155,15 +155,15 @@ function TaskItem({ task, files, today, ownerLabel, showOwner, canEdit, canAddFi
         </div> : null}
       </div>
 
-      <div className="mt-2 flex flex-col gap-2">
-        {canEdit ? <details className="rounded-lg border">
-          <summary className="cursor-pointer px-3 py-1.5 text-sm text-muted-foreground">Edit</summary>
+      <div className="mt-2 flex flex-col">
+        {canEdit ? <details>
+          <summary className="flex min-h-10 cursor-pointer items-center text-sm text-muted-foreground hover:text-foreground">Edit</summary>
           <div className="border-t p-3">
             <TaskForm action={updateTask} task={task} />
           </div>
         </details> : null}
-        {files.length > 0 || canAddFiles ? <details className="rounded-md border">
-          <summary className="cursor-pointer px-3 py-1.5 text-sm text-muted-foreground">Files ({files.length})</summary>
+        {files.length > 0 || canAddFiles ? <details>
+          <summary className="flex min-h-10 cursor-pointer items-center text-sm text-muted-foreground hover:text-foreground">Files ({files.length})</summary>
           <div className="border-t p-3">
             <AttachmentsPanel owner={{ ownerType: "task", ownerId: task.id }} items={files} canAdd={canAddFiles} canEdit={canEdit} />
           </div>

@@ -67,7 +67,7 @@ const asText = (v: unknown, max = 500): string => (typeof v === "string" ? v.sli
 
 /** What a caller of an action may do, from their real access. */
 function capabilities(access: Access): PaperCan {
-  return { records: allows(access, "vehicles", "add"), files: allows(access, "vehicle_documents", "add") };
+  return { records: allows(access, "vehicles", "edit"), files: allows(access, "vehicle_documents", "edit") };
 }
 
 /** The ids among `ids` that have at least one file. */
@@ -260,7 +260,7 @@ async function savePaperAs(input: PaperInput, access: Access): Promise<SavePaper
  */
 async function discardOwnUpload(input: PaperInput, access: Access): Promise<void> {
   const path = asText(input?.upload?.path, 400);
-  if (!path || !allows(access, "vehicle_documents", "add")) return;
+  if (!path || !allows(access, "vehicle_documents", "edit")) return;
   const id = asText(input.upload?.ownerId, 40);
   const vehicleId = asText(input.vehicleId, 40);
   const folders: OwnerRef[] = [];

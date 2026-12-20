@@ -246,6 +246,16 @@ describe("postToResend and the sender", () => {
     expect(typeof body.html).toBe("string");
   });
 
+  it("retries a transient provider response with the exact same key and payload", async () => {
+    const f = vi.fn<typeof fetch>(async () => new Response("temporary", { status: 503 }));
+    f.mockResolvedValueOnce(new Response("temporary", { status: 503 }));
+    f.mockResolvedValueOnce(Response.json({ id: "email_1" }));
+    await postToResend(setup, email, { fetch: f });
+    expect(f).toHaveBeenCalledTimes(2);
+    expect(headersOf(f, 0)["Idempotency-Key"]).toBe(headersOf(f, 1)["Idempotency-Key"]);
+    expect(f.mock.calls[0][1]?.body).toBe(f.mock.calls[1][1]?.body);
+  });
+
   it.each([400, 401, 403, 404, 422, 429])("a %i is a known refusal (NotSentError) without the key or any address", async (status) => {
     const f = vi.fn(async () =>
       Response.json({ statusCode: status, name: "validation_error", message: `Bad ${TO} and other@example.org with ${KEY}` }, { status }),
@@ -259,13 +269,15 @@ describe("postToResend and the sender", () => {
     expect(message).not.toMatch(/@/);
   });
 
-  it("a 409 (the same idempotent request in progress, or the key reused) is an unknown outcome, never retried", async () => {
-    const f = vi.fn(async () => Response.json({ name: "concurrent_idempotent_requests", message: `for ${TO}` }, { status: 409 }));
+  it("a 409 is retried safely with the same request and remains unknown after the bounded attempts", async () => {
+    const f = vi.fn<typeof fetch>(async () => Response.json({ name: "concurrent_idempotent_requests", message: `for ${TO}` }, { status: 409 }));
     const err = await postToResend(setup, email, { fetch: f }).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(Error);
     expect(err).not.toBeInstanceOf(NotSentError);
     expect((err as Error).message).toMatch(/^Resend answered 409/);
     expect((err as Error).message).not.toMatch(/@/);
+    expect(f).toHaveBeenCalledTimes(3);
+    expect(f.mock.calls.every((call) => call[1]?.body === f.mock.calls[0]?.[1]?.body)).toBe(true);
   });
 
   it.each([500, 502, 503])("a %i is an unknown outcome (not NotSentError)", async (status) => {
@@ -274,6 +286,7 @@ describe("postToResend and the sender", () => {
     expect(err).toBeInstanceOf(Error);
     expect(err).not.toBeInstanceOf(NotSentError);
     expect((err as Error).message).toBe(`Resend answered ${status}`);
+    expect(f).toHaveBeenCalledTimes(3);
   });
 
   it("a timeout is an unknown outcome", async () => {
@@ -286,6 +299,7 @@ describe("postToResend and the sender", () => {
     const err = await postToResend(setup, email, { fetch: f as unknown as typeof fetch, timeoutMs: 20 }).catch((e: unknown) => e);
     expect(err).not.toBeInstanceOf(NotSentError);
     expect((err as Error).message).toMatch(/did not answer/);
+    expect(f).toHaveBeenCalledTimes(3);
   });
 
   it("a network error is an unknown outcome without the error's own words", async () => {
@@ -295,6 +309,7 @@ describe("postToResend and the sender", () => {
     const err = await postToResend(setup, email, { fetch: f }).catch((e: unknown) => e);
     expect(err).not.toBeInstanceOf(NotSentError);
     expect((err as Error).message).toBe("Could not reach Resend (network error)");
+    expect(f).toHaveBeenCalledTimes(3);
   });
 
   it("scrubs addresses and keys from any text", () => {

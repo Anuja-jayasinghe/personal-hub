@@ -27,6 +27,17 @@ Rule status: **Current** means supported by current owner-approved product inten
 | HUB-008 | Current | Forms and screens must handle incomplete data and empty collections as normal states, with a clear next action and no fabricated values. |
 | HUB-009 | Current | Keep the app usable on phones and keyboards. Provide visible focus, readable contrast, labelled controls, adequate touch targets, and respect reduced-motion preferences. |
 
+## Access and sharing
+
+**Spec source:** [`docs/access-spec.md`](docs/access-spec.md); owner decision 2026-12-10.
+
+| ID | Status | Rule |
+| --- | --- | --- |
+| ACCESS-001 | Current | A shared section is Hidden (no grant), Read only, or Edit. Edit includes every owner action within that section; there is no Add-only level. |
+| ACCESS-002 | Current | Existing Add-only grants convert to Edit with a protected rollback record. Cheques and cheque return documents remain owner-only. |
+| ACCESS-003 | Current | Electricity readings, electricity bills, and other bills can be granted independently; the standard invite preset groups them as Edit. Vehicles and vehicle documents remain separate. |
+| ACCESS-004 | Current | Enforce access on the server for pages, mutations, notifications, and private files. Attached records and files also obey the access of their parent section. |
+
 ## Domain rules
 
 ### Electricity
@@ -97,6 +108,15 @@ Rule status: **Current** means supported by current owner-approved product inten
 | FILE-001 | Current | User files live in private storage. The database stores file metadata and an object path; viewers get access-checked, short-lived or private responses. |
 | FILE-002 | Current | Validate file type and size on the server before granting an upload path, then validate the stored object before recording it. |
 | FILE-003 | Review | Optimize new image uploads for storage and display while preserving legibility and orientation. Agree on HEIC fallback, output dimensions/quality, legacy-file conversion, and original-file retention before calling the policy complete. |
+
+### Warranties
+
+**Spec source:** [`docs/warranties-spec.md`](docs/warranties-spec.md), DECISIONS C171.
+
+| ID | Status | Rule |
+| --- | --- | --- |
+| WARR-001 | Review | Record only the warranty the seller or maker gave; never work out a legal or assumed period. |
+| WARR-003 | Current | Each item is private (owners only) or shared (follows the Warranties grant). The server enforces it on pages, actions, private files, reminders and notifications. |
 
 ## Feature-spec minimum
 

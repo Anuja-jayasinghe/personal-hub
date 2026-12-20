@@ -141,7 +141,7 @@ export function MeterView({
           }}
         />
         <div className="flex flex-col gap-3 md:gap-5">
-          <section aria-label="This cycle" className="flex flex-col gap-2 rounded-2xl border bg-card p-4">
+          <section aria-label="This cycle" className="flex flex-col gap-2 rounded-xl border bg-card p-4">
             {usage.state === "ok" ? (
               <>
                 <p className="flex items-baseline gap-2">
@@ -160,7 +160,7 @@ export function MeterView({
             )}
           </section>
       {can.seeBills && last && lastStatus ? (
-        <section aria-label="Last bill" className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-4">
+        <section aria-label="Last bill" className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
           <div className="min-w-48 flex-1 text-sm">
             <p>
               <span className="text-[15px] font-semibold">Last bill</span>

@@ -55,7 +55,7 @@ type Active = {
   last: Point;
   lastT: number;
   installed: boolean;
-  tabs: { prev: string | null; next: string | null } | null;
+  tabs: { prev: string | null; next: string | null; prevLabel: string | null; nextLabel: string | null } | null;
   blocked: boolean;
   atTop: boolean;
   overlayOpen: boolean;
@@ -87,6 +87,7 @@ export function GestureLayer() {
   const [refreshing, startRefresh] = useTransition();
   const leftCue = useRef<HTMLDivElement>(null);
   const rightCue = useRef<HTMLDivElement>(null);
+  const tabCue = useRef<HTMLDivElement>(null);
   const pull = useRef<HTMLDivElement>(null);
   const pullIcon = useRef<SVGSVGElement>(null);
   const refreshingRef = useRef(false);
@@ -109,6 +110,8 @@ export function GestureLayer() {
 
     let g: Active | null = null;
     let pullTimer: ReturnType<typeof setTimeout> | undefined;
+    let tabCueTimer: ReturnType<typeof setTimeout> | undefined;
+    let tabHideTimer: ReturnType<typeof setTimeout> | undefined;
 
     // ---- the two pieces of feedback (fixed, click-through, never in the layout) ----
     const cueFor = (kind: GestureKind) => (kind === "edge-back" ? leftCue.current : kind === "edge-forward" ? rightCue.current : null);
@@ -135,6 +138,33 @@ export function GestureLayer() {
         el.style.opacity = "0";
         el.style.transform = `translateX(${sign * CUE_MAX_PX}px)`;
       }
+    }
+
+    function showTabCue(label: string | null) {
+      const el = tabCue.current;
+      if (!el) return;
+      clearTimeout(tabCueTimer);
+      clearTimeout(tabHideTimer);
+      el.textContent = `Opening ${label ?? "next section"}`;
+      el.style.transition = reduced() ? "none" : `transform 120ms ${EASE}, opacity 120ms ${EASE}`;
+      el.style.visibility = "visible";
+      el.style.opacity = "1";
+      el.style.transform = "translate(-50%, 0)";
+    }
+
+    function hideTabCue(afterMs = 0) {
+      const el = tabCue.current;
+      if (!el) return;
+      clearTimeout(tabCueTimer);
+      clearTimeout(tabHideTimer);
+      tabCueTimer = setTimeout(() => {
+        el.style.transition = reduced() ? "none" : `transform 180ms ${EASE}, opacity 180ms ${EASE}`;
+        el.style.opacity = "0";
+        el.style.transform = "translate(-50%, -8px)";
+        tabHideTimer = setTimeout(() => {
+          el.style.visibility = "hidden";
+        }, reduced() ? 0 : 190);
+      }, afterMs);
     }
 
     function showPull(travel: number, rotate: number, spinning = false) {
@@ -176,7 +206,12 @@ export function GestureLayer() {
         last: start,
         lastT: e.timeStamp,
         installed,
-        tabs: host ? { prev: host.getAttribute("data-tab-prev"), next: host.getAttribute("data-tab-next") } : null,
+        tabs: host ? {
+          prev: host.getAttribute("data-tab-prev"),
+          next: host.getAttribute("data-tab-next"),
+          prevLabel: host.getAttribute("data-tab-prev-label"),
+          nextLabel: host.getAttribute("data-tab-next-label"),
+        } : null,
         blocked: facts.blocked,
         atTop: facts.atTop && (document.scrollingElement?.scrollTop ?? window.scrollY) <= 0,
         overlayOpen: document.querySelector(OVERLAY_SELECTOR) !== null,
@@ -216,6 +251,7 @@ export function GestureLayer() {
         // A second finger (a pinch): never ours; put the feedback away.
         a.dead = true;
         hideCues();
+        if (a.kind === "tab-left" || a.kind === "tab-right") hideTabCue();
         if (a.kind === "pull") hidePullNow();
         return;
       }
@@ -238,6 +274,9 @@ export function GestureLayer() {
       } else if (a.kind === "pull") {
         if (e.cancelable) e.preventDefault();
         showPull(pullTravel(dy), Math.min(1, dy / 70) * 270);
+      } else if (a.kind === "tab-left" || a.kind === "tab-right") {
+        const label = a.kind === "tab-left" ? a.tabs?.nextLabel : a.tabs?.prevLabel;
+        showTabCue(label ?? null);
       }
     };
 
@@ -270,6 +309,9 @@ export function GestureLayer() {
       } else if ((a.kind === "tab-left" || a.kind === "tab-right") && commit && a.tabs) {
         const href = a.kind === "tab-left" ? a.tabs.next : a.tabs.prev;
         if (href) router.push(href);
+        hideTabCue(href ? 700 : 0);
+      } else if (a.kind === "tab-left" || a.kind === "tab-right") {
+        hideTabCue();
       }
     };
 
@@ -278,6 +320,7 @@ export function GestureLayer() {
       g = null;
       if (!a) return;
       hideCues();
+      hideTabCue();
       if (a.kind === "pull") hidePullNow();
     };
 
@@ -288,6 +331,8 @@ export function GestureLayer() {
     document.addEventListener("touchcancel", onCancel, { passive: true });
     return () => {
       clearTimeout(pullTimer);
+      clearTimeout(tabCueTimer);
+      clearTimeout(tabHideTimer);
       hidePull.current = null;
       document.removeEventListener("touchstart", onStart);
       document.removeEventListener("touchmove", onMove);
@@ -307,6 +352,13 @@ export function GestureLayer() {
       <div ref={rightCue} aria-hidden className={`${cue} right-0 justify-start rounded-l-[100%]`} style={{ transform: `translateX(${CUE_MAX_PX}px)` }}>
         <ChevronRight className="ml-1 size-4 text-primary-foreground opacity-0" strokeWidth={2.5} />
       </div>
+      <div
+        ref={tabCue}
+        role="status"
+        aria-live="polite"
+        className="pointer-events-none fixed top-[calc(env(safe-area-inset-top)+4.5rem)] left-1/2 z-[61] rounded-full border border-primary/30 bg-popover px-3.5 py-2 text-sm font-medium text-foreground opacity-0 shadow-md"
+        style={{ transform: "translate(-50%, -8px)", visibility: "hidden" }}
+      />
       {/* Pull indicator: a small round chip that drops from the top and turns, then spins while the page refreshes. */}
       <div
         ref={pull}
