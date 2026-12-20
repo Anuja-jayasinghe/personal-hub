@@ -65,15 +65,20 @@ export function PageHeader({
   return (
     <header className="flex flex-wrap items-start gap-3">
       <PhoneMark />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        {parent ? <Crumb parent={parent} /> : null}
-        <h1 className="flex items-center gap-2.5 text-[1.75rem] leading-tight font-semibold tracking-tight md:text-3xl">
-          {Icon ? <Icon aria-hidden className="size-5 shrink-0 text-primary" /> : null}
-          {title}
-        </h1>
-        {description ? <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">{description}</p> : null}
+      {/* The title and its buttons wrap among themselves, so the profile stays at the top right. The title
+          column has no min-w-0: it never gets narrower than its longest word, and a button that does not fit
+          beside it moves to the next line instead of covering it. */}
+      <div className="flex min-w-0 flex-1 flex-wrap items-start gap-3">
+        <div className="flex flex-1 flex-col gap-1">
+          {parent ? <Crumb parent={parent} /> : null}
+          <h1 className="flex items-center gap-2.5 text-[1.75rem] leading-tight font-semibold tracking-tight md:text-3xl">
+            {Icon ? <Icon aria-hidden className="size-5 shrink-0 text-primary" /> : null}
+            {title}
+          </h1>
+          {description ? <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">{description}</p> : null}
+        </div>
+        {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
       </div>
-      {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
       <HeaderAccount />
     </header>
   );
