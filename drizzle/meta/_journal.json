@@ -211,6 +211,13 @@
       "when": 1796878412397,
       "tag": "0029_quiet_access_levels",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1797763607464,
+      "tag": "0030_abandoned_bushwacker",
+      "breakpoints": true
     }
   ]
 }

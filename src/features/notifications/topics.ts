@@ -31,6 +31,7 @@ export const TOPICS: readonly Topic[] = [
   { key: "bills", area: "bills", level: "see", needsReminders: true, label: "Bills and subscriptions", detail: "One due tomorrow, or just overdue" },
   { key: "vehicles", area: "vehicles", level: "see", needsReminders: true, label: "Vehicles", detail: "A renewal ending tomorrow or just ended, a service due today" },
   { key: "tasks", area: "tasks_notes", level: "see", needsReminders: true, label: "Tasks", detail: "A task due today" },
+  { key: "warranties", area: "warranties", level: "see", needsReminders: true, label: "Warranties", detail: "A warranty on a shared item ending tomorrow" },
 ];
 
 /** The topics this access reaches, in the order above. Owners reach all of them. */

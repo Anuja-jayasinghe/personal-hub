@@ -109,6 +109,15 @@ Rule status: **Current** means supported by current owner-approved product inten
 | FILE-002 | Current | Validate file type and size on the server before granting an upload path, then validate the stored object before recording it. |
 | FILE-003 | Review | Optimize new image uploads for storage and display while preserving legibility and orientation. Agree on HEIC fallback, output dimensions/quality, legacy-file conversion, and original-file retention before calling the policy complete. |
 
+### Warranties
+
+**Spec source:** [`docs/warranties-spec.md`](docs/warranties-spec.md), DECISIONS C171.
+
+| ID | Status | Rule |
+| --- | --- | --- |
+| WARR-001 | Review | Record only the warranty the seller or maker gave; never work out a legal or assumed period. |
+| WARR-003 | Current | Each item is private (owners only) or shared (follows the Warranties grant). The server enforces it on pages, actions, private files, reminders and notifications. |
+
 ## Feature-spec minimum
 
 Every feature spec should state:

@@ -1,10 +1,11 @@
-import { ArrowRight, CarFront, CheckSquare2, FileCheck2, ReceiptText } from "lucide-react";
+import { ArrowRight, CarFront, CheckSquare2, FileCheck2, ReceiptText, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import type { AreaGlance } from "@/features/home/home";
 
 const areaMeta = {
   vehicles: { label: "Vehicles", href: "/vehicles", Icon: CarFront, noun: "vehicle" },
   cheques: { label: "Cheques", href: "/cheques", Icon: FileCheck2, noun: "cheque" },
+  warranties: { label: "Warranties", href: "/warranties", Icon: ShieldCheck, noun: "warranty" },
   bills: { label: "Bills", href: "/bills", Icon: ReceiptText, noun: "bill" },
   tasks: { label: "Tasks & notes", href: "/tasks", Icon: CheckSquare2, noun: "task" },
 } as const;

@@ -4,6 +4,7 @@ import { getAttachment } from "@/features/shared/queries";
 import { getAuthState } from "@/lib/auth";
 import { UUID_RE } from "@/features/shared/validation";
 import { getCoverImage } from "@/features/vehicles/cover-images";
+import { canSeeWarranty } from "@/features/warranties/queries";
 import { storageClient } from "@/lib/storage";
 
 const noStore = { "Cache-Control": "no-store" };
@@ -28,6 +29,10 @@ export async function GET(request: Request, ctx: RouteContext<"/files/[id]">) {
   if (isOwnerOnlyOwner(attachment.ownerType) && !state.access.owner) {
     return new Response("Not found", { status: 404, headers: noStore });
   }
+  // A private item's receipt and warranty card are the owners' alone, whatever sections a person has.
+  if (attachment.ownerType === "warranty" && !(await canSeeWarranty(attachment.ownerId, state.access))) {
+    return new Response("Not found", { status: 404, headers: noStore });
+  }
   const area = await fileArea(attachment);
   if (!allows(state.access, area, "see")) return new Response("Not found", { status: 404, headers: noStore });
 
@@ -35,7 +40,9 @@ export async function GET(request: Request, ctx: RouteContext<"/files/[id]">) {
   const params = new URL(request.url).searchParams;
   const download = params.get("download") === "1";
   const cover = params.get("cover");
-  if (!download && !cover && attachment.mimeType.startsWith("image/")) {
+  // Warranty papers skip the resized, browser-cached copy: a receipt must stay readable, and an item made
+  // private must stop showing at once.
+  if (!download && !cover && attachment.ownerType !== "warranty" && attachment.mimeType.startsWith("image/")) {
     // Private image responses are cacheable only in this browser, after current access has been checked.
     const variant = cover === "hero" ? "hero" : "card";
     const etag = `"private-image-v1-${id}-${variant}"`;

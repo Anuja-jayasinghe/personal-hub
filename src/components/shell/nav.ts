@@ -8,7 +8,7 @@ const settings: NavItem = { key: "settings", label: "Settings", href: "/settings
 const more: NavItem = { key: "more", label: "More", href: "/more", icon: "more" };
 
 /** Electricity first: it is what the hub exists for (C83). Other modules keep their config order. */
-const moduleOrder = ["electricity", "bills", "vehicles", "cheques"];
+const moduleOrder = ["electricity", "bills", "vehicles", "cheques", "warranties"];
 
 function moduleItems(): NavItem[] {
   return [...enabledModules]

@@ -16,6 +16,7 @@ export const AREAS = [
   { key: "vehicle_documents", label: "Vehicle documents", hint: "licences, insurance papers and other files" },
   { key: "reminders", label: "Reminders", hint: "what is due soon, across the parts they can see" },
   { key: "tasks_notes", label: "Tasks & notes", hint: "to-dos and notes" },
+  { key: "warranties", label: "Warranties", hint: "shared items, their cover and claims; private items stay yours" },
 ] as const;
 
 export type Area = (typeof AREAS)[number]["key"];
@@ -65,6 +66,15 @@ export function isOwnerOnlyOwner(ownerType: string | null): boolean {
   return ownerType !== null && (OWNER_ONLY_OWNER_TYPES as readonly string[]).includes(ownerType);
 }
 
+/**
+ * A task or note on a warranty is the owners' alone (docs/warranties-spec.md, WARR-004): whether an item
+ * is private is known only per record, and shared task lists judge by owner type. Files are checked per
+ * record instead, so they are not listed here.
+ */
+function isOwnerOnlyTaskOwner(ownerType: string | null): boolean {
+  return ownerType === "warranty" || isOwnerOnlyOwner(ownerType);
+}
+
 /** Which section a shared record (task, note, file) belongs to, from what it is attached to. */
 export function areaOfOwner(ownerType: OwnerType | null): Area {
   switch (ownerType) {
@@ -79,6 +89,8 @@ export function areaOfOwner(ownerType: OwnerType | null): Area {
     case "bill_item":
     case "bill_payment":
       return "bills";
+    case "warranty":
+      return "warranties";
     default:
       return "tasks_notes";
   }
@@ -97,7 +109,7 @@ export function areaOfFile(ownerType: OwnerType | null, isCover = false): Area {
 
 /** What it takes to act on a shared record of `ownerType` (task, note): "owner" for an owner-only record, else the record's section at `level`. */
 export function needOfOwner(ownerType: OwnerType | null, level: Level): "owner" | { area: Area; level: Level } {
-  return isOwnerOnlyOwner(ownerType) ? "owner" : { area: areaOfOwner(ownerType), level };
+  return isOwnerOnlyTaskOwner(ownerType) ? "owner" : { area: areaOfOwner(ownerType), level };
 }
 
 /** What it takes to see, add or delete a file attached to `ownerType` (see `areaOfFile`): "owner" for an owner-only record. */
@@ -124,6 +136,7 @@ export const NAV_AREAS: Record<string, readonly Area[]> = {
   vehicles: ["vehicles"],
   reminders: ["reminders"],
   tasks: ["tasks_notes"],
+  warranties: ["warranties"],
 };
 
 /** Nav items only the owners see (issue #178): no section covers them, so nobody else is ever granted them. */
@@ -139,7 +152,7 @@ export function navItemVisible(access: Access, key: string): boolean {
 
 /** A task or note shows when the person may see Tasks & notes and, when it is attached, that record's section (S.8). */
 export function sharedVisible(access: Access, ownerType: OwnerType | string | null, level: Level = "see"): boolean {
-  if (isOwnerOnlyOwner(ownerType)) return access.owner;
+  if (isOwnerOnlyTaskOwner(ownerType)) return access.owner;
   if (!allows(access, "tasks_notes", level)) return false;
   if (!ownerType) return true;
   return allows(access, areaOfOwner(ownerType as OwnerType), "see");

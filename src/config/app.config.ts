@@ -9,7 +9,7 @@
  *   Name / logo / ... → this file
  */
 
-export type ModuleKey = "vehicles" | "electricity" | "bills" | "cheques";
+export type ModuleKey = "vehicles" | "electricity" | "bills" | "cheques" | "warranties";
 
 /** Pages that belong to the app itself rather than to one module (shown under Home in the sidebar). */
 export type SharedPageConfig = {
@@ -203,6 +203,15 @@ export const appConfig = {
       icon: "documents",
       enabled: true,
       ownerOnly: true,
+    },
+    {
+      key: "warranties",
+      label: "Warranties",
+      navLabel: "Warranties",
+      description: "What is covered, until when, and where the proof is.",
+      href: "/warranties",
+      icon: "shield",
+      enabled: true,
     },
   ] satisfies ModuleConfig[],
 } as const;

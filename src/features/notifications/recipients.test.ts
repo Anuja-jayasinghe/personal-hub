@@ -174,6 +174,7 @@ describe("what the notifications page says", () => {
       { area: "bills" as const, items: [item("bill-item:1")] },
       { area: "vehicles" as const, items: [item("renewal:1")] },
       { area: "tasks_notes" as const, items: [item("task:1")] },
+      { area: "warranties" as const, items: [item("warranty:1")] },
     ];
     const events = [{ area: "electricity_readings" as const, items: [event("slab-near", "s"), event("reading-due", "r")] }];
     for (const t of TOPICS) {

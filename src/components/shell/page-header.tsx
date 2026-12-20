@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Archive, ArrowLeft, Bell, CarFront, FileCheck2, Gauge, ListChecks, ReceiptText, Settings2 } from "lucide-react";
+import { Archive, ArrowLeft, Bell, CarFront, FileCheck2, Gauge, ListChecks, ReceiptText, Settings2, ShieldCheck } from "lucide-react";
 import { getAuthState } from "@/lib/auth";
 import { allows } from "@/features/people/access";
 import { Logo } from "@/components/brand/logo";
@@ -11,6 +11,7 @@ const pageIcons: Record<string, React.ComponentType<{ className?: string; "aria-
   "Bills & subscriptions": ReceiptText,
   "Archived bills": Archive,
   Cheques: FileCheck2,
+  Warranties: ShieldCheck,
   Tasks: ListChecks,
   Reminders: Bell,
   Settings: Settings2,
