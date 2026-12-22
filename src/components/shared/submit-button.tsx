@@ -11,12 +11,12 @@ type Props = Omit<React.ComponentProps<typeof Button>, "type"> & {
 };
 
 /** Submit button that disables itself while its form is submitting, with optional confirm prompt. */
-export function SubmitButton({ children, pendingLabel, confirm, onClick, ...props }: Props) {
+export function SubmitButton({ children, pendingLabel, confirm, onClick, disabled, ...props }: Props) {
   const { pending } = useFormStatus();
   return (
     <Button
       type="submit"
-      disabled={pending || props.disabled}
+      disabled={pending || disabled}
       onClick={(e) => {
         if (confirm && !window.confirm(confirm)) {
           e.preventDefault();

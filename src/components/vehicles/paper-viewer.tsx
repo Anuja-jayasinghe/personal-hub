@@ -286,7 +286,8 @@ export function PaperViewer({
 
 /** The file actions, behind ⋯: open, download, share; for people who may edit: replace, rename, delete. */
 function FileMenu({ file, label, canEdit, pdf, onGone, onDelete }: { file: PaperFile; label: string; canEdit: boolean; pdf: boolean; onGone: () => void; onDelete: (fd: FormData) => Promise<void> }) {
-  const owner = file.ownerType === "vehicle_renewal" || file.ownerType === "vehicle_service" ? file.ownerType : ("vehicle" as const);
+  // Replace and Title are for vehicle papers. A warranty's receipt is changed in its Edit page.
+  const owner = file.ownerType === "vehicle" || file.ownerType === "vehicle_renewal" || file.ownerType === "vehicle_service" ? file.ownerType : null;
   const [problem, setProblem] = useState<string | null>(null);
   /** Downloaded but not yet shared: a slow download outlives the tap that browsers require. */
   const [ready, setReady] = useState<File | null>(null);
@@ -333,17 +334,19 @@ function FileMenu({ file, label, canEdit, pdf, onGone, onDelete }: { file: Paper
           ) : null}
           {canEdit ? (
             <>
-              <div className="flex flex-col gap-2 border-t pt-3">
-                <span className="font-mono text-[10px] tracking-[0.14em] text-label uppercase">Replace the file</span>
-                <ReplaceFileForm
-                  id={file.id}
-                  owner={{ ownerType: owner, ownerId: file.ownerId }}
-                  onDone={() => {
-                    close();
-                    onGone();
-                  }}
-                />
-              </div>
+              {owner ? (
+                <div className="flex flex-col gap-2 border-t pt-3">
+                  <span className="font-mono text-[10px] tracking-[0.14em] text-label uppercase">Replace the file</span>
+                  <ReplaceFileForm
+                    id={file.id}
+                    owner={{ ownerType: owner, ownerId: file.ownerId }}
+                    onDone={() => {
+                      close();
+                      onGone();
+                    }}
+                  />
+                </div>
+              ) : null}
               {owner === "vehicle" ? (
                 <div className="flex flex-col gap-2 border-t pt-3">
                   <span className="font-mono text-[10px] tracking-[0.14em] text-label uppercase">Title</span>

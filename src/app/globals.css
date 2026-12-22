@@ -53,6 +53,7 @@
   --color-status-overdue: var(--status-overdue);
   --color-status-soon: var(--status-soon);
   --color-status-ok: var(--status-ok);
+  --color-covered: var(--covered);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -159,6 +160,13 @@
 @keyframes hub-appear {
   from {
     opacity: 0;
+  }
+}
+/* The warranty tiles are dealt onto the wall (C286). */
+@keyframes hub-deal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
   }
 }
 @keyframes hub-shimmer {

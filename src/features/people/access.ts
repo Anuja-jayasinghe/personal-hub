@@ -16,7 +16,7 @@ export const AREAS = [
   { key: "vehicle_documents", label: "Vehicle documents", hint: "licences, insurance papers and other files" },
   { key: "reminders", label: "Reminders", hint: "what is due soon, across the parts they can see" },
   { key: "tasks_notes", label: "Tasks & notes", hint: "to-dos and notes" },
-  { key: "warranties", label: "Warranties", hint: "shared items, their cover and claims; private items stay yours" },
+  { key: "warranties", label: "Warranties", hint: "shared items and their warranty; private items stay yours" },
 ] as const;
 
 export type Area = (typeof AREAS)[number]["key"];

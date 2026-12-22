@@ -48,6 +48,8 @@
   /* State colours, only for limits and due dates: fine is plain white, close is orange, late is red. */
   --status-ok: #f0f0f0;
   --status-ok-soft: #1e1e20;
+  /* "Under warranty" (the approved Warranties board). */
+  --covered: #7cd68a;
   --status-soon: #ff9138;
   --status-soon-mark: #ff9138;
   --status-soon-soft: #241205;
