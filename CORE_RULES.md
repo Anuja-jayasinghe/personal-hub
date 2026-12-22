@@ -107,7 +107,7 @@ Rule status: **Current** means supported by current owner-approved product inten
 | --- | --- | --- |
 | FILE-001 | Current | User files live in private storage. The database stores file metadata and an object path; viewers get access-checked, short-lived or private responses. |
 | FILE-002 | Current | Validate file type and size on the server before granting an upload path, then validate the stored object before recording it. |
-| FILE-003 | Review | Optimize new image uploads for storage and display while preserving legibility and orientation. Agree on HEIC fallback, output dimensions/quality, legacy-file conversion, and original-file retention before calling the policy complete. |
+| FILE-003 | Current | A new photo the browser can open is shrunk to at most 1920 pixels on its longest side and stored as WebP; the full-size original is not kept. When that saves little, or the browser cannot open the photo (HEIC in some browsers), it is stored unchanged. PDFs and photos already stored are left alone (C368). |
 
 ### Warranties
 
@@ -136,6 +136,5 @@ Every feature spec should state:
 
 These are not decisions. Track and resolve them through the plan in [`docs/RULES_GOVERNANCE.md`](docs/RULES_GOVERNANCE.md):
 
-- Current Tasks & Notes page behavior and old navigation descriptions (TASK-004).
-- Image compression, HEIC handling, legacy files, and original retention (FILE-003).
+- Tasks & Notes (TASK-001 to TASK-004): live today, and dropped by the redesign (C303 to C305, C367). Remove these rules when that is built.
 - Conflicts between historical decision entries, current product intent, and implementation.
