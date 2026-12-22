@@ -6,6 +6,7 @@ import { OdometerTimeline, SOURCE_NAMES, SourceMarker } from "@/components/vehic
 import { latestPoint, pointKey, toPoints, unfitKeys, withDistances } from "@/features/vehicles/odometer";
 import type { VehicleOdometerReading, VehicleRenewal, VehicleService } from "@/db/schema";
 import { carriesOdometer } from "@/features/vehicles/renewal-validate";
+import { dayMonthIn } from "@/lib/dates";
 import { formatDate, todayInAppTz } from "@/lib/format";
 
 const km = (n: number) => `${n.toLocaleString("en-LK")} km`;
@@ -81,7 +82,7 @@ export function OdometerSection({
               ))}
           </span>
           <span className="font-mono text-[11px] text-label">
-            km · {formatDate(latest.date)}
+            km · {dayMonthIn(latest.date, today)}
             <span className="sr-only"> · {SOURCE_NAMES[latest.source]}</span>
           </span>
         </p>

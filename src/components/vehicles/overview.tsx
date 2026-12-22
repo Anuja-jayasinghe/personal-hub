@@ -17,7 +17,8 @@ import { RENEWALS_ANCHOR } from "@/features/vehicles/tabs";
 import { vehiclePath } from "@/features/vehicles/plate";
 import { findVehicleType } from "@/features/vehicles/vehicle-type";
 import { isDemo } from "@/lib/auth";
-import { formatDate, formatMoney, todayInAppTz } from "@/lib/format";
+import { dayMonthIn } from "@/lib/dates";
+import { formatMoney, todayInAppTz } from "@/lib/format";
 
 /**
  * The Overview of a vehicle (C149, redesigned C272): the due dates soonest first, then the odometer with the
@@ -111,7 +112,7 @@ export async function VehicleOverview({
                 rows={services.map((s) => ({
                   id: s.id,
                   title: s.serviceType,
-                  detail: [formatDate(s.serviceDate), s.odometerKm !== null ? `${s.odometerKm.toLocaleString("en-LK")} km` : null, s.garage?.trim() || null].filter(Boolean).join(" · "),
+                  detail: [dayMonthIn(s.serviceDate, today), s.odometerKm !== null ? `${s.odometerKm.toLocaleString("en-LK")} km` : null, s.garage?.trim() || null].filter(Boolean).join(" · "),
                   cost: s.cost !== null ? formatMoney(Number(s.cost)) : null,
                   href: itemHref(basePath, { kind: "service", id: s.id }),
                 }))}
