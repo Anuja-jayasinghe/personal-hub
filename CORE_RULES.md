@@ -26,6 +26,7 @@ Rule status: **Current** means supported by current owner-approved product inten
 | HUB-007 | Current | Access is checked at the page, action, and private-file boundary. A visible control is not authorization; the server decides access. |
 | HUB-008 | Current | Forms and screens must handle incomplete data and empty collections as normal states, with a clear next action and no fabricated values. |
 | HUB-009 | Current | Keep the app usable on phones and keyboards. Provide visible focus, readable contrast, labelled controls, adequate touch targets, and respect reduced-motion preferences. |
+| HUB-010 | Current | Deleting one record is held, then offers Undo for six seconds; what cannot be undone is held longer and says what goes (C350, C351). Older screens move to this as they are rebuilt. |
 
 ## Access and sharing
 

@@ -11,7 +11,7 @@ import { PaperArt } from "@/components/vehicles/paper-art";
 import { RenewSheet } from "@/components/vehicles/vehicle-sheets";
 import type { VehicleRenewal } from "@/db/schema";
 import { deleteAttachment } from "@/features/shared/actions";
-import { kindLabel, toneOfDays, type Paper, type PaperFile } from "@/features/vehicles/papers";
+import { yearLabel, kindLabel, toneOfDays, type Paper, type PaperFile } from "@/features/vehicles/papers";
 import { daysBetween } from "@/lib/dates";
 import { formatBytes, formatDate, formatMoney } from "@/lib/format";
 
@@ -282,13 +282,6 @@ export function PaperViewer({
       </Dialog.Portal>
     </Dialog.Root>
   );
-}
-
-/** A paper's button in the year switcher: its year, or its name where years would not tell papers apart. */
-function yearLabel(p: Paper, all: readonly Paper[]): string {
-  const year = (x: Paper) => (x.until ?? x.dated ?? "").slice(0, 4);
-  const clash = p.kind === "other" || !year(p) || all.filter((x) => year(x) === year(p)).length > 1;
-  return clash ? (p.name ?? p.files[0]?.fileName ?? "Paper") : year(p);
 }
 
 /** The file actions, behind ⋯: open, download, share; for people who may edit: replace, rename, delete. */
