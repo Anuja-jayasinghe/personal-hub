@@ -1,4 +1,5 @@
 import { dayMonth, dayMonthIn } from "@/lib/dates";
+import { splitAmount } from "@/lib/format";
 import type { ReminderResult } from "./engine";
 
 /** How soon, as the Reminders rows say it: "2 days late", "Today", "Tomorrow", "In 5 days". Pure. */
@@ -34,6 +35,8 @@ export function sectionWord(href: string): string {
  */
 export function reminderRow({ item, daysUntil, level }: ReminderResult, today: string) {
   const date = daysUntil < 0 ? dayMonthIn(item.dueDate, today) : dayMonth(item.dueDate);
-  const meta = [sectionWord(item.href), item.kind === "autopay" ? "autopay" : null, date].filter(Boolean).join(" · ");
-  return { id: item.id, title: item.title, href: item.href, meta, when: whenWords(daysUntil), icon: iconFor(item.href), level, daysUntil };
+  // The amount joins the small line, so the title stays short enough to read at a glance on a phone.
+  const { name, amount } = splitAmount(item.title);
+  const meta = [sectionWord(item.href), item.kind === "autopay" ? "autopay" : null, date, amount].filter(Boolean).join(" · ");
+  return { id: item.id, title: name, href: item.href, meta, when: whenWords(daysUntil), icon: iconFor(item.href), level, daysUntil };
 }

@@ -24,6 +24,14 @@ export function formatDate(date: Date | string | number): string {
   return `${dayMonth(day)} ${day.slice(0, 4)}`;
 }
 
+const TRAILING_AMOUNT = new RegExp(` · (${code}\\s[\\d,.]+)$`);
+
+/** Splits "Water · LKR 1,150.00" into its name and its amount, for rows too narrow to carry both on one line. */
+export function splitAmount(title: string): { name: string; amount: string | null } {
+  const found = TRAILING_AMOUNT.exec(title);
+  return found ? { name: title.slice(0, found.index), amount: found[1] } : { name: title, amount: null };
+}
+
 /** Human-readable file size, e.g. "2.4 MB". */
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;

@@ -83,7 +83,7 @@ export function HomeView({ data: h }: { data: HomeData }) {
       ) : (
         <>
           {/* A long list runs down beside the chart rather than leaving a hole under the meters. */}
-          <div className={`grid min-w-0 gap-4 md:gap-5 ${h.hasSections && metered ? "lg:grid-cols-[minmax(0,2.6fr)_minmax(17rem,1fr)] lg:items-start" : ""}`}>
+          <div className={`grid min-w-0 gap-4 md:gap-5 ${h.hasSections && metered ? "lg:grid-cols-[minmax(0,2.6fr)_minmax(17rem,1fr)] lg:items-start" : ""} ${long ? "lg:grid-rows-[auto_1fr]" : ""}`}>
             {metered ? <Meters h={h} /> : null}
             {h.hasSections ? (
               <div className={long ? "min-w-0 lg:row-span-2" : "min-w-0"}>
