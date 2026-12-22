@@ -64,11 +64,6 @@ export function WarrantyForm({ initial, today, files, chooseVisibility }: { init
       setProblem(null);
       setBusy(true);
       try {
-        for (const fileId of removed) {
-          const fd = new FormData();
-          fd.set("id", fileId);
-          await deleteAttachment(fd);
-        }
         if (chosen) {
           const sent = await sendToStorage(chosen, { purpose: "attachment", ownerType: "warranty", ownerId: id });
           const fd = new FormData();
@@ -78,6 +73,13 @@ export function WarrantyForm({ initial, today, files, chooseVisibility }: { init
           fd.set("fileName", sent.fileName);
           const recorded = await uploadAttachment(initialActionState, fd);
           if (!recorded.ok) throw new Error(recorded.error ?? "the photo could not be saved.");
+          setChosen(null);
+        }
+        // Only once the new one is safe: removing then adding is how a receipt is replaced.
+        for (const fileId of removed) {
+          const fd = new FormData();
+          fd.set("id", fileId);
+          await deleteAttachment(fd);
         }
         router.replace(`/warranties/${id}${editing ? "" : "?new=1"}`);
       } catch (err) {

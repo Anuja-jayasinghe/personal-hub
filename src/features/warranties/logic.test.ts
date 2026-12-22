@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coverEnd, kindOf, leadCover, lengthWords, warrantyAnswer, warrantyLine, warrantyState } from "./logic";
+import { coverEnd, kindOf, leadCover, lengthWords, shownLength, warrantyAnswer, warrantyLine, warrantyState } from "./logic";
 
 const today = "2026-12-20";
 const day = (ymd: string) => ymd;
@@ -48,5 +48,15 @@ describe("leadCover", () => {
     expect(leadCover(covers, today)).toEqual({ endsOn: "2027-01-05" });
     expect(leadCover([{ endsOn: "2024-01-01" }, { endsOn: "2025-01-01" }], today)).toEqual({ endsOn: "2025-01-01" });
     expect(leadCover([{ endsOn: null }], today)).toBeNull();
+  });
+});
+
+describe("shownLength", () => {
+  const cover = { startsOn: "2026-01-10", months: 12, endsOn: "2027-01-10" };
+  it("is the length only when it gives the saved end date", () => {
+    expect(shownLength("2026-01-10", cover)).toBe(12);
+    expect(shownLength("2026-01-10", { ...cover, endsOn: "2027-01-09" })).toBeNull();
+    expect(shownLength("2026-01-11", cover)).toBeNull();
+    expect(shownLength(null, cover)).toBeNull();
   });
 });

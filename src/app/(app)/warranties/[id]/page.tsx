@@ -13,7 +13,7 @@ import { WarrantyItemView } from "@/components/warranties/warranty-item";
 import { isModuleEnabled } from "@/config/app.config";
 import { allows } from "@/features/people/access";
 import { attachmentsByOwner } from "@/features/shared/queries";
-import { kindOf, leadCover } from "@/features/warranties/logic";
+import { kindOf, leadCover, shownLength } from "@/features/warranties/logic";
 import { getWarranty } from "@/features/warranties/queries";
 import { isDemo, requirePage } from "@/lib/auth";
 import { todayInAppTz } from "@/lib/format";
@@ -35,8 +35,7 @@ async function WarrantyContent({ params, searchParams }: { params: Promise<{ id:
   const today = todayInAppTz();
   const cover = leadCover(item.covers, today) ?? item.covers[0] ?? null;
   const endsOn = cover?.endsOn ?? null;
-  // Shown as a length only when it was counted from the day it was bought.
-  const months = cover?.months && cover.startsOn === item.purchasedOn ? cover.months : null;
+  const months = shownLength(item.purchasedOn, cover);
 
   if (canEdit && query.edit) {
     return (

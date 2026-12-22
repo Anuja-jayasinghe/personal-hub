@@ -70,3 +70,12 @@ export function lengthWords(months: number): string {
   if (months % 12 !== 0) return `${months} ${months === 1 ? "month" : "months"}`;
   return months === 12 ? "1 year" : `${months / 12} years`;
 }
+
+/**
+ * The months to show as the period's length: only when the end really is that long after the purchase. Older
+ * covers could hold a length and a different end date from the seller, which must not be worked out again.
+ */
+export function shownLength(purchasedOn: string | null, cover: { startsOn: string | null; months: number | null; endsOn: string | null } | null): number | null {
+  if (!purchasedOn || !cover?.months || cover.startsOn !== purchasedOn) return null;
+  return coverEnd(purchasedOn, cover.months, null) === cover.endsOn ? cover.months : null;
+}
