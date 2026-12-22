@@ -39,6 +39,14 @@ export function DotMatrixPrinter({ className = "" }: { className?: string }) {
 <rect x="8.0" y="24" width="468" height="4" rx="2" fill="#8E9092" />
 <rect x="8.0" y="28" width="468" height="2" fill="#3A3B3D" />
 </svg>
+      {/* The print head runs along its rail while the paper comes out, then rests (C248). */}
+      <svg aria-hidden viewBox="0 0 52 38" className="absolute -top-0.5 left-[9%] w-[11%] motion-safe:animate-[hub-print-head_1.4s_ease-in-out]">
+        <rect x="1" y="8" width="50" height="26" rx="5" fill="#2B2B2E" stroke="rgba(255,255,255,.34)" />
+        <rect x="9" y="2" width="34" height="12" rx="3" fill="#18181A" stroke="rgba(255,255,255,.22)" />
+        <rect x="20" width="12" height="6" rx="2" fill="#77797B" />
+        <rect x="12" y="22" width="28" height="3" rx="1" fill="#000" />
+        <circle cx="44" cy="28" r="2" fill="#4388F5" />
+      </svg>
     </div>
   );
 }

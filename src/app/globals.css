@@ -283,3 +283,33 @@
     transform: translateY(100%);
   }
 }
+@keyframes hub-feed-nudge {
+  from {
+    transform: translateY(-14px);
+  }
+}
+@keyframes hub-flash {
+  40% {
+    filter: brightness(1.7);
+  }
+}
+@keyframes hub-print-head {
+  0%,
+  100% {
+    left: 9%;
+  }
+  20%,
+  60% {
+    left: 78%;
+  }
+  40%,
+  80% {
+    left: 12%;
+  }
+}
+@keyframes hub-roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}

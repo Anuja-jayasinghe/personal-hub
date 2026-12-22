@@ -1,10 +1,10 @@
 import { billStatus } from "@/features/electricity/bill-logic";
 import { electricityDueDate } from "@/features/electricity/dates";
-import { daysBetween, monthOf } from "@/lib/dates";
+import { addMonths, daysBetween, monthOf } from "@/lib/dates";
 import { toCents } from "@/lib/decimal";
 import { toPayNow } from "./line";
 import { payRefusal, payableFrom, rollForward, type Frequency } from "./schedule";
-import { toBillLike, upcoming } from "./upcoming";
+import { commitments, toBillLike, upcoming, type Commitments } from "./upcoming";
 
 /**
  * What is printed on the Bills papers (DECISIONS C244, C245, C380). Pure: no database, no clock.
@@ -47,11 +47,16 @@ export type PaperLine = {
   days: number | null;
   cents: number | null;
   autopay: boolean;
-  /** Whether "Mark paid" is offered here: only an item's oldest line can be paid. */
-  canPay: boolean;
+  /**
+   * The date "Mark paid" would settle here, or null when it is not offered: only an item's oldest line
+   * pays, and it settles the stored date (which an autopay line may no longer show). An electricity bill
+   * is its own date ("" when it has none).
+   */
+  settles: string | null;
 };
 
-export type LaterLine = { key: string; anchor: string; recordId: string; name: string; cents: number | null; when: { state: "next" | "payable-from"; date: string } | { state: "finished" } };
+export type LaterLine = { key: string; anchor: string; recordId: string; name: string; cents: number | null; settles: string | null; when: { state: "next" | "payable-from"; date: string } | { state: "finished" } };
+export type ArchivedLine = { key: string; anchor: string; recordId: string; name: string; cents: number | null };
 
 export type PaidLine = { key: string; anchor: string | null; kind: "item" | "electricity"; recordId: string; itemId: string | null; name: string; paidDate: string; cents: number | null };
 
@@ -69,6 +74,11 @@ export type BillsPaper = {
   paidCents: number;
   /** Electricity bills paid before this month, newest first. */
   earlierElectricity: PaidLine[];
+  archived: ArchivedLine[];
+  /** What the recurring items come to (electricity and one-off bills are not counted, BILL-003). */
+  monthly: Commitments;
+  /** What was paid in each of the last six months, electricity included; oldest first. */
+  paidByMonth: { month: string; cents: number }[];
 };
 
 export function billsPaper(input: {
@@ -105,8 +115,7 @@ export function billsPaper(input: {
       days: daysBetween(today, o.date),
       cents: o.amount,
       autopay: item.autopay,
-      // Paying settles the stored date, so only the line that shows it offers it (an autopay line may show a later charge).
-      canPay: first && o.date === item.nextDueDate && payRefusal(item, today) === null,
+      settles: first && payRefusal(item, today) === null ? item.nextDueDate : null,
     };
   });
 
@@ -126,7 +135,7 @@ export function billsPaper(input: {
         days: status.state === "overdue" ? -status.days : status.state === "due" ? status.days : null,
         cents: cents(b.amount),
         autopay: false,
-        canPay: true,
+        settles: date ?? "",
       };
     });
 
@@ -135,7 +144,8 @@ export function billsPaper(input: {
   const later: LaterLine[] = active
     .filter((i) => !seen.has(i.id))
     .map((i): LaterLine => {
-      const base = { key: `later:${i.id}`, anchor: `item-${i.id}`, recordId: i.id, name: i.name, cents: cents(i.amount) };
+      const settles = payRefusal(i, today) === null ? i.nextDueDate : null;
+      const base = { key: `later:${i.id}`, anchor: `item-${i.id}`, recordId: i.id, name: i.name, cents: cents(i.amount), settles };
       const next = i.autopay ? rollForward(i, today) : i.nextDueDate;
       if (next === null) return { ...base, when: { state: "finished" } };
       const from = payableFrom(i, next);
@@ -182,5 +192,14 @@ export function billsPaper(input: {
     paid,
     paidCents: total(paid),
     earlierElectricity: paidElectricity.filter((l) => monthOf(l.paidDate) !== month),
+    archived: input.items
+      .filter((i) => i.archivedAt !== null)
+      .map((i) => ({ key: `archived:${i.id}`, anchor: `item-${i.id}`, recordId: i.id, name: i.name, cents: cents(i.amount) })),
+    monthly: commitments(active.map(toBillLike)),
+    paidByMonth: Array.from({ length: 6 }, (_, n) => {
+      const of = addMonths(month, n - 5);
+      const rows = [...input.payments, ...paidElectricity].filter((p) => monthOf(p.paidDate) === of);
+      return { month: of, cents: total(rows.map((p) => ({ cents: "cents" in p ? p.cents : cents(p.amount) }))) };
+    }),
   };
 }
