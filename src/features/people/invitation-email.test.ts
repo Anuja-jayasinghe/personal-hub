@@ -17,7 +17,10 @@ import {
 const LINK = "https://hub.example.test/sign-up?invite=abcdefghijklmnopqrstuv";
 const input = (over: Partial<InvitationEmailInput> = {}): InvitationEmailInput => ({
   inviterFirstName: "Asha",
-  accessLines: ["See and add Vehicles", "See Bills & subscriptions"],
+  access: [
+    { section: "Vehicles", level: "Edit" },
+    { section: "Bills & subscriptions", level: "Read only" },
+  ],
   link: LINK,
   expiresAt: new Date("2026-12-08T04:00:00Z"),
   ...over,
@@ -27,31 +30,31 @@ describe("buildInvitationEmail", () => {
   it("says who invited them, what they can do, one button, the link, the end date and the footer", () => {
     const { subject, text, html } = buildInvitationEmail(input());
     expect(subject).toBe("Asha invited you to hub");
-    expect(text).toContain("Asha invited you to hub");
-    expect(text).toContain("- See and add Vehicles");
-    expect(text).toContain("- See Bills & subscriptions");
-    expect(text).toContain(`Sign up here: ${LINK}`);
-    expect(text).toContain("Sign up with this email address (the one this message was sent to). The invitation ends on 8 December 2026.");
+    expect(text).toContain("Asha invited you to the hub");
+    expect(text).toContain("- Vehicles: Edit");
+    expect(text).toContain("- Bills & subscriptions: Read only");
+    expect(text).toContain(`Join the hub: ${LINK}`);
+    expect(text).toContain("Sign up with the email address this was sent to. The invitation ends on 8 December 2026.");
     expect(text).toContain("If you did not expect this, ignore this email.");
     // One button, and the plain link as a fallback.
     expect(html.match(/<a href=/g)).toHaveLength(2);
-    expect(html).toContain(`<a href="${LINK}" style="display:inline-block`);
-    expect(html).toContain("#4388f5");
-    expect(html).toContain("Sign up to hub");
-    expect(html).toContain("See and add Vehicles");
-    expect(html).toContain("See Bills &amp; subscriptions");
+    expect(html).toContain(`<a href="${LINK}" class="hm-btntext"`);
+    expect(html).toContain(">Join the hub</a>");
+    expect(html).toContain(">Vehicles</td>");
+    expect(html).toContain(">Bills &amp; subscriptions</td>");
     expect(html).toContain("The invitation ends on 8 December 2026.");
   });
 
-  it("has no tracking pixel, no image, no script, no remote resource and nothing private", () => {
+  it("has no tracking pixel, no script, no picture but the band and nothing private", () => {
     const { html, text } = buildInvitationEmail(input());
-    expect(html).not.toMatch(/<img|<script|<link|<iframe|<svg|url\(|@import/i);
+    expect(html).not.toMatch(/<script|<link|<iframe|<svg|url\(|@import/i);
+    expect(html.match(/<img [^>]*>/g)).toHaveLength(1);
     for (const body of [html, text]) {
       expect(body).not.toMatch(/LKR|\d{4}-\d{4}|[A-Z]{3}-\d{4}|@example\.com/);
       expect(body).not.toContain("reply");
     }
-    // The only URL is the sign-up link.
-    expect([...new Set(html.match(/https?:\/\/[^"'<\s]+/g))]).toEqual([LINK]);
+    // The only URLs are the fixed band picture and the sign-up link.
+    expect([...new Set(html.match(/https?:\/\/[^"'<\s]+/g))]).toEqual([`${appConfig.siteUrl}/brand/email-band.png`, LINK]);
     expect([...new Set(text.match(/https?:\/\/\S+/g))]).toEqual([LINK]);
   });
 
@@ -71,7 +74,7 @@ describe("buildInvitationEmail", () => {
   it("without a name it says you have been invited", () => {
     const { subject, text } = buildInvitationEmail(input({ inviterFirstName: null }));
     expect(subject).toBe("You have been invited to hub");
-    expect(text).toContain("You have been invited to hub");
+    expect(text).toContain("You have been invited to the hub");
   });
 
   it("holds no secret: no key, no sender address, no owner address", () => {
