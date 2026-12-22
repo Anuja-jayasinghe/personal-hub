@@ -11,7 +11,15 @@ Give the household a dependable view of obligations across two sources:
 1. **Bills and subscriptions:** expected recurring or one-off payments, advanced through payment history.
 2. **Electricity bills:** actual invoices recorded per meter, paid or unpaid independently of their due-date completeness.
 
-Electricity bills stay managed in Electricity/Bills. A Bills page summary may include them, but electricity invoices are never part of monthly recurring commitments.
+Electricity bills are listed, paid and changed on the Bills page (C106, C245). Electricity invoices are never part of monthly recurring commitments.
+
+## The page (redesign, C244–C261, C380)
+
+- **To pay** is one paper: each bill's and subscription's current obligation and every unpaid electricity bill, soonest due first, with the total on top. The total is the sum of the printed lines.
+- **Mark paid** takes one press and offers Undo for six seconds. Only an item's oldest line can be paid.
+- **Paid this month** lists payments dated in the current month, archived items included.
+- **Later** holds every active item with nothing to pay now, so it can still be opened. **Earlier electricity bills** holds those paid before this month.
+- A link to `/bills#item-<id>` or `/bills#electricity-bill-<id>` opens that line.
 
 ## Data and status
 

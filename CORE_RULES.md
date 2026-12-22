@@ -84,7 +84,7 @@ Rule status: **Current** means supported by current owner-approved product inten
 | --- | --- | --- |
 | BILL-001 | Current | Track recurring and one-off items in LKR, including the due date, frequency, autopay state, and payment method label. Never store payment-card numbers. |
 | BILL-002 | Current | Marking an item paid records a dated payment and advances recurring items according to their frequency; one-off items become complete. Keep payment history. |
-| BILL-003 | Current | Electricity bills remain managed from Electricity and may be shown read-only in Bills. They are not double-counted in recurring commitments. Bill statement PDFs are not stored. |
+| BILL-003 | Current | Electricity bills are listed, paid and changed on the Bills page, in the one list with the other bills (C106, C245). They are not counted in recurring commitments. Bill statement PDFs are not stored. |
 | BILL-004 | Current | An electricity bill is due 30 calendar days after its issue date. The reminder starts 10 days after issue (20 days before due), with normal due/overdue handling continuing until paid. Legacy rows without a stored due date derive it from the issue date. The payable total includes every unpaid bill with a known amount regardless of date or schedule horizon. |
 
 ### Received cheques
