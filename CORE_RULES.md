@@ -99,6 +99,7 @@ Rule status: **Current** means supported by current owner-approved product inten
 | CHEQ-003 | Current | Realised cheques and settled bounced/unrealised cheques are complete. Bounced/unrealised cheques remain unresolved and retained until settled. Keep return CRN documents separate from front/back photos. |
 | CHEQ-004 | Current | Blank cheques can be written and deposited, returned to issuer, or marked discarded/lost. These outcomes remain distinct and reversible through the documented lifecycle. |
 | CHEQ-005 | Current | No automatic retention or deletion is approved. Follow the open retention decision in issue #300 and the lifecycle spec. |
+| CHEQ-006 | Current | Status history is only ever added to. Undoing a move adds an entry and restores what the cheque was before that move (C386). |
 
 ### Files, images, and storage
 

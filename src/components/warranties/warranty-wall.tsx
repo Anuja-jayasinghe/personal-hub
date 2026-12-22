@@ -3,7 +3,8 @@
 import { Lock } from "lucide-react";
 import Link from "next/link";
 import { UnlessDeleted } from "@/components/shared/undo-toast";
-import { FilmArt, FilmDefs, rememberTile } from "@/components/warranties/film";
+import { FilmArt, FilmDefs } from "@/components/warranties/film";
+import { rememberTile } from "@/components/shared/grow-from-tile";
 import { kindOf, warrantyLine, warrantyState } from "@/features/warranties/logic";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";

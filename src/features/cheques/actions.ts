@@ -3,8 +3,8 @@
 import { and, eq, sql } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { db } from "@/db";
-import { cheques } from "@/db/schema";
-import { CHEQUE_PHOTO_TYPES, CHEQUE_PHOTO_TYPE_MESSAGE, chequePhotoName } from "@/features/cheques/photos";
+import { attachments, cheques } from "@/db/schema";
+import { CHEQUE_PHOTO_TYPES, CHEQUE_PHOTO_TYPE_MESSAGE, chequePhotoName, photoSides } from "@/features/cheques/photos";
 import { deleteSharedDataOf } from "@/features/shared/cleanup";
 import { discardUpload, insertAttachment, signUpload, verifyUpload, type UploadInfo } from "@/features/shared/files";
 import type { ActionState } from "@/features/shared/types";
@@ -14,7 +14,7 @@ import { requireUser } from "@/lib/auth";
 import { safeErrorSummary } from "@/lib/errors";
 import { todayInAppTz } from "@/lib/format";
 import { pathBelongsTo } from "@/lib/upload-rules";
-import { canMove } from "./logic";
+import { canMove, undoneState } from "./logic";
 import { depositedOnAfter, parseCheque, parseStatusChange } from "./validate";
 
 // Cheques are owners only (issue #178, C158): every action asks for "owner" first. Server Actions are
@@ -41,49 +41,15 @@ function rawFrom(fd: FormData, keys: readonly string[]) {
   return raw;
 }
 
-/** Reserves a private upload path before the cheque exists. Saving later verifies the actual stored file. */
-export async function prepareChequePhoto(input: { fields: Record<string, string>; file: UploadInfo }): Promise<{ ok: true; id: string; path: string; signedUrl: string } | { ok: false; error: string }> {
+export async function createCheque(_prev: ActionState, fd: FormData): Promise<ActionState & { id?: string }> {
   try {
     await requireUser("owner");
-    const parsed = parseCheque(input.fields, todayInAppTz());
-    if (!parsed.ok) throw new ValidationError(parsed.error);
-    const id = crypto.randomUUID();
-    const signed = await signUpload({ ownerType: "cheque", ownerId: id }, input.file, CHEQUE_PHOTO_TYPES, CHEQUE_PHOTO_TYPE_MESSAGE);
-    return { ok: true, id, ...signed };
-  } catch (err) {
-    const result = failure(err);
-    return { ok: false, error: result.error ?? "Something went wrong. Please try again." };
-  }
-}
-
-export async function createCheque(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  let authorized = false;
-  try {
-    await requireUser("owner");
-    authorized = true;
     const r = parseCheque(rawFrom(fd, KEYS), todayInAppTz());
     if (!r.ok) throw new ValidationError(r.error);
-    const path = fd.get("uploadedPath");
-    if (path !== null) {
-      if (typeof path !== "string" || !path) throw new ValidationError("Choose a photo to upload.");
-      const id = idFrom(fd, "uploadId");
-      const owner = { ownerType: "cheque" as const, ownerId: id };
-      const stored = await verifyUpload(owner, path, CHEQUE_PHOTO_TYPES, CHEQUE_PHOTO_TYPE_MESSAGE);
-      await db.transaction(async (tx) => {
-        await tx.insert(cheques).values({ id, ...r.value });
-        await insertAttachment(tx, owner, { path, fileName: chequePhotoName(r.value.chequeDate, [], extensionFor(stored.mimeType)) }, stored);
-      });
-    } else {
-      await db.insert(cheques).values(r.value);
-    }
+    const [{ id }] = await db.insert(cheques).values(r.value).returning({ id: cheques.id });
     refresh();
-    return { ok: true };
+    return { ok: true, id };
   } catch (err) {
-    const id = fd.get("uploadId");
-    const path = fd.get("uploadedPath");
-    if (authorized && typeof id === "string" && UUID_RE.test(id) && typeof path === "string" && pathBelongsTo(path, { ownerType: "cheque", ownerId: id })) {
-      await discardUpload(path);
-    }
     return failure(err);
   }
 }
@@ -163,6 +129,93 @@ export async function setChequeStatus(_prev: ActionState, fd: FormData): Promise
   } catch (err) {
     return failure(err);
   }
+}
+
+/**
+ * Takes back the last move. Nothing leaves the history: an entry marked `undo` is added. Which move is
+ * taken back is worked out from the saved history, never from the request.
+ */
+export async function undoChequeMove(fd: FormData): Promise<ActionState> {
+  try {
+    await requireUser("owner");
+    const id = idFrom(fd);
+    const [existing] = await db.select().from(cheques).where(eq(cheques.id, id));
+    if (!existing) throw new ValidationError("That cheque could not be found.");
+    const back = undoneState(existing);
+    if (!back) throw new ValidationError("There is no move to undo.");
+    if (!back.ok) throw new ValidationError(back.error);
+    const { status, kind, depositedOn, completedOn, settlementNote, clearsWriting } = back.value;
+    const event = { from: existing.status, to: status, at: new Date().toISOString(), depositedOn, completedOn, settlementNote, undo: true as const, ...(clearsWriting ? { kindFrom: existing.kind, kindTo: kind } : {}) };
+    const updated = await db
+      .update(cheques)
+      .set({ status, kind, depositedOn, completedOn, settlementNote, ...(clearsWriting ? { amount: null, chequeDate: null } : {}), statusHistory: sql`${cheques.statusHistory} || ${JSON.stringify(event)}::jsonb` })
+      // Guarded on how long the history was, so two taps cannot take back two moves.
+      .where(and(eq(cheques.id, id), eq(cheques.status, existing.status), sql`jsonb_array_length(${cheques.statusHistory}) = ${existing.statusHistory.length}`))
+      .returning({ id: cheques.id });
+    if (updated.length === 0) throw new ValidationError("That cheque changed in the meantime. Reload the page.");
+    refresh();
+    return { ok: true };
+  } catch (err) {
+    return failure(err);
+  }
+}
+
+type SideUpload = { id: string; file: UploadInfo };
+type SidePhoto = { id: string; side: 1 | 2; path: string };
+
+/** Reserves a private upload path for one side of a saved cheque, even when that side already has a photo. */
+export async function prepareChequeSide(input: SideUpload): Promise<{ ok: true; path: string; signedUrl: string } | { ok: false; error: string }> {
+  try {
+    await requireUser("owner");
+    if (typeof input.id !== "string" || !UUID_RE.test(input.id)) throw new ValidationError("That cheque could not be found.");
+    const [cheque] = await db.select({ id: cheques.id }).from(cheques).where(eq(cheques.id, input.id));
+    if (!cheque) throw new ValidationError("That cheque could not be found.");
+    return { ok: true, ...(await signUpload({ ownerType: "cheque", ownerId: cheque.id }, input.file, CHEQUE_PHOTO_TYPES, CHEQUE_PHOTO_TYPE_MESSAGE)) };
+  } catch (err) {
+    return { ok: false, error: failure(err).error ?? "Something went wrong. Please try again." };
+  }
+}
+
+/**
+ * Saves one side of a cheque: a first photo, or a new one in place of the old. The new file is checked and
+ * recorded before the old one goes, in one transaction, so a failed upload keeps the old photo.
+ */
+export async function saveChequePhoto(input: SidePhoto): Promise<ActionState> {
+  try {
+    await requireUser("owner");
+    await storeSide(input);
+    refresh();
+    return { ok: true };
+  } catch (err) {
+    return failure(err);
+  }
+}
+
+/** Not exported, so not callable from outside: the check is made by saveChequePhoto. */
+async function storeSide({ id, side, path }: SidePhoto): Promise<void> {
+  if (typeof id !== "string" || !UUID_RE.test(id) || (side !== 1 && side !== 2)) throw new ValidationError("That cheque could not be found.");
+  const [cheque] = await db.select({ date: cheques.chequeDate }).from(cheques).where(eq(cheques.id, id));
+  if (!cheque) throw new ValidationError("That cheque could not be found.");
+  const owner = { ownerType: "cheque" as const, ownerId: id };
+  if (typeof path !== "string" || !pathBelongsTo(path, owner)) throw new ValidationError("Choose a photo to upload.");
+  const photos = await db.select().from(attachments).where(and(eq(attachments.ownerType, "cheque"), eq(attachments.ownerId, id)));
+  // A path that is already saved belongs to that row: it is never discarded below.
+  if (photos.some((p) => p.storagePath === path)) throw new ValidationError("Already saved.");
+  const sides = photoSides(photos);
+  const old = side === 1 ? sides.front : sides.back;
+  try {
+    const stored = await verifyUpload(owner, path, CHEQUE_PHOTO_TYPES, CHEQUE_PHOTO_TYPE_MESSAGE);
+    const kept = photos.filter((p) => p.id !== old?.id).map((p) => p.fileName);
+    const fileName = chequePhotoName(cheque.date, kept, extensionFor(stored.mimeType), side);
+    await db.transaction(async (tx) => {
+      if (old) await tx.delete(attachments).where(eq(attachments.id, old.id));
+      await insertAttachment(tx, owner, { path, fileName }, stored);
+    });
+  } catch (err) {
+    await discardUpload(path);
+    throw err;
+  }
+  if (old) await discardUpload(old.storagePath);
 }
 
 /** Permanent: the cheque, its photos and its private return document. */

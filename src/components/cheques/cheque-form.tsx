@@ -1,127 +1,179 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, useTransition, type FormEvent } from "react";
-import { optimizeImageUpload, putToStorage, typeOf } from "@/components/shared/direct-upload";
-import { labelClass, labelTextClass, textareaClass } from "@/components/shared/form-styles";
-import { SubmitButton } from "@/components/shared/submit-button";
-import { useKeepValuesOnError } from "@/components/shared/use-keep-values-on-error";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useRef, useState, useTransition, type FormEvent } from "react";
+import { ChequeLeaf } from "@/components/cheques/leaf";
+import { sendPhoto } from "@/components/cheques/photo-panel";
+import { textareaClass } from "@/components/shared/form-styles";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { Cheque } from "@/db/schema";
-import { createCheque, prepareChequePhoto, updateCheque } from "@/features/cheques/actions";
-import { staleDate } from "@/features/cheques/logic";
+import { createCheque, updateCheque } from "@/features/cheques/actions";
+import type { ChequeStatus } from "@/db/schema/cheques";
 import { initialActionState } from "@/features/shared/types";
-import { dayMonthIn } from "@/lib/dates";
+import { cn } from "@/lib/utils";
+
+export type ChequeDraft = { id?: string; kind: "regular" | "blank"; fromParty: string; bank: string; amount: string; chequeDate: string; note: string; status: ChequeStatus };
+
+const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <label className="flex min-w-0 flex-col gap-1.5 text-xs text-muted-foreground">
+    {label}
+    {children}
+  </label>
+);
+
+/** Digits and one dot, up to two decimals. */
+const numeric = (text: string) => {
+  const [whole, ...rest] = text.replace(/[^\d.]/g, "").split(".");
+  return rest.length ? `${whole.slice(0, 12)}.${rest.join("").slice(0, 2)}` : whole.slice(0, 12);
+};
 
 /**
- * Add or edit a received cheque (createCheque / updateCheque). Who gave it, the amount and the cheque
- * date are the only required parts; the date is the earliest day it can be deposited. An optional front photo
- * is uploaded straight to private storage before the cheque and attachment are saved together.
+ * Add or edit a cheque (C299): the leaf fills in as you type. A new cheque's photos are sent after it is
+ * saved; if one fails, saving again updates the same cheque and never adds a second.
  */
-export function ChequeForm({ cheque, today, onDone }: { cheque?: Cheque; today: string; onDone?: () => void }) {
-  const [state, formAction, actionPending] = useActionState(cheque ? updateCheque : createCheque, initialActionState);
-  const { formRef, onSubmit } = useKeepValuesOnError(state);
-  const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
-  const submitting = useRef(false);
-  const [, startTransition] = useTransition();
-
-  const submit = (e: FormEvent<HTMLFormElement>) => {
-    onSubmit(e);
-    if (cheque) return;
-    const fd = new FormData(e.currentTarget);
-    const file = fd.get("frontPhoto");
-    if (!(file instanceof File) || file.size === 0) return;
-    e.preventDefault();
-    if (submitting.current) return;
-    submitting.current = true;
-    setUploading(true);
-    setUploadError(null);
-    void (async () => {
-      try {
-        const fields: Record<string, string> = {};
-        for (const [name, value] of fd) if (typeof value === "string") fields[name] = value;
-        const optimized = await optimizeImageUpload(file);
-        const mimeType = optimized.mimeType;
-        const prepared = await prepareChequePhoto({ fields, file: { fileName: optimized.file.name, mimeType, size: optimized.file.size } });
-        if (!prepared.ok) throw new Error(prepared.error);
-        await putToStorage(prepared.signedUrl, optimized.file, mimeType);
-        fd.delete("frontPhoto");
-        fd.set("uploadId", prepared.id);
-        fd.set("uploadedPath", prepared.path);
-        startTransition(() => formAction(fd));
-      } catch (err) {
-        setUploadError(err instanceof Error ? err.message : "The upload did not go through. Please try again.");
-      } finally {
-        submitting.current = false;
-        setUploading(false);
-      }
-    })();
+export function ChequeForm({ initial }: { initial: ChequeDraft }) {
+  const router = useRouter();
+  const [draft, setDraft] = useState(initial);
+  const [photos, setPhotos] = useState<{ front: File | null; back: File | null }>({ front: null, back: null });
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const made = useRef(initial.id);
+  const saving = useRef(false);
+  const editing = Boolean(initial.id);
+  const blank = draft.kind === "blank";
+  const set = (part: Partial<ChequeDraft>) => {
+    setDraft((d) => ({ ...d, ...part }));
+    setError(null);
   };
 
-  useEffect(() => {
-    if (!state.ok) return;
-    if (!cheque) formRef.current?.reset();
-    onDone?.();
-  }, [formRef, state, cheque, onDone]);
+  const save = (e: FormEvent) => {
+    e.preventDefault();
+    if (saving.current) return;
+    saving.current = true;
+    setError(null);
+    startTransition(async () => {
+      try {
+        const fd = new FormData();
+        fd.set("kind", draft.kind);
+        fd.set("fromParty", draft.fromParty);
+        fd.set("bank", draft.bank);
+        fd.set("note", draft.note);
+        fd.set("amount", blank ? "" : draft.amount);
+        fd.set("chequeDate", blank ? "" : draft.chequeDate);
+        if (made.current) {
+          fd.set("id", made.current);
+          const result = await updateCheque(initialActionState, fd);
+          if (!result.ok) return setError(result.error ?? "Something went wrong. Please try again.");
+        } else {
+          const result = await createCheque(initialActionState, fd);
+          if (!result.ok || !result.id) return setError(result.error ?? "Something went wrong. Please try again.");
+          made.current = result.id;
+        }
+        const id = made.current;
+        for (const side of [1, 2] as const) {
+          const key = side === 1 ? "front" : "back";
+          const file = photos[key];
+          if (!file) continue;
+          try {
+            await sendPhoto(id, side, file);
+          } catch (err) {
+            return setError(`The cheque is saved, but the ${key} photo is not: ${err instanceof Error ? err.message : "the upload did not go through."} Save again to retry.`);
+          }
+          setPhotos((p) => ({ ...p, [key]: null }));
+        }
+        router.push(editing ? `/cheques/${id}` : `/cheques/${id}?new=1`);
+      } finally {
+        saving.current = false;
+      }
+    });
+  };
 
   return (
-    <form ref={formRef} action={formAction} onSubmit={submit} className="flex flex-col gap-3">
-      {cheque ? <input type="hidden" name="id" value={cheque.id} /> : null}
-      <label className={labelClass}>
-        <span className={labelTextClass}>Cheque type</span>
-        <select name="kind" defaultValue={cheque?.kind ?? "regular"} className="h-11 rounded-md border bg-background px-3 text-sm">
-          <option value="regular">Regular or undated cheque</option>
-          <option value="blank">Signed blank cheque · security</option>
-        </select>
-      </label>
-      <p className="text-xs text-muted-foreground">For a blank cheque, leave amount and date empty. You can add known details now and complete them later.</p>
-      <label className={labelClass}>
-        <span className={labelTextClass}>Who gave it to you (if known)</span>
-        <Input name="fromParty" maxLength={80} defaultValue={cheque?.fromParty ?? ""} placeholder="e.g. Perera Hardware" autoComplete="off" />
-      </label>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className={labelClass}>
-          <span className={labelTextClass}>Amount (LKR)</span>
-          <Input name="amount" inputMode="decimal" defaultValue={cheque?.amount ?? ""} placeholder="If known" autoComplete="off" />
-        </label>
-        <label className={labelClass}>
-          <span className={labelTextClass}>Cheque date</span>
-          <Input type="date" name="chequeDate" defaultValue={cheque?.chequeDate ?? ""} />
-        </label>
+    <form onSubmit={save} className="flex flex-col gap-3.5">
+      <div className="flex items-center justify-between gap-3">
+        <Link href={initial.id ? `/cheques/${initial.id}` : "/cheques"} className={buttonVariants({ variant: "outline", className: "min-h-11 rounded-[14px]" })}>
+          Cancel
+        </Link>
+        <h1 className="text-[17px] font-semibold">{editing ? "Edit" : "Add a cheque"}</h1>
+        <Button type="submit" disabled={pending} className="min-h-11 rounded-[14px]">
+          {pending ? "Saving…" : "Save"}
+        </Button>
       </div>
-      <p className="-mt-1 text-xs text-muted-foreground">
-        The date written on it is the earliest deposit day. It goes stale six months later{cheque?.chequeDate ? ` (${dayMonthIn(staleDate(cheque.chequeDate), today)} for this one)` : ""}. Leave empty if undated.
-      </p>
-      <label className={labelClass}>
-        <span className={labelTextClass}>Bank (optional)</span>
-        <Input name="bank" maxLength={60} defaultValue={cheque?.bank ?? ""} placeholder="e.g. Sampath" autoComplete="off" />
-      </label>
-      <label className={labelClass}>
-        <span className={labelTextClass}>Note (optional)</span>
-        <textarea name="note" maxLength={300} defaultValue={cheque?.note ?? ""} className={textareaClass} />
-      </label>
-      {!cheque ? (
-        <label className={labelClass}>
-          <span className={labelTextClass}>Front photo (optional)</span>
-          <Input type="file" name="frontPhoto" accept="image/jpeg,image/png,image/webp,image/heic,.heic" className="h-auto min-h-11 py-2" />
-          <span className="text-xs text-muted-foreground">JPEG, PNG, WebP or HEIC, up to 10 MB. You can add a back photo after saving.</span>
-        </label>
-      ) : null}
-      {uploadError ? <p role="alert" className="text-sm text-destructive">{uploadError}</p> : null}
-      {state.error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {state.error}
-        </p>
-      ) : null}
-      {cheque ? (
-        <div>
-          <SubmitButton pendingLabel="Saving…">Save changes</SubmitButton>
+
+      <div className="grid items-start gap-3.5 lg:grid-cols-[minmax(0,640px)_minmax(0,1fr)] lg:gap-5">
+        <div className="sticky top-0 z-10 bg-background py-1 lg:top-4">
+          <div className="rounded-3xl border bg-card p-3.5 md:p-6">
+            <ChequeLeaf cheque={{ kind: draft.kind, fromParty: draft.fromParty, bank: draft.bank, amount: blank ? null : draft.amount, chequeDate: blank || !/^\d{4}-\d{2}-\d{2}$/.test(draft.chequeDate) ? null : draft.chequeDate, note: draft.note }} />
+          </div>
         </div>
-      ) : (
-        <SubmitButton pendingLabel="Saving…" size="lg" className="w-full" disabled={uploading || actionPending}>
-          {uploading ? "Uploading photo…" : "Save the cheque"}
-        </SubmitButton>
-      )}
+
+        <div className="flex min-w-0 flex-col gap-3">
+          <div className="flex gap-1 rounded-2xl border bg-card p-1">
+            {(
+              [
+                ["regular", "Deposit cheque"],
+                ["blank", "Blank security cheque"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={draft.kind === value}
+                disabled={editing && initial.status !== "waiting"}
+                onClick={() => set({ kind: value })}
+                className="min-h-11 flex-1 rounded-xl text-[13px] font-semibold text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 aria-pressed:bg-foreground aria-pressed:text-background"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <Field label="Who it is from">
+              <Input maxLength={80} autoComplete="off" value={draft.fromParty} onChange={(e) => set({ fromParty: e.target.value })} />
+            </Field>
+            <Field label="Bank">
+              <Input maxLength={60} autoComplete="off" value={draft.bank} onChange={(e) => set({ bank: e.target.value })} />
+            </Field>
+          </div>
+          {blank ? null : (
+            <div className="grid grid-cols-2 gap-2.5">
+              <Field label="Amount (LKR)">
+                <Input inputMode="decimal" autoComplete="off" placeholder="185,000" value={draft.amount} onChange={(e) => set({ amount: numeric(e.target.value) })} />
+              </Field>
+              <Field label="Written date">
+                <Input type="date" value={draft.chequeDate} onChange={(e) => set({ chequeDate: e.target.value })} />
+              </Field>
+            </div>
+          )}
+          <Field label="What it is for">
+            <textarea maxLength={300} rows={2} value={draft.note} onChange={(e) => set({ note: e.target.value })} className={textareaClass} />
+          </Field>
+          {editing ? (
+            <p className="text-[12.5px] text-muted-foreground">Photos are added and removed on the cheque’s page.</p>
+          ) : (
+            <div className="flex flex-col gap-2.5 rounded-[18px] border bg-card px-4 py-3.5">
+              <h2 className="text-[13px] font-semibold text-muted-foreground">Photos</h2>
+              <div className="grid gap-2 md:grid-cols-2">
+                {(["front", "back"] as const).map((key) => (
+                  <label key={key} className={cn("flex min-h-[60px] cursor-pointer items-center justify-center rounded-[14px] border px-3 text-center text-[13px] font-semibold has-focus-visible:ring-2 has-focus-visible:ring-ring", photos[key] ? "bg-background" : "border-dashed border-input")}>
+                    {photos[key] ? `${key === "front" ? "Front" : "Back"} added · tap to change` : `+ ${key === "front" ? "Front" : "Back"} photo`}
+                    <input type="file" accept="image/jpeg,image/png,image/webp,image/heic,.heic" className="sr-only" onChange={(e) => setPhotos((p) => ({ ...p, [key]: e.target.files?.[0] ?? p[key] }))} />
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+          {error ? (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          ) : null}
+          <p className="text-[12.5px] text-muted-foreground">
+            {blank ? "A blank cheque has only a signature. The amount and date are written when it is used." : "Everything can stay empty until you know it. A cheque with no date has no deposit reminder."}
+          </p>
+        </div>
+      </div>
     </form>
   );
 }

@@ -1,0 +1,364 @@
+"use client";
+
+import { Bell } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useRef, useState, useTransition } from "react";
+import { ChequeCaption } from "@/components/cheques/caption";
+import { setLanded } from "@/components/cheques/landed";
+import { ChequeLeaf } from "@/components/cheques/leaf";
+import { PhotoPanel, type ChequeFile } from "@/components/cheques/photo-panel";
+import type { WallCheque } from "@/components/cheques/cheque-wall";
+import { GrowFromTile } from "@/components/shared/grow-from-tile";
+import { HoldButton } from "@/components/shared/hold-button";
+import { HOLD_SECONDS } from "@/components/shared/hold";
+import { SheetPanel } from "@/components/shared/sheet-button";
+import { SubmitButton } from "@/components/shared/submit-button";
+import { useDeleteSoon } from "@/components/shared/undo-toast";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { textareaClass } from "@/components/shared/form-styles";
+import { appConfig } from "@/config/app.config";
+import { deleteCheque, setChequeStatus, undoChequeMove, writeAndDepositCheque } from "@/features/cheques/actions";
+import { canMove, lastMove, lookOf, staleDate } from "@/features/cheques/logic";
+import type { ChequeStatus } from "@/db/schema/cheques";
+import { initialActionState, type ActionState } from "@/features/shared/types";
+import { dayMonthIn, todayIn } from "@/lib/dates";
+import { cn } from "@/lib/utils";
+
+const dayOf = (iso: string) => todayIn(appConfig.timeZone, new Date(iso));
+const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const WORDS: Record<ChequeStatus, string> = {
+  waiting: "Moved back to waiting",
+  deposited: "Deposited",
+  cleared: "Realised",
+  bounced: "Bounced",
+  unrealised: "Unrealised",
+  settled: "Settled",
+  cancelled: "Cancelled",
+  returned_to_issuer: "Returned to issuer",
+  discarded: "Discarded or lost",
+};
+
+type Sheet = "deposit" | "settle" | "write" | "lost";
+
+/** The track of where a regular cheque is (not for a cancelled or blank one). */
+function Path({ cheque }: { cheque: WallCheque }) {
+  if (cheque.kind === "blank" || cheque.status === "cancelled") return null;
+  const returned = cheque.status === "bounced" || cheque.status === "unrealised" || (cheque.status === "settled" && cheque.statusHistory.some((h) => h.to === "bounced" || h.to === "unrealised"));
+  const steps = returned || cheque.status === "settled" ? ["Waiting", "Deposited", "Returned", "Settled"] : ["Waiting", "Deposited", "Realised"];
+  const at = { waiting: 0, deposited: 1, cleared: 2, bounced: 2, unrealised: 2, settled: 3, cancelled: 0, returned_to_issuer: 0, discarded: 0 }[cheque.status];
+  return (
+    <ol aria-label="Where it is" className="flex">
+      {steps.map((step, i) => (
+        <li
+          key={step}
+          aria-current={i === at ? "step" : undefined}
+          className={cn(
+            "relative flex flex-1 flex-col items-center gap-1.5 font-mono text-[11px]",
+            i === at ? "text-foreground" : "text-muted-foreground",
+            i > 0 && "before:absolute before:top-[6px] before:right-1/2 before:h-0.5 before:w-full",
+            i > 0 && (i <= at ? "before:bg-brand" : "before:bg-input"),
+          )}
+        >
+          <i
+            className={cn(
+              "relative z-10 size-3.5 rounded-full border-2 transition-colors duration-500",
+              i > at ? "border-input bg-background" : step === "Returned" ? "border-status-overdue bg-status-overdue" : "border-brand bg-brand",
+              i === at && (step === "Returned" ? "shadow-[0_0_12px_var(--status-overdue)]" : "shadow-[0_0_12px_var(--brand)]"),
+            )}
+          />
+          {step}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <label className="flex min-w-0 flex-col gap-1.5 text-xs text-muted-foreground">
+    {label}
+    {children}
+  </label>
+);
+
+function Act({ label, onClick, disabled, primary = false }: { label: string; onClick: () => void; disabled: boolean; primary?: boolean }) {
+  return (
+    <Button type="button" variant={primary ? "default" : "outline"} disabled={disabled} onClick={onClick} className="min-h-11 flex-auto rounded-[14px]">
+      {label}
+    </Button>
+  );
+}
+
+/**
+ * One cheque's page (C299): the leaf with its stamp, the track, the moves, photos, history, undo and hold to
+ * delete. A move is animated after it has been saved (C298).
+ */
+export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque: WallCheque; photos: ChequeFile[]; document: ChequeFile | null; today: string; fresh: boolean }) {
+  const router = useRouter();
+  const deleteSoon = useDeleteSoon();
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  /** `to` is the status a stamp belongs to: it lands on that one, not on the one being left. */
+  const [motion, setMotion] = useState<{ to?: ChequeStatus; ink?: boolean }>({});
+  /** What the leaf shows while a deposit is being animated: the page's data has already moved on. */
+  const [held, setHeld] = useState<WallCheque | null>(null);
+  const stage = useRef<HTMLDivElement>(null);
+
+  const shown = held ?? cheque;
+  const look = lookOf(shown, today, dayOf);
+  const move = lastMove(cheque).last;
+  const reminder =
+    cheque.kind === "regular" && cheque.status === "waiting" && cheque.chequeDate && look.section !== "review"
+      ? cheque.chequeDate > today
+        ? `Reminder on ${dayMonthIn(cheque.chequeDate, today)}`
+        : `Reminder when it goes stale, ${dayMonthIn(staleDate(cheque.chequeDate), today)}`
+      : null;
+
+  /** Down through the slot into the bank, then to the wall where it lands. */
+  const intoBank = () => {
+    const go = () => {
+      setLanded(cheque.id);
+      router.push("/cheques");
+    };
+    const leaf = stage.current?.querySelector("svg");
+    if (!leaf || still()) return go();
+    leaf.animate([{ transform: "none" }, { transform: "translateY(-6px)", offset: 0.18 }, { transform: "translateY(115%)" }], { duration: 640, easing: "cubic-bezier(.5,0,.8,.5)", fill: "forwards" }).onfinish = go;
+  };
+
+  /** Thrown back, then settles. */
+  const bounceBack = () => {
+    if (still()) return;
+    stage.current?.animate(
+      [{ transform: "none" }, { transform: "translate(-26px,-18px) rotate(-2.4deg) scale(1.035)", offset: 0.28 }, { transform: "translate(8px,5px) rotate(.8deg)", offset: 0.58 }, { transform: "translate(-3px,0) rotate(-.3deg)", offset: 0.8 }, { transform: "none" }],
+      { duration: 760, easing: "cubic-bezier(.3,.7,.3,1)" },
+    );
+  };
+
+  /** Runs one action once; `after` starts its motion only when it was saved. */
+  const run = (action: () => Promise<ActionState>, after?: () => void, before?: () => void) => {
+    if (pending) return;
+    setError(null);
+    before?.();
+    startTransition(async () => {
+      const result = await action();
+      if (!result.ok) {
+        setHeld(null);
+        setError(result.error ?? "Something went wrong. Please try again.");
+        return;
+      }
+      setSheet(null);
+      after?.();
+    });
+  };
+
+  const fields = (values: Record<string, string>) => {
+    const fd = new FormData();
+    fd.set("id", cheque.id);
+    for (const [k, v] of Object.entries(values)) fd.set(k, v);
+    return fd;
+  };
+  const to = (status: ChequeStatus, values: Record<string, string> = {}) =>
+    run(
+      () => setChequeStatus(initialActionState, fields({ status, ...values })),
+      () => {
+        setMotion({ to: status });
+        if (status === "bounced") bounceBack();
+      },
+    );
+
+  const submitSheet = (fd: FormData) => {
+    const values = Object.fromEntries([...fd].filter((e): e is [string, string] => typeof e[1] === "string"));
+    if (sheet === "deposit") {
+      return run(() => setChequeStatus(initialActionState, fields({ status: "deposited", ...values })), intoBank, () => setHeld(cheque));
+    }
+    if (sheet === "write") {
+      return run(
+        () => writeAndDepositCheque(initialActionState, fields(values)),
+        () => {
+          // What was written goes on first, then it goes to the bank.
+          setHeld({ ...cheque, kind: "regular", amount: (values.amount ?? "").replace(/,/g, ""), chequeDate: values.chequeDate ?? null });
+          setMotion({ ink: true });
+          setTimeout(intoBank, still() ? 0 : 1350);
+        },
+        () => setHeld(cheque),
+      );
+    }
+    if (sheet === "settle") return to("settled", values);
+    if (sheet === "lost") return to("discarded", values);
+  };
+
+  const remove = () => {
+    const fd = fields({});
+    deleteSoon(cheque.id, "Cheque deleted.", () => deleteCheque(fd));
+    router.push("/cheques");
+  };
+
+  const open = (which: Sheet) => () => {
+    setError(null);
+    setSheet(which);
+  };
+
+  const status = cheque.status;
+  const isBlank = cheque.kind === "blank";
+  const returned = status === "bounced" || status === "unrealised";
+  const history = [...cheque.statusHistory].reverse();
+  const SHEET: Record<Sheet, { title: string; cta: string }> = {
+    deposit: { title: "Mark deposited", cta: "Mark deposited" },
+    settle: { title: "Mark settled", cta: "Mark settled" },
+    write: { title: "Write and deposit", cta: "Write and deposit" },
+    lost: { title: "Discard or lost", cta: "Save" },
+  };
+  const day = (name: string, label: string, min?: string) => (
+    <Field label={label}>
+      <Input type="date" name={name} required defaultValue={today} min={min} max={today} />
+    </Field>
+  );
+
+  return (
+    <div className="grid items-start gap-3.5 lg:grid-cols-[minmax(0,640px)_minmax(0,1fr)] lg:gap-5">
+      <GrowFromTile className="min-w-0 rounded-3xl border bg-card p-3.5 md:p-6">
+        <div ref={stage} className={cn("relative", held && "overflow-hidden pb-1 after:absolute after:inset-x-[6%] after:bottom-0 after:h-2.5 after:rounded-full after:bg-black after:shadow-[0_0_0_1px_var(--input),0_0_20px_color-mix(in_oklab,var(--bank)_55%,transparent)]")}>
+          <ChequeLeaf cheque={shown} look={held ? undefined : look} seed={cheque.id.charCodeAt(0)} stamp={motion.to === cheque.status ? (motion.to === "bounced" ? "late" : "fresh") : undefined} ink={motion.ink} sign={fresh} />
+        </div>
+      </GrowFromTile>
+
+      <div className="flex min-w-0 flex-col gap-3.5">
+        <div>
+          <h1 className="text-2xl leading-tight font-semibold break-words md:text-[2rem]">{cheque.fromParty || "Cheque"}</h1>
+          <ChequeCaption text={look.text} tone={look.tone} className="mt-2 text-[11.5px]" />
+        </div>
+        <Path cheque={cheque} />
+        <div className="flex flex-wrap gap-2">
+          {isBlank && status === "waiting" ? (
+            <>
+              <Act label="Write and deposit" primary disabled={pending} onClick={open("write")} />
+              <Act label="Return to issuer" disabled={pending} onClick={() => to("returned_to_issuer")} />
+              <Act label="Discard or lost" disabled={pending} onClick={open("lost")} />
+            </>
+          ) : null}
+          {isBlank && status !== "waiting" && !move ? <Act label="Restore to held" primary disabled={pending} onClick={() => to("waiting")} /> : null}
+          {!isBlank && status === "waiting" ? (
+            <>
+              {cheque.chequeDate ? (
+                <Act label="Mark deposited" primary disabled={pending} onClick={open("deposit")} />
+              ) : (
+                <Link href={`/cheques/${cheque.id}?edit=1`} className={buttonVariants({ className: "min-h-11 flex-auto rounded-[14px]" })}>
+                  Add the written date first
+                </Link>
+              )}
+              <Act label="Cancel this cheque" disabled={pending} onClick={() => to("cancelled")} />
+            </>
+          ) : null}
+          {status === "deposited" ? (
+            <>
+              <Act label="Realised" primary disabled={pending} onClick={() => to("cleared")} />
+              <Act label="Bounced or unrealised" disabled={pending} onClick={() => to("bounced")} />
+            </>
+          ) : null}
+          {returned ? <Act label="Mark settled" primary disabled={pending} onClick={open("settle")} /> : null}
+          {/* A cheque saved before moves were recorded has nothing to undo: it can still go back. */}
+          {!isBlank && !returned && !move && status !== "deposited" && canMove(status, "waiting", cheque.kind) ? <Act label="Move back to waiting" disabled={pending} onClick={() => to("waiting")} /> : null}
+          {(returned || status === "deposited") && !move ? <Act label="Move back to waiting" disabled={pending} onClick={() => to("waiting")} /> : null}
+        </div>
+        {error && !sheet ? (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        ) : null}
+        {reminder ? (
+          <p className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
+            <Bell aria-hidden className="size-3.5" />
+            {reminder}
+          </p>
+        ) : null}
+        <PhotoPanel chequeId={cheque.id} photos={photos} document={document} returned={returned} />
+        {history.length ? (
+          <div className="rounded-[18px] border bg-card px-4 py-3.5">
+            <h2 className="mb-1 text-[13px] font-semibold text-muted-foreground">History</h2>
+            <ul className="divide-y text-[13px]">
+              {history.map((h, i) => (
+                <li key={`${h.at}-${i}`} className="flex justify-between gap-3 py-2 text-muted-foreground">
+                  <span className="min-w-0 break-words">
+                    {h.undo ? `Undone: back to ${WORDS[h.to].replace("Moved back to ", "").toLowerCase()}` : WORDS[h.to]}
+                    {h.settlementNote && !h.undo ? ` · ${h.settlementNote}` : ""}
+                  </span>
+                  <b className="shrink-0 font-mono text-xs font-normal text-foreground">{dayMonthIn(!h.undo && h.to === "deposited" && h.depositedOn ? h.depositedOn : !h.undo && h.completedOn ? h.completedOn : dayOf(h.at), today)}</b>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        <div className="flex flex-col gap-2.5">
+          {move ? (
+            <Button type="button" variant="ghost" disabled={pending} className="min-h-11 self-start px-0 text-[13px] text-muted-foreground underline" onClick={() => run(() => undoChequeMove(fields({})), () => setMotion({}))}>
+              Undo the last move
+            </Button>
+          ) : null}
+          <HoldButton label="Hold to delete" seconds={HOLD_SECONDS.undoable} onDone={remove} className="border-status-overdue/45" />
+        </div>
+      </div>
+
+      <SheetPanel open={sheet !== null} onOpenChange={(next) => !next && setSheet(null)} title={sheet ? SHEET[sheet].title : ""} crumb="/ Cheques">
+        {sheet ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              submitSheet(new FormData(e.currentTarget));
+            }}
+            className="flex flex-col gap-3"
+          >
+            {sheet === "deposit" ? (
+              <>
+                <p className="text-[13px] text-muted-foreground">The day you took it to the bank. It stops the reminders and waits for the bank’s answer.</p>
+                {day("depositedOn", "Deposited on", cheque.chequeDate ?? undefined)}
+              </>
+            ) : null}
+            {sheet === "settle" ? (
+              <>
+                {day("completedOn", "Settled on", cheque.depositedOn ?? undefined)}
+                <Field label="How it was settled (optional)">
+                  <textarea name="settlementNote" maxLength={300} placeholder="Paid in cash" className={textareaClass} />
+                </Field>
+              </>
+            ) : null}
+            {sheet === "write" ? (
+              <>
+                <p className="text-[13px] text-muted-foreground">What was written on the cheque, and the day it went to the bank.</p>
+                <Field label="Amount (LKR)">
+                  <Input name="amount" inputMode="decimal" autoComplete="off" required />
+                </Field>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <Field label="Written date">
+                    <Input type="date" name="chequeDate" required max={today} />
+                  </Field>
+                  {day("depositedOn", "Deposited on")}
+                </div>
+              </>
+            ) : null}
+            {sheet === "lost" ? (
+              <fieldset className="grid grid-cols-2 gap-1 rounded-2xl border bg-background p-1">
+                <legend className="sr-only">What happened</legend>
+                {(["lost", "damaged"] as const).map((reason, i) => (
+                  <label key={reason} className="flex min-h-11 cursor-pointer items-center justify-center rounded-xl text-[13px] font-semibold text-muted-foreground capitalize has-checked:bg-foreground has-checked:text-background has-focus-visible:ring-2 has-focus-visible:ring-ring">
+                    <input type="radio" name="discardReason" value={reason} defaultChecked={i === 0} className="sr-only" />
+                    {reason}
+                  </label>
+                ))}
+              </fieldset>
+            ) : null}
+            {error ? (
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+            ) : null}
+            <SubmitButton size="lg" className="w-full" disabled={pending}>
+              {pending ? "Saving…" : SHEET[sheet].cta}
+            </SubmitButton>
+          </form>
+        ) : null}
+      </SheetPanel>
+    </div>
+  );
+}

@@ -8,7 +8,8 @@ Owner clarifications, 2026-12-08 and 2026-12-09. This is the intended product be
 - An **undated cheque** can be saved without a written date. Record any known issuer, amount, bank, purpose and images; leave unknown fields empty. Do not invent a date to make the form accept it.
 - A **signed blank cheque**, commonly held for insurance or security, can also be saved with a visible **Blank cheque** tag. It may have only the signature and whatever issuer, bank or purpose information is known. Do not invent an amount or deposit date. It remains distinguishable from an ordinary cheque awaiting deposit.
 - The owner may fill in missing information later. A cheque without a usable date does not produce a date-based deposit or stale reminder; any separate custody or review reminder for blank/undated cheques needs its own decision.
-- The cheque card is a read-only summary with a large, uncropped view of the front image when one is available. The card's three-dot menu holds editing, photos, documents, status changes and deletion. A missing image uses a cheque-shaped summary instead of an empty photo frame.
+- Each cheque is drawn as a cheque leaf from what is known, with a stamp for where it stands (C294). Tapping it opens its page, which holds the moves, front and back photos, the return document, the history, Undo and hold to delete. Editing is on that page.
+- Photos keep their side: removing the front does not turn the back into the front. A side's photo can be replaced; the old one is removed only after the new one is saved.
 
 All cheque records and attached files are owner-only financial data in private storage. A return document must not consume either of the front/back image slots.
 
@@ -20,6 +21,16 @@ All cheque records and attached files are owner-only financial data in private s
 4. If it **Bounces** or is **Unrealised**, the owner marks that outcome. It remains **unresolved**, visible for follow-up and retained until the matter is settled. The owner can attach one bank **return CRN** as a separate private image or PDF (up to 10 MB); it does not use a cheque photo slot. It can be replaced by deleting the old document first.
 5. The owner marks a returned cheque **Settled**, records the settlement day (today by default) and may add a short description of how it was settled. It then moves to the completed archive. The return CRN remains attached.
 6. A mistaken status can be corrected. The record and private documents remain, and each status transition is saved in a visible history with its deposit and completion dates. Moving back to Waiting clears the current deposit/completion fields so reminders resume, while the earlier dates remain in that history. A corrected returned cheque can also be moved back to Deposited.
+
+## Undo the last move
+
+"Undo the last move" takes back one move at a time (C299). Nothing leaves the history: an entry saying the move was undone is added. The cheque's status, type and dates go back to what they were before it; undoing Write and deposit makes the cheque blank again and clears the written amount and date. If the dates of an earlier step were not kept, or the written date has since been moved past a deposit, the hub says so and changes nothing. A cheque saved before moves were recorded offers "Move back to waiting" instead.
+
+## Acceptance examples
+
+- A cheque dated 10 Dec, seen on 22 Dec, shows "Ready to deposit · 12 days old". The day after its stale date it moves to "Needs review".
+- A cheque deposited on 16 Dec, seen on 22 Dec, shows "… · 6 days · follow up"; on the fifth day it does not. No notification is sent for this.
+- Realise a cheque, then Undo twice: it is Waiting again and the history holds four entries.
 
 ## Signed blank cheque outcomes
 

@@ -7,7 +7,7 @@ import { Suspense } from "react";
 import { PageTopBar } from "@/components/shell/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Fresh } from "@/components/warranties/fresh";
+import { Fresh } from "@/components/shared/fresh";
 import { WarrantyForm } from "@/components/warranties/warranty-form";
 import { WarrantyItemView } from "@/components/warranties/warranty-item";
 import { isModuleEnabled } from "@/config/app.config";

@@ -159,7 +159,7 @@ describe("areaGlances", () => {
 
   it("gives each area its count, its late count, its soonest item and how many records are involved", () => {
     const g = areaGlances(
-      [withOwner("r1", "/vehicles/1?item=renewal:r1", 10, "v1"), withOwner("r2", "/vehicles/2", -1, "v2"), withOwner("r3", "/vehicles/2", 12, "v2"), rem("c", "/cheques#cheque-1", 3), rem("b", "/bills", 40), rem("t", "/tasks", 0)],
+      [withOwner("r1", "/vehicles/1?item=renewal:r1", 10, "v1"), withOwner("r2", "/vehicles/2", -1, "v2"), withOwner("r3", "/vehicles/2", 12, "v2"), rem("c", "/cheques/1", 3), rem("b", "/bills", 40), rem("t", "/tasks", 0)],
       30,
     );
     expect(g.map((x) => [x.area, x.due, x.overdue, x.records])).toEqual([
@@ -171,7 +171,7 @@ describe("areaGlances", () => {
     ]);
     expect(g[0].soonest).toBeNull();
     expect(g[1].soonest).toMatchObject({ title: "r2", daysUntil: -1, href: "/vehicles/2" });
-    expect(g[2]).toMatchObject({ area: "cheques", soonest: { title: "c", href: "/cheques#cheque-1" } });
+    expect(g[2]).toMatchObject({ area: "cheques", soonest: { title: "c", href: "/cheques/1" } });
   });
 });
 
