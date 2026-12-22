@@ -24,7 +24,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
   const bar = phoneBarItems().filter(shows);
   const state = await getAuthState();
   return (
-    <div className="flex min-h-svh flex-1 flex-col">
+    <div data-wake className="flex min-h-svh flex-1 flex-col">
       <a href="#main-content" className="fixed top-3 left-3 z-50 -translate-y-20 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-lg focus:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         Skip to content
       </a>

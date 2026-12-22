@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LIGHT_EDGES, LIGHT_POINTS } from "@/components/brand/logo-light";
+import { frameRule, loaderFrames } from "./loader-frames";
 import { loaderWalk } from "./loader-walk";
 
 describe("loaderWalk", () => {
@@ -14,5 +15,32 @@ describe("loaderWalk", () => {
   it("only goes along lines of the mark", () => {
     const lines = new Set(LIGHT_EDGES.flatMap(([a, b]) => [`${LIGHT_POINTS[a].join(" ")}|${LIGHT_POINTS[b].join(" ")}`, `${LIGHT_POINTS[b].join(" ")}|${LIGHT_POINTS[a].join(" ")}`]));
     points.slice(1).forEach((point, i) => expect(lines.has(`${points[i]}|${point}`)).toBe(true));
+  });
+});
+
+describe("the loader's timing", () => {
+  const walk = loaderWalk();
+
+  it("pauses at joints: slower than full speed overall, and never goes back", () => {
+    expect(walk.duration).toBeGreaterThan(walk.length / 690);
+    walk.track.slice(1).forEach(([t, d], i) => {
+      expect(t).toBeGreaterThan(walk.track[i][0]);
+      expect(d).toBeGreaterThanOrEqual(walk.track[i][1]);
+    });
+    expect(walk.track.at(-1)).toEqual([walk.duration, walk.length]);
+  });
+
+  it("names the joint and line animations it writes", () => {
+    const css = loaderFrames(walk);
+    for (const [, joint] of walk.joints) expect(css).toContain(`@keyframes hub-ring-${joint}{`);
+    for (const [, , line] of walk.lines) expect(css).toContain(`@keyframes hub-warm-${line}{`);
+    expect(walk.lines.every(([, , line]) => line >= 0)).toBe(true);
+  });
+
+  it("keeps keyframes in order when one event cuts off the last", () => {
+    const rule = frameRule("x", 10, [1, 1.5], [[0, "opacity:1"], [2, "opacity:0"]], "opacity:0");
+    const stops = [...rule.matchAll(/([\d.]+)%/g)].map((m) => Number(m[1]));
+    expect(stops).toEqual([...stops].sort((a, b) => a - b));
+    expect(Math.max(...stops)).toBe(100);
   });
 });

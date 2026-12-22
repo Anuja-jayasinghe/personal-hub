@@ -6,12 +6,33 @@ const RATIO = 472 / 604;
 
 export type MarkBox = { x: number; y: number; height: number };
 
+/** The two rings that run out from the menu mark as the opening mark lands on it (board Ld3-light). */
+function landingRings(box: DOMRect) {
+  const radius = box.height * 1.8;
+  for (const delay of [0, 120]) {
+    const ring = document.createElement("div");
+    ring.setAttribute("aria-hidden", "true");
+    ring.style.cssText = `position:fixed;left:${box.left + box.width / 2 - radius}px;top:${box.top + box.height / 2 - radius}px;width:${2 * radius}px;height:${2 * radius}px;border-radius:50%;border:1.5px solid rgb(120,170,255);opacity:0;z-index:100;pointer-events:none`;
+    document.body.append(ring);
+    const run = ring.animate(
+      [
+        { opacity: 0.5, transform: "scale(.39)" },
+        { opacity: 0, transform: "scale(1)" },
+      ],
+      { duration: 500, delay, easing: "cubic-bezier(.16,1,.3,1)" },
+    );
+    run.onfinish = run.oncancel = () => ring.remove();
+  }
+}
+
 /**
  * Sends the mark from where it is to its place in the menu (C334, C343). It is a plain element on the
  * body, so it lasts across a client-side page change while the menu appears. `from.x`, `from.y` is the
  * centre. With reduced motion, or if no menu mark shows within a few seconds, nothing flies.
+ * `arrival` is the end of the opening loader: the mark fills from the light's white, the menu mark waits
+ * for it to land and two rings run out from there.
  */
-export function flyMark(from: MarkBox) {
+export function flyMark(from: MarkBox, { arrival = false } = {}) {
   if (reducedMotion()) return;
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", HUB_MARK_VIEWBOX);
@@ -42,7 +63,19 @@ export function flyMark(from: MarkBox) {
       easing: "cubic-bezier(.65,0,.35,1)",
       fill: "forwards",
     });
-    flight.onfinish = flight.oncancel = () => svg.remove();
+    if (arrival) {
+      target.style.visibility = "hidden";
+      path.animate([{ fill: "#e8f1ff" }, { fill: "#e8f1ff", offset: 0.3 }, { fill: getComputedStyle(path).fill }], { duration: 420 });
+    }
+    const land = () => {
+      svg.remove();
+      if (arrival) target.style.visibility = "";
+    };
+    flight.onfinish = () => {
+      land();
+      if (arrival) landingRings(target.getBoundingClientRect());
+    };
+    flight.oncancel = land;
   };
   requestAnimationFrame(look);
 }

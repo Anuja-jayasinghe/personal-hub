@@ -10,6 +10,12 @@
 .hub-loader-lines { stroke: #4388f5; animation: hub-loader-dim 0.7s ease-in-out both; }
 .hub-loader-joints { fill: #4388f5; animation: hub-loader-fill 0.7s ease-in-out both; }
 .hub-loader-light { stroke: #e8f1ff; animation: hub-loader-walk linear infinite, hub-loader-in 0.7s ease-in-out both; }
+/* Set off by the light. Their names and length come from the walk (loader-frames.ts). */
+.hub-loader-warm path { stroke: #4388f5; opacity: 0; animation: 0s linear infinite; }
+.hub-loader-rings circle,
+.hub-loader-flares circle { opacity: 0; transform-box: fill-box; transform-origin: center; animation: 0s linear infinite; }
+.hub-loader-rings circle { stroke: #8fbdf9; stroke-width: 1.3px; }
+.hub-loader-flares circle { fill: #e8f1ff; }
 .hub-loader-late,
 .hub-loader-lost {
   position: absolute;
@@ -43,7 +49,11 @@
 }
 @keyframes hub-loader-out { to { opacity: 0; visibility: hidden; } }
 
+/* Reduced motion (the board): no light, flares or rings; the whole blue mark breathes. */
 @media (prefers-reduced-motion: reduce) {
-  .hub-loader-light { display: none; }
-  .hub-loader-lines, .hub-loader-joints { animation: none; }
+  .hub-loader-fx { display: none; }
+  /* Over the global reduced-motion rule: this is a slow change of brightness, nothing moves. */
+  .hub-loader-lines,
+  .hub-loader-joints { animation: hub-loader-breathe 1.96s ease-in-out infinite alternate !important; animation-duration: 1.96s !important; animation-iteration-count: infinite !important; }
 }
+@keyframes hub-loader-breathe { from { opacity: 1; } to { opacity: 0.44; } }

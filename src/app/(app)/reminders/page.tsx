@@ -8,7 +8,7 @@ import { groupByLevel, type ReminderLevel } from "@/features/reminders/engine";
 import { getReminders } from "@/features/reminders/load";
 import { reminderRow } from "@/features/reminders/rows";
 import { reminderStrip } from "@/features/reminders/strip";
-import { requirePage } from "@/lib/auth";
+import { getAuthState, requirePage } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Reminders" };
 
@@ -27,6 +27,7 @@ async function Reminders() {
   const groups = groupOrder.filter((level) => byLevel[level].length > 0).map((level) => ({ level, title: groupTitles[level], rows: byLevel[level].map(reminderRow) }));
   const { days, late } = reminderStrip(results, today);
   const { leadDays } = await getRules();
+  const state = await getAuthState();
 
   return (
     <>
@@ -35,8 +36,14 @@ async function Reminders() {
           Couldn&apos;t load reminders from: {failedSources.join(", ")}. The rest are shown below.
         </p>
       ) : null}
-      <RemindersView days={days} late={late} groups={groups} />
-      {results.length === 0 ? <EmptyState title="Nothing due" hint={`Nothing is overdue or due within ${Math.max(...leadDays)} days.`} /> : null}
+      <RemindersView
+        days={days}
+        late={late}
+        groups={groups}
+        who={state.status === "ok" ? state.userId : state.status}
+        complete={failedSources.length === 0}
+        empty={<EmptyState title="Nothing due" hint={`Nothing is overdue or due within ${Math.max(...leadDays)} days.`} />}
+      />
     </>
   );
 }
