@@ -1,6 +1,9 @@
 import { isValidDate } from "@/lib/dates";
 import { daysBetween } from "@/lib/dates";
 import { toCents } from "@/lib/decimal";
+import { wholeUnits } from "./usage";
+
+export { wholeUnits };
 
 /**
  * Rules for entering both meters' readings in one go (2b.1). Pure (plain values in and out), so
@@ -8,9 +11,6 @@ import { toCents } from "@/lib/decimal";
  */
 
 const KWH = /^(?:\d{1,5}|\d{1,2},\d{3})$/;
-
-/** The meter's digits only: an older reading with a decimal counts as its whole part (C359). Hundredths. */
-export const wholeUnits = (hundredths: number) => Math.floor(hundredths / 100) * 100;
 
 /** A rise of more than this many units a day since the last reading is queried (C215, provisional). */
 export const DAILY_RISE_CAP = 30;

@@ -36,7 +36,8 @@ export function BothReadingsForm({ meters, liveId = null, askLive = false, defau
   const reviewRef = useRef<HTMLParagraphElement>(null);
 
   // With two meters, saving is followed by "which meter is live?" (C217).
-  const ask = askLive && meters.length > 1;
+  // A back-dated reading says nothing about which meter is live now.
+  const ask = askLive && meters.length > 1 && date === defaultDate;
   useEffect(() => {
     if (state.ok && !ask) onDone?.();
   }, [state, ask, onDone]);

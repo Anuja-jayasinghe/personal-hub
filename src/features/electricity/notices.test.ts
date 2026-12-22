@@ -104,7 +104,7 @@ describe("slab limit events", () => {
     expect(sent).toEqual(["2026-11-20 slab-near", "2026-11-24 slab-over", "2026-12-10 slab-near"]);
   });
 
-  it("the title and the body agree at the edges: rounded down, exactly the margin, exactly the limit, 0.01 over", () => {
+  it("the title and the body agree at the edges: rounded down, exactly the margin, exactly the limit, one over", () => {
     const slabOf = (kwh: number, bills = [cycle], meters = [A], readings = [reading("a", "2026-11-19", 1000 + kwh)]) =>
       events("2026-11-20", bills, readings, meters)
         .filter((e) => e.event.startsWith("slab"))
@@ -112,13 +112,13 @@ describe("slab limit events", () => {
     // Just outside the 15-unit margin: nothing. Exactly on it: near.
     expect(slabOf(104.99)).toEqual([]);
     expect(slabOf(105)).toEqual(["slab-near 105 of 120 units used / 15 left"]);
-    // 119.6 is "119 of 120" and "0 left", never "120 of 120" with "0 left".
-    expect(slabOf(119.6)).toEqual(["slab-near 119 of 120 units used / 0 left"]);
+    // An older decimal reading counts as its whole part (C359): 119.6 is 119, with 1 left.
+    expect(slabOf(119.6)).toEqual(["slab-near 119 of 120 units used / 1 left"]);
     // Exactly the limit is still within it.
     expect(slabOf(120)).toEqual(["slab-near 120 of 120 units used / 0 left"]);
-    // 0.01 over, on a meter held to the low slab (the other meter already holds the high one).
+    // One over, on a meter held to the low slab (the other meter already holds the high one).
     const two = [bill("a", "2026-11-01", 1000), bill("b", "2026-11-01", 2000)];
-    const over = events("2026-11-20", two, [reading("a", "2026-11-19", 1130), reading("b", "2026-11-19", 2120.01)], [A, B]);
+    const over = events("2026-11-20", two, [reading("a", "2026-11-19", 1130), reading("b", "2026-11-19", 2121)], [A, B]);
     expect(over.filter((e) => e.event === "slab-over").map((e) => `${e.title} / ${e.body}`)).toEqual(["Over the 120 unit limit / Meter B · 1 over, 11 days to the bill"]);
   });
 
