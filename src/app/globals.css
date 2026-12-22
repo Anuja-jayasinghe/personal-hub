@@ -192,6 +192,20 @@
 .cheque-panel-enter {
   animation: cheque-panel-in 180ms ease-out both;
 }
+/* The drawn meter: current in the supply wire, and the mark going round the disc. */
+@keyframes hub-feed {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+@keyframes hub-disc {
+  from {
+    stroke-dashoffset: 26;
+  }
+  to {
+    stroke-dashoffset: -320;
+  }
+}
 @keyframes hub-ring {
   to {
     stroke-dashoffset: 100;

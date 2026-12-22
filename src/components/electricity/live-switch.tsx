@@ -25,6 +25,7 @@ export function SwitchLiveButton({
   variant = "outline",
   size = "default",
   quiet = false,
+  wire = false,
 }: {
   target: Meter;
   /** The meter the house is on now; null when nothing is set yet. */
@@ -40,6 +41,8 @@ export function SwitchLiveButton({
    * "MAKE LIVE" on hover or focus, instead of a labelled button.
    */
   quiet?: boolean;
+  /** The trigger is the supply wire of a drawn meter (C218): an unmarked button over it. */
+  wire?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [day, setDay] = useState(today);
@@ -90,7 +93,18 @@ export function SwitchLiveButton({
         }
       }}
     >
-      {quiet ? (
+      {wire ? (
+        <AlertDialog.Trigger
+          render={
+            <button
+              type="button"
+              aria-label={`Move the house to ${target.name}`}
+              title={`Move the house to ${target.name}`}
+              className="h-full w-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+          }
+        />
+      ) : quiet ? (
         <AlertDialog.Trigger
           render={
             <button
@@ -122,7 +136,7 @@ export function SwitchLiveButton({
             <circle cx="86" cy="20" r="6" fill="none" stroke="var(--quiet)" strokeWidth={3} />
           </svg>
           <AlertDialog.Title className="font-display text-2xl leading-tight font-semibold tracking-tight">
-            {current ? `Switch the house to ${target.name}?` : `Is ${target.name} live?`}
+            Is {target.name} active now?
           </AlertDialog.Title>
           <AlertDialog.Description className="text-sm leading-relaxed text-muted-foreground">
             {current

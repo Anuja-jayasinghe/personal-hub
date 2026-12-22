@@ -80,7 +80,7 @@ export function ElectricityBody({
     if (!can.switchLive || showArchived || meters.length < 2 || !target || live?.meterId === id) return undefined;
     return (
       <SwitchLiveButton
-        quiet
+        wire
         target={{ id: target.id, name: target.name }}
         current={liveMeter ? { id: liveMeter.id, name: liveMeter.name } : null}
         since={live?.since ?? null}
@@ -92,9 +92,22 @@ export function ElectricityBody({
   // When each meter was last read by a person (2b.4).
   const checks = new Map(meters.map((m) => [m.id, lastChecked(data.get(m.id)!.readingRows[0]?.date ?? null, today, rules.checkEveryDays)]));
 
+  // One button reads every meter (C209).
+  const readAll =
+    !showArchived && meters.length > 1 && can.addReadings ? (
+      <div className="flex justify-center">
+        <AddBothReadingsButton
+          defaultDate={today}
+          meters={meters.map((m) => {
+            const newest = data.get(m.id)?.readingRows[0];
+            return { id: m.id, name: m.name, toneIndex: toneIndexOf(m.id), lastValue: newest?.value ?? null, lastDate: newest?.date ?? null };
+          })}
+        />
+      </div>
+    ) : null;
+
   const picked = meters.find((m) => m.id === meterParam) ?? null;
   const selected = picked ?? (showArchived ? (meters[0] ?? null) : null);
-  const meterHref = (id: string) => `${basePath}${showArchived ? "?archived=1&" : "?"}meter=${id}`;
 
   return (
     <>
@@ -114,15 +127,6 @@ export function ElectricityBody({
                 archived={showArchived}
                 basePath={basePath}
               />
-              {!showArchived && meters.length > 1 && can.addReadings ? (
-                <AddBothReadingsButton
-                  defaultDate={today}
-                  meters={meters.map((m) => {
-                    const newest = data.get(m.id)?.readingRows[0];
-                    return { id: m.id, name: m.name, toneIndex: toneIndexOf(m.id), lastValue: newest?.value ?? null, lastDate: newest?.date ?? null };
-                  })}
-                />
-              ) : null}
             </div>
           ) : null}
 
@@ -141,7 +145,7 @@ export function ElectricityBody({
               liveControl={liveControlFor(selected.id)}
             />
           ) : (
-            <ElectricityOverview meters={meters} allMeters={allMeters} bills={bills} data={data} toneIndexOf={toneIndexOf} hrefFor={meterHref} limits={limits} units={units} nameOf={nameOf} checks={checks} live={live} liveControlFor={liveControlFor} cycleDays={rules.billingCycleDays} seeBills={can.seeBills} />
+            <ElectricityOverview meters={meters} allMeters={allMeters} bills={bills} data={data} toneIndexOf={toneIndexOf} limits={limits} units={units} nameOf={nameOf} checks={checks} live={live} liveControlFor={liveControlFor} cycleDays={rules.billingCycleDays} nearUnits={rules.nearUnits} action={readAll} />
           )}
         </>
       )}
