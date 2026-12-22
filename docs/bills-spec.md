@@ -43,7 +43,7 @@ An invoice stores meter, issue (bill) date, reading date, previous/current readi
 
 - Due date is 30 calendar days after issue date. The app calculates and saves it; a submitted due date is ignored. Legacy rows with no due date derive it from issue date when read.
 - The first reminder starts 10 calendar days after issue date (20 days before due). The normal due-day, pre-due push, and overdue handling continue until paid.
-- Paid means a valid paid date is present. Marking unpaid clears that date. Paid invoices remain in history and may appear as paid calendar marks.
+- Paid means a valid paid date is present. Marking unpaid clears that date. Paid invoices remain in history and on the paid receipt.
 - An unpaid invoice remains owed when its meter is archived. Keep it visible and payable; do not let meter archival hide outstanding debt.
 - Do not create new invoices against an archived meter.
 - Electricity readings/units do not determine whether an invoice is paid. Payment status is an explicit dated action.
@@ -56,16 +56,16 @@ The Bills page’s **To pay now** figure is a combined current obligation view, 
 1. Include the next scheduled occurrence for each bill/subscription item if it is overdue or due within the current 31-day period. Include overdue occurrences once. This is the existing S.5 window rule.
 2. Add every unpaid recorded electricity invoice with a known amount, regardless of how far away its derived due date falls beyond the short-term calendar window. Electricity invoices are actual received bills, not forecasts.
 3. Count an unpaid electricity invoice without an amount as an item without an amount; do not invent or estimate the amount.
-4. Derive due date from issue date for every electricity invoice, including legacy rows with a null stored due date, and use it consistently in Upcoming, Calendar, Reminders, status, and notification scheduling.
+4. Derive due date from issue date for every electricity invoice, including legacy rows with a null stored due date, and use it consistently in Upcoming, Reminders, status, and notification scheduling.
 5. Do not count paid electricity invoices. Do not count electricity invoices twice by both adding them as scheduled occurrences and adding them as unpaid invoices.
 6. If the viewer cannot see one of the source sections, the summary must not imply that it is an unrestricted household-wide total. Use only authorized data and label its scope as needed.
 
 Keep the payable summary compact: show the total without per-category counts under it. Continue to report its scope when the viewer cannot see every source section.
 
-## Calendar, upcoming, reminders, and commitments
+## Upcoming, reminders, and commitments
 
-- Upcoming and calendar entries require a date. Undated electricity invoices stay on the To pay paper, not assigned an invented day.
-- Unpaid electricity invoices appear as date-based upcoming/calendar entries on their derived due date. Paid invoices may appear on the calendar by their paid date.
+- Upcoming entries require a date. Undated electricity invoices stay on the To pay paper, not assigned an invented day.
+- Unpaid electricity invoices appear as date-based upcoming entries on their derived due date. Paid invoices show on the paid receipt by their paid date.
 - An unpaid electricity invoice enters Reminders 10 days after issue, using its derived due date. Marking it paid stops its unpaid reminder. An archived meter does not silence it.
 - Bills/subscriptions use recurrence rules from `src/features/bills/schedule.ts` and `src/features/bills/upcoming.ts`. Autopay items are still visible as heads-up items; their notification lead time is shorter under C56/C139.
 - Electricity invoices may be displayed in Bills but are excluded from monthly commitments, which are based on recurring bill/subscription items only.
@@ -82,11 +82,11 @@ Keep the payable summary compact: show the total without per-category counts und
 | Case | Expected behavior |
 | --- | --- |
 | An electricity bill is issued on 5 Nov 2026 | It is due 5 Dec and first enters Reminders/sends its plan-ahead email on 15 Nov 2026. |
-| A legacy unpaid electricity bill has a null stored due date and an issue date | Derive issue date +30 days for status, calendar, Upcoming, Reminders, and notifications. |
-| An unpaid electricity bill has a due date 45 days away | Its amount is included in the payable summary; it appears in Upcoming/Calendar when inside their horizon; it does not appear in the 31-day payable schedule unless overdue. |
+| A legacy unpaid electricity bill has a null stored due date and an issue date | Derive issue date +30 days for status, Upcoming, Reminders, and notifications. |
+| An unpaid electricity bill has a due date 45 days away | Its amount is included in the payable summary; it appears in Upcoming when inside their horizon; it does not appear in the 31-day payable schedule unless overdue. |
 | An unpaid electricity bill is overdue | Its amount is included once in the payable summary and it appears in date-based overdue views. |
 | An unpaid electricity bill has no amount | It does not change the monetary total. |
-| An electricity bill is marked paid | It leaves the unpaid total and unpaid reminders; the dated payment remains available in history/calendar. |
+| An electricity bill is marked paid | It leaves the unpaid total and unpaid reminders; the dated payment remains available in history. |
 | An unpaid bill belongs to an archived meter | Keep it on the To pay paper, with the opened bill saying the meter is archived; include its amount if known; do not offer Add bill for that meter. |
 | A recurring bill item is due within the next 31 days | Include its next occurrence once in the payable summary and show its explanatory bill-date/pay-by wording. |
 | A recurring item has multiple old dates due to an overdue schedule | Count the current overdue obligation once per item, not once per elapsed recurrence. |
@@ -99,7 +99,7 @@ Keep the payable summary compact: show the total without per-category counts und
 - Scheduled item arithmetic: `src/features/bills/line.ts`, `upcoming.ts`, `schedule.ts`.
 - Electricity unpaid totals: `src/features/electricity/overview.ts` (`unpaidTotal`).
 - Electricity date-based occurrences/reminders: `src/features/bills/electricity.ts`, `src/features/reminders/sources/electricity-bills.ts`.
-- Electricity invoice query, validation, and display: `src/features/electricity/queries.ts`, `bill-validate.ts`, `src/components/bills/electricity-bill-row.tsx`.
+- Electricity invoice query, validation, and display: `src/features/electricity/queries.ts`, `bill-validate.ts`, `src/components/bills/slip.tsx`.
 - Payment transitions: `src/features/bills/payments.ts` and the related server actions.
 
 ## Verification status

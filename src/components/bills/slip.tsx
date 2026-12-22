@@ -5,7 +5,7 @@ import { useKeepValuesOnError } from "@/components/shared/use-keep-values-on-err
 import { Input } from "@/components/ui/input";
 import { createBillItem, updateBillItem, updateBillPayment } from "@/features/bills/actions";
 import { FREQUENCIES, FREQUENCY_LABELS } from "@/features/bills/schedule";
-import { createBill, updateBillReading } from "@/features/electricity/actions";
+import { createBill, updateBillPaid, updateBillReading } from "@/features/electricity/actions";
 import { electricityDueDate } from "@/features/electricity/dates";
 import { initialActionState, type ActionState } from "@/features/shared/types";
 import { dayMonthIn, isValidDate } from "@/lib/dates";
@@ -28,14 +28,14 @@ export type SlipItem = {
   notes: string | null;
 };
 export type SlipReading = { id: string; name: string; previousReading: string; currentReading: string; amount: string | null };
-export type SlipPayment = { id: string; name: string; amount: string | null; paidDate: string; note: string | null; receipts?: ReactNode };
+export type SlipPayment = { id: string; name: string; amount: string | null; paidDate: string; note: string | null; receipts?: ReactNode; fileCount?: number; electricity?: boolean };
 export type SlipMeter = { id: string; label: string; previousReading?: string; previousDate?: string };
 
 export type Slip =
   | { type: "new" }
   | { type: "item"; item: SlipItem; papers?: ReactNode; footer?: ReactNode }
   | { type: "reading"; bill: SlipReading; footer?: ReactNode }
-  | { type: "payment"; payment: SlipPayment };
+  | { type: "payment"; payment: SlipPayment; footer?: ReactNode };
 
 type Action = (prev: ActionState, fd: FormData) => Promise<ActionState>;
 
@@ -97,9 +97,8 @@ const amountField = (value?: string | null) => (
   <Input type="number" name="amount" min={0} step="0.01" inputMode="decimal" defaultValue={value ?? ""} placeholder="optional" className={field} />
 );
 
-const readingField = (name: string, value?: string) => (
-  <Input type="number" name={name} min={0} step="0.01" inputMode="decimal" required defaultValue={value ?? ""} className={field} />
-);
+/** A meter reading is up to five whole digits (C260); older decimals show without their fraction. */
+const whole = (value: string) => String(Math.floor(Number(value)));
 
 /** The fields of a bill that repeats or comes once. */
 function ItemFields({ shape, item, today }: { shape: "repeats" | "once"; item?: SlipItem; today: string }) {
@@ -118,7 +117,8 @@ function ItemFields({ shape, item, today }: { shape: "repeats" | "once"; item?: 
           </Field>
         ) : (
           <Field label={shape === "once" ? "Due date" : "Next due date"}>
-            <Input type="date" name="nextDueDate" required defaultValue={item?.nextDueDate ?? today} className={field} />
+            {/* A paid one-off has no date, and saving it must not give it one. */}
+            <Input type="date" name="nextDueDate" required={!item || item.nextDueDate !== null} defaultValue={item ? (item.nextDueDate ?? "") : today} className={field} />
           </Field>
         )}
       </div>
@@ -184,12 +184,12 @@ function ElectricityFields({ meters, today }: { meters: SlipMeter[]; today: stri
 
 function ReadingFields({ meter, today }: { meter: SlipMeter; today: string }) {
   const [current, setCurrent] = useState("");
-  const [previous, setPrevious] = useState(meter.previousReading ?? "");
+  const [previous, setPrevious] = useState(meter.previousReading === undefined ? "" : String(Number(meter.previousReading)));
   const [billDate, setBillDate] = useState(today);
   const used = current && previous ? Number(current) - Number(previous) : null;
   const previousField = (
     <Field label="Last bill reading">
-      <Input type="number" name="previousReading" min={0} step="0.01" inputMode="decimal" required value={previous} onChange={(e) => setPrevious(e.target.value)} className={field} />
+      <Input type="number" name="previousReading" min={0} max={99999} step="any" inputMode="decimal" required value={previous} onChange={(e) => setPrevious(e.target.value)} className={field} />
     </Field>
   );
   return (
@@ -205,7 +205,7 @@ function ReadingFields({ meter, today }: { meter: SlipMeter; today: string }) {
       )}
       <div className="grid grid-cols-2 gap-3">
         <Field label="This reading">
-          <Input type="number" name="currentReading" min={0} step="0.01" inputMode="decimal" required value={current} onChange={(e) => setCurrent(e.target.value)} className={field} />
+          <Input type="number" name="currentReading" min={0} max={99999} step={1} inputMode="numeric" required value={current} onChange={(e) => setCurrent(e.target.value)} className={field} />
         </Field>
         <Field label="Amount, LKR">{amountField()}</Field>
       </div>
@@ -297,10 +297,12 @@ export function BillSlip({ slip, today, canAddItems, meters, onClose }: { slip: 
             <p className="text-[13px] font-medium uppercase">{slip.bill.name}</p>
             <p className="flex justify-between text-[11px] uppercase">
               <span className="text-[#5F5F5B]">Last bill reading</span>
-              <span>{slip.bill.previousReading}</span>
+              <span>{Number(slip.bill.previousReading)}</span>
             </p>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="This reading">{readingField("currentReading", slip.bill.currentReading)}</Field>
+              <Field label="This reading">
+                <Input type="number" name="currentReading" min={0} max={99999} step={1} inputMode="numeric" required defaultValue={whole(slip.bill.currentReading)} className={field} />
+              </Field>
               <Field label="Amount, LKR">{amountField(slip.bill.amount)}</Field>
             </div>
           </SlipForm>
@@ -309,7 +311,7 @@ export function BillSlip({ slip, today, canAddItems, meters, onClose }: { slip: 
       ) : null}
       {slip.type === "payment" ? (
         <>
-          <SlipForm action={updateBillPayment} save="Save" onClose={onClose}>
+          <SlipForm action={slip.payment.electricity ? updateBillPaid : updateBillPayment} save="Save" onClose={onClose}>
             <input type="hidden" name="id" value={slip.payment.id} />
             <input type="hidden" name="note" value={slip.payment.note ?? ""} />
             <p className="text-[13px] font-medium uppercase">{slip.payment.name}</p>
@@ -321,6 +323,7 @@ export function BillSlip({ slip, today, canAddItems, meters, onClose }: { slip: 
             </div>
           </SlipForm>
           {slip.payment.receipts ? <Inset label="Receipt">{slip.payment.receipts}</Inset> : null}
+          {slip.footer}
         </>
       ) : null}
     </section>

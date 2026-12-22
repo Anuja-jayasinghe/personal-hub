@@ -15,6 +15,7 @@ export function HoldButton({
   onDone,
   disabled = false,
   className,
+  paper = false,
 }: {
   label: string;
   doneLabel?: string;
@@ -22,6 +23,8 @@ export function HoldButton({
   onDone: () => void;
   disabled?: boolean;
   className?: string;
+  /** On the cream Bills slip: the fill is ink, not the near-white of the dark theme. */
+  paper?: boolean;
 }) {
   const [phase, setPhase] = useState<"idle" | "held" | "done">("idle");
   const fill = useRef<HTMLSpanElement>(null);
@@ -92,11 +95,12 @@ export function HoldButton({
       onContextMenu={(e) => e.preventDefault()}
       className={cn(
         "relative min-h-[52px] w-full touch-none overflow-hidden rounded-[15px] border border-input text-base font-semibold select-none [-webkit-touch-callout:none] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
+        paper && "border-black/40",
         className,
       )}
     >
       <span className="flex items-center justify-center">{text}</span>
-      <span ref={fill} aria-hidden className="absolute -inset-px flex items-center justify-center bg-foreground text-background" style={{ clipPath: "inset(0 100% 0 0)" }}>
+      <span ref={fill} aria-hidden className={cn("absolute -inset-px flex items-center justify-center", paper ? "bg-[#161616] text-white" : "bg-foreground text-background")} style={{ clipPath: "inset(0 100% 0 0)" }}>
         {text}
       </span>
       <span role="status" className="sr-only">

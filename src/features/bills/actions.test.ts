@@ -22,7 +22,7 @@ vi.mock("@/db", () => ({
 vi.mock("@/lib/auth", () => ({ requireUser: async () => ({}) }));
 vi.mock("@/lib/format", async (original) => ({ ...(await original<typeof import("@/lib/format")>()), todayInAppTz: () => h.today }));
 
-const { deleteBillPayment, markBillItemPaid } = await import("./actions");
+const { deleteBillPayment, markBillItemPaid, updateBillItem } = await import("./actions");
 
 const slt = { name: "Fibre", kind: "bill" as const, frequency: "monthly" as const, anchorDay: 6, autopay: false, amount: "7500.00" };
 
@@ -117,5 +117,15 @@ describe("Undo after Mark paid", () => {
     await deleteBillPayment(fd);
     expect(await dueOf(item.id)).toBe("2026-12-06");
     expect(await payments()).toEqual([]);
+  });
+});
+
+describe("changing a finished one-off", () => {
+  it("leaves it finished", async () => {
+    const item = await addItem({ nextDueDate: null, frequency: "one_off", anchorDay: null });
+    const fd = new FormData();
+    for (const [k, v] of Object.entries({ id: item.id, kind: "bill", name: "Plumber", frequency: "one_off", notes: "TEST" })) fd.set(k, v);
+    expect(await updateBillItem({ ok: false }, fd)).toMatchObject({ ok: true });
+    expect(await dueOf(item.id)).toBeNull();
   });
 });

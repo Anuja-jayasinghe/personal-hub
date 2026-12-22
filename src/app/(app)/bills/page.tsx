@@ -93,6 +93,7 @@ async function BillsContent() {
     payments.map((p) => [
       p.id,
       {
+        fileCount: receipts.get(p.id)?.length ?? 0,
         id: p.id,
         name: nameOfItem.get(p.itemId) ?? "Payment",
         amount: p.amount,
@@ -118,6 +119,7 @@ async function BillsContent() {
         payments={slipPayments}
         today={today}
         can={{ items: canItems, electricity: canElectricity }}
+        see={{ items: seeItems, electricity: electricityOn }}
         meters={meters}
         notes={[
           ...(paper.withoutAmount > 0 ? ["Bills without an amount are not in the total."] : []),

@@ -10,7 +10,7 @@ vi.mock("next/cache", () => ({ refresh: () => {} }));
 vi.mock("@/lib/auth", () => ({ requireUser: async () => ({}) }));
 vi.mock("@/db", () => ({ get db() { return state.db; } }));
 
-const { updateBillReading } = await import("./actions");
+const { updateBillPaid, updateBillReading } = await import("./actions");
 
 it("changes a bill's reading and amount, and leaves the rest of the bill alone", async () => {
   const { db, client } = await makeTestDb();
@@ -34,7 +34,16 @@ it("changes a bill's reading and amount, and leaves the rest of the bill alone",
   expect(await save("150", "950")).toEqual({ ok: true });
   expect(await stored()).toMatchObject({ units: "7.00", amount: "950.00" });
 
+  expect(await save("180.5", "950")).toMatchObject({ ok: false });
+  expect(await save("100000", "950")).toMatchObject({ ok: false });
   expect(await save("90", "950")).toMatchObject({ ok: false });
   expect(await save("180", "950")).toEqual({ ok: true });
   expect(await stored()).toMatchObject({ currentReading: "180.00", units: "80.00", billDate: "2026-12-01", readingDate: "2026-11-30", paidDate: "2026-12-05", notes: "TEST" });
+
+  const paid = new FormData();
+  paid.set("id", bill.id);
+  paid.set("paidDate", "2026-12-03");
+  paid.set("amount", "875");
+  expect(await updateBillPaid({ ok: false }, paid)).toEqual({ ok: true });
+  expect(await stored()).toMatchObject({ paidDate: "2026-12-03", amount: "875.00", currentReading: "180.00" });
 });

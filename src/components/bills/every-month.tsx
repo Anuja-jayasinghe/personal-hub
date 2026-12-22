@@ -4,7 +4,7 @@ import { formatMonth } from "@/lib/format";
 const money = (cents: number) => Math.round(cents / 100).toLocaleString("en-US");
 
 /** The Every month roll (DECISIONS C355): what recurring bills come to, as a bar code, and what was paid. */
-export function EveryMonth({ monthly, paidByMonth }: Pick<BillsPaper, "monthly" | "paidByMonth">) {
+export function EveryMonth({ monthly, paidByMonth, electricity }: Pick<BillsPaper, "monthly" | "paidByMonth"> & { electricity: boolean }) {
   const top = Math.max(1, ...paidByMonth.map((m) => m.cents));
   return (
     <div className="flex flex-col gap-2">
@@ -32,7 +32,7 @@ export function EveryMonth({ monthly, paidByMonth }: Pick<BillsPaper, "monthly" 
         ))}
       </ul>
       {monthly.withoutAmount.length > 0 ? <p className="text-[11px] text-[#5F5F5B]">Not counted, no amount: {monthly.withoutAmount.map((i) => i.name).join(", ")}.</p> : null}
-      <h3 className="pt-2 text-[11px] font-medium uppercase">Paid, with electricity</h3>
+      <h3 className="pt-2 text-[11px] font-medium uppercase">{electricity ? "Paid, with electricity" : "Paid"}</h3>
       <ul className="flex flex-col gap-1">
         {paidByMonth.map((m) => (
           <li key={m.month} className="flex items-center gap-2 text-[11px] uppercase">

@@ -33,6 +33,7 @@ type Props = {
   payments: Record<string, SlipPayment>;
   today: string;
   can: { items: boolean; electricity: boolean };
+  see: { items: boolean; electricity: boolean };
   /** Meters a new electricity bill can be written for, or null when the person may not add one. */
   meters: SlipMeter[] | null;
   notes: string[];
@@ -82,21 +83,35 @@ function whenText(line: PaperLine, today: string): { text: string; tone: string 
  * in the panel beside the papers on a computer, and under the line on a phone. Adding and changing happen
  * on a slip that comes out where the paper was.
  */
-export function BillsPapers({ paper, details, payments, today, can, meters, notes }: Props) {
+export function BillsPapers({ paper, details, payments, today, can, see, meters, notes }: Props) {
   const desktop = useDesktop();
   const [open, setOpen] = useState<string | null>(null);
-  const [slip, setSlip] = useState<Slip | null>(null);
+  /** What the slip is open for; its content is read from the latest props, so an upload shows at once. */
+  const [writing, setWriting] = useState<{ type: "new" } | { type: "item" | "reading" | "payment"; id: string } | null>(null);
   const [groups, setGroups] = useState({ later: false, earlier: false, paid: false, archived: false, month: false });
   const [roll, setRoll] = useState<"paid" | "month">("paid");
   const [error, setError] = useState<string | null>(null);
   /** Lines and payments being deleted: hidden while their Undo is still offered. */
   const [gone, setGone] = useState<readonly string[]>([]);
-  const [feed, setFeed] = useState(0);
+  const printerRef = useRef<HTMLDivElement>(null);
+  const paperRef = useRef<HTMLDivElement>(null);
   /** The line just paid, so it rolls onto the till (C248). */
   const [justPaid, setJustPaid] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const showUndo = useUndoToast();
-  const closeSlip = useCallback(() => setSlip(null), []);
+  const closeSlip = useCallback(() => setWriting(null), []);
+
+  // The slip comes out at the top of the paper: bring it into view from a line further down.
+  useEffect(() => {
+    if (writing) paperRef.current?.scrollIntoView({ block: "nearest" });
+  }, [writing]);
+
+  /** Feeds the paper a little and flashes the printer's light (C258). */
+  const feed = () => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    paperRef.current?.animate([{ transform: "translateY(-14px)" }, { transform: "none" }], { duration: 500, easing: "ease-out" });
+    printerRef.current?.animate([{ filter: "none" }, { filter: "brightness(1.7)" }, { filter: "none" }], { duration: 600 });
+  };
 
   const hidden = (l: AnyLine) => gone.includes(l.recordId);
   const toPay = paper.toPay.filter((l) => !hidden(l));
@@ -121,7 +136,7 @@ export function BillsPapers({ paper, details, payments, today, can, meters, note
     const found = { to: find(paper.toPay), later: find(paper.later), paid: find(paper.paid), earlier: find(paper.earlierElectricity), archived: find(paper.archived) };
     const line = found.to ?? found.later ?? found.paid ?? found.earlier ?? found.archived;
     if (!line) return;
-    setSlip(null);
+    setWriting(null);
     setOpen(line.key);
     setGroups((g) => ({ ...g, later: g.later || !!found.later, earlier: g.earlier || !!found.earlier, paid: g.paid || !!found.paid, archived: g.archived || !!found.archived }));
     requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "center" }));
@@ -141,7 +156,7 @@ export function BillsPapers({ paper, details, payments, today, can, meters, note
 
   /** Hides `id` at once and deletes it for good when the Undo message has gone. */
   const removeSoon = (id: string, text: string, run: () => Promise<void>) => {
-    setSlip(null);
+    setWriting(null);
     setOpen(null);
     setError(null);
     setGone((g) => [...g, id]);
@@ -174,7 +189,7 @@ export function BillsPapers({ paper, details, payments, today, can, meters, note
       if ("kind" in line && line.kind === "electricity") {
         const fd = idForm(line.recordId);
         await markBillPaid(fd);
-        setFeed((n) => n + 1);
+        feed();
         setJustPaid(`paid-electricity:${line.recordId}`);
         setOpen(desktop ? `paid-electricity:${line.recordId}` : null);
         showUndo(`${line.name} is paid.`, async () => markBillUnpaid(fd));
@@ -189,7 +204,7 @@ export function BillsPapers({ paper, details, payments, today, can, meters, note
         return;
       }
       const undo = idForm(result.id);
-      setFeed((n) => n + 1);
+      feed();
       setJustPaid(`paid:${result.id}`);
       setOpen(desktop ? `paid:${result.id}` : null);
       showUndo(`${line.name} is paid.`, () => deleteBillPayment(undo));
@@ -201,50 +216,90 @@ export function BillsPapers({ paper, details, payments, today, can, meters, note
     return details[`item:${itemId}`];
   };
 
-  const editPayment = (id: string) => {
-    const payment = payments[id];
-    if (payment) setSlip({ type: "payment", payment });
-  };
+  const editPayment = (id: string) => setWriting({ type: "payment", id });
 
   const change = (line: AnyLine) => {
     const detail = detailOf(line);
-    if (detail?.reading) {
-      const bill = detail.reading;
-      setSlip({
+    if (detail?.reading) setWriting(line.key.startsWith("paid-electricity:") ? { type: "payment", id: detail.reading.id } : { type: "reading", id: detail.reading.id });
+    else if (detail?.item) setWriting({ type: "item", id: detail.item.id });
+  };
+
+  /** "Not paid" for a payment of any month, or for a paid electricity bill. */
+  const notPaid = (id: string, name: string, paidDate: string, electricity: boolean) => {
+    if (!electricity) {
+      removeSoon(id, `${name} is not paid.`, () => deleteBillPayment(idForm(id)));
+      return;
+    }
+    attempt(async () => {
+      await markBillUnpaid(idForm(id));
+      setWriting(null);
+      setOpen(null);
+      showUndo(`${name} is not paid.`, async () => {
+        const fd = idForm(id);
+        fd.set("paidDate", paidDate);
+        await markBillPaid(fd);
+      });
+    });
+  };
+
+  const slipFor = (): Slip | null => {
+    if (!writing) return null;
+    if (writing.type === "new") return writing;
+    if (writing.type === "payment") {
+      const own = payments[writing.id];
+      const bill = details[`electricity:${writing.id}`]?.reading;
+      const paidLine = [...paid, ...earlier].find((l) => l.recordId === writing.id);
+      const payment: SlipPayment | undefined =
+        own ?? (bill && paidLine ? { id: bill.id, name: bill.name, amount: bill.amount, paidDate: paidLine.paidDate, note: null, electricity: true } : undefined);
+      if (!payment || gone.includes(payment.id)) return null;
+      return {
+        type: "payment",
+        payment,
+        footer: (
+          <button type="button" className="mt-2 min-h-11 w-full rounded-lg border border-black/40 font-sans text-sm font-semibold" onClick={() => notPaid(payment.id, payment.name, payment.paidDate, !!payment.electricity)}>
+            Not paid
+          </button>
+        ),
+      };
+    }
+    if (writing.type === "reading") {
+      const bill = details[`electricity:${writing.id}`]?.reading;
+      if (!bill) return null;
+      return {
         type: "reading",
         bill,
-        footer: (
-          <HoldButton label="Hold to delete" seconds={1.2} className="mt-3 font-sans" onDone={() => removeSoon(bill.id, `${bill.name} deleted.`, () => deleteBill(idForm(bill.id)))} />
-        ),
-      });
-    } else if (detail?.item) {
-      const item = detail.item;
-      setSlip({
-        type: "item",
-        item,
-        papers: detail.papers,
-        footer: (
-          <div className="mt-3 flex flex-col gap-2 font-sans">
-            <button
-              type="button"
-              className="min-h-11 rounded-lg border border-black/40 text-sm font-semibold"
-              onClick={() =>
-                attempt(async () => {
-                  await archiveBillItem(idForm(item.id));
-                  setSlip(null);
-                  setOpen(null);
-                  showUndo(`${item.name} is archived.`, () => unarchiveBillItem(idForm(item.id)));
-                })
-              }
-            >
-              Archive
-            </button>
-            <HoldButton label="Hold to delete" seconds={1.2} onDone={() => removeSoon(item.id, `${item.name} deleted.`, () => deleteBillItem(idForm(item.id)))} />
-          </div>
-        ),
-      });
+        footer: <HoldButton paper label="Hold to delete" seconds={1.2} className="mt-3 font-sans" onDone={() => removeSoon(bill.id, `${bill.name} deleted.`, () => deleteBill(idForm(bill.id)))} />,
+      };
     }
+    const detail = details[`item:${writing.id}`];
+    const item = detail?.item;
+    if (!item) return null;
+    return {
+      type: "item",
+      item,
+      papers: detail.papers,
+      footer: (
+        <div className="mt-3 flex flex-col gap-2 font-sans">
+          <button
+            type="button"
+            className="min-h-11 rounded-lg border border-black/40 text-sm font-semibold"
+            onClick={() =>
+              attempt(async () => {
+                await archiveBillItem(idForm(item.id));
+                setWriting(null);
+                setOpen(null);
+                showUndo(`${item.name} is archived.`, () => unarchiveBillItem(idForm(item.id)));
+              })
+            }
+          >
+            Archive
+          </button>
+          <HoldButton paper label="Hold to delete" seconds={1.2} onDone={() => removeSoon(item.id, `${item.name} deleted.`, () => deleteBillItem(idForm(item.id)))} />
+        </div>
+      ),
+    };
   };
+  const slip = slipFor();
 
   const panel = (line: AnyLine) => {
     const detail = detailOf(line);
@@ -253,25 +308,9 @@ export function BillsPapers({ paper, details, payments, today, can, meters, note
     const electricity = "kind" in line && line.kind === "electricity";
     const may = electricity ? can.electricity : can.items;
     const settles = "settles" in line ? line.settles : null;
-    const shown = "date" in line ? line.date : null;
+    const shown = "date" in line ? line.date : "when" in line && line.when.state !== "finished" ? line.when.date : null;
     const payLabel = settles && shown && settles !== shown ? `Mark ${dayMonthIn(settles, today)} paid` : "Mark paid";
-
-    const notPaid = () => {
-      if (!isPaid) return;
-      if (electricity) {
-        attempt(async () => {
-          await markBillUnpaid(idForm(line.recordId));
-          setOpen(null);
-          showUndo(`${line.name} is not paid.`, async () => {
-            const fd = idForm(line.recordId);
-            fd.set("paidDate", line.paidDate);
-            await markBillPaid(fd);
-          });
-        });
-      } else {
-        removeSoon(line.recordId, `${line.name} is not paid.`, () => deleteBillPayment(idForm(line.recordId)));
-      }
-    };
+    const receipt = isPaid && !electricity ? payments[line.recordId] : undefined;
 
     return (
       <div className="flex flex-col gap-3 font-sans text-foreground">
@@ -283,7 +322,7 @@ export function BillsPapers({ paper, details, payments, today, can, meters, note
           <div className="flex gap-2">
             {isPaid ? (
               <>
-                <Button type="button" variant="outline" size="lg" disabled={pending} onClick={notPaid}>
+                <Button type="button" variant="outline" size="lg" disabled={pending} onClick={() => notPaid(line.recordId, line.name, line.paidDate, electricity)}>
                   Not paid
                 </Button>
                 <Button type="button" variant="outline" size="lg" className="flex-1" onClick={() => (electricity ? change(line) : editPayment(line.recordId))}>
@@ -326,6 +365,18 @@ export function BillsPapers({ paper, details, payments, today, can, meters, note
             ))}
           </dl>
         ) : null}
+        {detail?.papers ? (
+          <details>
+            <summary className="min-h-11 cursor-pointer py-2.5 text-sm text-muted-foreground hover:text-foreground">Papers</summary>
+            {detail.papers}
+          </details>
+        ) : null}
+        {receipt?.fileCount ? (
+          <details>
+            <summary className="min-h-11 cursor-pointer py-2.5 text-sm text-muted-foreground hover:text-foreground">Receipt</summary>
+            {receipt.receipts}
+          </details>
+        ) : null}
         {detail?.history?.length ? (
           <div className="text-[13px]">
             <h3 className="text-xs text-muted-foreground">Paid before</h3>
@@ -338,6 +389,7 @@ export function BillsPapers({ paper, details, payments, today, can, meters, note
                       <span className="self-center">{dayMonthIn(payments[id].paidDate, today)}</span>
                       <span className="self-center font-mono tabular-nums">{payments[id].amount === null ? "—" : amountText(Math.round(Number(payments[id].amount) * 100))}</span>
                     </button>
+                    {!can.items && payments[id].fileCount ? payments[id].receipts : null}
                   </li>
                 ))}
             </ul>
@@ -357,7 +409,7 @@ export function BillsPapers({ paper, details, payments, today, can, meters, note
           aria-pressed={desktop ? expanded : undefined}
           onClick={() => {
             setError(null);
-            setSlip(null);
+            setWriting(null);
             setOpen(!desktop && expanded ? null : line.key);
           }}
           className={`flex min-h-[50px] w-full items-center gap-2.5 px-1 py-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-black ${desktop && expanded ? "bg-black/[0.06] shadow-[inset_3px_0_0_#2E66C9]" : ""}`}
@@ -435,21 +487,25 @@ export function BillsPapers({ paper, details, payments, today, can, meters, note
   return (
     <div id="bill-items" className="flex flex-col gap-3">
       {canAdd ? (
-        <Button type="button" className="self-end rounded-full" onClick={() => setSlip({ type: "new" })}>
+        <Button type="button" className="self-end rounded-full" onClick={() => setWriting({ type: "new" })}>
           <Plus aria-hidden /> Add a bill
         </Button>
       ) : null}
       <div className="grid items-start justify-items-center gap-x-6 lg:grid-cols-[minmax(0,440px)_minmax(0,290px)_minmax(240px,1fr)]">
         {/* To pay */}
         <div className="flex w-full max-w-[440px] flex-col items-center">
-          {/* A new key feeds the paper a little and flashes the light after a payment (C258). */}
           <DotMatrixPrinter className="-mb-2 hidden lg:block" />
-          <div key={`printer-${feed}`} className={`-mb-1 w-full lg:hidden ${feed ? "motion-safe:animate-[hub-flash_0.6s_ease-out]" : ""}`}>
+          <div ref={printerRef} className="-mb-1 w-full lg:hidden">
             <ReceiptPrinter className="mx-auto max-w-[440px]" />
           </div>
           <div className="w-[calc(100%-1.5rem)] overflow-hidden lg:w-full">
-            <div key={feed} className={feed ? "motion-safe:animate-[hub-feed-nudge_0.5s_ease-out]" : ""}>
-              {slip ? <BillSlip key={slip.type} slip={slip} today={today} canAddItems={can.items} meters={meters} onClose={closeSlip} /> : toPayPaper}
+            <div ref={paperRef} className="scroll-mt-24">
+              {error && (slip || !chosen) ? (
+                <p role="alert" className="bg-[#F5F4F0] px-4 py-2 font-mono text-[13px] text-[#B01F27]">
+                  {error}
+                </p>
+              ) : null}
+              {slip ? <BillSlip key={writing!.type} slip={slip} today={today} canAddItems={can.items} meters={meters} onClose={closeSlip} /> : toPayPaper}
             </div>
           </div>
         </div>
@@ -462,7 +518,7 @@ export function BillsPapers({ paper, details, payments, today, can, meters, note
                 <>
                   <div className="mb-2 flex gap-2">
                     {rollTab("paid", "Paid this month")}
-                    {can.items ? rollTab("month", "Every month") : null}
+                    {see.items ? rollTab("month", "Every month") : null}
                   </div>
                   {roll === "paid" ? (
                     <>
@@ -473,13 +529,13 @@ export function BillsPapers({ paper, details, payments, today, can, meters, note
                       </p>
                     </>
                   ) : (
-                    <EveryMonth monthly={paper.monthly} paidByMonth={paper.paidByMonth} />
+                    <EveryMonth monthly={paper.monthly} paidByMonth={paper.paidByMonth} electricity={see.electricity} />
                   )}
                 </>
               ) : (
                 <>
                   {group("paid", "Paid this month", amountText(sum(paid)), <ul>{paid.map(paidRow)}</ul>, dashed)}
-                  {can.items ? group("month", "Every month", amountText(paper.monthly.total - (paper.monthly.total % 100)), <EveryMonth monthly={paper.monthly} paidByMonth={paper.paidByMonth} />) : null}
+                  {see.items ? group("month", "Every month", amountText(paper.monthly.total - (paper.monthly.total % 100)), <EveryMonth monthly={paper.monthly} paidByMonth={paper.paidByMonth} electricity={see.electricity} />) : null}
                 </>
               )}
             </section>

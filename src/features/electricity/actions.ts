@@ -7,6 +7,7 @@ import { electricityBills, electricityLiveSwitches, electricityMeters, electrici
 import { toActionState } from "@/features/shared/errors";
 import type { ActionState } from "@/features/shared/types";
 import { idFrom, ValidationError } from "@/features/shared/validation";
+import { parsePayment } from "@/features/bills/validate";
 import { toCents } from "@/lib/decimal";
 import { isValidDate } from "@/lib/dates";
 import { todayInAppTz } from "@/lib/format";
@@ -293,6 +294,7 @@ export async function createBill(_prev: ActionState, fd: FormData): Promise<Acti
     const meterId = idFrom(fd, "meterId");
     const [meter] = await db.select({ id: electricityMeters.id }).from(electricityMeters).where(eq(electricityMeters.id, meterId));
     if (!meter) throw new ValidationError("That meter could not be found.");
+    if (!cleanKwh(String(fd.get("currentReading") ?? ""))) throw new ValidationError("The reading must be a whole number of up to five digits.");
     await db.insert(electricityBills).values({ meterId, ...billFields(fd) });
     refresh();
     return { ok: true };
@@ -308,20 +310,38 @@ export async function updateBillReading(_prev: ActionState, fd: FormData): Promi
     const id = idFrom(fd);
     const [bill] = await db.select().from(electricityBills).where(eq(electricityBills.id, id));
     if (!bill) throw new ValidationError("That bill could not be found.");
+    const typed = String(fd.get("currentReading") ?? "").trim();
+    if (!cleanKwh(typed)) throw new ValidationError("The reading must be a whole number of up to five digits.");
+    // The slip shows whole units, so an older decimal reading left as shown is not a change.
+    const same = Math.floor(Number(bill.currentReading)) === Number(cleanKwh(typed));
     const r = parseBill({
       billDate: bill.billDate,
       readingDate: bill.readingDate,
       previousReading: bill.previousReading,
-      currentReading: String(fd.get("currentReading") ?? ""),
+      currentReading: same ? bill.currentReading : cleanKwh(typed)!,
       amount: String(fd.get("amount") ?? ""),
     });
     if (!r.ok) throw new ValidationError(r.error);
     // An unchanged reading keeps the units on the paper bill (a replaced meter's were typed by hand).
-    const same = toCents(r.value.currentReading) === toCents(bill.currentReading);
     await db
       .update(electricityBills)
       .set({ currentReading: r.value.currentReading, units: same ? bill.units : r.value.units, amount: r.value.amount })
       .where(eq(electricityBills.id, id));
+    refresh();
+    return { ok: true };
+  } catch (err) {
+    return toActionState(err);
+  }
+}
+
+/** The slip's change to a paid bill (C355): the amount and the day it was paid. */
+export async function updateBillPaid(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    await requireUser({ area: "electricity_bills", level: "edit" });
+    const id = idFrom(fd);
+    const r = parsePayment({ paidDate: String(fd.get("paidDate") ?? ""), amount: String(fd.get("amount") ?? "") });
+    if (!r.ok) throw new ValidationError(r.error);
+    await db.update(electricityBills).set({ paidDate: r.value.paidDate, amount: r.value.amount }).where(eq(electricityBills.id, id));
     refresh();
     return { ok: true };
   } catch (err) {

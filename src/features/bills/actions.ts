@@ -45,9 +45,17 @@ export async function updateBillItem(_prev: ActionState, fd: FormData): Promise<
   try {
     await requireUser({ area: "bills", level: "edit" });
     const id = idFrom(fd);
-    const f = fieldsFrom(fd);
     const [existing] = await db.select().from(billItems).where(eq(billItems.id, id));
     if (!existing) throw new ValidationError("That item could not be found.");
+    // A paid one-off has no due date: saving its other details must not make it owed again.
+    const finished = existing.frequency === "one_off" && existing.nextDueDate === null && !String(fd.get("nextDueDate") ?? "").trim();
+    if (finished) fd.set("nextDueDate", todayInAppTz()); // only to pass the check; not stored
+    const f = fieldsFrom(fd);
+    if (finished && f.frequency === "one_off") {
+      await db.update(billItems).set({ ...f, nextDueDate: null }).where(eq(billItems.id, id));
+      refresh();
+      return { ok: true };
+    }
     // Saving other details must not move the anchor: a bill due on the 31st that is showing Feb 28
     // keeps coming back to the 31st. Only an edited due date sets a new anchor day.
     if (f.anchorDay !== undefined) {
