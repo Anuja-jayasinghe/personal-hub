@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, useState, useTransition } from "reac
 import { SubmitButton } from "@/components/shared/submit-button";
 import { Input } from "@/components/ui/input";
 import { addPerson, setAccess } from "@/features/people/actions";
-import { AREAS, type Area, type Level } from "@/features/people/access";
+import { AREAS, EVERYONE, type Area, type Level } from "@/features/people/access";
 import { summariseAccess } from "@/features/people/access-summary";
 import { INVITE_PRESETS, DEFAULT_PRESET, presetFor } from "@/features/people/invite-presets";
 import { resendInvitation, inviteSomeone, withdrawInvitation } from "@/features/people/invitation-actions";
@@ -55,6 +55,7 @@ function AccessLevelsGrid({ levels, onChoose, error, busy }: { levels: Partial<R
   return (
     <div className="flex flex-col divide-y divide-raised" aria-busy={busy}>
       {AREAS.map((a) => {
+        const always = EVERYONE[a.key] !== undefined;
         const current = levels[a.key] ?? "hidden";
         return (
           <div key={a.key} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5">
@@ -62,6 +63,9 @@ function AccessLevelsGrid({ levels, onChoose, error, busy }: { levels: Partial<R
               <span className="text-sm font-semibold">{a.label}</span>
               <span className="text-xs text-muted-foreground">{a.hint}</span>
             </span>
+            {always ? (
+              <span className="text-xs text-muted-foreground">Everyone has this</span>
+            ) : (
             <span role="radiogroup" aria-label={`${a.label} access`} className="grid w-full grid-cols-3 gap-1 rounded-xl bg-deepest p-1 ring-1 ring-border sm:w-auto">
               {CHOICES.map((c) => {
                 const on = current === c.value;
@@ -81,6 +85,7 @@ function AccessLevelsGrid({ levels, onChoose, error, busy }: { levels: Partial<R
                 );
               })}
             </span>
+            )}
           </div>
         );
       })}

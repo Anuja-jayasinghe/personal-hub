@@ -117,6 +117,9 @@ export function needOfFile(ownerType: OwnerType | null, level: Level, isCover = 
   return isOwnerOnlyOwner(ownerType) ? "owner" : { area: areaOfFile(ownerType, isCover), level };
 }
 
+/** What every person who has been let in gets, whatever else they were given (C188, C210). */
+export const EVERYONE: Readonly<Partial<Record<Area, Level>>> = { electricity_readings: "edit" };
+
 /** Grants as a person's access, ignoring anything not a known section or level. */
 export function accessFromGrants(rows: readonly { area: string; level: string }[]): Access {
   const grants: Partial<Record<Area, Level>> = {};
@@ -126,7 +129,7 @@ export function accessFromGrants(rows: readonly { area: string; level: string }[
     // Read compatibility during rollout; the migration converts stored Add-only grants to Edit.
     else if (r.level === "add") grants[r.area] = "edit";
   }
-  return { owner: false, grants };
+  return { owner: false, grants: { ...grants, ...EVERYONE } };
 }
 
 /** What a nav link needs (S.8): the rail and the phone bar only show the parts a person can see. */
