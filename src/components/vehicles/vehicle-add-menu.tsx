@@ -1,8 +1,9 @@
 "use client";
 
-import { FileText, Gauge, Plus, Wrench } from "lucide-react";
+import { FileText, Gauge, Wrench } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { SheetBody, SheetPanel } from "@/components/shared/sheet-button";
+import { BOARD_BUTTON } from "@/components/vehicles/board-button";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetTrigger } from "@/components/ui/sheet";
@@ -49,8 +50,6 @@ function ChoiceList({ choices, onPick }: { choices: AddChoices; onPick: (pick: C
   );
 }
 
-const TRIGGER = "h-[46px] rounded-[14px] px-3 text-[15px] font-semibold md:h-[42px] md:rounded-xl md:px-5 md:text-sm";
-
 /**
  * The one Add button on a vehicle's page (V.1a, C147; the owner-approved design), next to Manage. "What
  * happened?": a paper, a service, or an odometer reading, each shown only if the signed-in person may do
@@ -94,9 +93,8 @@ export function VehicleAddMenu({
     <>
       <div className="contents md:hidden">
         <Sheet open={phoneOpen} onOpenChange={setPhoneOpen}>
-          <SheetTrigger render={<Button type="button" className={TRIGGER} />}>
-            <Plus aria-hidden className="size-4" />
-            Add
+          <SheetTrigger render={<Button type="button" className={BOARD_BUTTON} />}>
+            + Add
           </SheetTrigger>
           <SheetBody title="What happened?" crumb={crumb} close={() => setPhoneOpen(false)}>
             <ChoiceList choices={choices} onPick={pick} />
@@ -105,9 +103,8 @@ export function VehicleAddMenu({
       </div>
       <div className="hidden md:contents">
         <Popover open={wideOpen} onOpenChange={setWideOpen}>
-          <PopoverTrigger render={<Button type="button" className={TRIGGER} />}>
-            <Plus aria-hidden className="size-4" />
-            Add
+          <PopoverTrigger render={<Button type="button" className={BOARD_BUTTON} />}>
+            + Add
           </PopoverTrigger>
           <PopoverContent align="end" aria-label="What happened?">
             <div className="flex flex-col gap-2 p-1">

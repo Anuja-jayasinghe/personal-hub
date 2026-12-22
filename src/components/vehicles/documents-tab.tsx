@@ -104,13 +104,13 @@ export async function DocumentsTab({
   const selected = groups.find((g) => g.kind === kind) ?? glanceGroups(byUrgency(groups))[0];
 
   return (
-    <section id="vehicle-documents" tabIndex={-1} aria-label="Documents" className="flex flex-col gap-6 outline-none">
+    <section id="vehicle-documents" tabIndex={-1} aria-label="Documents" className="flex flex-col gap-3.5 outline-none">
       {papers.length > 2 || paper.can.files || paper.can.records ? (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           {papers.length > 2 ? (
             <form method="get" action={basePath} className="flex w-full min-w-0 flex-1 items-center gap-2">
               <input type="hidden" name="tab" value="documents" />
-              <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl border bg-deepest px-3.5 text-label focus-within:border-primary">
+              <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-[14px] border bg-card px-4 text-label focus-within:border-primary">
                 <Search aria-hidden className="size-4 shrink-0" />
                 <input
                   type="search"

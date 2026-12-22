@@ -5,6 +5,7 @@ import { HOLD_SECONDS } from "@/components/shared/hold";
 import { SheetButton } from "@/components/shared/sheet-button";
 import { useDeleteSoon } from "@/components/shared/undo-toast";
 import { useCloseItemSheet } from "@/components/vehicles/item-sheet-shell";
+import { BOARD_BUTTON_GREY } from "@/components/vehicles/board-button";
 import { UploadForm } from "@/components/shared/upload-form";
 import { OdometerForm } from "@/components/vehicles/odometer-form";
 import { RenewalForm } from "@/components/vehicles/renewal-form";
@@ -127,7 +128,7 @@ export function AddScanSheet({ renewalId, renewalType, vehicleName, nameHint }: 
 
 export function AddOdometerSheet({ vehicleId, vehicleName, defaultDate }: { vehicleId: string; vehicleName: string; defaultDate: string }) {
   return (
-    <SheetButton label="Add km" title="Odometer reading" crumb={`/ ${vehicleName} / Odometer`} description="With the date you read it, so an old number is never mistaken for today's.">
+    <SheetButton label={<span>+<span className="sr-only"> Add</span> km</span>} plus={false} className={BOARD_BUTTON_GREY} title="Odometer reading" crumb={`/ ${vehicleName} / Odometer`} description="With the date you read it, so an old number is never mistaken for today's.">
       {(close) => <OdometerForm action={addOdometerReading} vehicleId={vehicleId} defaultDate={defaultDate} onDone={close} />}
     </SheetButton>
   );

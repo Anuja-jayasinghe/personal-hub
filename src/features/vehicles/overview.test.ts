@@ -261,7 +261,7 @@ describe("the cards", () => {
   it("the oil card shows days, the date and the km glance with a bar", () => {
     const s = service("Oil change", 160, { odometerKm: 31_200, nextDueDate: addDays(TODAY, 20) });
     const [oil] = cards([], [s], fittingOf([reading(4, 33_020)], [s]));
-    expect(oil).toMatchObject({ title: "Oil change", days: 20, tone: "soon", dateLine: `By ${formatDate(addDays(TODAY, 20))}`, km: { driven: 1820, of: 2500 } });
+    expect(oil).toMatchObject({ title: "Oil change", days: 20, tone: "soon", dateLine: formatDate(addDays(TODAY, 20)), km: { driven: 1820, of: 2500 } });
     expect(oil.km!.share).toBeCloseTo(0.728, 2);
     expect(oil.label).toBe("Oil change, 20 days left");
   });

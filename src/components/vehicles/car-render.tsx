@@ -88,8 +88,8 @@ export function CarRender({ idPrefix, paint = "graphite", className }: { idPrefi
       <path d="M256 70 L268 67 L271 74 L258 75 Z" fill={p.b1} stroke="#05070A" strokeOpacity=".5" strokeWidth={0.8} />
       <path d="M314 80 L333 84 C337 86 338 88 338 91 L320 88 Z" fill="#E8E8E8" />
       <ellipse cx="338" cy="88" rx="22" ry="10" fill={url("lamp")} />
-      <path d="M23 93 L33 86 L45 84 L41 91 Z" fill="#FF6B61" />
-      <ellipse cx="26" cy="90" rx="9" ry="5" fill="#FF6B61" opacity=".35" />
+      <path d="M23 93 L33 86 L45 84 L41 91 Z" fill="#7A808B" />
+      <ellipse cx="26" cy="90" rx="9" ry="5" fill="#7A808B" opacity=".35" />
       <path d="M335 100 L342 100 L341 109 L333 109 Z" fill="#05070A" opacity=".8" />
       <g clipPath={url("clip")}>
         <rect x="-90" y="30" width="70" height="90" fill={url("sweep")} transform="skewX(-18)" className="motion-safe:animate-[hub-sweep_6s_ease-in-out_infinite]" />

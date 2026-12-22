@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { BOARD_BUTTON } from "@/components/vehicles/board-button";
 import { VehicleCard } from "@/components/vehicles/vehicle-card";
 import { isModuleEnabled } from "@/config/app.config";
 import { countByOwner } from "@/features/reminders/by-owner";
@@ -31,6 +32,8 @@ async function VehicleList({ showArchived }: { showArchived: boolean }) {
   const due = countByOwner(reminders.results);
   const density = list.length >= 16 ? "dense" : list.length >= 7 ? "balanced" : "few";
 
+  const photos = list.some((v) => v.coverAttachmentId !== null);
+
   return (
     <>
       {list.length === 0 ? (
@@ -46,7 +49,7 @@ async function VehicleList({ showArchived }: { showArchived: boolean }) {
         <div className="@container">
           <ul className={`vehicle-grid vehicle-grid--${density}${list.length > 1 && list.length < 7 ? " vehicle-grid--quad" : ""}`}>
             {list.map((v, index) => (
-              <VehicleCard key={v.id} vehicle={v} due={due.get(v.id)} watched={watched.has(v.id)} eager={index < 4} density={density} />
+              <VehicleCard key={v.id} vehicle={v} due={due.get(v.id)} watched={watched.has(v.id)} eager={index < 4} density={density} photos={photos} />
             ))}
           </ul>
         </div>
@@ -83,8 +86,10 @@ async function VehiclesContent({
         title="Vehicles"
         actions={
           allows(access, "vehicles", "edit") ? (
-            <Link href="/vehicles/new" className={buttonVariants()}>
-              Add vehicle
+            <Link href="/vehicles/new" aria-label="Add vehicle" className={buttonVariants({ className: BOARD_BUTTON })}>
+              <span>
+                + Add<span className="hidden md:inline"> vehicle</span>
+              </span>
             </Link>
           ) : undefined
         }

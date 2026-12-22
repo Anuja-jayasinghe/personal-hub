@@ -8,7 +8,7 @@ export function Answer({ endsOn, today }: { endsOn: string | null; today: string
   const { head, sub } = warrantyAnswer(endsOn, today, formatDate);
   return (
     <div className="flex items-center gap-3">
-      <span aria-hidden className={cn("size-3 shrink-0 rounded-full", state === "soon" ? "bg-status-soon" : state === "live" ? "bg-covered" : "bg-muted-foreground")} />
+      <span aria-hidden className={cn("size-3 shrink-0 rounded-full", state === "soon" ? "bg-status-soon shadow-[0_0_14px_var(--status-soon)]" : state === "live" ? "bg-covered shadow-[0_0_14px_var(--covered)]" : "bg-muted-foreground")} />
       <span>
         <span className="block text-[22px] leading-tight font-semibold md:text-[28px]">{head}</span>
         <span className={cn("mt-1 block font-mono text-[13px]", state === "soon" ? "text-status-soon" : "text-muted-foreground")}>{sub}</span>

@@ -24,7 +24,7 @@ export function SheetButton({
   className,
   children,
 }: {
-  label: string;
+  label: ReactNode;
   title: string;
   /** The breadcrumb above the title, e.g. "/ Electricity / New reading". */
   crumb: string;
@@ -32,7 +32,11 @@ export function SheetButton({
   variant?: "default" | "outline" | "secondary" | "ghost";
   size?: "default" | "sm" | "lg";
   plus?: boolean;
+<<<<<<< HEAD
   /** Extra classes for the button itself. */
+||||||| ae021b2
+=======
+>>>>>>> origin/audit-vehicles
   className?: string;
   children: ReactNode | ((close: () => void) => ReactNode);
 }) {
