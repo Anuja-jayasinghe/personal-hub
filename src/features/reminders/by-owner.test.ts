@@ -17,8 +17,8 @@ describe("countByOwner", () => {
         item("e", "2027-06-01", "v1"), // too far away: not reminded at all
       ]),
     );
-    expect(counts.get("v1")).toEqual({ total: 2, overdue: 1 });
-    expect(counts.get("v2")).toEqual({ total: 1, overdue: 0 });
+    expect(counts.get("v1")).toEqual({ total: 2, overdue: 1, soonest: -3 });
+    expect(counts.get("v2")).toEqual({ total: 1, overdue: 0, soonest: expect.any(Number) });
     expect(counts.size).toBe(2);
   });
 

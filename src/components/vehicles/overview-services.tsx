@@ -22,7 +22,7 @@ export type ServiceRow = {
   href: string;
 };
 
-const label = "font-mono text-[10.5px] font-normal tracking-[0.14em] text-label uppercase md:text-[11px]";
+const label = "text-sm font-semibold";
 
 export function OverviewServices({ rows, firstShown }: { rows: readonly ServiceRow[]; firstShown: number }) {
   const [all, setAll] = useState(false);
@@ -38,9 +38,9 @@ export function OverviewServices({ rows, firstShown }: { rows: readonly ServiceR
             type="button"
             onClick={() => setAll((v) => !v)}
             aria-expanded={all}
-            className="-my-2 min-h-11 rounded-md px-1 text-[13px] font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+            className="-my-2 min-h-11 rounded-md px-1 text-[13px] font-semibold text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
           >
-            {all ? "Show fewer" : `Show all ${rows.length}`}
+            {all ? "Show fewer" : `All services (${rows.length})`}
           </button>
         ) : null}
       </div>

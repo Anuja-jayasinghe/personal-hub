@@ -1,7 +1,7 @@
 /**
  * A countdown ring (DESIGN.md, Other number pictures; board HVehicleForms): a circle filled for the
- * days left out of `ofDays`, coloured by how near it is (green over 30 days, amber inside 30, red
- * inside 7 or past), with the number of days in the middle.
+ * days left out of `ofDays`, with the number of days in the middle. Grey, white inside 30 days, red
+ * only when late (C323).
  */
 export function DaysRing({
   days,
@@ -25,7 +25,7 @@ export function DaysRing({
   const c = 2 * Math.PI * r;
   const share = days <= 0 ? 0 : Math.min(1, days / ofDays);
   const dash = Math.max(days > 0 ? 4 : 0, share * c);
-  const tone = days < 0 || days <= 7 ? "var(--status-overdue)" : days <= 30 ? "var(--status-soon-mark)" : "var(--status-ok)";
+  const tone = days < 0 ? "var(--status-overdue)" : days <= 30 ? "var(--foreground)" : "var(--label)";
   const shown = days < 0 ? -days : days;
 
   return (

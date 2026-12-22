@@ -5,8 +5,8 @@ import "./vehicle-grid.css";
 export default function VehiclesLoading() {
   return (
     <div role="status" aria-label="Loading Vehicles" className="flex flex-col gap-5">
-      <PageHeader title="Vehicles" description="Services, licence and insurance renewals, and notes." />
-      <ul className="vehicle-grid vehicle-grid--balanced">
+      <PageHeader title="Vehicles" />
+      <ul className="vehicle-grid vehicle-grid--quad">
         {Array.from({ length: 4 }, (_, index) => (
           <li key={index} className="overflow-hidden rounded-xl border bg-card">
             <Skeleton className="aspect-[16/10] rounded-none" />

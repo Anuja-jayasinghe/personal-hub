@@ -13,6 +13,7 @@ import { getReminders } from "@/features/reminders/load";
 import {
   countArchivedVehicles,
   listVehicles,
+  vehiclesWithDates,
 } from "@/features/vehicles/queries";
 import { notFound } from "next/navigation";
 import "./vehicle-grid.css";
@@ -20,10 +21,11 @@ import "./vehicle-grid.css";
 export const metadata: Metadata = { title: "Vehicles" };
 
 async function VehicleList({ showArchived }: { showArchived: boolean }) {
-  const [list, archivedCount, reminders] = await Promise.all([
+  const [list, archivedCount, reminders, watched] = await Promise.all([
     listVehicles(showArchived),
     countArchivedVehicles(),
     getReminders(),
+    vehiclesWithDates(),
   ]);
   // How many reminders each vehicle has (archived vehicles have none: their sources are skipped).
   const due = countByOwner(reminders.results);
@@ -42,9 +44,9 @@ async function VehicleList({ showArchived }: { showArchived: boolean }) {
         />
       ) : (
         <div className="@container">
-          <ul className={`vehicle-grid vehicle-grid--${density}${list.length === 4 ? " vehicle-grid--quad" : ""}`}>
+          <ul className={`vehicle-grid vehicle-grid--${density}${list.length > 1 && list.length < 7 ? " vehicle-grid--quad" : ""}`}>
             {list.map((v, index) => (
-              <VehicleCard key={v.id} vehicle={v} due={due.get(v.id)} eager={index < 4} density={density} />
+              <VehicleCard key={v.id} vehicle={v} due={due.get(v.id)} watched={watched.has(v.id)} eager={index < 4} density={density} />
             ))}
           </ul>
         </div>
@@ -79,7 +81,6 @@ async function VehiclesContent({
     <>
       <PageHeader
         title="Vehicles"
-        description="Services, licence and insurance renewals, and notes."
         actions={
           allows(access, "vehicles", "edit") ? (
             <Link href="/vehicles/new" className={buttonVariants()}>

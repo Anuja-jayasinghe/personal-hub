@@ -365,7 +365,7 @@ Spec: [`docs/warranties-spec.md`](docs/warranties-spec.md). Version 1 is built o
 - [x] X.1 Research and design: every page and small part drawn and approved on the design canvas (private; offline copy in the owner's document vault, C365). Visuals for dates and tiles are still open.
 - [x] X.2 Settle the rule questions listed in [`docs/RULES_GOVERNANCE.md`](docs/RULES_GOVERNANCE.md) (C366 to C370). The feature specs are updated with the work that builds each change.
 - [x] X.3 Agree the build order below with the owner (C371).
-- [ ] X.4 Build it, step by step. Done: 1a colours, dark only (#323); 1b menus, icons, profile bubble, moving logo, footer (#325). 1c sheet keeps typed words, hold to delete, Undo pill, number fields, delayed loading shapes (each page puts them to use in its own step). 2a electricity readings are everyone's (#329). 2b drawn meter (#331). 2c reading flow (#333). 2d history by bill month, edit and delete with Undo (#335). 4a Bills printed papers, Mark paid with Undo (#337). 4b Bills slips, archive, hold to delete, Every month, printer motion (#339).
+- [ ] X.4 Build it, step by step. Done: 1a colours, dark only (#323); 1b menus, icons, profile bubble, moving logo, footer (#325). 1c sheet keeps typed words, hold to delete, Undo pill, number fields, delayed loading shapes (each page puts them to use in its own step). 2a electricity readings are everyone's (#329). 2b drawn meter (#331). 2c reading flow (#333). 2d history by bill month, edit and delete with Undo (#335). 4a Bills printed papers, Mark paid with Undo (#337). 4b Bills slips, archive, hold to delete, Every month, printer motion (#339). 5a Vehicles list and overview, grey and white.
 
 ### Build order (approved 2026-12-22, C371)
 

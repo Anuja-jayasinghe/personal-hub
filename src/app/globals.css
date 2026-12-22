@@ -307,6 +307,12 @@
     left: 12%;
   }
 }
+@keyframes hub-digit-roll {
+  from {
+    transform: translateY(110%);
+  }
+}
+
 @keyframes hub-roll-in {
   from {
     opacity: 0;
