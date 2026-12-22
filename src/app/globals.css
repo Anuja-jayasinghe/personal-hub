@@ -321,7 +321,7 @@
 }
 
 /* The Documents tab's paper drawings (C270, board Vh-page). */
-.paper-art{filter:drop-shadow(0 8px 14px rgba(0,0,0,.55));transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.paper-art{filter:saturate(.4) drop-shadow(0 8px 14px rgba(0,0,0,.55));transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .paper-tile:hover .paper-art,.paper-tile[aria-current] .paper-art{transform:translateY(-6px) rotate(-1.5deg)}
 @keyframes paper-deal{from{opacity:0;transform:translateY(26px) rotate(5deg)}}
 .paper-tile{animation:paper-deal .5s cubic-bezier(.2,.8,.2,1) both}

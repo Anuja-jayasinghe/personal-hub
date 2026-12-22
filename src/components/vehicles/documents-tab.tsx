@@ -2,6 +2,7 @@ import { Search } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { PaperDrawing } from "@/components/vehicles/paper-drawing";
+import { PaperTabs } from "@/components/vehicles/paper-tabs";
 import { PaperViewer, type RenewProps } from "@/components/vehicles/paper-viewer";
 import { AddPaperButton } from "@/components/vehicles/paper-sheet";
 import { AddScanSheet, RenewSheet } from "@/components/vehicles/vehicle-sheets";
@@ -182,37 +183,34 @@ function AllPapers({ ctx, groups, selected }: { ctx: Ctx; groups: PaperGroup[]; 
   return (
     <>
       {tiles.length > 0 ? (
-        <ul role="list" aria-label="Papers by kind" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:gap-3.5 lg:grid-cols-5">
-          {tiles.map((g, i) => (
-            <li key={g.kind} className="flex min-w-0">
-              <Link
-                href={ctx.href(g.kind)}
-                replace
-                scroll={false}
-                aria-current={g.kind === selected?.kind ? "true" : undefined}
-                style={{ animationDelay: `${i * 70}ms` }}
-                className="paper-tile flex w-full min-w-0 flex-col items-center gap-2 rounded-[20px] border bg-card px-2 py-4 text-center outline-none aria-[current]:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring"
-              >
+        <PaperTabs
+          key={selected?.kind}
+          href={ctx.href()}
+          initial={selected?.kind}
+          items={tiles.map((g) => ({
+            kind: g.kind,
+            tile: (
+              <>
                 <PaperDrawing kind={g.kind} until={(g.current ?? g.onFile[0])?.until} />
                 <span className="text-sm font-semibold">{g.label}</span>
-                <span className={`font-mono text-[11px] ${"days" in g.status && g.status.days < 0 ? "text-status-overdue" : "text-muted-foreground"}`}>{tileWords(g)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                <span className={`font-mono text-[11px] ${"days" in g.status && g.status.days < 0 ? "text-status-overdue" : "text-muted-foreground"}`}>{tileWords(g, ctx.today)}</span>
+              </>
+            ),
+            panel: <KindPanel ctx={ctx} group={g} />,
+          }))}
+        />
       ) : null}
       {tiles.length === 0 && !canFill ? <NothingYet name={ctx.vehicleName} /> : null}
-      {selected && selected.status.tone !== "none" ? <KindPanel ctx={ctx} group={selected} /> : null}
       {empty.length > 0 && canFill ? <EmptyRow ctx={ctx} groups={empty} /> : null}
     </>
   );
 }
 
 /** The line under a tile's name: how long it runs, else when it is from. */
-function tileWords(g: PaperGroup): string {
+function tileWords(g: PaperGroup, today: string): string {
   if (g.kind === "other") return g.onFile.length === 1 ? "1 paper" : `${g.onFile.length} papers`;
   const p = g.current ?? g.onFile[0];
-  if (p?.until) return `Until ${formatDate(p.until)}`;
+  if (p?.until) return `${p.until < today ? "Ended" : "Until"} ${formatDate(p.until)}`;
   if (p?.dated) return `${g.kind === "book" ? "Printed" : "Dated"} ${formatDate(p.dated)}`;
   const last = g.earlier[0]?.until;
   return last ? `Ended ${formatDate(last)}` : "On file";
@@ -265,14 +263,15 @@ function KindPanel({ ctx, group: g }: { ctx: Ctx; group: PaperGroup }) {
 function PaperRow({ ctx, paper: p, word, siblings, isCurrent = false, index = 0 }: { ctx: Ctx; paper: Paper; word: string; siblings: Paper[]; isCurrent?: boolean; index?: number }) {
   const renew = renewFor(ctx, p, isCurrent);
   const detail = [p.name, p.amount !== null ? formatMoney(Number(p.amount)) : null, p.files.length ? null : "no scan yet"].filter(Boolean).join(" · ");
-  const when = p.until ? `Until ${formatDate(p.until)}` : p.dated ? `${p.kind === "book" ? "Printed" : "Dated"} ${formatDate(p.dated)}` : `Added ${formatDate(p.addedAt)}`;
+  const late = isCurrent && !!p.until && p.until < ctx.today;
+  const when = p.until ? `${p.until < ctx.today ? "Ended" : "Until"} ${formatDate(p.until)}` : p.dated ? `${p.kind === "book" ? "Printed" : "Dated"} ${formatDate(p.dated)}` : `Added ${formatDate(p.addedAt)}`;
   return (
     <li className="paper-row flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 border-t py-2" style={{ animationDelay: `${index * 50}ms` }}>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-sm font-semibold">{word}</span>
         {detail ? <span className="truncate text-[12.5px] text-muted-foreground">{detail}</span> : null}
       </span>
-      <span className="font-mono text-[11px] text-muted-foreground">{when}</span>
+      <span className={`font-mono text-[11px] ${late ? "text-status-overdue" : "text-muted-foreground"}`}>{when}</span>
       {renew ? <RenewSheet {...renew} /> : null}
       <OpenOrAdd ctx={ctx} paper={p} isCurrent={isCurrent} siblings={siblings} />
     </li>

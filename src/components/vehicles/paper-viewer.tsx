@@ -70,6 +70,9 @@ export function PaperViewer({
   const triggerRef = useRef<HTMLButtonElement>(null);
   /** Set when the paper is going away (deleted or replaced): focus then returns to the Documents tab, not the old button. */
   const leaving = useRef(false);
+  /** Where the paper was opened from: it grows out of there and goes back into it. */
+  const [origin, setOrigin] = useState("50% 50%");
+  const swipe = useRef<number | null>(null);
   const file = paper.files[Math.min(index, paper.files.length - 1)];
   const fileId = file?.id;
   const pdf = file ? isPdf(file) : false;
@@ -131,12 +134,15 @@ export function PaperViewer({
     <Dialog.Root
       open={open}
       onOpenChange={(next) => {
-        setOpen(next);
-        if (!next) {
+        // Start fresh on opening, never on closing: the paper must not change while it fades away.
+        if (next) {
           setProblem(null);
           setChosen(null);
           choose(0);
+          const from = triggerRef.current?.getBoundingClientRect();
+          if (from) setOrigin(`${from.left + from.width / 2}px ${from.top + from.height / 2}px`);
         }
+        setOpen(next);
       }}
     >
       <Dialog.Trigger ref={triggerRef} className={className} aria-label={ariaLabel}>
@@ -145,12 +151,13 @@ export function PaperViewer({
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-50 bg-[rgb(5_7_11/0.66)] transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <Dialog.Popup
+          style={{ transformOrigin: origin }}
           finalFocus={() => {
             const back = leaving.current || !triggerRef.current?.isConnected ? document.getElementById("vehicle-documents") : triggerRef.current;
             leaving.current = false;
             return back ?? true;
           }}
-          className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-black text-foreground transition duration-300 outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:scale-100 motion-reduce:transition-opacity">
+          className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-black text-foreground transition duration-300 outline-none data-ending-style:scale-[0.15] data-ending-style:opacity-0 data-starting-style:scale-[0.15] data-starting-style:opacity-0 motion-reduce:scale-100 motion-reduce:transition-opacity">
           <div className="flex items-center gap-2 px-3 py-2.5 md:px-5">
             <Dialog.Close className={buttonVariants({ variant: "outline", size: "icon" })} aria-label="Back to documents">
               <X aria-hidden />
@@ -160,7 +167,7 @@ export function PaperViewer({
               <span className={`max-w-full truncate font-mono text-[11px] ${tone === "overdue" ? "text-status-overdue" : "text-muted-foreground"}`}>{when}</span>
             </span>
             {!sample && isImage(file) && !failed ? (
-              <span className="hidden items-center gap-1 md:flex">
+              <span className="flex items-center gap-1">
                 <button type="button" onClick={() => setZoom((z) => Math.max(1, z - 0.5))} disabled={zoom <= 1} aria-label="Zoom out" className={buttonVariants({ variant: "outline", size: "icon" })}>
                   <Minus aria-hidden />
                 </button>
@@ -172,7 +179,22 @@ export function PaperViewer({
             {sample ? <span className="size-9" /> : <FileMenu file={file} label={label} canEdit={canEdit} pdf={pdf} onGone={goAway} onDelete={remove} />}
           </div>
 
-            <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-auto">
+            <div
+            className={`relative flex min-h-0 flex-1 overflow-auto ${zoom > 1 ? "items-start justify-start" : "items-center justify-center"}`}
+            onDoubleClick={() => (!sample && isImage(file) ? setZoom((z) => (z > 1 ? 1 : 2.5)) : undefined)}
+            // A sideways swipe moves to the paper before or after.
+            onPointerDown={(e) => (swipe.current = zoom === 1 && e.pointerType === "touch" ? e.clientX : null)}
+            onPointerUp={(e) => {
+              const from = swipe.current;
+              swipe.current = null;
+              if (from === null || !siblings || Math.abs(e.clientX - from) < 60) return;
+              const next = siblings[siblings.findIndex((p) => p.key === paper.key) + (e.clientX < from ? 1 : -1)];
+              if (next) {
+                setChosen(next.key);
+                choose(0);
+              }
+            }}
+          >
               {sample ? (
                 <figure className="flex flex-col items-center gap-4 p-6">
                   <div className="origin-center scale-125 md:scale-150">
@@ -189,15 +211,15 @@ export function PaperViewer({
                   </a>
                 </div>
               ) : isImage(file) ? (
-                <div className="flex h-full w-full items-center justify-center p-4 md:p-8">
+                <div className={zoom > 1 ? "p-2" : "flex h-full w-full items-center justify-center p-4 md:p-8"}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- a private file behind a signed redirect, not a static asset */}
                   <img
                     key={file.id}
                     src={`/files/${file.id}`}
                     alt={`${label}: ${file.fileName}`}
                     onError={() => setFailed(file.id)}
-                    style={{ transform: `scale(${zoom})` }}
-                    className="max-h-full max-w-full origin-center rounded-lg object-contain shadow-[0_24px_60px_rgb(0_0_0/0.55)] transition-transform"
+                    style={zoom > 1 ? { width: `${zoom * 100}%`, maxWidth: "none" } : undefined}
+                    className={`rounded-lg object-contain shadow-[0_24px_60px_rgb(0_0_0/0.55)] ${zoom > 1 ? "" : "max-h-full max-w-full"}`}
                   />
                 </div>
               ) : isPdf(file) ? (
@@ -249,7 +271,7 @@ export function PaperViewer({
                     }}
                     className="min-h-11 shrink-0 rounded-[11px] px-4 text-sm font-semibold text-muted-foreground aria-pressed:bg-foreground aria-pressed:text-background"
                   >
-                    {(p.until ?? p.dated ?? "").slice(0, 4) || p.name || "Paper"}
+                    {yearLabel(p, siblings)}
                   </button>
                 ))}
               </div>
@@ -262,22 +284,37 @@ export function PaperViewer({
   );
 }
 
+/** A paper's button in the year switcher: its year, or its name where years would not tell papers apart. */
+function yearLabel(p: Paper, all: readonly Paper[]): string {
+  const year = (x: Paper) => (x.until ?? x.dated ?? "").slice(0, 4);
+  const clash = p.kind === "other" || !year(p) || all.filter((x) => year(x) === year(p)).length > 1;
+  return clash ? (p.name ?? p.files[0]?.fileName ?? "Paper") : year(p);
+}
+
 /** The file actions, behind ⋯: open, download, share; for people who may edit: replace, rename, delete. */
 function FileMenu({ file, label, canEdit, pdf, onGone, onDelete }: { file: PaperFile; label: string; canEdit: boolean; pdf: boolean; onGone: () => void; onDelete: (fd: FormData) => Promise<void> }) {
   const owner = file.ownerType === "vehicle_renewal" || file.ownerType === "vehicle_service" ? file.ownerType : ("vehicle" as const);
   const [problem, setProblem] = useState<string | null>(null);
+  /** Downloaded but not yet shared: a slow download outlives the tap that browsers require. */
+  const [ready, setReady] = useState<File | null>(null);
   // Sharing hands the file itself to the phone's share sheet, never the private address.
   const share = async () => {
     setProblem(null);
+    let shared = ready?.name === file.fileName ? ready : null;
     try {
-      const res = await fetch(`/files/${file.id}?download=1`, { cache: "no-store" });
-      if (!res.ok) throw new Error();
-      const blob = await res.blob();
-      const shared = new File([blob], file.fileName, { type: blob.type });
+      if (!shared) {
+        const res = await fetch(`/files/${file.id}?download=1`, { cache: "no-store" });
+        if (!res.ok) throw new Error();
+        const blob = await res.blob();
+        shared = new File([blob], file.fileName, { type: blob.type });
+      }
       if (!navigator.canShare?.({ files: [shared] })) return setProblem("This device cannot share files. Use Download.");
       await navigator.share({ files: [shared] });
+      setReady(null);
     } catch (err) {
-      if ((err as Error).name !== "AbortError") setProblem("That file could not be shared. Use Download.");
+      const name = (err as Error).name;
+      if (name === "NotAllowedError" && shared) setReady(shared);
+      else if (name !== "AbortError") setProblem("That file could not be shared. Use Download.");
     }
   };
   const item = `${buttonVariants({ variant: "outline", size: "sm" })} w-full`;
@@ -294,7 +331,7 @@ function FileMenu({ file, label, canEdit, pdf, onGone, onDelete }: { file: Paper
             Download
           </a>
           <button type="button" onClick={share} className={item}>
-            Share
+            {ready?.name === file.fileName ? "Tap again to share" : "Share"}
           </button>
           {problem ? (
             <p role="alert" className="text-sm text-destructive">
