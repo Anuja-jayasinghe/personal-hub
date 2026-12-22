@@ -140,13 +140,6 @@
   }
 }
 
-/* The same, for lines dashed "2 28" (the sign-in picture, the 404 drawing). */
-@keyframes hub-flow-long {
-  to {
-    stroke-dashoffset: -30;
-  }
-}
-
 /* Loading: three nodes light up in turn, and placeholder blocks carry a slow shimmer (DESIGN.md, Motion). */
 @keyframes hub-node {
   0%,

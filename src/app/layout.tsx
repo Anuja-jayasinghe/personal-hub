@@ -15,6 +15,8 @@ export const metadata: Metadata = {
   description: appConfig.description,
   // Installed on an iPhone: the opening picture is the loader's first frame, still (C352).
   appleWebApp: { capable: true, title: appConfig.shortName, statusBarStyle: "black", startupImage: startupImages },
+  // Next writes only the newer name; iOS shows the opening picture for this one.
+  other: { "apple-mobile-web-app-capable": "yes" },
 };
 
 /**

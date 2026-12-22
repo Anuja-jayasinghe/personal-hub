@@ -4,8 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { frames, reducedMotion } from "@/components/brand/frames";
 import { createMark } from "@/components/brand/mark-draw";
 
-/** Outlives the page's remount after a failed retry, so it can say the retry did not work. */
-let failedAt = 0;
+/** When Reconnect last asked the server. Outlives a remount, so a retry that failed can be said so. */
+let triedAt = -Infinity;
+/** With no answer in this long, the retry counts as failed. */
+const GIVE_UP_MS = 8_000;
 
 /**
  * "Lost the connection" (boards Er2-lost, C338, C339): shown in place of a page that failed to load,
@@ -21,15 +23,28 @@ export default function PageError({ error, retry }: { error: unknown; retry: () 
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
+  /** The retry did not work: say so, let the ends fall apart again. */
+  const spark = useRef(false);
+  function fail() {
+    triedAt = -Infinity;
+    trying.current = null;
+    spark.current = true;
+    setBusy(false);
+    setFailed(true);
+  }
+
+  // A new error, or this page mounted again, soon after a try: the retry failed.
   useEffect(() => {
     console.error(error);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the outcome of a retry arrives as a new error
+    if (performance.now() - triedAt < GIVE_UP_MS) fail();
   }, [error]);
 
   useEffect(() => {
-    // A retry that just failed remounts this: say so.
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- read once, from outside React, after hydration
-    if (performance.now() - failedAt < 15_000) setFailed(true);
-  }, []);
+    if (!busy) return;
+    const timer = setTimeout(fail, GIVE_UP_MS);
+    return () => clearTimeout(timer);
+  }, [busy]);
 
   function reconnect() {
     setBusy(true);
@@ -53,24 +68,29 @@ export default function PageError({ error, retry }: { error: unknown; retry: () 
     const mark = createMark(el, 128);
     const still = reducedMotion();
     mark.state.k = 0;
+    let asked = false;
     return frames((dt) => {
+      if (spark.current) {
+        spark.current = false;
+        asked = false;
+        mark.state.spark = 1;
+      }
       const at = trying.current;
       if (at !== null) {
         const now = at + dt;
         const k = Math.min(1, Math.max(0, (now - 0.15) / 0.85));
         mark.state.busy = Math.min(1, now / 0.25);
         mark.state.glow = Math.min(1, now / 0.8);
+        // The ends come close but stay apart until the server has answered.
         mark.state.k = 0.72 * k * k * (3 - 2 * k);
         trying.current = now;
-        if (now > 1.1) {
-          trying.current = null;
-          mark.state.spark = 1;
-          failedAt = performance.now();
-          setBusy(false);
-          setFailed(true);
+        if (now > 1.1 && !asked) {
+          asked = true;
+          triedAt = performance.now();
           again.current();
         }
       } else {
+        asked = false;
         mark.state.k *= Math.pow(0.001, dt);
         mark.state.glow *= Math.pow(0.02, dt);
         mark.state.busy *= Math.pow(0.02, dt);
