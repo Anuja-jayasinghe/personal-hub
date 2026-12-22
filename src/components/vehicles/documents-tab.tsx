@@ -2,6 +2,7 @@ import { Search } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { PaperDrawing } from "@/components/vehicles/paper-drawing";
+import { UnlessDeleted } from "@/components/shared/undo-toast";
 import { PaperTabs } from "@/components/vehicles/paper-tabs";
 import { PaperViewer, type RenewProps } from "@/components/vehicles/paper-viewer";
 import { AddPaperButton } from "@/components/vehicles/paper-sheet";
@@ -228,7 +229,11 @@ function allOf(g: PaperGroup): Paper[] {
 /** The chosen kind: the current paper, the earlier ones (with any stretch that had none) and the others on file. */
 function KindPanel({ ctx, group: g }: { ctx: Ctx; group: PaperGroup }) {
   const siblings = allOf(g);
-  const row = (p: Paper, word: string, i: number, isCurrent = false) => <PaperRow key={p.key} ctx={ctx} paper={p} word={word} siblings={siblings} isCurrent={isCurrent} index={i} />;
+  const row = (p: Paper, word: string, i: number, isCurrent = false) => (
+    <UnlessDeleted key={p.key} id={p.renewalId ?? p.key}>
+      <PaperRow ctx={ctx} paper={p} word={word} siblings={siblings} isCurrent={isCurrent} index={i} />
+    </UnlessDeleted>
+  );
   return (
     <section id={`doc-${g.kind}`} aria-labelledby={`doc-${g.kind}-title`} className="rounded-[20px] border bg-card px-4 py-2 md:px-5">
       <div className="flex min-h-12 items-center gap-3">
@@ -348,7 +353,9 @@ function SearchResults({ ctx, query, found, groups }: { ctx: Ctx; query: string;
       <p className="flex min-h-12 items-center text-[15px] font-semibold">{found.length === 1 ? "1 paper matches" : `${found.length} papers match`}</p>
       <ul className="flex flex-col">
         {found.map((p) => (
-          <PaperRow key={p.key} ctx={ctx} paper={p} word={kindLabel(p.kind)} siblings={[p]} isCurrent={currentKeys.has(p.key)} />
+          <UnlessDeleted key={p.key} id={p.renewalId ?? p.key}>
+            <PaperRow ctx={ctx} paper={p} word={kindLabel(p.kind)} siblings={[p]} isCurrent={currentKeys.has(p.key)} />
+          </UnlessDeleted>
         ))}
       </ul>
     </section>

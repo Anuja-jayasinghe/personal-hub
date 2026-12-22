@@ -17,29 +17,11 @@ import type { OilRules } from "@/features/vehicles/service-logic";
 
 type Choice = "paper" | "service" | "reading";
 
-/** The choices in the order the owner-approved design shows them: the most common first is the paper, then the rest. */
-const OPTIONS: { key: Choice; title: string; hint: string; icon: ReactNode; tile: string }[] = [
-  {
-    key: "paper",
-    title: "A paper",
-    hint: "License, insurance, emission test, book or an invoice.",
-    icon: <FileText aria-hidden className="size-[22px]" />,
-    tile: "bg-primary/15 text-primary",
-  },
-  {
-    key: "service",
-    title: "A service",
-    hint: "Oil change, repairs. Add its invoice if you have one.",
-    icon: <Wrench aria-hidden className="size-[22px]" />,
-    tile: "bg-status-soon-mark/15 text-status-soon",
-  },
-  {
-    key: "reading",
-    title: "An odometer reading",
-    hint: "Today's km, with the date you read it.",
-    icon: <Gauge aria-hidden className="size-[22px]" />,
-    tile: "bg-status-ok/15 text-status-ok",
-  },
+/** The choices in the board's order (C350). */
+const OPTIONS: { key: Choice; title: string; hint: string; icon: ReactNode }[] = [
+  { key: "service", title: "A service", hint: "Oil change, repairs", icon: <Wrench aria-hidden className="size-5" /> },
+  { key: "reading", title: "An odometer reading", hint: "Today's km, with its date", icon: <Gauge aria-hidden className="size-5" /> },
+  { key: "paper", title: "A paper", hint: "Licence, insurance, emission test, invoice", icon: <FileText aria-hidden className="size-5" /> },
 ];
 
 /** The choices this person may use, one button each; picking one hands over to the parent, which opens its form. */
@@ -53,7 +35,7 @@ function ChoiceList({ choices, onPick }: { choices: AddChoices; onPick: (pick: C
             onClick={() => onPick(o.key)}
             className="flex min-h-16 w-full items-center gap-3.5 rounded-2xl border bg-card p-3 text-left outline-none hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span aria-hidden className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${o.tile}`}>
+            <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
               {o.icon}
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">

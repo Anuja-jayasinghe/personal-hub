@@ -1,13 +1,15 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 
 type Toast = { id: number; text: string; undo: () => Promise<void> };
 type Show = (text: string, undo: () => Promise<void>) => void;
 
-const ToastContext = createContext<Show>(() => {});
+type DeleteSoon = (id: string, text: string, run: () => Promise<void>) => void;
+
+const ToastContext = createContext<{ show: Show; deleteSoon: DeleteSoon; gone: ReadonlySet<string> }>({ show: () => {}, deleteSoon: () => {}, gone: new Set() });
 
 /** How long the Undo message stays up (DESIGN.md, Sheets, dialogs, messages). */
 const SHOW_MS = 6000;
@@ -42,8 +44,30 @@ export function UndoToastProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => () => (timer.current ? clearTimeout(timer.current) : undefined), []);
 
+  /** Records hidden while their Undo is still open, or already deleted. */
+  const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
+  // Held here, at the top of the app, so a delete still happens after the person moves to another page.
+  const deleteSoon = useCallback<DeleteSoon>(
+    (id, text, run) => {
+      const back = () => setGone((g) => new Set([...g].filter((x) => x !== id)));
+      setGone((g) => new Set(g).add(id));
+      const later = setTimeout(() => {
+        run().catch(() => {
+          back();
+          show("That did not delete.", async () => {});
+        });
+      }, SHOW_MS);
+      show(text, async () => {
+        clearTimeout(later);
+        back();
+      });
+    },
+    [show],
+  );
+  const value = useMemo(() => ({ show, deleteSoon, gone }), [show, deleteSoon, gone]);
+
   return (
-    <ToastContext.Provider value={show}>
+    <ToastContext.Provider value={value}>
       {children}
       {mounted && toast
         ? createPortal(
@@ -82,5 +106,15 @@ export function UndoToastProvider({ children }: { children: ReactNode }) {
 
 /** Shows the Undo message: `show("Meter B's Nov bill is paid.", async () => { ... })`. */
 export function useUndoToast(): Show {
-  return useContext(ToastContext);
+  return useContext(ToastContext).show;
+}
+
+/** Hides `id` at once and runs the delete when its Undo message has gone (C350). */
+export function useDeleteSoon(): DeleteSoon {
+  return useContext(ToastContext).deleteSoon;
+}
+
+/** Leaves out a row whose record is waiting to be deleted. */
+export function UnlessDeleted({ id, children }: { id: string; children: ReactNode }) {
+  return useContext(ToastContext).gone.has(id) ? null : children;
 }

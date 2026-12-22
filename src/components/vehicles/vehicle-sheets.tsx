@@ -1,14 +1,18 @@
 "use client";
 
+import { HoldButton } from "@/components/shared/hold-button";
+import { HOLD_SECONDS } from "@/components/shared/hold";
 import { SheetButton } from "@/components/shared/sheet-button";
+import { useDeleteSoon } from "@/components/shared/undo-toast";
+import { useCloseItemSheet } from "@/components/vehicles/item-sheet-shell";
 import { UploadForm } from "@/components/shared/upload-form";
 import { OdometerForm } from "@/components/vehicles/odometer-form";
 import { RenewalForm } from "@/components/vehicles/renewal-form";
 import { ServiceForm } from "@/components/vehicles/service-form";
 import type { VehicleRenewal, VehicleService } from "@/db/schema";
 import { addOdometerReading } from "@/features/vehicles/odometer-actions";
-import { renewRenewal, updateRenewal } from "@/features/vehicles/renewal-actions";
-import { updateService } from "@/features/vehicles/service-actions";
+import { deleteRenewal, renewRenewal, updateRenewal } from "@/features/vehicles/renewal-actions";
+import { deleteService, updateService } from "@/features/vehicles/service-actions";
 
 /**
  * The vehicle "add" forms as bottom sheets (R.5a; board HVehicleForms). Client wrappers, because a
@@ -64,20 +68,50 @@ export function RenewSheet({
   );
 }
 
+/** Hold to delete (C350): the record goes from view at once and is deleted when the Undo message has gone. */
+function HoldToDelete({ id, text, run, close }: { id: string; text: string; run: (fd: FormData) => Promise<void>; close: () => void }) {
+  const deleteSoon = useDeleteSoon();
+  const closeItem = useCloseItemSheet();
+  return (
+    <HoldButton
+      label="Hold to delete"
+      seconds={HOLD_SECONDS.undoable}
+      className="mt-3"
+      onDone={() => {
+        const fd = new FormData();
+        fd.set("id", id);
+        deleteSoon(id, text, () => run(fd));
+        close();
+        closeItem();
+      }}
+    />
+  );
+}
+
 /** "Edit" in a detail sheet (V.2): the renewal's own edit form in a sheet on top of it. */
-export function EditRenewalSheet({ renewal, vehicleName, types, askOdometer = true }: { renewal: VehicleRenewal; vehicleName: string; types: readonly string[]; askOdometer?: boolean }) {
+export function EditRenewalSheet({ renewal, vehicleName, types, askOdometer = true, canDelete = false }: { renewal: VehicleRenewal; vehicleName: string; types: readonly string[]; askOdometer?: boolean; canDelete?: boolean }) {
   return (
     <SheetButton label="Edit" title={`Edit ${renewal.type.toLowerCase()}`} crumb={`/ ${vehicleName} / ${renewal.type}`} variant="outline" size="lg" plus={false}>
-      {(close) => <RenewalForm mode="edit" action={updateRenewal} types={types} renewal={renewal} askOdometer={askOdometer} onDone={close} />}
+      {(close) => (
+        <>
+          <RenewalForm mode="edit" action={updateRenewal} types={types} renewal={renewal} askOdometer={askOdometer} onDone={close} />
+          {canDelete ? <HoldToDelete id={renewal.id} text={`${renewal.type} deleted.`} run={deleteRenewal} close={close} /> : null}
+        </>
+      )}
     </SheetButton>
   );
 }
 
 /** "Edit" in a detail sheet (V.2): the service's own edit form in a sheet on top of it. */
-export function EditServiceSheet({ service, vehicleName, serviceTypes }: { service: VehicleService; vehicleName: string; serviceTypes: readonly string[] }) {
+export function EditServiceSheet({ service, vehicleName, serviceTypes, canDelete = false }: { service: VehicleService; vehicleName: string; serviceTypes: readonly string[]; canDelete?: boolean }) {
   return (
     <SheetButton label="Edit" title={`Edit ${service.serviceType.toLowerCase()}`} crumb={`/ ${vehicleName} / Service`} variant="outline" size="lg" plus={false}>
-      {(close) => <ServiceForm action={updateService} serviceTypes={serviceTypes} service={service} onDone={close} />}
+      {(close) => (
+        <>
+          <ServiceForm action={updateService} serviceTypes={serviceTypes} service={service} onDone={close} />
+          {canDelete ? <HoldToDelete id={service.id} text={`${service.serviceType} deleted.`} run={deleteService} close={close} /> : null}
+        </>
+      )}
     </SheetButton>
   );
 }
