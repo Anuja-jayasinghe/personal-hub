@@ -30,6 +30,10 @@ describe("the loader's timing", () => {
     expect(walk.track.at(-1)).toEqual([walk.duration, walk.length]);
   });
 
+  it("matches the committed stylesheet", async () => {
+    await expect(loaderFrames(walk)).toMatchFileSnapshot("./loader-frames.css");
+  });
+
   it("names the joint and line animations it writes", () => {
     const css = loaderFrames(walk);
     for (const [, joint] of walk.joints) expect(css).toContain(`@keyframes hub-ring-${joint}{`);

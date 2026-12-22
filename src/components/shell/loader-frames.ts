@@ -51,7 +51,13 @@ function warm(length: number): Stop[] {
   ];
 }
 
-/** Every animation the loader needs that depends on the walk, as one stylesheet. */
+const HEADER = "/* Written from loader-frames.ts. After changing the walk or its looks: pnpm vitest run loader-walk -u */";
+
+/**
+ * Every animation the loader needs that depends on the walk, as one stylesheet. It is kept as
+ * loader-frames.css, so it is fetched once and cached instead of being sent in every page; a test
+ * holds the file to this.
+ */
 export function loaderFrames({ duration, length, track, joints, lines }: LoaderWalk): string {
   const walk = track.map(([t, d]) => `${((t / duration) * 100).toFixed(3)}%{stroke-dashoffset:calc(var(--from) - ${Math.min(d, length).toFixed(1)}px)}`);
   const rules = [`@keyframes hub-loader-walk{${walk.join("")}}`];
@@ -66,5 +72,5 @@ export function loaderFrames({ duration, length, track, joints, lines }: LoaderW
     const length = visits.reduce((sum, [from, to]) => sum + to - from, 0) / visits.length;
     rules.push(frameRule(`hub-warm-${line}`, duration, visits.map(([from]) => from), warm(length), "opacity:0"));
   }
-  return rules.join("");
+  return `${HEADER}\n${rules.join("\n")}\n`;
 }

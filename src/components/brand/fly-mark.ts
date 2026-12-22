@@ -63,13 +63,15 @@ export function flyMark(from: MarkBox, { arrival = false } = {}) {
       easing: "cubic-bezier(.65,0,.35,1)",
       fill: "forwards",
     });
+    // The mark in the menu and the light drawn over it (C344) both wait.
+    const waiting = arrival ? ([...(target.parentElement?.children ?? [])] as HTMLElement[]) : [];
+    for (const part of waiting) part.style.visibility = "hidden";
     if (arrival) {
-      target.style.visibility = "hidden";
       path.animate([{ fill: "#e8f1ff" }, { fill: "#e8f1ff", offset: 0.3 }, { fill: getComputedStyle(path).fill }], { duration: 420 });
     }
     const land = () => {
       svg.remove();
-      if (arrival) target.style.visibility = "";
+      for (const part of waiting) part.style.visibility = "";
     };
     flight.onfinish = () => {
       land();
