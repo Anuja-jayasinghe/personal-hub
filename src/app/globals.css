@@ -8,6 +8,7 @@
 /* Brand colours + radius live in one file; fonts live in src/theme/fonts.ts. */
 @import "../theme/theme.css";
 
+/* The hub is dark only (C357): <html> always carries "dark", so the few `dark:` classes apply. */
 @custom-variant dark (&:is(.dark *));
 
 /* Maps the theme variables to Tailwind utilities (bg-primary, text-muted-foreground, ...).
@@ -23,6 +24,7 @@
   /* Saira Semi Condensed: the number plate on the vehicle card only (C130). Use the font-plate class. */
   --font-plate: var(--font-brand-plate), ui-sans-serif, system-ui, sans-serif;
   /* Brand extras and the state colours' text and fill shades (src/theme/theme.css). */
+  --color-brand: var(--brand);
   --color-deepest: var(--deepest);
   --color-raised: var(--raised);
   --color-quiet: var(--quiet);

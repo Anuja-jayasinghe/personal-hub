@@ -12,28 +12,29 @@
 - Remove repeated summaries, labels, decorative eyebrow text, generic icon tiles, and containers that do not help someone decide or act.
 - Use visual instruments when they encode a real value: meter readings, slab limits, progress, and comparison. Each visual must have a text equivalent and explain its scale.
 - Use icons from Lucide React consistently. Pair unfamiliar icons with a visible label.
-- Support light, dark, and system theme choices. Preserve the existing dark default.
+- Dark only for now (C357). No page offers a light look or a theme choice; the emails keep a light version (C353).
+- **Redesign in progress (PLAN.md, Phase X).** The approved designs (C174 to C364) replace this document page by page; where they differ, the decision log wins until this file is rewritten.
 - Keep vehicle photos proportional and uncropped unless the owner chooses a crop. Keep cheque photos visible and optimized through the shared upload pipeline.
 
 ## Tokens
 
 The source of truth is [`src/theme/theme.css`](src/theme/theme.css). Use semantic tokens instead of page-specific color literals.
 
-| Role | Light | Dark |
-|---|---|---|
-| Background | `#ECF0F5` | `#11151D` |
-| Surface | `#FFFFFF` | `#1A2230` |
-| Raised surface | `#F5F7FA` | `#222D3D` |
-| Text | `#171D29` | `#F2F5FA` |
-| Secondary text | `#4B5566` | `#A3ADBD` |
-| Border | `#D5DBE4` | `#303B4B` |
-| Primary action | `#2869D8` | `#4388F5` |
-| Selected surface | `#DCE8FD` | `#1D355A` |
-| Success | `#167A52` | `#3DD68C` |
-| Due soon | `#80500F` | `#F1C478` |
-| Overdue | `#A93632` | `#F08A80` |
+| Role | Value |
+|---|---|
+| Background | `#000000` |
+| Surface | `#0A0A0A` |
+| Raised surface | `#17181A` |
+| Text | `#F0F0F0` |
+| Secondary text | `#A1A4A5` |
+| Hairline | white at 10% |
+| Control edge | white at 28% |
+| Primary action | `#F0F0F0` with black text |
+| Mark and focus ring | `#4388F5` |
+| Close to a limit, due soon | `#FF9138` |
+| Late, over | `#FF4D55` |
 
-State colors communicate recorded state only and always appear with text or an icon. Keep the primary action color for actions and current selection.
+State colours communicate recorded state only and always appear with text or an icon. Blue is for the mark and the focus ring, not for actions.
 
 ## Type and shape
 

@@ -68,11 +68,8 @@ export const appConfig = {
     alt: "hub",
   },
 
-  /** Background colours for the browser bar and the installed app (match --background in theme.css). */
-  themeColors: {
-    dark: "#11151d",
-    light: "#ecf0f5",
-  },
+  /** Background colour for the browser bar and the installed app (matches --background in theme.css). */
+  themeColor: "#000000",
 
   // ---- Locale & money (DECISIONS C21) -----------------------------------------------------
   currency: {

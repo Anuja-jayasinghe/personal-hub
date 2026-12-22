@@ -15,22 +15,18 @@ export const metadata: Metadata = {
 };
 
 /**
- * The browser bar colour starts as the dark one (the app opens dark, C92); `ThemeColorSync` (providers) switches
- * it to the light one when the hub is in light mode. A `prefers-color-scheme` pair would follow the phone instead
- * of the hub's own Dark / Light / Follow phone choice, so a dark hub on a light phone got a white bar.
- * `viewportFit: "cover"` lets the page use the whole screen; the shell pads for the notch and the home
- * indicator with `env(safe-area-inset-*)` (issue #42).
+ * The app is dark only (C357). `viewportFit: "cover"` lets the page use the whole screen; the shell pads for the
+ * notch and the home indicator with `env(safe-area-inset-*)` (issue #42).
  */
 export const viewport: Viewport = {
-  themeColor: appConfig.themeColors.dark,
-  colorScheme: "dark light",
+  themeColor: appConfig.themeColor,
+  colorScheme: "dark",
   viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // suppressHydrationWarning: next-themes sets the "dark" class on <html> before hydration.
-    <html lang="en" className={`${fontVariables} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`dark ${fontVariables} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         {/* Keep the provider in the static root. Auth-dependent content has its own Suspense boundaries. */}
         <ClerkProvider appearance={clerkAppearance}>

@@ -6,7 +6,6 @@ import { HubFacts, SlabRuleTiles, SubPageList } from "@/components/settings/sett
 import { SettingsColumn, SettingsColumns, SettingsSection } from "@/components/settings/settings-ui";
 import { PageHeader } from "@/components/shell/page-header";
 import { SignOutRow } from "@/components/shell/sign-out-row";
-import { ThemeSwitcher } from "@/components/shell/theme-switcher";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listMeters } from "@/features/electricity/queries";
 import { getRules, newestLocalBackup } from "@/features/settings/queries";
@@ -46,7 +45,7 @@ async function OilSection() {
 }
 
 /**
- * Settings (R.6, board HSettings; S.2b, C107): the look, the sub-pages (phone; desktop has the
+ * Settings (R.6, board HSettings; S.2b, C107): the sub-pages (phone; desktop has the
  * sub-menu), the slab rule at a glance (changed in Meters and rules), the reminder days, what this hub
  * runs on, and Sign out. Everything that can change is changed here, and nothing here leads out of Settings.
  */
@@ -59,10 +58,6 @@ export default function SettingsPage() {
 
         <SettingsColumns>
           <SettingsColumn>
-            <SettingsSection label="Look">
-              <ThemeSwitcher />
-            </SettingsSection>
-
             <div className="md:hidden">
               <SettingsSection label="More settings">
                 <Suspense fallback={<SubPageList />}>

@@ -364,7 +364,35 @@ Spec: [`docs/warranties-spec.md`](docs/warranties-spec.md). Version 1 is built o
 
 - [x] X.1 Research and design: every page and small part drawn and approved on the design canvas (private; offline copy in the owner's document vault, C365). Visuals for dates and tiles are still open.
 - [x] X.2 Settle the rule questions listed in [`docs/RULES_GOVERNANCE.md`](docs/RULES_GOVERNANCE.md) (C366 to C370). The feature specs are updated with the work that builds each change.
-- [ ] X.3 Agree the build order with the owner, then build page by page, each with its own issue.
+- [x] X.3 Agree the build order below with the owner (C371).
+- [ ] X.4 Build it, step by step.
+
+### Build order (approved 2026-12-22, C371)
+
+How it runs:
+
+- Each step is one issue, one branch and one pull request into `staging`; a large step may be split. Pull requests merge into `staging` once checks pass, without asking; nothing merges into `main` (C372). The owner reviews the staging preview when they like.
+- Production stays on today's design until step 12, then changes in one release, so nobody sees half of each design. An urgent fix meanwhile branches from `main` and is also merged into `staging`.
+- The staging preview uses the live database. Until the release, a step may only **add** to the database. Tables and columns are removed in step 13, after the release and a verified backup. Tests use labelled TEST rows.
+- Every step also covers: phone and computer, shared people, the signed-out demo, loading and empty states, reduced motion, keyboard use, the feature spec, and a speed check against today's page.
+- No new package is planned. If a step needs one, the owner is asked first.
+
+| Step | What is built | Why here |
+|---|---|---|
+| 1 | **The base**: black and grey colours, dark only, the icons, side menu and phone bar, profile bubble, moving logo at Home, footer; shared parts: the sheet (keeps what was typed), press and hold to delete, Undo, number-only fields, loading shapes; the gestures stand aside for them | Every page uses these |
+| 2 | **Electricity**: the meter, reading flow, cycle chart, bill months and readings; shared people can set the live meter; electricity shown to every member | The meter is the centre of the app, and Home needs it. |
+| 3 | **Home**: meters, Next up, tiles, each person's choice of tiles, a new owner's Home | Used daily. The visuals for dates and tiles must be decided first. Settles #307, whose liquid idea the approved meter replaces |
+| 4 | **Bills**: the printers and paper, adding, paying, changing, archive, papers, monthly totals | Second most used |
+| 5 | **Vehicles**: list, vehicle page, Documents tab, services, papers and the paper viewer | Largest section |
+| 6 | **Warranties**: the shorter item, any number of months. Dropped details are only hidden for now | Small; uses the viewer from step 5 |
+| 7 | **Cheques**: the drawn leaf, stamps, moves, the 6-day flag | Small; owner only |
+| 8 | **Reminders, Notifications, Settings, More**, and Tasks and Notes leave the app | Gathers what the sections above feed. Needs the final access list |
+| 9 | **Signing in**: the sign-in form, invites, the burned-out invite, not on the list, the demo pill | Separate from the pages; changes access, so it gets its own review |
+| 10 | **Loader, 404, lost connection, offline**, app icon and opening picture | Goes over finished pages |
+| 11 | **The five emails**, tested in Gmail before release (C354) | Independent; can move earlier |
+| 12 | **Release**: full check on a real iPhone and a computer, access check as a shared person, README and screenshots, then production with the owner's yes. Proposed version **2.0.0**, because Tasks and Notes are removed | Everything changes at once |
+| 13 | **Clean up the database**: backup, then remove the Tasks, Notes and claims tables, the dropped warranty details and the old permission (C366, C367) | Only safe once no live page reads them |
+
 
 Research notes: [`docs/research/redesign-2026-12.md`](docs/research/redesign-2026-12.md).
 
