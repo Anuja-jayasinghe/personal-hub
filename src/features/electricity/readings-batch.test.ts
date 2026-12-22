@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { cleanKwh, parseBatch, previewReading } from "./readings-batch";
+import { cleanKwh, parseBatch, previewReading, unusualRise } from "./readings-batch";
 
 const A = { meterId: "a", name: "Meter A" };
 const B = { meterId: "b", name: "Meter B" };
 
 describe("cleanKwh", () => {
-  it("accepts plain and comma-grouped numbers with up to two decimals", () => {
+  it("accepts plain and comma-grouped numbers in whole units only (C212)", () => {
     expect(cleanKwh("17489")).toBe("17489");
-    expect(cleanKwh(" 17,489.5 ")).toBe("17489.5");
+    expect(cleanKwh(" 17,489 ")).toBe("17489");
     expect(cleanKwh("17,48,9")).toBeNull();
     expect(cleanKwh("abc")).toBeNull();
     expect(cleanKwh("12.345")).toBeNull();
@@ -51,5 +51,21 @@ describe("previewReading", () => {
   });
   it("has no increase to show when there is no earlier reading", () => {
     expect(previewReading(null, "100")).toEqual({ state: "ok", delta: null });
+  });
+});
+
+describe("whole units and unusual rises (C212, C215, C359)", () => {
+  it("refuses decimals and more than five digits", () => {
+    for (const text of ["17489.5", "123456"]) expect(cleanKwh(text)).toBeNull();
+    expect(cleanKwh("17,489")).toBe("17489");
+  });
+
+  it("counts an older decimal reading as its whole part", () => expect(previewReading(1072040, "10720")).toEqual({ state: "ok", delta: 0 }));
+
+  it("queries a rise over 30 units a day, one day at least", () => {
+    expect(unusualRise(1000000, "2026-11-01", 1003000, "2026-11-01")).toBe(false);
+    expect(unusualRise(1000000, "2026-11-01", 1003100, "2026-11-01")).toBe(true);
+    expect(unusualRise(1000000, "2026-11-01", 1009000, "2026-11-04")).toBe(false);
+    expect(unusualRise(1000000, "2026-11-01", 1009100, "2026-11-04")).toBe(true);
   });
 });

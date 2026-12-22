@@ -79,7 +79,9 @@ export function checkReadingFits(
   existing: readonly Reading[],
   candidate: { date: string; value: number; replacedFinal: number | null; createdAt: Date },
 ): FitCheck {
-  const sorted = sortReadings(existing);
+  // Compared on the whole units only: an older reading with a decimal counts as its whole part (C359).
+  const whole = (v: number) => Math.floor(v / 100) * 100;
+  const sorted = sortReadings(existing).map((r) => ({ ...r, value: whole(r.value), replacedFinal: r.replacedFinal === null ? null : whole(r.replacedFinal) }));
   const before = [...sorted].reverse().find((r) => r.date <= candidate.date);
   const after = sorted.find((r) => r.date > candidate.date);
 

@@ -88,7 +88,7 @@ export function AddBillButton({
 }
 
 /** "Read the meters": every meter's reading in one bottom sheet (2b.1, R.3b), closing itself after saving. The primary action of the page. */
-export function AddBothReadingsButton({ meters, defaultDate, compact = false }: { meters: MeterForEntry[]; defaultDate: string; compact?: boolean }) {
+export function AddBothReadingsButton({ meters, liveId, askLive, defaultDate, compact = false }: { meters: MeterForEntry[]; liveId?: string | null; askLive?: boolean; defaultDate: string; compact?: boolean }) {
   return (
     <SheetButton
       label="Read the meters"
@@ -99,7 +99,7 @@ export function AddBothReadingsButton({ meters, defaultDate, compact = false }: 
       size={compact ? "sm" : "lg"}
       plus={compact}
     >
-      {(close) => <BothReadingsForm meters={meters} defaultDate={defaultDate} onDone={close} />}
+      {(close) => <BothReadingsForm meters={meters} liveId={liveId} askLive={askLive} defaultDate={defaultDate} onDone={close} />}
     </SheetButton>
   );
 }
