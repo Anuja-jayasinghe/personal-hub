@@ -32,11 +32,7 @@ export function SheetButton({
   variant?: "default" | "outline" | "secondary" | "ghost";
   size?: "default" | "sm" | "lg";
   plus?: boolean;
-<<<<<<< HEAD
   /** Extra classes for the button itself. */
-||||||| ae021b2
-=======
->>>>>>> origin/audit-vehicles
   className?: string;
   children: ReactNode | ((close: () => void) => ReactNode);
 }) {
