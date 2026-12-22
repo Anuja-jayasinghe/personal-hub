@@ -54,6 +54,7 @@
   --color-status-soon: var(--status-soon);
   --color-status-ok: var(--status-ok);
   --color-covered: var(--covered);
+  --color-bank: var(--bank);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -186,20 +187,11 @@
   }
 }
 
-@keyframes cheque-panel-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.cheque-panel-enter {
-  animation: cheque-panel-in 180ms ease-out both;
-}
+/* Cheques (C298): the stamp lands with a jolt and spreading ink, a signature writes itself, figures ink in. */
+@keyframes cheque-thump { 0% { transform: rotate(-20deg) scale(2.4); opacity: 0; filter: blur(4px); } 55% { opacity: 1; filter: blur(1.2px); } 70% { transform: rotate(-9deg) scale(0.93); filter: blur(0.6px); } 100% { transform: rotate(-9deg) scale(1); filter: blur(0); } }
+@keyframes cheque-jolt { 0%, 50% { transform: none; } 58% { transform: translateY(3px) scale(0.991); } 72% { transform: translateY(-1px) scale(1.002); } 100% { transform: none; } }
+@keyframes cheque-sign { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes cheque-ink { from { opacity: 0; transform: translateY(3px); } }
 /* The drawn meter: current in the supply wire, and the mark going round the disc. */
 @keyframes hub-feed {
   to {
