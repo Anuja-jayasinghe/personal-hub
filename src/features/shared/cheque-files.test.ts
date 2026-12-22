@@ -59,7 +59,7 @@ vi.mock("@/db", () => {
   return { db: { select: () => chain(state.selects.shift() ?? []), insert: () => chain([{ id: "t" }]) } };
 });
 
-import { createNote, createTask, deleteAttachment, uploadAttachment } from "./actions";
+import { deleteAttachment, uploadAttachment } from "./actions";
 import { prepareUpload } from "./upload-actions";
 import { CHEQUE_PHOTO_TYPES, CHEQUE_PHOTO_TYPE_MESSAGE } from "@/features/cheques/photos";
 import { uploadProblem } from "@/lib/upload-rules";
@@ -192,21 +192,3 @@ describe("deleting a cheque photo", () => {
   });
 });
 
-describe("tasks and notes on a cheque", () => {
-  it("cannot be added by anyone but the owner, even with Tasks & notes at Edit", async () => {
-    state.access = everything;
-    const task = new FormData();
-    task.set("title", "A task");
-    task.set("priority", "normal");
-    task.set("ownerType", "cheque");
-    task.set("ownerId", CHEQUE);
-    expect(await createTask({ ok: false }, task)).toEqual({ ok: false, error: "Not allowed." });
-    const note = new FormData();
-    note.set("title", "A note");
-    note.set("body", "text");
-    note.set("ownerType", "cheque");
-    note.set("ownerId", CHEQUE);
-    expect(await createNote({ ok: false }, note)).toEqual({ ok: false, error: "Not allowed." });
-    expect(state.tasks).toEqual([]);
-  });
-});

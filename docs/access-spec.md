@@ -17,7 +17,9 @@ There is no Add-only level. Existing Add grants are converted to Edit, as explic
 - **Electricity readings are everyone's** (2026-12-21, C188, C210, C219): every person who has been let in can view meters and usage, add, change and delete readings, and set the live meter, whatever else they were given. It cannot be hidden or set to Read only, and they hear its notices. Meters, slab rules and everything owner-only stay with the owners.
 - Electricity bills and other bills/subscriptions are granted independently (C247). The standard invite preset grants Edit to those three sections together because electricity and bills are the common household share.
 - Vehicles and vehicle documents remain separately grantable. A vehicle cover photo follows Vehicles; other vehicle papers follow Vehicle documents.
-- Reminders reflect the sections a person can see. Tasks and notes are separately grantable; attached tasks, notes, and files also obey the access of the record they belong to.
+- Reminders reflect the sections a person can see. Attached files obey the access of the record they belong to; a file with no section (left from the removed Tasks and notes) is for owners only.
+- There is no Tasks and notes permission (C367). Stored `tasks_notes` grants are ignored and not rewritten.
+- Notifications is one page for everyone (C317): each person's own devices, and for owners the hub's switches, forecast and send log, rendered and queried only for owners. Settings, reached from More or the profile bubble, is owner-only.
 - Cheques, including cheque photos and return CRN files, are owner-only.
 
 ## Enforcement

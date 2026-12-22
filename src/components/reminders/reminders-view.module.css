@@ -1,0 +1,45 @@
+/* The only motion on Reminders (C311): the strip lights in turn, today's ring breathes, the late dot
+   glows now and then. All of it stops with reduced motion. */
+.dot {
+  animation: lit 0.45s ease both;
+  animation-delay: calc(var(--i) * 38ms + 250ms);
+}
+.today {
+  animation: lit 0.45s ease 250ms both, breathe 6s ease-in-out 1.2s infinite;
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--label);
+}
+.late {
+  animation: glow 8s ease-in-out infinite;
+}
+@keyframes lit {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--label);
+  }
+  50% {
+    box-shadow: 0 0 0 2px var(--background), 0 0 0 5px var(--label), 0 0 14px color-mix(in srgb, var(--foreground) 28%, transparent);
+  }
+}
+@keyframes glow {
+  0%,
+  72%,
+  100% {
+    opacity: 1;
+  }
+  86% {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot,
+  .today,
+  .late {
+    animation: none;
+  }
+}

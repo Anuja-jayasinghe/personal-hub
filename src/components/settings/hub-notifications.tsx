@@ -1,18 +1,11 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
-import { OwnerOnly } from "@/components/settings/owner-only";
 import { ChannelRows, ComingUpLine, RecentList } from "@/components/settings/notifications";
 import { EmailRow } from "@/components/settings/notifications-email";
-import { ThisDevice } from "@/components/settings/push";
-import { SettingsColumn, SettingsColumns, SettingsSection } from "@/components/settings/settings-ui";
-import { PageHeader } from "@/components/shell/page-header";
+import { SettingsSection } from "@/components/settings/settings-ui";
 import { Skeleton } from "@/components/ui/skeleton";
+import { appConfig } from "@/config/app.config";
 import { getEmailStatus } from "@/features/notifications/email-settings";
 import { getComingUp, getNotificationRunHealth, getPushSetup, listRecentNotifications } from "@/features/notifications/queries";
-
-import { appConfig } from "@/config/app.config";
-
-export const metadata: Metadata = { title: "Notifications" };
 
 async function ComingUp() {
   const { today, days, failedSources } = await getComingUp();
@@ -71,59 +64,33 @@ async function Channels() {
   return <ChannelRows email={<EmailRow status={email} />} push={{ configured, switchedOn }} />;
 }
 
-/** Left out while push is not set up on the server: the iPhone row above already says so. Its heading names the device. */
-async function Device() {
-  const setup = await getPushSetup();
-  return setup.configured ? <ThisDevice setup={setup} /> : null;
-}
-
 async function Recent() {
   return <RecentList rows={await listRecentNotifications(20)} />;
 }
 
 /**
- * Settings › Notifications (N.1, DECISIONS C139; N.2, C141; N.3, C140; board HSettingsMore). The hub
- * writes only when something is new: a plan-ahead email, an act-now iPhone push, one push on the first
- * day overdue. Each channel's row has its switch; until it is set up and switched on, the daily run logs
- * what it would send ("not sent"). iPhone push is also turned on per device under "This iPhone".
- * Owner only: the page checks it itself (OwnerOnly) and so do its queries, as well as the Settings layout.
+ * The owner's extras on Notifications (C317): the hub's channel switches, what is coming, the daily
+ * check and what was sent. The page renders this for owners only, and each query checks that itself.
  */
-export default function NotificationsPage() {
-  // Owner only on its own, not just through the Settings layout (a partial request can skip it).
+export function HubNotifications() {
   return (
-    <OwnerOnly>
-      <>
-        <PageHeader title="Notifications" parent={{ href: "/settings", label: "Settings" }} />
-
-        <SettingsColumns>
-          <SettingsColumn>
-            <Suspense fallback={<Skeleton className="h-32 rounded-2xl" />}>
-              <DailyCheck />
-            </Suspense>
-            <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
-              <ComingUp />
-            </Suspense>
-          </SettingsColumn>
-
-          <SettingsColumn>
-            <SettingsSection label="Where to tell you">
-              <Suspense fallback={<Skeleton className="h-28 rounded-2xl" />}>
-                <Channels />
-              </Suspense>
-            </SettingsSection>
-
-            <Suspense fallback={<Skeleton className="h-36 rounded-2xl" />}>
-              <Device />
-            </Suspense>
-
-            <SettingsSection label="Recent delivery attempts" note="A push marked accepted reached the push service. Your iPhone controls whether it appears.">
-              <Suspense fallback={<Skeleton className="h-40 rounded-2xl" />}>
-                <Recent />
-              </Suspense>
-            </SettingsSection>
-          </SettingsColumn>
-        </SettingsColumns>
-      </>
-    </OwnerOnly>
+    <>
+      <SettingsSection label="The hub: channels">
+        <Suspense fallback={<Skeleton className="h-28 rounded-2xl" />}>
+          <Channels />
+        </Suspense>
+      </SettingsSection>
+      <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
+        <ComingUp />
+      </Suspense>
+      <Suspense fallback={<Skeleton className="h-32 rounded-2xl" />}>
+        <DailyCheck />
+      </Suspense>
+      <SettingsSection label="Recent delivery attempts" note="A push marked accepted reached the push service. Your iPhone controls whether it appears.">
+        <Suspense fallback={<Skeleton className="h-40 rounded-2xl" />}>
+          <Recent />
+        </Suspense>
+      </SettingsSection>
+    </>
   );
 }

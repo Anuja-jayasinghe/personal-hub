@@ -105,7 +105,7 @@ only** (not on Preview, unlike most settings: a preview must never send email):
 - `RESEND_API_KEY`: a Resend key with sending access only, restricted to `mail.hub.anujajay.com`;
 - `NOTIFY_EMAIL_TO`: the owner's delivery address (a tagged Gmail address). Never in the repo.
 
-Without both, or until the owner switches email on in *Settings › Notifications*, email stays a dry run. Previews do
+Without both, or until the owner switches email on in *Notifications*, email stays a dry run. Previews do
 not have them, so there Settings shows email as "Not set up" and the test button is not offered.
 
 The Gmail filter matches the **sender** (From `notify@mail.hub.anujajay.com`), never only the delivery address: the

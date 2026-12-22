@@ -1,0 +1,36 @@
+import { Suspense } from "react";
+import { listMeters } from "@/features/electricity/queries";
+import { listPeople } from "@/features/people/queries";
+import { getRules, newestLocalBackup } from "@/features/settings/queries";
+import { requirePage } from "@/lib/auth";
+import { formatDate, todayInAppTz } from "@/lib/format";
+import { SettingsMenu, SettingsMenuLinks } from "./settings-menu";
+
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+async function Summaries() {
+  // Owner only here too: it counts meters and people.
+  await requirePage("owner");
+  const [rules, meters, backup, people] = await Promise.all([getRules(), listMeters(false), newestLocalBackup(), listPeople()]);
+  const waiting = people.filter((p) => p.status === "pending").length;
+  const active = people.filter((p) => p.status === "active").length;
+  return (
+    <SettingsMenu
+      summaries={{
+        reminders: count(rules.leadDays.length, "alert", "alerts"),
+        meters: count(meters.length, "meter", "meters"),
+        backup: !backup ? "no backup yet" : `backup ${backup.date === todayInAppTz() ? `today ${backup.time}` : formatDate(backup.date)}`,
+        people: `${count(active, "person", "people")}${waiting ? ` · ${waiting} waiting` : ""}`,
+      }}
+    />
+  );
+}
+
+/** The list of Settings sections with its summaries; the links show at once. */
+export function SettingsList() {
+  return (
+    <Suspense fallback={<SettingsMenuLinks pathname={null} />}>
+      <Summaries />
+    </Suspense>
+  );
+}

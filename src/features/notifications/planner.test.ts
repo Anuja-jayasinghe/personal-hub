@@ -20,10 +20,6 @@ function electricity(dueDate: string, id = "electricity-bill:e1"): ReminderItem 
 function bill(dueDate: string, id = "bill-item:b1", autopay = false): ReminderItem {
   return { id, title: "Internet · LKR 3,990.00", dueDate, href: "/bills", kind: autopay ? "autopay" : "bill", notice: { what: "Internet" } };
 }
-function task(dueDate: string, id = "task:t1"): ReminderItem {
-  return { id, title: "Water the plants", dueDate, href: "/tasks", kind: "task", notice: { what: "Task" } };
-}
-
 /** Runs the planner every day from `from` for `days` days, keeping the used keys like the send log. */
 function simulate(items: ReminderItem[], from: string, days: number) {
   return previewUpcoming(items, from, none, days).flatMap((d) => d.messages.flatMap((m) => m.notices.map((n) => ({ date: d.date, step: n.step, channel: n.channel, daysUntil: n.daysUntil }))));
@@ -31,7 +27,7 @@ function simulate(items: ReminderItem[], from: string, days: number) {
 
 describe("rule 1: nothing new, nothing sent", () => {
   it("sends nothing when nothing is in a window", () => {
-    const plan = planNotifications({ items: [renewal(addDays(TODAY, 45)), service(addDays(TODAY, 20)), task(addDays(TODAY, 3))], today: TODAY, usedKeys: none });
+    const plan = planNotifications({ items: [renewal(addDays(TODAY, 45)), service(addDays(TODAY, 20)), bill(addDays(TODAY, 3))], today: TODAY, usedKeys: none });
     expect(plan.notices).toEqual([]);
     expect(plan.messages).toEqual([]);
   });
@@ -102,14 +98,9 @@ describe("rule 2: at most three notices per item, ever", () => {
     expect(simulate([bill(due, "bill-item:b2", true)], addDays(due, -40), 60)).toEqual([]);
   });
 
-  it("a task with a due date: one push on the day", () => {
-    const due = "2027-01-10";
-    expect(simulate([task(due)], addDays(due, -10), 30)).toEqual([{ date: due, step: "act", channel: "push", daysUntil: 0 }]);
-  });
-
   it("items from unknown sources send nothing", () => {
     expect(eventOf({ id: "gift:1", kind: "gift" })).toBeNull();
-    expect(planNotifications({ items: [{ ...task(TODAY), id: "gift:1" }], today: TODAY, usedKeys: none }).notices).toEqual([]);
+    expect(planNotifications({ items: [{ ...renewal(TODAY), id: "gift:1" }], today: TODAY, usedKeys: none }).notices).toEqual([]);
   });
 
   it("maps the real source ids and kinds to events", () => {
@@ -120,7 +111,6 @@ describe("rule 2: at most three notices per item, ever", () => {
       [bill(TODAY), "bill"],
       [{ ...bill(TODAY), kind: "subscription" }, "bill"],
       [bill(TODAY, "bill-item:b2", true), "autopay"],
-      [task(TODAY), "task"],
     ];
     for (const [item, event] of cases) expect(eventOf(item)).toBe(event);
   });
@@ -154,26 +144,16 @@ describe("rule 4: one message per day per channel per recipient", () => {
   });
 
   it("batches several pushes into one", () => {
-    const plan = planNotifications({ items: [renewal(addDays(TODAY, 1)), electricity(addDays(TODAY, -1)), task(TODAY)], today: TODAY, usedKeys: none });
+    const plan = planNotifications({ items: [renewal(addDays(TODAY, 1)), electricity(addDays(TODAY, -1)), bill(TODAY)], today: TODAY, usedKeys: none });
     expect(plan.messages).toHaveLength(1);
     const [push] = plan.messages;
     expect(push.channel).toBe("push");
     expect(push.title).toBe("3 things need you");
-    expect(push.body.split("\n")).toEqual(["Electricity bill overdue · Main house", "Insurance ends tomorrow · Silver car", "Task due today"]);
-  });
-
-  it("several tasks on one day become one line, never their titles", () => {
-    const three = [task(TODAY, "task:a"), task(TODAY, "task:b"), task(TODAY, "task:c")];
-    const [onlyTasks] = planNotifications({ items: three, today: TODAY, usedKeys: none }).messages;
-    expect(onlyTasks).toMatchObject({ channel: "push", title: "3 tasks due today", body: "Open Tasks", href: "/tasks" });
-    expect(onlyTasks.notices).toHaveLength(3);
-    const [mixed] = planNotifications({ items: [...three, bill(addDays(TODAY, 1))], today: TODAY, usedKeys: none }).messages;
-    expect(mixed.title).toBe("2 things need you");
-    expect(mixed.body.split("\n")).toEqual(["Internet due tomorrow · Bills", "3 tasks due today"]);
+    expect(push.body.split("\n")).toEqual(["Electricity bill overdue · Main house", "Internet due today · Bills", "Insurance ends tomorrow · Silver car"]);
   });
 
   it("holds a channel already used today instead of sending a second message", () => {
-    const items = [renewal(addDays(TODAY, 30)), task(TODAY)];
+    const items = [renewal(addDays(TODAY, 30)), bill(addDays(TODAY, 1))];
     const plan = planNotifications({ items, today: TODAY, usedKeys: none, channelsUsedToday: new Set(["push"]) });
     expect(plan.messages.map((m) => m.channel)).toEqual(["email"]);
     expect(plan.held).toBe(1);
@@ -207,7 +187,7 @@ describe("catch-up when a run was missed", () => {
   });
 
   it("an on-the-day push is only sent on the day", () => {
-    expect(planNotifications({ items: [task(addDays(TODAY, -1))], today: TODAY, usedKeys: none }).notices).toEqual([]);
+    expect(planNotifications({ items: [bill(addDays(TODAY, -2), "bill-item:b2", true)], today: TODAY, usedKeys: none }).notices).toEqual([]);
     expect(planNotifications({ items: [service(addDays(TODAY, -1))], today: TODAY, usedKeys: none }).notices).toEqual([]);
   });
 
@@ -226,7 +206,7 @@ describe("dedupe keys", () => {
   it("are <item.id>:<step>:<dueDate>", () => {
     const plan = planNotifications({ items: [renewal("2026-12-23")], today: TODAY, usedKeys: none });
     expect(plan.notices[0].dedupeKey).toBe("renewal:r1:plan:2026-12-23");
-    expect(dedupeKey("task:t1", "act", "2026-11-23")).toBe("task:t1:act:2026-11-23");
+    expect(dedupeKey("bill-item:b1", "act", "2026-11-23")).toBe("bill-item:b1:act:2026-11-23");
   });
 
   it("do not depend on where the notice links to, so moving a link (V.3, C150) never re-sends a notice", () => {
@@ -251,7 +231,7 @@ describe("dedupe keys", () => {
   });
 
   it("the same item listed twice is notified once", () => {
-    const plan = planNotifications({ items: [task(TODAY), task(TODAY)], today: TODAY, usedKeys: none });
+    const plan = planNotifications({ items: [bill(addDays(TODAY, 1)), bill(addDays(TODAY, 1))], today: TODAY, usedKeys: none });
     expect(plan.notices).toHaveLength(1);
   });
 });
@@ -271,7 +251,6 @@ describe("messages", () => {
     expect(push(electricity(addDays(TODAY, -1)))).toMatchObject({ title: "Electricity bill overdue", body: "Main house" });
     expect(push(renewal(addDays(TODAY, -1)))).toMatchObject({ title: "Insurance has ended", body: "Silver car" });
     expect(push(bill(addDays(TODAY, 1)))).toMatchObject({ title: "Internet due tomorrow", body: "Bills" });
-    expect(push(task(TODAY))).toMatchObject({ title: "Task due today", body: "Open Tasks", href: "/tasks" });
   });
 
   it("never carries an amount, a plate or a document number", () => {
@@ -291,23 +270,23 @@ describe("messages", () => {
 
 describe("previewUpcoming", () => {
   it("lists what would go out and when, over the next N days only", () => {
-    const items = [renewal(addDays(TODAY, 31)), task(addDays(TODAY, 2)), bill(addDays(TODAY, 40))];
-    const days = previewUpcoming(items, TODAY, none, 5);
+    const items = [renewal(addDays(TODAY, 31)), bill(addDays(TODAY, 3), "bill-item:b1"), bill(addDays(TODAY, 40), "bill-item:b7")];
+    const days = previewUpcoming(items, TODAY, none, 4);
     expect(days.map((d) => [d.date, d.messages.map((m) => `${m.channel}: ${m.title}`)])).toEqual([
       [addDays(TODAY, 1), ["email: hub · Insurance · Silver car ends 24 Dec"]],
-      [addDays(TODAY, 2), ["push: Task due today"]],
+      [addDays(TODAY, 2), ["push: Internet due tomorrow"]],
     ]);
   });
 
   it("holds today's channels that were already used, like the run", () => {
-    const items = [task(TODAY), renewal(addDays(TODAY, 30))];
+    const items = [bill(addDays(TODAY, 1), "bill-item:b1", true), renewal(addDays(TODAY, 30))];
     const days = previewUpcoming(items, TODAY, none, 3, new Set(["push"]));
     expect(days.map((d) => [d.date, d.messages.map((m) => m.channel)])).toEqual([[TODAY, ["email"]]]);
   });
 
   it("leaves out what was already sent", () => {
-    const used = new Set([dedupeKey("task:t1", "act", addDays(TODAY, 2))]);
-    expect(previewUpcoming([task(addDays(TODAY, 2))], TODAY, used, 5)).toEqual([]);
+    const used = new Set([dedupeKey("bill-item:b1", "act", addDays(TODAY, 2))]);
+    expect(previewUpcoming([bill(addDays(TODAY, 2), "bill-item:b1", true)], TODAY, used, 5)).toEqual([]);
   });
 });
 
@@ -323,14 +302,12 @@ describe("rule 5: budget with normal data", () => {
       // Two meters with the same billing day, and the next cycle.
       electricity("2026-12-12", "electricity-bill:a"),
       { ...electricity("2026-12-12", "electricity-bill:b"), notice: { what: "Electricity bill", who: "Annex" } },
-      // Bills paid by hand, autopay ones, tasks.
+      // Bills paid by hand, autopay ones.
       bill("2026-12-05", "bill-item:internet"),
       { ...bill("2026-12-15", "bill-item:phone"), notice: { what: "Phone" } },
       { ...bill("2026-12-20", "bill-item:water"), notice: { what: "Water" } },
       bill("2026-12-10", "bill-item:stream", true),
       bill("2026-12-25", "bill-item:gym", true),
-      task("2026-12-09", "task:a"),
-      task("2026-12-22", "task:b"),
     ];
     // Bills are paid on time: an item leaves the list once its due date has passed.
     const used = new Set<string>();

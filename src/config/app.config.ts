@@ -159,7 +159,6 @@ export const appConfig = {
   // ---- Shared pages (DECISIONS C35) ------------------------------------------------------------
   sharedPages: [
     { key: "reminders", label: "Reminders", navLabel: "Reminders", href: "/reminders", icon: "bell" },
-    { key: "tasks", label: "Tasks", navLabel: "Tasks", href: "/tasks", icon: "tasks" },
   ] satisfies SharedPageConfig[],
 
   // ---- Modules (DECISIONS C1): flip `enabled` to show/hide a module in navigation ------------
@@ -168,7 +167,7 @@ export const appConfig = {
       key: "vehicles",
       label: "Vehicles",
       navLabel: "Vehicles",
-      description: "Services, licence and insurance renewals, and notes.",
+      description: "Services, licence and insurance renewals, and mileage.",
       href: "/vehicles",
       icon: "car",
       enabled: true,

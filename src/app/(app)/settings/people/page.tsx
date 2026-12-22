@@ -7,6 +7,7 @@ import { SubmitButton } from "@/components/shared/submit-button";
 import { PageHeader } from "@/components/shell/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { removePerson, setPersonNotifications, setPersonStatus } from "@/features/people/actions";
+import { AREAS } from "@/features/people/access";
 import { summariseAccess } from "@/features/people/access-summary";
 import { listPeople, type PersonWithAccess } from "@/features/people/queries";
 import { formatDate } from "@/lib/format";
@@ -173,7 +174,7 @@ async function PeopleLists() {
                   <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
                     <Who person={p} note={notificationsNote(p)} />
                     <span className="font-mono text-[10.5px] tracking-[0.12em] text-label uppercase">
-                      {Object.keys(p.access.grants).length === 0 ? "sees nothing yet" : `${Object.keys(p.access.grants).length} of 7 sections`}
+                      {Object.keys(p.access.grants).length === 0 ? "sees nothing yet" : `${Object.keys(p.access.grants).length} of ${AREAS.length} sections`}
                     </span>
                     <span className="text-sm font-medium text-primary group-open:hidden">Access</span>
                     <span className="hidden text-sm font-medium text-muted-foreground group-open:inline">Close</span>
