@@ -1,7 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { appConfig } from "@/config/app.config";
 
 const timeFormat = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: appConfig.timeZone });
@@ -22,37 +21,65 @@ function subscribe(onChange: () => void) {
   };
 }
 
+/** A line with a break in it; whole again, and blue, once back online. */
+function Wire({ online }: { online: boolean }) {
+  const gap = online ? 0 : 5;
+  const colour = online ? "var(--hub-blue)" : "#6E7276";
+  return (
+    <svg viewBox="0 0 28 24" aria-hidden className="h-6 w-7 shrink-0" fill={colour} stroke={colour} strokeWidth={2} strokeLinecap="round">
+      <path d={`M3 12H${14 - gap}`} />
+      <path d={`M${14 + gap} 12H25`} />
+      <circle cx={3} cy={12} r={2.6} stroke="none" />
+      <circle cx={25} cy={12} r={2.6} stroke="none" />
+      {online ? null : <circle cx={3} cy={12} r={1.9} fill="#fff" stroke="none" className="motion-safe:animate-[hub-wire_1.8s_ease-in-out_infinite]" />}
+    </svg>
+  );
+}
+
 /**
- * The offline strip at the top of every page (R.6; DESIGN.md "Offline banner", board HSystem): a Raised
- * strip with an amber wifi mark, when what is on screen is from, and Retry. Hidden while online, and on
- * the server (which is online by definition), so the first render always matches.
+ * Offline (boards Er2-off, C338, C339): a small pill with a broken line. The page goes grey and stays
+ * readable, the words fold away after six seconds, and there is no Retry: coming back is noticed by
+ * itself. Hidden on the server (online by definition), so the first render always matches.
  */
-export function OfflineBanner() {
-  const router = useRouter();
+export function OfflineBanner({ raised = false }: { raised?: boolean }) {
   const online = useSyncExternalStore(
     subscribe,
     () => navigator.onLine,
     () => true,
   );
-  if (online) return null;
+  // Only an actual drop gets the "Back online" note.
+  const [dropped, setDropped] = useState(false);
+  const [small, setSmall] = useState(false);
+  if (!online && !dropped) setDropped(true);
+  if (online && small) setSmall(false);
 
+  useEffect(() => {
+    if (!dropped) return;
+    const timer = online ? setTimeout(() => setDropped(false), 2200) : setTimeout(() => setSmall(true), 6000);
+    return () => clearTimeout(timer);
+  }, [online, dropped]);
+
+  if (online && !dropped) return null;
   return (
-    <div role="status" className="flex items-center gap-3 rounded-xl border bg-raised px-3.5 py-2.5 text-sm">
-      <svg viewBox="0 0 24 24" width={20} height={20} fill="none" stroke="var(--status-soon)" strokeWidth={1.8} strokeLinecap="round" aria-hidden className="shrink-0">
-        <path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0M3 3l18 18" />
-        <circle cx={12} cy={19.5} r={1.4} fill="var(--status-soon)" stroke="none" />
-      </svg>
-      <p className="min-w-0 flex-1">
-        You’re offline. Showing what loaded {offlineSince ? <span className="font-mono">at {offlineSince}</span> : "earlier"}. Changes can’t be saved until
-        you’re back.
-      </p>
-      <button
-        type="button"
-        onClick={() => router.refresh()}
-        className="hit-44 min-h-9 shrink-0 rounded-lg px-2.5 font-semibold text-primary outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        Retry
-      </button>
-    </div>
+    <>
+      {/* A layer over the page rather than a filter on it, which would move everything fixed inside. */}
+      {online ? null : <div aria-hidden className="pointer-events-none fixed inset-0 z-20 backdrop-brightness-80 backdrop-saturate-[0.25]" />}
+      <div className={`pointer-events-none fixed inset-x-0 z-40 flex justify-center px-2 md:pl-24 ${raised ? "bottom-[calc(8.75rem+env(safe-area-inset-bottom))] md:bottom-20" : "bottom-[calc(5.25rem+env(safe-area-inset-bottom))] md:bottom-6"}`}>
+        <span role="status" className="sr-only">
+          {online ? "Back online" : "Offline. Can’t save yet"}
+        </span>
+        <button
+          type="button"
+          aria-expanded={!small}
+          onClick={() => setSmall(!small)}
+          className={`pointer-events-auto flex h-11 max-w-full items-center overflow-hidden rounded-full border border-white/30 bg-popover/95 text-[13px] font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-brand ${small ? "px-[7px]" : "gap-2.5 pr-4 pl-2.5"}`}
+        >
+          <Wire online={online} />
+          <span className={`overflow-hidden text-ellipsis motion-safe:transition-[max-width,opacity] motion-safe:duration-300 ${small ? "max-w-0 opacity-0" : "max-w-[300px] opacity-100"}`}>
+            {online ? "Back online" : offlineSince ? `Offline. As of ${offlineSince}. Can’t save yet` : "Offline. Can’t save yet"}
+          </span>
+        </button>
+      </div>
+    </>
   );
 }

@@ -362,3 +362,8 @@
 .paper-row { animation: paper-row .35s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes paper-row { from { opacity: 0; transform: translateX(-14px); } }
 @media (prefers-reduced-motion: reduce) { .paper-row { animation: none; } }
+
+/* The offline pill's light, running up to the break and back (boards Er2-off). */
+@keyframes hub-wire {
+  50% { transform: translateX(6px); }
+}

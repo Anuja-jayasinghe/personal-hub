@@ -32,7 +32,7 @@ export function LivingLogo({ size, atHome }: { size: number; atHome: boolean }) 
 
   const side = Math.ceil(size * 1.8);
   return (
-    <span className="relative flex items-center justify-center">
+    <span data-hub-home className="relative flex items-center justify-center">
       <Logo size={size} decorative />
       <canvas
         ref={canvas}
