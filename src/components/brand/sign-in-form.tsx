@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { clerkErrorCode, clerkErrorText } from "./clerk-errors";
+import { finishOr } from "./finish-or";
 import { flyMark } from "./fly-mark";
 import { frames, reducedMotion } from "./frames";
 import { createMark } from "./mark-draw";
@@ -132,20 +133,29 @@ export function SignInForm({ title, lead, footer, onUnsupported }: { title: stri
         return;
       }
       finishing.current = true;
-      if (result.error) {
-        // No account yet: the right code proves the address, so make one from this attempt.
-        const made = await signUp.create({ transfer: true });
-        if (made.error) throw made.error;
-        if (signUp.status !== "complete") return onUnsupported();
-        setDone(true);
-        const final = await signUp.finalize({ navigate: ({ decorateUrl }) => arrive({ decorateUrl }) });
-        if (final.error) throw final.error;
-      } else {
-        if (signIn.status !== "complete") return onUnsupported();
-        setDone(true);
-        const final = await signIn.finalize({ navigate: ({ decorateUrl }) => arrive({ decorateUrl }) });
-        if (final.error) throw final.error;
-      }
+      await finishOr(
+        async () => {
+          if (result.error) {
+            // No account yet: the right code proves the address, so make one from this attempt.
+            const made = await signUp.create({ transfer: true });
+            if (made.error) throw made.error;
+            if (signUp.status !== "complete") return onUnsupported();
+            setDone(true);
+            const final = await signUp.finalize({ navigate: ({ decorateUrl }) => arrive({ decorateUrl }) });
+            if (final.error) throw final.error;
+          } else {
+            if (signIn.status !== "complete") return onUnsupported();
+            setDone(true);
+            const final = await signIn.finalize({ navigate: ({ decorateUrl }) => arrive({ decorateUrl }) });
+            if (final.error) throw final.error;
+          }
+        },
+        () => {
+          finishing.current = false;
+          setDone(false);
+          setCode("");
+        },
+      );
     });
   }
 
