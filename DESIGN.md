@@ -8,10 +8,10 @@
 
 - Put the next useful action and the information that explains it together.
 - Keep Electricity & Bills first in navigation and page hierarchy; Vehicles and Cheques remain independent sections.
-- Use labeled navigation and plain language. Icon-only controls must have accessible names and visible labels where people need to orient themselves.
+- Use plain language. Menus are icons only (C205); every icon-only control has an accessible name.
 - Remove repeated summaries, labels, decorative eyebrow text, generic icon tiles, and containers that do not help someone decide or act.
 - Use visual instruments when they encode a real value: meter readings, slab limits, progress, and comparison. Each visual must have a text equivalent and explain its scale.
-- Use icons from Lucide React consistently. Pair unfamiliar icons with a visible label.
+- The menus and header use the hub's own icon set (`src/components/shell/icons.tsx`, C322 to C325): one thin line, rounded ends. Elsewhere Lucide React stays until that page is redrawn.
 - Dark only for now (C357). No page offers a light look or a theme choice; the emails keep a light version (C353).
 - **Redesign in progress (PLAN.md, Phase X).** The approved designs (C174 to C364) replace this document page by page; where they differ, the decision log wins until this file is rewritten.
 - Keep vehicle photos proportional and uncropped unless the owner chooses a crop. Keep cheque photos visible and optimized through the shared upload pipeline.
@@ -46,9 +46,9 @@ State colours communicate recorded state only and always appear with text or an 
 
 ## Layout and navigation
 
-- Desktop: a compact, icon-only left navigation rail; Home, Electricity, Vehicles, Bills, Cheques, Tasks & Notes, with owner Settings separate. Keep accessible names and show labels on hover or keyboard focus. Keep Reminders beside the profile control in the page header.
+- Desktop: a floating, rounded, icon-only rail; the mark on top is Home, then Electricity, Bills, Vehicles, Cheques, Warranties (and Tasks until step 8). Settings is in the profile bubble (C319). Phone: a floating glass pill with Home, Electricity, Bills, Vehicles, More. The mark carries a moving light only at Home, and on hover on a computer; it is still with reduced motion (C344, C345).
 - Phone: retain a five-item bottom bar; put the most frequently used pages first and keep the current destination visibly selected.
-- Page headers use one title, optional short explanation, relevant page actions, reminders, and profile. Do not repeat the page name in decorative label rows.
+- Page headers use one title, optional short explanation, relevant page actions, reminders, and the profile bubble (account, Notifications, Settings on computer, Sign out). Do not repeat the page name in decorative label rows.
 - Start with the task’s essential value and action, then supporting records and history. Use responsive columns only where they improve comparison or save scrolling.
 - Lists are the default for records that users compare or manage. Cards are reserved for media, distinct instruments, or grouped actions that benefit from separation.
 
@@ -58,7 +58,7 @@ State colours communicate recorded state only and always appear with text or an 
 
 - Electricity meters use a real scale with a labeled reading, units used, current limit, live/idle state, and last-read date. Mark the 120 and 180 limits without relying on color alone. The needle follows the underlying reading and uses a short easing transition.
 - Charts use the existing calculations and include a readable text summary, clear units, period boundaries, and missing-data states. Never invent values, infer an unknown reading, or present a forecast as a measurement.
-- Use small section icons to identify electricity, bills, vehicles, cheques, tasks, and settings. Keep their stroke weight consistent and their size subordinate to labels.
+- Page titles carry no icon.
 - Animation explains a data change or state transition. No ambient motion, glowing effects, or repeated entrance animations. Respect `prefers-reduced-motion`.
 
 ## Forms, states, and accessibility

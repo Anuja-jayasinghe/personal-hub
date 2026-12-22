@@ -197,7 +197,7 @@ export const appConfig = {
       navLabel: "Cheques",
       description: "Cheques you have received, and when to deposit them.",
       href: "/cheques",
-      icon: "documents",
+      icon: "cheque",
       enabled: true,
       ownerOnly: true,
     },
