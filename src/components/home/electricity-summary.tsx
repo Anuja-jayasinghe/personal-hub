@@ -36,7 +36,7 @@ export function ElectricitySummary({ snapshot, action }: { snapshot: Electricity
               meter={{
                 id: meter.id,
                 name: meter.name,
-                href: `/electricity?meter=${encodeURIComponent(meter.id)}`,
+                href: "/electricity",
                 used: limit.known ? limit.used : null,
                 left: limit.known ? limit.left : null,
                 projected: data?.usage.state === "ok" ? data.usage.projected : null,

@@ -2,11 +2,10 @@
 
 import { ChevronDown, MoreHorizontal, Plus } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { createBill, addReading } from "@/features/electricity/actions";
+import { createBill } from "@/features/electricity/actions";
 import { SheetButton } from "@/components/shared/sheet-button";
 import { BillForm } from "@/components/electricity/bill-form";
 import { BothReadingsForm, type MeterForEntry } from "@/components/electricity/both-readings-form";
-import { ReadingForm } from "@/components/electricity/reading-form";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
@@ -47,15 +46,6 @@ export function PopoverButton({
         {typeof children === "function" ? children(close) : children}
       </PopoverContent>
     </Popover>
-  );
-}
-
-/** "+ Add reading": one meter's reading in a bottom sheet that closes itself after saving (R.3b). */
-export function AddReadingButton({ meterId, meterName, defaultDate }: { meterId: string; meterName: string; defaultDate: string }) {
-  return (
-    <SheetButton label="Add reading" title={`Read ${meterName}`} crumb={`/ ${meterName} / New reading`}>
-      {(close) => <ReadingForm action={addReading} meterId={meterId} defaultDate={defaultDate} onDone={close} />}
-    </SheetButton>
   );
 }
 

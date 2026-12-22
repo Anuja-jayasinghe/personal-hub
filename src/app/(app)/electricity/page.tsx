@@ -14,11 +14,11 @@ import { todayInAppTz } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Electricity" };
 
-type Search = { archived?: string; meter?: string };
+type Search = { archived?: string };
 
 async function ElectricityContent({ searchParams }: { searchParams: Promise<Search> }) {
   const access = await requirePage({ area: "electricity_readings", level: "see" });
-  const { archived, meter } = await searchParams;
+  const { archived } = await searchParams;
   const showArchived = archived === "1";
   const [active, archivedMeters, readings, bills, switches, rules] = await Promise.all([listMeters(false), listMeters(true), listAllReadings(), listAllBills(), listLiveSwitches(), getRules()]);
   const today = todayInAppTz(); // after the queries, which opt this render into request time
@@ -26,16 +26,14 @@ async function ElectricityContent({ searchParams }: { searchParams: Promise<Sear
   return (
     <ElectricityBody
       meters={showArchived ? archivedMeters : active}
-      allMeters={[...active, ...archivedMeters]}
       archivedCount={archivedMeters.length}
       readings={readings}
       bills={bills}
       live={currentLive(switches, active.map((m) => m.id))}
       rules={rules}
-      can={{ addReadings: allows(access, "electricity_readings", "edit"), editReadings: allows(access, "electricity_readings", "edit"), seeBills: allows(access, "electricity_bills", "see"), addBills: allows(access, "electricity_bills", "edit"), switchLive: allows(access, "electricity_readings", "edit") }}
+      can={{ addReadings: allows(access, "electricity_readings", "edit"), editReadings: allows(access, "electricity_readings", "edit"), switchLive: allows(access, "electricity_readings", "edit") }}
       today={today}
       showArchived={showArchived}
-      meterParam={meter}
     />
   );
 }
