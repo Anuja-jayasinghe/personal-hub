@@ -101,14 +101,14 @@ export function DrawnMeter({ name, used, left, reading, live, nearUnits, wireCon
         <text x={30} y={56} fontSize={14} fontWeight={600} fill="var(--foreground)">
           {name.length > 16 ? `${name.slice(0, 15)}…` : name}
         </text>
-        <text x={300} y={56} fontSize={11} textAnchor="end" fill="var(--muted-foreground)">
+        <text x={300} y={56} fontSize={11} textAnchor="end" className="font-mono" fill="var(--muted-foreground)">
           {tag}
         </text>
 
         {[2, 1, 0].map((k, i) => (
           <Wheel key={k} x={95 + i * 48} y={68} width={44} height={56} step={44} size={40} position={usedWheels[k]} fill={TINT[stage]} ink={heat} />
         ))}
-        <text x={165} y={140} fontSize={11} textAnchor="middle" fill="var(--muted-foreground)">
+        <text x={165} y={140} fontSize={11} textAnchor="middle" className="font-mono" fill="var(--muted-foreground)">
           {used === null ? "waiting for a bill" : "kWh used this cycle"}
         </text>
 
@@ -126,7 +126,7 @@ export function DrawnMeter({ name, used, left, reading, live, nearUnits, wireCon
         ))}
         <Wheel x={231.5} y={242} width={28} height={40} step={29} size={22} position={decimal} fill="#D9D9D9" ink="#000" />
         <circle cx={227} cy={276} r={1.8} fill="var(--foreground)" />
-        <text x={165} y={324} fontSize={12} textAnchor="middle" fill={used === null ? "var(--muted-foreground)" : heat}>
+        <text x={165} y={324} fontSize={12} textAnchor="middle" className="font-mono" fill={used === null ? "var(--muted-foreground)" : heat}>
           {used === null ? "no cycle yet" : WORD[stage]}
         </text>
       </svg>

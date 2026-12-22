@@ -52,6 +52,9 @@ const AREAS: UpArea[] = ["bills", "vehicles", "cheques", "warranties"];
  * "Next up" (boards H, C202): every reminder due within 30 days or late, and a meter read once it is due,
  * soonest first. Hiding a tile never removes a date from here.
  */
+/** The date is what Home is for; the amount is on the bill or cheque itself (board H). */
+const withoutAmount = (title: string) => title.replace(/ · LKR\s[\d,.]+$/, "");
+
 export function nextUp(input: {
   reminders: readonly ReminderResult[];
   checks: readonly { meterName: string; dueDate: string }[];
@@ -65,7 +68,7 @@ export function nextUp(input: {
   for (const r of input.reminders) {
     if (r.daysUntil > WINDOW_DAYS) continue;
     const area = AREAS.find((a) => r.item.href.startsWith(`/${a}`)) ?? "electricity";
-    rows.push({ key: r.item.id, label: r.item.title, href: r.item.href, area, daysUntil: r.daysUntil, date: r.item.dueDate, tone: toneOf(r.daysUntil) });
+    rows.push({ key: r.item.id, label: withoutAmount(r.item.title), href: r.item.href, area, daysUntil: r.daysUntil, date: r.item.dueDate, tone: toneOf(r.daysUntil) });
   }
   return rows.sort((a, b) => a.daysUntil - b.daysUntil || a.label.localeCompare(b.label));
 }

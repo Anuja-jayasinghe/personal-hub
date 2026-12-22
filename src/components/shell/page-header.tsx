@@ -72,7 +72,7 @@ export function PageHeader({
               <Crumb parent={parent} />
             </div>
           ) : null}
-          <h1 className={`leading-tight font-semibold tracking-tight md:text-3xl ${back ? "text-2xl max-md:flex max-md:min-h-11 max-md:items-center" : "text-[1.75rem]"}`}>
+          <h1 className="flex min-h-11 items-center text-2xl leading-tight font-semibold tracking-tight">
             {title}
           </h1>
           {description ? <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">{description}</p> : null}

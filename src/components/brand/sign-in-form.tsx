@@ -113,7 +113,9 @@ export function SignInForm({ title, lead, footer, onUnsupported }: { title: stri
       return;
     }
     void attempt(async () => {
-      const created = await signIn.create({ identifier: address, signUpIfMissing: true });
+      let created = await signIn.create({ identifier: address, signUpIfMissing: true });
+      // A Clerk instance closed to new sign-ups refuses that option for everyone; people with an account still get in.
+      if (created.error && clerkErrorCode(created.error) === "sign_up_if_missing_not_allowed") created = await signIn.create({ identifier: address });
       if (created.error) throw created.error;
       const sent = await signIn.emailCode.sendCode();
       if (sent.error) throw sent.error;
