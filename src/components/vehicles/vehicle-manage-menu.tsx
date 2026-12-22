@@ -3,51 +3,81 @@
 import { Archive, Camera, ChevronLeft, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { PopoverButton } from "@/components/electricity/popover-button";
 import { HoldButton } from "@/components/shared/hold-button";
 import { HOLD_SECONDS } from "@/components/shared/hold";
+import { SheetBody } from "@/components/shared/sheet-button";
 import { SubmitButton } from "@/components/shared/submit-button";
+import { useUndoToast } from "@/components/shared/undo-toast";
 import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Sheet, SheetTrigger } from "@/components/ui/sheet";
 import { CoverPhotoForm } from "@/components/vehicles/cover-photo-form";
 import type { Vehicle } from "@/db/schema";
 import { archiveVehicle, deleteVehicle, removeVehicleCover, unarchiveVehicle } from "@/features/vehicles/actions";
 import { vehiclePath } from "@/features/vehicles/plate";
 
+const TRIGGER = "h-[46px] rounded-[14px] px-3 text-sm font-semibold md:h-[42px] md:rounded-xl md:px-4";
 const row = "flex min-h-14 w-full items-center gap-3 rounded-xl px-2 text-left text-sm font-semibold outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
- * One menu for a vehicle's rare actions (S.6, C112; C350): the photo, the details, archive or bring back, and
- * delete for good, which says what goes with it, offers Archive instead and must be held (no Undo).
+ * One menu for a vehicle's rare actions (S.6, C112; C350): the photo, the details, archive (with Undo) or bring
+ * back, and delete for good, which says what goes with it, offers Archive instead and must be held. A sheet on
+ * a phone, a popover on a wide screen.
  */
 export function VehicleManageMenu({ vehicle }: { vehicle: Vehicle }) {
+  // Two menus sit in the page and CSS shows one; each has its own open state.
+  const [phoneOpen, setPhoneOpen] = useState(false);
+  const [wideOpen, setWideOpen] = useState(false);
   return (
-    <PopoverButton label="Manage" icon="chevron" align="end" variant="outline" className="h-[46px] rounded-[14px] px-3 text-sm md:h-[42px] md:rounded-xl md:px-4">
-      <ManageBody vehicle={vehicle} />
-    </PopoverButton>
+    <>
+      <div className="contents md:hidden">
+        <Sheet open={phoneOpen} onOpenChange={setPhoneOpen}>
+          <SheetTrigger render={<Button type="button" variant="outline" className={TRIGGER} />}>Manage</SheetTrigger>
+          <SheetBody title={vehicle.nickname} crumb={`/ ${vehicle.nickname} / Manage`} close={() => setPhoneOpen(false)}>
+            <ManageBody vehicle={vehicle} done={() => setPhoneOpen(false)} />
+          </SheetBody>
+        </Sheet>
+      </div>
+      <div className="hidden md:contents">
+        <Popover open={wideOpen} onOpenChange={setWideOpen}>
+          <PopoverTrigger render={<Button type="button" variant="outline" className={TRIGGER} />}>Manage</PopoverTrigger>
+          <PopoverContent align="end" aria-label={`Manage ${vehicle.nickname}`}>
+            <div className="flex w-full min-w-72 flex-col gap-1 p-1">
+              <p className="px-2 pt-1 font-display text-lg font-semibold">{vehicle.nickname}</p>
+              <ManageBody vehicle={vehicle} done={() => setWideOpen(false)} />
+            </div>
+          </PopoverContent>
+        </Popover>
+      </div>
+    </>
   );
 }
 
-function ManageBody({ vehicle }: { vehicle: Vehicle }) {
+function ManageBody({ vehicle, done }: { vehicle: Vehicle; done: () => void }) {
   const [view, setView] = useState<"menu" | "photo" | "delete">("menu");
-  const [deleting, startTransition] = useTransition();
+  const [busy, startTransition] = useTransition();
+  const showUndo = useUndoToast();
+  const data = () => {
+    const fd = new FormData();
+    fd.set("id", vehicle.id);
+    return fd;
+  };
+  const archive = () => {
+    done();
+    // Shown first: archiving moves to the list, and the message stays with the app.
+    showUndo(`${vehicle.nickname} archived.`, () => unarchiveVehicle(data()));
+    startTransition(() => archiveVehicle(data()));
+  };
   const back = (title: string) => (
     <button type="button" onClick={() => setView("menu")} className="flex min-h-11 items-center gap-1 rounded-md text-left font-display text-base font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
       <ChevronLeft aria-hidden className="size-4" />
       {title}
     </button>
   );
-  const archive = (label: React.ReactNode, className: string, variant: "ghost" | "outline") => (
-    <form action={archiveVehicle}>
-      <input type="hidden" name="id" value={vehicle.id} />
-      <SubmitButton variant={variant} className={className}>
-        {label}
-      </SubmitButton>
-    </form>
-  );
 
   if (view === "photo")
     return (
-      <div className="flex w-72 flex-col gap-2 p-1.5">
+      <div className="flex w-full flex-col gap-2">
         {back("Photo")}
         <CoverPhotoForm vehicleId={vehicle.id} hasCover={vehicle.coverAttachmentId !== null} />
         {vehicle.coverAttachmentId ? (
@@ -63,28 +93,20 @@ function ManageBody({ vehicle }: { vehicle: Vehicle }) {
 
   if (view === "delete")
     return (
-      <div className="flex w-72 flex-col gap-3 p-1.5">
+      <div className="flex w-full flex-col gap-3">
         {back(`Delete ${vehicle.nickname}?`)}
         <p className="text-sm text-muted-foreground">Its papers, services and readings go with it. This can&apos;t be undone.{vehicle.archivedAt ? "" : " If you sold it, archive it instead."}</p>
-        <HoldButton
-          label="Hold to delete for good"
-          seconds={HOLD_SECONDS.forGood}
-          disabled={deleting}
-          onDone={() =>
-            startTransition(async () => {
-              const fd = new FormData();
-              fd.set("id", vehicle.id);
-              await deleteVehicle(fd);
-            })
-          }
-        />
-        {vehicle.archivedAt ? null : archive("Archive instead", "h-[52px] w-full rounded-[15px]", "outline")}
+        <HoldButton label="Hold to delete for good" seconds={HOLD_SECONDS.forGood} disabled={busy} onDone={() => startTransition(() => deleteVehicle(data()))} />
+        {vehicle.archivedAt ? null : (
+          <Button type="button" variant="outline" className="h-[52px] w-full rounded-[15px] text-base" onClick={archive}>
+            Archive instead
+          </Button>
+        )}
       </div>
     );
 
   return (
-    <div className="flex w-72 flex-col gap-1 p-1">
-      <p className="px-2 py-1 font-display text-lg font-semibold">{vehicle.nickname}</p>
+    <div className="flex w-full flex-col gap-1">
       <button type="button" onClick={() => setView("photo")} className={row}>
         <Camera aria-hidden className="size-5" />
         {vehicle.coverAttachmentId ? "Change the photo" : "Add a photo"}
@@ -94,29 +116,22 @@ function ManageBody({ vehicle }: { vehicle: Vehicle }) {
         Edit details
       </Link>
       {vehicle.archivedAt ? (
-        <form action={unarchiveVehicle}>
-          <input type="hidden" name="id" value={vehicle.id} />
-          <SubmitButton variant="ghost" className={`${row} justify-start`}>
-            <Archive aria-hidden className="size-5" />
-            Bring back from the archive
-          </SubmitButton>
-        </form>
+        <button type="button" disabled={busy} onClick={() => startTransition(() => unarchiveVehicle(data()))} className={row}>
+          <Archive aria-hidden className="size-5" />
+          Bring back from the archive
+        </button>
       ) : (
-        archive(
-          <>
-            <Archive aria-hidden className="size-5" />
-            <span className="flex flex-col items-start whitespace-normal">
-              Archive
-              <span className="text-xs font-normal text-muted-foreground">Sold or no longer yours. Its history is kept.</span>
-            </span>
-          </>,
-          `${row} h-auto justify-start py-2`,
-          "ghost",
-        )
+        <button type="button" onClick={archive} className={row}>
+          <Archive aria-hidden className="size-5" />
+          <span className="flex flex-col">
+            Archive
+            <span className="text-xs font-normal text-muted-foreground">Sold or no longer yours. Its history is kept.</span>
+          </span>
+        </button>
       )}
-      <Button type="button" variant="ghost" className="mt-1 justify-start border-t text-status-overdue" onClick={() => setView("delete")}>
+      <button type="button" className={`${row} mt-1 border-t font-normal text-muted-foreground`} onClick={() => setView("delete")}>
         Delete for good…
-      </Button>
+      </button>
     </div>
   );
 }

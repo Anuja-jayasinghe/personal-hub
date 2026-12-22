@@ -21,25 +21,25 @@ type Choice = "paper" | "service" | "reading";
 const OPTIONS: { key: Choice; title: string; hint: string; icon: ReactNode }[] = [
   { key: "service", title: "A service", hint: "Oil change, repairs", icon: <Wrench aria-hidden className="size-5" /> },
   { key: "reading", title: "An odometer reading", hint: "Today's km, with its date", icon: <Gauge aria-hidden className="size-5" /> },
-  { key: "paper", title: "A paper", hint: "Licence, insurance, emission test, invoice", icon: <FileText aria-hidden className="size-5" /> },
+  { key: "paper", title: "A paper", hint: "License, insurance, emission test, invoice", icon: <FileText aria-hidden className="size-5" /> },
 ];
 
 /** The choices this person may use, one button each; picking one hands over to the parent, which opens its form. */
 function ChoiceList({ choices, onPick }: { choices: AddChoices; onPick: (pick: Choice) => void }) {
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="flex flex-col gap-1">
       {OPTIONS.filter((o) => choices[o.key]).map((o) => (
         <li key={o.key}>
           <button
             type="button"
             onClick={() => onPick(o.key)}
-            className="flex min-h-16 w-full items-center gap-3.5 rounded-2xl border bg-card p-3 text-left outline-none hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-14 w-full items-center gap-3 rounded-xl px-2 py-2 text-left outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
+            <span aria-hidden className="flex w-6 shrink-0 justify-center">
               {o.icon}
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="text-base font-semibold">{o.title}</span>
+              <span className="text-sm font-semibold">{o.title}</span>
               <span className="text-[12.5px] leading-snug text-muted-foreground">{o.hint}</span>
             </span>
           </button>

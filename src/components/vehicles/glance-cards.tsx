@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DaysRing } from "@/components/shared/days-ring";
+import { UnlessDeleted } from "@/components/shared/undo-toast";
 import { itemHref, kmGlanceWords, type GlanceCard } from "@/features/vehicles/overview";
 
 /**
@@ -27,9 +28,12 @@ export function GlanceCards({ cards, basePath }: { cards: readonly GlanceCard[];
           </>
         );
         return c.item ? (
-          <Link key={c.key} href={itemHref(basePath, c.item)} scroll={false} aria-label={c.label} className={`${cls} outline-none hover:border-foreground/45 focus-visible:ring-2 focus-visible:ring-ring`}>
-            {body}
-          </Link>
+          // Gone at once when its record is waiting to be deleted (C350).
+          <UnlessDeleted key={c.key} id={c.item.id}>
+            <Link href={itemHref(basePath, c.item)} scroll={false} aria-label={c.label} className={`${cls} outline-none hover:border-foreground/45 focus-visible:ring-2 focus-visible:ring-ring`}>
+              {body}
+            </Link>
+          </UnlessDeleted>
         ) : (
           <div key={c.key} className={`${cls} border-dashed`}>
             {body}
