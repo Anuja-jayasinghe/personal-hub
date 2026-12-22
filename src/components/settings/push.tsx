@@ -3,6 +3,7 @@
 import { Share, SquarePlus } from "lucide-react";
 import { useEffect, useOptimistic, useState, useTransition } from "react";
 import { SettingsSection } from "@/components/settings/settings-ui";
+import { SwitchTrack } from "@/components/settings/switch-track";
 import { Button } from "@/components/ui/button";
 import { appConfig } from "@/config/app.config";
 import { removePushDevice, sendTestPush, setPushLive, subscribePush, unsubscribePush } from "@/features/notifications/actions";
@@ -111,15 +112,6 @@ export function DeviceView({ state, device, busy, message, onTurnOn, onTurnOff, 
         </p>
       ) : null}
     </div>
-  );
-}
-
-/** The drawn switch; the button around it carries the state and the click. */
-function SwitchTrack({ on }: { on: boolean }) {
-  return (
-    <span aria-hidden className={`relative block h-[26px] w-11 rounded-full transition-colors ${on ? "bg-primary" : "bg-raised ring-1 ring-border"}`}>
-      <span className={`absolute top-[3px] size-5 rounded-full transition-[left] ${on ? "left-[21px] bg-primary-foreground" : "left-[3px] bg-quiet"}`} />
-    </span>
   );
 }
 
