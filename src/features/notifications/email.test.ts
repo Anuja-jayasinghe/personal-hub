@@ -132,8 +132,8 @@ describe("renderEmail", () => {
 
   it("has the footer linking to Settings › Notifications", () => {
     const { text, html } = renderEmail(emailOf([renewal(30)]));
-    expect(text).toContain(`Change these in Settings › Notifications: ${appConfig.siteUrl}/settings/notifications`);
-    expect(html).toMatch(new RegExp(`<a href="${appConfig.siteUrl}/settings/notifications"[^>]*>Change these in Settings › Notifications</a>`));
+    expect(text).toContain(`Change these in Notifications: ${appConfig.siteUrl}/notifications`);
+    expect(html).toMatch(new RegExp(`<a href="${appConfig.siteUrl}/notifications"[^>]*>Change these in Notifications</a>`));
   });
 
   it("carries no amount, no account or plate, no images and no tracking", () => {
@@ -186,7 +186,7 @@ describe("renderEmail", () => {
       dedupeKey: "push-gone:d1",
       title: "iPhone stopped accepting pushes",
       body,
-      href: "/settings/notifications",
+      href: "/notifications",
       today: TODAY,
     });
     const { subject, text, html } = renderEmail(message);
@@ -208,7 +208,7 @@ describe("renderEmail", () => {
   it("the test email has the fixed subject", () => {
     const { subject, text, html } = renderTestEmail();
     expect(subject).toBe("hub · Test");
-    expect(text).toContain(`${appConfig.siteUrl}/settings/notifications`);
+    expect(text).toContain(`${appConfig.siteUrl}/notifications`);
     expect(html).toContain("<title>hub · Test</title>");
   });
 });

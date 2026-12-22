@@ -35,8 +35,6 @@ async function build(day: string): Promise<Db> {
   await demo.insert(schema.vehicleRenewals).values(rows.vehicleRenewals);
   await demo.insert(schema.vehicleServices).values(rows.vehicleServices);
   await demo.insert(schema.vehicleOdometerReadings).values(rows.vehicleOdometerReadings);
-  await demo.insert(schema.tasks).values(rows.tasks);
-  await demo.insert(schema.notes).values(rows.notes);
   await demo.insert(schema.attachments).values(rows.attachments);
   await demo.insert(schema.warrantyItems).values(rows.warrantyItems);
   await demo.insert(schema.warrantyCovers).values(rows.warrantyCovers);

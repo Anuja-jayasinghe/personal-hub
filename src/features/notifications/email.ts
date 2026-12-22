@@ -110,8 +110,8 @@ export const defuseLinks = (value: string) => value.replace(/([.:/])/g, "$1​")
 /** A link into the hub: the site address plus an app path (anything else falls back to Reminders). */
 const hubLink = (href: string) => `${appConfig.siteUrl}${href.startsWith("/") && !href.startsWith("//") ? href : "/reminders"}`;
 
-export const SETTINGS_PATH = "/settings/notifications";
-const FOOTER = "Change these in Settings › Notifications";
+export const SETTINGS_PATH = "/notifications";
+const FOOTER = "Change these in Notifications";
 
 export type RenderedEmail = { subject: string; text: string; html: string };
 

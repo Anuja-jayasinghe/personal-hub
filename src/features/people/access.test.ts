@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accessFromGrants, allows, areaOfFile, areaOfOwner, navItemVisible, sharedVisible, visibleAreas, type Access } from "./access";
+import { accessFromGrants, allows, areaOfFile, areaOfOwner, navItemVisible, needOfFile, visibleAreas, type Access, type Area } from "./access";
 
 const reader: Access = accessFromGrants([
   { area: "electricity_readings", level: "add" },
@@ -25,12 +25,12 @@ describe("allows", () => {
 });
 
 describe("areaOfOwner", () => {
-  it("puts attached tasks, notes and files in the section of their record", () => {
+  it("puts attached files in the section of their record", () => {
     expect(areaOfOwner("vehicle")).toBe("vehicles");
     expect(areaOfOwner("bill_payment")).toBe("bills");
     expect(areaOfOwner("meter")).toBe("electricity_readings");
-    expect(areaOfOwner(null)).toBe("tasks_notes");
-    expect(areaOfOwner("note")).toBe("tasks_notes");
+    expect(areaOfOwner(null)).toBe("owner");
+    expect(areaOfOwner("note")).toBe("owner");
   });
 });
 
@@ -44,32 +44,32 @@ describe("areaOfFile", () => {
   it("follows the record for every other file", () => {
     expect(areaOfFile("bill_payment")).toBe("bills");
     expect(areaOfFile("meter")).toBe("electricity_readings");
-    expect(areaOfFile("task")).toBe("tasks_notes");
-    expect(areaOfFile(null)).toBe("tasks_notes");
+    expect(areaOfFile("task")).toBe("owner");
+    expect(areaOfFile(null)).toBe("owner");
   });
 
   it("does not let Vehicles alone add or delete vehicle papers", () => {
     const vehiclesOnly = accessFromGrants([{ area: "vehicles", level: "edit" }]);
     for (const ownerType of ["vehicle", "vehicle_renewal", "vehicle_service"] as const) {
-      expect(allows(vehiclesOnly, areaOfFile(ownerType), "edit")).toBe(false);
+      expect(allows(vehiclesOnly, areaOfFile(ownerType) as Area, "edit")).toBe(false);
     }
-    expect(allows(vehiclesOnly, areaOfFile("vehicle", true), "edit")).toBe(true);
+    expect(allows(vehiclesOnly, areaOfFile("vehicle", true) as Area, "edit")).toBe(true);
   });
 
   it("a service's invoice follows Vehicle documents for reading and editing, like a renewal's file (V.1a)", () => {
     expect(areaOfFile("vehicle_service")).toBe("vehicle_documents");
-    expect(areaOfOwner("vehicle_service")).toBe("vehicles"); // a task or note on the service itself would follow Vehicles
+    expect(areaOfOwner("vehicle_service")).toBe("vehicles"); 
     const levels = ["see", "edit"] as const;
     for (const granted of levels) {
       const person = accessFromGrants([{ area: "vehicle_documents", level: granted }]);
       for (const needed of levels) {
-        expect(allows(person, areaOfFile("vehicle_service"), needed)).toBe(allows(person, areaOfFile("vehicle_renewal"), needed));
+        expect(allows(person, areaOfFile("vehicle_service") as Area, needed)).toBe(allows(person, areaOfFile("vehicle_renewal") as Area, needed));
       }
     }
     // Seeing the service records (Vehicles) does not open its invoice.
     const vehiclesOnly = accessFromGrants([{ area: "vehicles", level: "edit" }]);
-    expect(allows(vehiclesOnly, areaOfFile("vehicle_service"), "see")).toBe(false);
-    expect(allows({ owner: true }, areaOfFile("vehicle_service"), "edit")).toBe(true);
+    expect(allows(vehiclesOnly, areaOfFile("vehicle_service") as Area, "see")).toBe(false);
+    expect(allows({ owner: true }, areaOfFile("vehicle_service") as Area, "edit")).toBe(true);
   });
 });
 
@@ -81,20 +81,19 @@ describe("navItemVisible", () => {
     expect(navItemVisible(reader, "electricity")).toBe(true);
     expect(navItemVisible(reader, "bills")).toBe(true);
     expect(navItemVisible(reader, "vehicles")).toBe(false);
-    expect(navItemVisible(reader, "tasks")).toBe(false);
   });
 });
 
-describe("sharedVisible", () => {
-  it("needs Tasks & notes, plus the attached record's section", () => {
-    const readOnly = accessFromGrants([{ area: "tasks_notes", level: "see" }, { area: "bills", level: "see" }]);
-    expect(sharedVisible(readOnly, null)).toBe(true);
-    expect(sharedVisible(readOnly, "bill_item")).toBe(true);
-    expect(sharedVisible(readOnly, "vehicle")).toBe(false);
-    expect(sharedVisible(readOnly, null, "edit")).toBe(false);
-    const editor = accessFromGrants([{ area: "tasks_notes", level: "edit" }, { area: "bills", level: "see" }]);
-    expect(sharedVisible(editor, null, "edit")).toBe(true);
-    expect(sharedVisible(accessFromGrants([{ area: "vehicles", level: "edit" }]), "vehicle")).toBe(false);
+describe("Tasks and notes are gone (C303 to C305, C367)", () => {
+  it("ignores a stored Tasks & notes permission", () => {
+    const stored = accessFromGrants([{ area: "tasks_notes", level: "edit" }]);
+    expect(visibleAreas(stored)).toEqual(["electricity_readings"]);
+  });
+
+  it("leaves the files of old tasks and notes to the owners, never to another section", () => {
+    for (const ownerType of ["task", "note", null] as const) {
+      for (const level of ["see", "edit"] as const) expect(needOfFile(ownerType, level)).toBe("owner");
+    }
   });
 });
 

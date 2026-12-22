@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Trash2 } from "lucide-react";
 import { LiveControls } from "@/components/electricity/live-switch";
 import { MeterForm } from "@/components/electricity/meter-form";
@@ -17,48 +16,12 @@ import { formatDate } from "@/lib/format";
  * read the data and pass it in. Everything here comes from app.config.ts or from the props.
  */
 
-/** The three numbers of the slab rule as tiles, linking to Meters and rules. */
-export function SlabRuleTiles({ rules }: { rules: HubRules }) {
-  const { lowUnits, highUnits, nearUnits } = rules;
-  const tiles = [
-    [lowUnits, "low slab, units"],
-    [highUnits, "high slab, units"],
-    [nearUnits, "warn this close"],
-  ] as const;
-  return (
-    <Link
-      href="/settings/meters"
-      className="grid grid-cols-3 gap-2.5 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      aria-label={`The slab rule: low slab ${lowUnits} units, high slab ${highUnits} units, warn ${nearUnits} units before. Open Meters and rules.`}
-    >
-      {tiles.map(([value, label]) => (
-        <span key={label} className="flex flex-col gap-1.5 rounded-2xl border bg-card p-3.5 hover:border-primary/50">
-          <span className="font-display text-3xl leading-none font-semibold tabular-nums">{value}</span>
-          <span className="text-xs text-muted-foreground">{label}</span>
-        </span>
-      ))}
-    </Link>
-  );
-}
-
 /** Currency and time zone: shown, not changed (only one of each is supported for now; S.2b, owner's list item 39). */
 export function HubFacts() {
   return (
     <RowCard>
       <Row label="Currency" hint="all amounts are shown in this" end={<RowMeta>{appConfig.currency.code}</RowMeta>} />
       <Row label="Time zone" hint="decides what today is" end={<RowMeta>{appConfig.timeZone}</RowMeta>} />
-    </RowCard>
-  );
-}
-
-/** The sub-pages as rows (phone; desktop has the sub-menu), with what each holds on the right. */
-export function SubPageList({ meters, backup }: { meters?: string; backup?: string }) {
-  return (
-    <RowCard>
-      <Row label="Meters and rules" hint="your meters, 120 / 180, read every few days" end={meters ? <RowMeta>{meters}</RowMeta> : null} href="/settings/meters" />
-      <Row label="Notifications" hint="what the hub would tell you, and when" href="/settings/notifications" />
-      <Row label="Data and backup" hint="backups, exports, files stored" end={backup ? <RowMeta>{backup}</RowMeta> : null} href="/settings/backup" />
-      <Row label="People and roles" hint="who can see and do what" href="/settings/people" />
     </RowCard>
   );
 }

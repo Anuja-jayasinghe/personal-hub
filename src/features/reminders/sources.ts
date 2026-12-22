@@ -7,14 +7,13 @@ import { billItemsSource } from "./sources/bill-items";
 import { chequesSource } from "./sources/cheques";
 import { electricityBillsSource } from "./sources/electricity-bills";
 import { electricityNoticesSource } from "./sources/electricity-notices";
-import { tasksSource } from "./sources/tasks";
 import { vehicleRenewalsSource } from "./sources/vehicle-renewals";
 import { vehicleServicesSource } from "./sources/vehicle-services";
 
 /**
  * Every module that has dates worth reminding about adds one line here.
  */
-export const reminderSources: ReminderSource[] = [tasksSource, vehicleServicesSource, vehicleRenewalsSource, electricityBillsSource, billItemsSource, chequesSource];
+export const reminderSources: ReminderSource[] = [vehicleServicesSource, vehicleRenewalsSource, electricityBillsSource, billItemsSource, chequesSource];
 
 /**
  * Events for the notification planner only (N.4, C142): a slab limit, a reading overdue, a sign-up
@@ -28,7 +27,6 @@ export const noticeSources: NoticeSource[] = [electricityNoticesSource, accessRe
  * owners-only (fails closed, issue #178): `loadSources` and the Reminders page both fall back to "owner".
  */
 export const SOURCE_AREA: Record<string, SourceArea> = {
-  tasks: "tasks_notes",
   "vehicle-services": "vehicles",
   "vehicle-renewals": "vehicles",
   "electricity-bills": "electricity_bills",

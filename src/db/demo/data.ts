@@ -7,8 +7,6 @@ import type {
   electricityLiveSwitches,
   electricityMeters,
   electricityReadings,
-  notes,
-  tasks,
   vehicleOdometerReadings,
   vehicleRenewals,
   vehicleServices,
@@ -38,8 +36,6 @@ type Rows = {
   vehicleRenewals: (typeof vehicleRenewals.$inferInsert)[];
   vehicleServices: (typeof vehicleServices.$inferInsert)[];
   vehicleOdometerReadings: (typeof vehicleOdometerReadings.$inferInsert)[];
-  tasks: (typeof tasks.$inferInsert)[];
-  notes: (typeof notes.$inferInsert)[];
   attachments: (typeof attachments.$inferInsert)[];
   warrantyItems: (typeof warrantyItems.$inferInsert)[];
   warrantyCovers: (typeof warrantyCovers.$inferInsert)[];
@@ -111,8 +107,6 @@ export function demoRows(today: string): Rows {
     vehicleRenewals: [],
     vehicleServices: [],
     vehicleOdometerReadings: [],
-    tasks: [],
-    notes: [],
     attachments: [],
     warrantyItems: [],
     warrantyCovers: [],
@@ -324,20 +318,6 @@ export function demoRows(today: string): Rows {
       { id: demoId(10, 10 + month), vehicleId: DEMO_VEHICLES.bike, readingDate: addDays(today, -30 * month + 5), km: 31_820 - month * 520 },
     );
   }
-
-  // ---- Tasks and notes -------------------------------------------------------------------------------
-  rows.tasks.push(
-    { id: demoId(11, 1), title: "Book the car's next full service", status: "todo", priority: "normal", ownerType: "vehicle", ownerId: DEMO_VEHICLES.car, estimatedCost: money(32_000) },
-    { id: demoId(11, 2), title: "Fix the dripping kitchen tap", status: "todo", priority: "high", dueDate: addDays(today, 3) },
-    { id: demoId(11, 3), title: "Renew the passport", status: "doing", priority: "normal", dueDate: addDays(today, 21) },
-    { id: demoId(11, 4), title: "Clean the water tank", status: "todo", priority: "low", dueDate: addDays(today, 40) },
-    { id: demoId(11, 5), title: "Replace the porch bulb", status: "done", priority: "low", completedAt: new Date(`${addDays(today, -5)}T09:00:00Z`) },
-  );
-  rows.notes.push(
-    { id: demoId(12, 1), title: "Wi-Fi for guests", body: "Network: Sample-Guest. The password is on the fridge.", pinned: true },
-    { id: demoId(12, 2), title: "Tyre pressure", body: "Front 32 psi, rear 30 psi.", ownerType: "vehicle", ownerId: DEMO_VEHICLES.car },
-    { id: demoId(12, 3), title: null, body: "The annex meter is read on the same day as the main house." },
-  );
 
   // ---- Warranties: invented things. One is private, which the demo must never show. ------------------
   const bought = (n: number) => addDays(today, -n);

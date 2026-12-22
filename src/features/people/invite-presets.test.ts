@@ -41,8 +41,8 @@ describe("invite presets", () => {
 describe("summariseAccess", () => {
   it("groups by the most they can do, most first, in plain words", () => {
     expect(summariseAccess({ vehicles: "edit", bills: "see" })).toEqual(["Edit Vehicles", "Read only Bills & subscriptions"]);
-    expect(summariseAccess({ vehicles: "edit", tasks_notes: "edit", bills: "edit", reminders: "see", electricity_readings: "see" })).toEqual([
-      "Edit Bills & subscriptions, Vehicles and Tasks & notes",
+    expect(summariseAccess({ vehicles: "edit", bills: "edit", reminders: "see", electricity_readings: "see" })).toEqual([
+      "Edit Bills & subscriptions and Vehicles",
       "Read only Electricity readings and Reminders",
     ]);
     expect(summariseAccess({})).toEqual([]);

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { OwnerOnly } from "@/components/settings/owner-only";
 import { BackupStatus, StorageLine } from "@/components/settings/backup-panels";
+import { HubFacts } from "@/components/settings/settings-sections";
 import { SettingsColumn, SettingsColumns, SettingsSection } from "@/components/settings/settings-ui";
 import { PageHeader } from "@/components/shell/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -56,6 +57,9 @@ export default function DataAndBackupPage() {
               <Suspense fallback={<Skeleton className="h-28 rounded-2xl" />}>
                 <StoragePanel />
               </Suspense>
+            </SettingsSection>
+            <SettingsSection label="This hub">
+              <HubFacts />
             </SettingsSection>
           </SettingsColumn>
         </SettingsColumns>

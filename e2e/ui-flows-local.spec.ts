@@ -4,8 +4,6 @@ import postgres from "postgres";
 /** A local signed-in walkthrough using only short-lived TEST records in the configured database. */
 const LOCAL = process.env.E2E_BASE_URL?.startsWith("http://localhost:") ?? false;
 const EMAIL = "hub-ui-flow-test@anujajay.com";
-const TASK = "TEST UI flow task";
-const EDITED_TASK = "TEST UI flow task updated";
 const BILL = "TEST UI flow bill";
 const secret = process.env.CLERK_SECRET_KEY;
 
@@ -31,14 +29,13 @@ async function signIn(page: Page, userId: string) {
   await page.waitForURL((url) => !url.pathname.startsWith("/sign-in"), { timeout: 45_000 });
 }
 
-test.describe("local signed-in task and bill flows", () => {
+test.describe("local signed-in reading and bill flows", () => {
   test.skip(!LOCAL || !secret || !process.env.DATABASE_URL, "run only against the local app with its development Clerk key");
 
   let sql: postgres.Sql;
   let userId: string;
 
   async function cleanRecords() {
-    await sql`delete from tasks where title in (${TASK}, ${EDITED_TASK})`;
     const bills = await sql<{ id: string }[]>`select id from bill_items where name = ${BILL}`;
     for (const bill of bills) {
       await sql`delete from bill_payments where item_id = ${bill.id}`;
@@ -57,7 +54,7 @@ test.describe("local signed-in task and bill flows", () => {
     await cleanRecords();
     await cleanAccount();
     const [person] = await sql<{ id: string }[]>`insert into people (email, status) values (${EMAIL}, 'active') returning id`;
-    await sql`insert into access_grants (person_id, area, level) values (${person.id}, 'tasks_notes', 'edit'), (${person.id}, 'bills', 'edit'), (${person.id}, 'electricity_readings', 'edit'), (${person.id}, 'electricity_bills', 'edit'), (${person.id}, 'reminders', 'see')`;
+    await sql`insert into access_grants (person_id, area, level) values (${person.id}, 'bills', 'edit'), (${person.id}, 'electricity_readings', 'edit'), (${person.id}, 'electricity_bills', 'edit'), (${person.id}, 'reminders', 'see')`;
     const user = await clerk<{ id: string }>("POST", "/users", { email_address: [EMAIL], first_name: "TEST", last_name: "Flow", skip_password_requirement: true });
     userId = user.id;
   });
@@ -127,7 +124,7 @@ test.describe("local signed-in task and bill flows", () => {
     }
   });
 
-  test("validates a reading, saves and edits a task, and records a payment", async ({ page }) => {
+  test("validates a reading and records a payment", async ({ page }) => {
     test.setTimeout(180_000);
     await signIn(page, userId);
     await page.goto("/electricity");
@@ -137,26 +134,6 @@ test.describe("local signed-in task and bill flows", () => {
     await expect(readingSheet.getByText(/Lower than the last reading/)).toBeVisible();
     await readingSheet.getByRole("button", { name: "Close" }).click();
     await expect(page.getByRole("button", { name: "Read the meters" })).toBeFocused();
-
-    await page.goto("/tasks");
-    await page.getByRole("button", { name: "Add a task" }).click();
-    const taskSheet = page.getByRole("dialog", { name: "Add a task" });
-    await taskSheet.getByLabel("Title").fill(TASK);
-    await taskSheet.getByLabel("Estimated cost").fill("not-a-number");
-    await taskSheet.getByRole("button", { name: "Save task" }).click();
-    await expect(taskSheet.getByRole("alert")).toBeVisible();
-    await expect(taskSheet.getByLabel("Title")).toHaveValue(TASK);
-    await taskSheet.getByLabel("Estimated cost").fill("125.00");
-    await taskSheet.getByRole("button", { name: "Save task" }).click();
-    await expect(taskSheet).toBeHidden();
-    const task = page.locator("li").filter({ hasText: TASK });
-    await expect(task).toBeVisible();
-    await task.getByRole("button", { name: "Start" }).click();
-    await expect(task.getByText("In progress")).toBeVisible();
-    await task.locator("summary").filter({ hasText: "Edit" }).click();
-    await task.getByLabel("Title").fill(EDITED_TASK);
-    await task.getByRole("button", { name: "Save changes" }).click();
-    await expect(page.locator("li").filter({ hasText: EDITED_TASK })).toBeVisible();
 
     await page.goto("/bills");
     await page.getByRole("button", { name: "Add a bill" }).click();

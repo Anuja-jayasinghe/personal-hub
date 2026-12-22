@@ -21,7 +21,7 @@ function sharedItems(): NavItem[] {
   return appConfig.sharedPages.filter((p) => p.key !== "reminders").map((p) => ({ key: p.key, label: p.navLabel, href: p.href, icon: p.icon }));
 }
 
-/** Desktop rail, top group: Home, enabled modules, and Tasks. Reminders sit beside the profile in the header. */
+/** Desktop rail, top group: Home, enabled modules. Reminders sit beside the profile in the header. */
 export function railItems(): NavItem[] {
   return [home, ...moduleItems(), ...sharedItems()];
 }
