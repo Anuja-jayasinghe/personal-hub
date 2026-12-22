@@ -8,7 +8,7 @@ async function Forms() {
   const rules = await getRules();
   return (
     <SettingsColumns>
-      <SettingsSection label="Reminders">
+      <SettingsSection label="Before a due date">
         <ReminderDaysForm rules={rules} />
       </SettingsSection>
       <SettingsSection label="Oil change">

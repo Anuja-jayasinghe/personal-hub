@@ -238,6 +238,8 @@ function unlit(c: CanvasRenderingContext2D, centre: number) {
 }
 
 const RING = 98;
+/** As far as the light's glow reaches: the canvas leaves 22 outside the ring. */
+const GLOW = 22;
 
 function faintRing(c: CanvasRenderingContext2D, x: number) {
   c.strokeStyle = "rgba(120,150,210,.16)";
@@ -274,7 +276,7 @@ export function drawOrbit(canvas: HTMLCanvasElement, t: number, still: boolean) 
     c.arc(x, x, RING, a - (i + 1) * 0.028, a - i * 0.028 + 0.01);
     c.stroke();
   }
-  spark(c, x + Math.cos(a) * RING, x + Math.sin(a) * RING, 1, 26, 2.6);
+  spark(c, x + Math.cos(a) * RING, x + Math.sin(a) * RING, 1, GLOW, 2.6);
 }
 
 /**
@@ -317,5 +319,5 @@ export function drawFuse(canvas: HTMLCanvasElement, t: number, still: boolean) {
     c.arc(x, x, RING, b - 0.032, b);
     c.stroke();
   }
-  spark(c, x + Math.cos(a) * RING, x + Math.sin(a) * RING, lit, 26 * (0.55 + 0.45 * lit), 2.8);
+  spark(c, x + Math.cos(a) * RING, x + Math.sin(a) * RING, lit, GLOW * (0.55 + 0.45 * lit), 2.8);
 }
