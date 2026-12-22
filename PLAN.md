@@ -360,6 +360,14 @@ Spec: [`docs/warranties-spec.md`](docs/warranties-spec.md). Version 1 is built o
 | W.3 | List and item pages, Home glance, demo data | In `staging` |
 | W.4 | Owner gates: issue and pull requests (C172) and live migrations (C173) done; try the forms and uploads, check on a phone, release to `main` | Open |
 
+## Phase X — The complete redesign (C174 to C365, issue #319)
+
+- [x] X.1 Research and design: every page and small part drawn and approved on the design canvas (private; offline copy in the owner's document vault, C365). Visuals for dates and tiles are still open.
+- [ ] X.2 Settle the rule questions listed in [`docs/RULES_GOVERNANCE.md`](docs/RULES_GOVERNANCE.md), and update the feature specs with each change.
+- [ ] X.3 Agree the build order with the owner, then build page by page, each with its own issue.
+
+Research notes: [`docs/research/redesign-2026-12.md`](docs/research/redesign-2026-12.md).
+
 ## Later (each needs its own decision)
 
 - **Vehicle photo treatment** (C104): make an uploaded photo look its best in-house (no outside AI service), for example cut-out, lighting and the stage around it. For now the photo is shown as it is.
