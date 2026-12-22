@@ -48,7 +48,7 @@ An invoice stores meter, issue (bill) date, reading date, previous/current readi
 
 ## Payable summary
 
-The Bills page’s **To pay now** figure is a combined current obligation view, with its two sources kept distinct:
+The Bills page’s **To pay now** figure is a combined current obligation view, taken from two sources (the page prints them as one list):
 
 1. Include the next scheduled occurrence for each bill/subscription item if it is overdue or due within the current 31-day period. Include overdue occurrences once. This is the existing S.5 window rule.
 2. Add every unpaid recorded electricity invoice with a known amount, regardless of how far away its derived due date falls beyond the short-term calendar window. Electricity invoices are actual received bills, not forecasts.
@@ -61,7 +61,7 @@ Keep the payable summary compact: show the total without per-category counts und
 
 ## Calendar, upcoming, reminders, and commitments
 
-- Upcoming and calendar entries require a date. Undated electricity invoices are shown in the electricity invoice list, not assigned an invented day.
+- Upcoming and calendar entries require a date. Undated electricity invoices stay on the To pay paper, not assigned an invented day.
 - Unpaid electricity invoices appear as date-based upcoming/calendar entries on their derived due date. Paid invoices may appear on the calendar by their paid date.
 - An unpaid electricity invoice enters Reminders 10 days after issue, using its derived due date. Marking it paid stops its unpaid reminder. An archived meter does not silence it.
 - Bills/subscriptions use recurrence rules from `src/features/bills/schedule.ts` and `src/features/bills/upcoming.ts`. Autopay items are still visible as heads-up items; their notification lead time is shorter under C56/C139.
@@ -84,7 +84,7 @@ Keep the payable summary compact: show the total without per-category counts und
 | An unpaid electricity bill is overdue | Its amount is included once in the payable summary and it appears in date-based overdue views. |
 | An unpaid electricity bill has no amount | It does not change the monetary total. |
 | An electricity bill is marked paid | It leaves the unpaid total and unpaid reminders; the dated payment remains available in history/calendar. |
-| An unpaid bill belongs to an archived meter | Keep it visible and actionable under an archived-meter heading; include its amount if known; do not offer Add bill for that meter. |
+| An unpaid bill belongs to an archived meter | Keep it on the To pay paper, with the opened bill saying the meter is archived; include its amount if known; do not offer Add bill for that meter. |
 | A recurring bill item is due within the next 31 days | Include its next occurrence once in the payable summary and show its explanatory bill-date/pay-by wording. |
 | A recurring item has multiple old dates due to an overdue schedule | Count the current overdue obligation once per item, not once per elapsed recurrence. |
 | The viewer can see Bills but not Electricity | Do not query electricity data; state that the total covers the sections they can access rather than claiming it covers the whole household. |
@@ -92,10 +92,11 @@ Keep the payable summary compact: show the total without per-category counts und
 ## Implementation map
 
 - Page composition and payable summary: `src/app/(app)/bills/page.tsx`.
+- What is printed on the papers: `src/features/bills/paper.ts`; the papers and printers: `src/components/bills/papers.tsx`, `printers.tsx`.
 - Scheduled item arithmetic: `src/features/bills/line.ts`, `upcoming.ts`, `schedule.ts`.
 - Electricity unpaid totals: `src/features/electricity/overview.ts` (`unpaidTotal`).
 - Electricity date-based occurrences/reminders: `src/features/bills/electricity.ts`, `src/features/reminders/sources/electricity-bills.ts`.
-- Electricity invoice query, validation, and display: `src/features/electricity/queries.ts`, `bill-validate.ts`, `src/components/bills/electricity-bills.tsx`.
+- Electricity invoice query, validation, and display: `src/features/electricity/queries.ts`, `bill-validate.ts`, `src/components/bills/electricity-bill-row.tsx`.
 - Payment transitions: `src/features/bills/payments.ts` and the related server actions.
 
 ## Verification status

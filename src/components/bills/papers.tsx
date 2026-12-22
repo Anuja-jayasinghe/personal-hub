@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
 import { DotMatrixPrinter, ReceiptPrinter } from "@/components/bills/printers";
 import { useUndoToast } from "@/components/shared/undo-toast";
 import { Button } from "@/components/ui/button";
@@ -72,10 +72,17 @@ export function BillsPapers({ paper, details, today, can, archivedCount, notes }
   const [pending, startTransition] = useTransition();
   const showUndo = useUndoToast();
 
+  // The latest paper, for a link followed after a save has changed the lines.
+  const latest = useRef(paper);
+  useEffect(() => {
+    latest.current = paper;
+  }, [paper]);
+
   // A link to one bill (`/bills#item-…`) opens its line.
   const openFromHash = useCallback(() => {
     const id = window.location.hash.slice(1);
     if (!id) return;
+    const paper = latest.current;
     const to = paper.toPay.find((l) => l.anchor === id);
     const later = paper.later.find((l) => l.anchor === id);
     const paid = paper.paid.find((l) => l.anchor === id);
@@ -85,7 +92,7 @@ export function BillsPapers({ paper, details, today, can, archivedCount, notes }
     setOpen(found);
     setGroups((g) => ({ later: g.later || !!later, earlier: g.earlier || !!earlier, paid: g.paid || !!paid }));
     requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "center" }));
-  }, [paper]);
+  }, []);
 
   useEffect(() => {
     const arrived = setTimeout(openFromHash, 0);
@@ -94,9 +101,7 @@ export function BillsPapers({ paper, details, today, can, archivedCount, notes }
       clearTimeout(arrived);
       window.removeEventListener("hashchange", openFromHash);
     };
-    // Only on arrival and on a new link: a save re-renders the paper and must not reopen an old line.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [openFromHash]);
 
   type AnyLine = PaperLine | LaterLine | PaidLine;
   const all: AnyLine[] = [...paper.toPay, ...paper.later, ...paper.paid, ...paper.earlierElectricity];
@@ -118,7 +123,7 @@ export function BillsPapers({ paper, details, today, can, archivedCount, notes }
     if (line.kind === "electricity") {
       fd.set("id", line.recordId);
       await markBillPaid(fd);
-      setOpen(null);
+      setOpen(desktop ? `paid-electricity:${line.recordId}` : null);
       showUndo(`${line.name} is paid.`, async () => markBillUnpaid(fd));
       return;
     }
@@ -132,7 +137,7 @@ export function BillsPapers({ paper, details, today, can, archivedCount, notes }
     }
     const undo = new FormData();
     undo.set("id", result.id);
-    setOpen(null);
+    setOpen(desktop ? `paid:${result.id}` : null);
     showUndo(`${line.name} is paid.`, () => deleteBillPayment(undo));
   };
 

@@ -136,10 +136,10 @@ export function BillsCalendar({
           {allDates.flatMap((date) =>
             entriesOn(date).map((e) => (
               <li key={e.key} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 px-3.5 pb-2">
-                <Link href={e.href} className="flex min-h-11 min-w-0 basis-full items-center gap-3 font-medium underline-offset-2 hover:underline sm:flex-1 sm:basis-0">
+                <a href={e.href} className="flex min-h-11 min-w-0 basis-full items-center gap-3 font-medium underline-offset-2 hover:underline sm:flex-1 sm:basis-0">
                   <span aria-hidden className={`size-2 shrink-0 rounded-full ${ledFill[e.tone]}`} />
                   <span className="line-clamp-2">{titleWithBill(e.title, e.billDate, today)}</span>
-                </Link>
+                </a>
                 <span className="pl-5 font-mono text-xs text-muted-foreground sm:pl-0">
                   {e.tone === "paid" ? "paid " : e.tone === "late" ? "late, was due " : "due "}
                   {dayMonthIn(date, today)}

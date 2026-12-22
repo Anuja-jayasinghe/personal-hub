@@ -1,6 +1,5 @@
 import { billStatus } from "@/features/electricity/bill-logic";
 import { electricityDueDate } from "@/features/electricity/dates";
-import { meterBillLabel } from "@/features/electricity/links";
 import { daysBetween, monthOf } from "@/lib/dates";
 import { toCents } from "@/lib/decimal";
 import { toPayNow } from "./line";
@@ -88,7 +87,7 @@ export function billsPaper(input: {
   const meterById = new Map(input.meters.map((m) => [m.id, m]));
   const electricityName = (meterId: string) => {
     const m = meterById.get(meterId);
-    return `Electricity · ${m ? meterBillLabel(m) : "meter"}`;
+    return `Electricity · ${m?.name ?? "meter"}`;
   };
 
   const seen = new Set<string>();
@@ -106,7 +105,8 @@ export function billsPaper(input: {
       days: daysBetween(today, o.date),
       cents: o.amount,
       autopay: item.autopay,
-      canPay: first && payRefusal(item, today) === null,
+      // Paying settles the stored date, so only the line that shows it offers it (an autopay line may show a later charge).
+      canPay: first && o.date === item.nextDueDate && payRefusal(item, today) === null,
     };
   });
 

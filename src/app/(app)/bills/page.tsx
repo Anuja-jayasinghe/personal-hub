@@ -114,6 +114,7 @@ async function BillsContent({ searchParams }: { searchParams: Promise<{ archived
       const facts: [string, string][] = [["Billed", dayMonthIn(bill.billDate, today)], ["Used", formatKwh(toCents(bill.units))]];
       if (bill.paidDate) facts.push(["Paid", dayMonthIn(bill.paidDate, today)]);
       else if (bill.dueDate) facts.push(["Due", dayMonthIn(bill.dueDate, today)]);
+      if (meter?.accountNumber) facts.push(["Account", meter.accountNumber]);
       if (meter?.archivedAt) facts.push(["Meter", "Archived"]);
       details[`electricity:${bill.id}`] = {
         facts,

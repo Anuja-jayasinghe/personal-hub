@@ -42,6 +42,11 @@ describe("billsPaper", () => {
     ]);
   });
 
+  it("does not offer Mark paid on an autopay line that shows a later charge than the stored date", () => {
+    const [line] = paper([item("auto", { autopay: true, nextDueDate: "2026-11-24" })]).toPay;
+    expect([line.date, line.canPay]).toEqual(["2026-12-24", false]);
+  });
+
   it("keeps everything with nothing to pay under Later", () => {
     const p = paper([
       item("insurance", { frequency: "yearly", nextDueDate: "2027-06-01" }),
@@ -68,7 +73,7 @@ describe("billsPaper", () => {
       meters: [{ id: "m1", name: "Main", accountNumber: "123" }],
       today,
     });
-    expect(p.paid.map((l) => l.name)).toEqual(["Electricity · Account 123", "Old plan"]);
+    expect(p.paid.map((l) => l.name)).toEqual(["Electricity · Main", "Old plan"]);
     expect(p.paidCents).toBe(6050);
     expect(p.earlierElectricity.map((l) => l.recordId)).toEqual(["e2"]);
     expect(p.toPay).toEqual([]);
