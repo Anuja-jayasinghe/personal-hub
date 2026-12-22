@@ -24,9 +24,11 @@ export function VehicleHero({
 }) {
   const eyebrow = [typeLabel, vehicle.fuelType, vehicle.archivedAt ? "archived" : null].filter(Boolean).join(" · ");
   const plate = vehicle.registrationNumber;
+  // A real photo keeps a tall panel, so it is cropped as little as before (VEH-004); a drawing is shallow.
+  const hasPhoto = vehicle.coverAttachmentId !== null;
   return (
-    <section aria-label={vehicle.nickname} className="flex flex-col gap-3 md:grid md:grid-cols-[minmax(0,40%)_minmax(0,1fr)] md:gap-0 md:overflow-hidden md:rounded-[20px] md:border md:bg-card">
-      <div className="relative aspect-[16/10] overflow-hidden rounded-[18px] border md:order-2 md:aspect-auto md:min-h-[270px] md:rounded-none md:border-0">
+    <section aria-label={vehicle.nickname} className={`flex flex-col gap-3 md:grid md:gap-0 md:overflow-hidden md:rounded-[20px] md:border md:bg-card ${hasPhoto ? "md:grid-cols-[minmax(0,1fr)_minmax(0,46%)]" : "md:grid-cols-[minmax(20rem,40%)_minmax(0,1fr)]"}`}>
+      <div className={`relative overflow-hidden rounded-[18px] border md:order-2 md:aspect-auto md:rounded-none md:border-0 ${hasPhoto ? "aspect-[5/4] md:min-h-[340px] xl:min-h-[380px]" : "aspect-[16/10] md:min-h-[270px]"}`}>
         <VehicleCover vehicle={vehicle} alt={`${vehicle.nickname} photo`} priority position="50% 55%" className="absolute inset-0 size-full" />
       </div>
       <div className="flex min-w-0 flex-col gap-4 md:order-1 md:justify-center md:p-7">

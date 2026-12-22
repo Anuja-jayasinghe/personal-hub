@@ -20,7 +20,8 @@ export function GlanceCards({ cards, basePath }: { cards: readonly GlanceCard[];
             {c.days !== null ? <DaysRing days={c.days} ofDays={c.span} size={56} bare label={c.label} /> : null}
             <span className="flex min-w-0 flex-col gap-0.5">
               <span className="text-sm leading-tight font-semibold">{c.title}</span>
-              <span className="font-mono text-[11px] text-muted-foreground">{c.dateLine ?? c.sub}</span>
+              {c.dateLine ? <span className="font-mono text-[11px] text-muted-foreground">{c.dateLine}</span> : null}
+              {c.days === null && c.sub ? <span className="font-mono text-[11px] text-muted-foreground">{c.sub}</span> : null}
               {c.km ? <span className="font-mono text-[11px] text-muted-foreground">{kmGlanceWords(c.km)}</span> : null}
             </span>
           </>

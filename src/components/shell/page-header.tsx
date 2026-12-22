@@ -85,9 +85,17 @@ function Crumb({ parent }: { parent: { href: string; label: string } }) {
 /** The row above a page that draws its own title (the vehicle page): a breadcrumb back and the profile. */
 export function PageTopBar({ parent, actions }: { parent: { href: string; label: string }; actions?: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-1.5 md:gap-3">
       <div className="min-w-0 flex-1">
-        <Crumb parent={parent} />
+        {/* With buttons in the row, a phone has no room for the words: a round back button instead. */}
+        {actions ? (
+          <Link href={parent.href} aria-label={parent.label} className="flex size-11 items-center justify-center rounded-full border bg-card outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring md:hidden">
+            <ArrowLeft aria-hidden className="size-4" />
+          </Link>
+        ) : null}
+        <div className={actions ? "hidden md:block" : undefined}>
+          <Crumb parent={parent} />
+        </div>
       </div>
       {actions}
       <HeaderAccount />

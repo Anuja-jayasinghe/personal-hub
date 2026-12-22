@@ -67,7 +67,7 @@ function ChoiceList({ choices, onPick }: { choices: AddChoices; onPick: (pick: C
   );
 }
 
-const TRIGGER = "h-[46px] flex-1 rounded-[14px] px-5 text-[15px] font-semibold md:h-[42px] md:flex-none md:rounded-xl md:text-sm";
+const TRIGGER = "h-[46px] rounded-[14px] px-3 text-[15px] font-semibold md:h-[42px] md:rounded-xl md:px-5 md:text-sm";
 
 /**
  * The one Add button on a vehicle's page (V.1a, C147; the owner-approved design), next to Manage. "What

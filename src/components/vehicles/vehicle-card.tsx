@@ -27,7 +27,7 @@ export function VehicleCard({ vehicle, due, watched = false, eager = false, dens
             vehicle={vehicle}
             alt=""
             eager={eager}
-            className={`aspect-[16/10] w-full ${density === "few" ? "md:aspect-[2/1]" : ""}`}
+            className="aspect-[16/10] w-full"
           />
           {vehicle.registrationNumber ? <GovPlate registration={vehicle.registrationNumber} height={density === "dense" ? 30 : density === "balanced" ? 36 : 44} className="absolute bottom-2.5 left-2.5 sm:bottom-3 sm:left-3" /> : null}
         </div>
