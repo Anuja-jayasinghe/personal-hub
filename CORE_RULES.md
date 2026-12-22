@@ -53,18 +53,14 @@ Rule status: **Current** means supported by current owner-approved product inten
 | ELEC-004 | Current | In the paired-reading form, if one meter is left blank and has a valid latest reading on or before the chosen reading date, suggest that value for the same day. Highlight the suggestion and require the user to review it before saving; allow editing it. Never silently save a carried-forward value. If there is no valid prior reading, ask the user to enter it. |
 | ELEC-005 | Current | Do not add tariff or cost estimates until the tariff rule is explicitly decided. |
 
-### Tasks and Reminders
+### Reminders
 
-**Spec sources:** `DECISIONS.md` C35–C39 and C139–C144; `src/features/reminders/` and shared task implementation.
+**Spec sources:** `DECISIONS.md` C139–C144, C303–C312 and C367; `src/features/reminders/`. Tasks and Notes are gone from the app (C303–C305, C367); their tables stay until the database cleanup.
 
 | ID | Status | Rule |
 | --- | --- | --- |
-| TASK-001 | Current | A task may stand alone or belong to a supported record. A standalone task has no owner; attached tasks inherit the relevant record’s access rules. |
-| TASK-002 | Current | Tasks have `todo`, `doing`, or `done` status; `low`, `normal`, or `high` priority; an optional due date; and optional estimated and actual costs. |
-| TASK-003 | Current | Open standalone tasks with a due date feed the task reminder source. Done tasks stop reminding. A module owns its own reminder rules for its records; do not duplicate the same due item in the shared task source. |
 | REM-001 | Current | Reminder dates use the configured app time zone and are derived from active source records. A source supplies a destination link and meaningful item identity. |
 | REM-002 | Current | Notifications are event-driven by the current notification rules: send nothing when there is nothing new, avoid repeats beyond the approved per-item limits, and honor each recipient’s current access and channel settings. C139–C144 supersede the early in-app-only notification decisions. This governs notification delivery, not a navigation shortcut to the Reminders page. |
-| TASK-004 | Review | The task page, cross-record visibility, and navigation placement have changed since early Phase 0 notes. Reconcile current task and notes page behavior with C35 and `DESIGN.md` before using old sidebar/page descriptions. |
 
 ### Vehicles
 
@@ -138,5 +134,4 @@ Every feature spec should state:
 
 These are not decisions. Track and resolve them through the plan in [`docs/RULES_GOVERNANCE.md`](docs/RULES_GOVERNANCE.md):
 
-- Tasks & Notes (TASK-001 to TASK-004): live today, and dropped by the redesign (C303 to C305, C367). Remove these rules when that is built.
 - Conflicts between historical decision entries, current product intent, and implementation.

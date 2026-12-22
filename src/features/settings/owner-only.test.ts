@@ -65,4 +65,10 @@ describe("Settings pages", () => {
     expect(viewing).not.toMatch(/requirePage/);
     expect(source).toMatch(/export const getOwnNotifications = cache\(loadOwnNotifications\);/);
   });
+
+  it("Notifications shows the hub's switches, forecast and send log to owners only (C317)", () => {
+    const source = readFileSync(path.join("src", "app", "(app)", "notifications", "page.tsx"), "utf8");
+    expect(source.match(/<HubNotifications \/>/g)).toHaveLength(1);
+    expect(source).toContain("{access.owner ? <HubNotifications /> : null}");
+  });
 });

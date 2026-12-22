@@ -129,7 +129,7 @@ export async function removePushDevice(id: unknown): Promise<ActionState> {
  */
 export async function sendTestPush(thisEndpointHash: unknown): Promise<ActionState> {
   try {
-    const { email, access } = await requireUser("signed-in");
+    const { email } = await requireUser("signed-in");
     if (!vapidFromEnv()) throw new ValidationError(NOT_SET_UP);
     if (typeof thisEndpointHash !== "string" || !/^[0-9a-f]{64}$/.test(thisEndpointHash)) throw new ValidationError("Turn pushes on for this device first.");
     const recipient = lower(email);
@@ -173,8 +173,8 @@ export async function sendTestPush(thisEndpointHash: unknown): Promise<ActionSta
       dedupeKey,
       title: `Test from the ${appConfig.name}`,
       body: "Pushes reach this device.",
-      // Settings is the owners'; a shared person's page is /notifications (N.5, C144).
-      href: access.owner ? "/settings/notifications" : "/notifications",
+      // Everyone's page (C317).
+      href: "/notifications",
       today: todayIn(appConfig.timeZone, now),
     });
     const result = await sendLive(db, message, buildSenders(db, { onlyEndpointHash: thisEndpointHash }).push);

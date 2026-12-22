@@ -5,13 +5,15 @@ import Link from "next/link";
  * label, a card of rows, a row that links on, and a read-only value in Geist.
  */
 
+/** The sections of Settings (board Sm, C315): a list that opens them. `key` names the summary under each row. */
 export const SETTINGS_PAGES = [
-  { href: "/settings", label: "Settings", hint: "look, parts of the hub, the slab rule" },
-  { href: "/settings/meters", label: "Meters and rules", hint: "your meters, 120 / 180, read every few days" },
-  { href: "/settings/notifications", label: "Notifications", hint: "what the hub would tell you, and when" },
-  { href: "/settings/backup", label: "Data and backup", hint: "backups, exports, files stored" },
-  { href: "/settings/people", label: "People and roles", hint: "who can see and do what" },
+  { key: "reminders", href: "/settings/reminders", label: "Reminders" },
+  { key: "meters", href: "/settings/meters", label: "Meters and rules" },
+  { key: "backup", href: "/settings/backup", label: "Data and backup" },
+  { key: "people", href: "/settings/people", label: "People and roles" },
 ] as const;
+
+export type SettingsSummaries = Partial<Record<(typeof SETTINGS_PAGES)[number]["key"], string>>;
 
 export function SettingsSection({ label, note, children }: { label: string; note?: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -23,12 +25,12 @@ export function SettingsSection({ label, note, children }: { label: string; note
   );
 }
 
-/** Settings pages use the window width (issue #156): two columns from 1280px, one column below. */
+/** A section's page is one column beside the list (board Sm). */
 export function SettingsColumns({ children }: { children: React.ReactNode }) {
-  return <div className="grid min-w-0 gap-6 xl:grid-cols-2 xl:items-start xl:gap-x-9">{children}</div>;
+  return <div className="flex min-w-0 max-w-3xl flex-col gap-6">{children}</div>;
 }
 
-/** One column of SettingsColumns. */
+/** A group of sections inside SettingsColumns. */
 export function SettingsColumn({ children }: { children: React.ReactNode }) {
   return <div className="flex min-w-0 flex-col gap-6">{children}</div>;
 }

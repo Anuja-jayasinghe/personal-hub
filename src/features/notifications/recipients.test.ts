@@ -30,9 +30,9 @@ describe("recipients", () => {
     const loaded = [
       { area: "vehicles" as const, items: [item("renewal:1")] },
       { area: "bills" as const, items: [item("bill-item:1")] },
-      { area: "tasks_notes" as const, items: [item("task:1")] },
+      { area: "warranties" as const, items: [item("warranty:2")] },
     ];
-    expect(itemsFor(OWNER, loaded).map((i) => i.id)).toEqual(["renewal:1", "bill-item:1", "task:1"]);
+    expect(itemsFor(OWNER, loaded).map((i) => i.id)).toEqual(["renewal:1", "bill-item:1", "warranty:2"]);
     // Due dates need the Reminders section too, exactly as the Reminders page does.
     expect(itemsFor(person({ reminders: "see", bills: "see" }), loaded).map((i) => i.id)).toEqual(["bill-item:1"]);
     expect(itemsFor(person({ reminders: "see" }), loaded)).toEqual([]);
@@ -44,7 +44,7 @@ describe("recipients", () => {
       { area: "vehicles" as const, items: [item("renewal:1")] },
       { area: "bills" as const, items: [item("bill-item:1")] },
     ];
-    expect(itemsFor(person({ bills: "edit", vehicles: "edit", tasks_notes: "edit", electricity_bills: "edit" }), loaded)).toEqual([]);
+    expect(itemsFor(person({ bills: "edit", vehicles: "edit", electricity_bills: "edit" }), loaded)).toEqual([]);
     expect(itemsFor(person({ reminders: "see", bills: "see", vehicles: "see" }), loaded).map((i) => i.id)).toEqual(["renewal:1", "bill-item:1"]);
   });
 });
@@ -165,7 +165,6 @@ describe("what the notifications page says", () => {
       { area: "electricity_bills" as const, items: [item("electricity-bill:1")] },
       { area: "bills" as const, items: [item("bill-item:1")] },
       { area: "vehicles" as const, items: [item("renewal:1")] },
-      { area: "tasks_notes" as const, items: [item("task:1")] },
       { area: "warranties" as const, items: [item("warranty:1")] },
     ];
     const events = [{ area: "electricity_readings" as const, items: [event("slab-near", "s"), event("reading-due", "r")] }];

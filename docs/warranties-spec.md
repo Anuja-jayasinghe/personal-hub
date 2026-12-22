@@ -25,7 +25,7 @@ Brand, model, price, seller's phone, room, category, paper location, notes, stat
 | WARR-001 | The hub records what the seller or maker gave. It never works out a legal or assumed warranty period. |
 | WARR-002 | Only the item's name is required. Unknown values stay empty and are never guessed. A new item's form starts at today and 12 months, both visible and changeable. |
 | WARR-003 | Each item is private or shared. Private items, with their periods and files, are for owners only. New items start private. Only an owner can set this; an item added by a shared person is shared. |
-| WARR-004 | Tasks and notes attached to a warranty item are for owners only. |
+| WARR-004 | Removed with Tasks and Notes (C303 to C305, C367). |
 | WARR-005 | The period ends on the end date given, or on the purchase date plus a length of 1 to 600 months. With neither, the item is kept and says "Warranty not set". |
 | WARR-006 | An item is "ending soon" (orange) in the 30 days up to and including its last day. |
 | WARR-007 | The film on the drawing is the time left. It peels only when the purchase date is known, keeps a small piece to the last day, and is gone, with the drawing grey, once ended. |

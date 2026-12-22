@@ -217,7 +217,7 @@ describe("an owner still can, and a test from Settings still opens Settings", ()
     expect(await subscribePush(sub(ENDPOINT_A), "iPhone")).toEqual({ ok: true });
     expect((await devicesOf(OWNER))[0].recipient).toBe(OWNER);
     expect((await sendTestPush(endpointHash(ENDPOINT_A))).ok).toBe(true);
-    expect((await h.db.select().from(notifications))[0].href).toBe("/settings/notifications");
+    expect((await h.db.select().from(notifications))[0].href).toBe("/notifications");
   });
 
   it("an owner can also switch the hub's pushes", async () => {

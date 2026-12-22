@@ -7,7 +7,7 @@ import { allows, AREAS, type Access, type Area, type Level } from "@/features/pe
  * get pushes only, never email.
  *
  * The rule, exactly: what the Reminders page would show them.
- *  - Due dates (vehicles, electricity bills, bills, tasks) need the Reminders section AND the item's own
+ *  - Due dates (vehicles, electricity bills, bills) need the Reminders section AND the item's own
  *    section, both at See. Without Reminders nothing about due dates is sent, because the page a batch
  *    opens would be "not found" for them.
  *  - Electricity events depend only on Electricity readings: slab limits at Read only, "reading due" at Edit.
@@ -30,7 +30,6 @@ export const TOPICS: readonly Topic[] = [
   { key: "electricity-bills", area: "electricity_bills", level: "see", needsReminders: true, label: "Electricity bills", detail: "A bill due tomorrow, or just overdue" },
   { key: "bills", area: "bills", level: "see", needsReminders: true, label: "Bills and subscriptions", detail: "One due tomorrow, or just overdue" },
   { key: "vehicles", area: "vehicles", level: "see", needsReminders: true, label: "Vehicles", detail: "A renewal ending tomorrow or just ended, a service due today" },
-  { key: "tasks", area: "tasks_notes", level: "see", needsReminders: true, label: "Tasks", detail: "A task due today" },
 ];
 
 /** The topics this access reaches, in the order above. Owners reach all of them. */

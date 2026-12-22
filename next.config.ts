@@ -26,6 +26,10 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_CLERK_KEYLESS_DISABLED: "true",
     NEXT_PUBLIC_CLERK_TELEMETRY_DISABLED: "1",
   },
+  // Notifications became one page (C317); old links, push notifications and emails still open it.
+  async redirects() {
+    return [{ source: "/settings/notifications", destination: "/notifications", permanent: false }];
+  },
   // Security headers on every response, and the service worker's own rules (issue #207, DECISIONS C143).
   async headers() {
     return securityHeaders;

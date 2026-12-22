@@ -103,7 +103,7 @@ export const oneLine = (value: string) => value.replace(/[\u0000-\u001f\u007f-\u
 /** A link into the hub: the site address plus an app path (anything else falls back to Reminders). */
 const hubLink = (href: string) => `${appConfig.siteUrl}${href.startsWith("/") && !href.startsWith("//") ? href : "/reminders"}`;
 
-export const SETTINGS_PATH = "/settings/notifications";
+export const SETTINGS_PATH = "/notifications";
 const FOOTER = "Only sent when something is new.";
 const CHANGE = "Change this";
 

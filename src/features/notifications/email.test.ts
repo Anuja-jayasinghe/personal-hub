@@ -141,10 +141,10 @@ describe("renderEmail", () => {
     expect(many).toContain(">Open the hub</a>");
   });
 
-  it("has the footer linking to Settings › Notifications", () => {
+  it("has the footer linking to Notifications", () => {
     const { text, html } = renderEmail(emailOf([renewal(30)]));
-    expect(text).toContain(`Only sent when something is new.\nChange this: ${appConfig.siteUrl}/settings/notifications`);
-    expect(html).toMatch(new RegExp(`<a href="${appConfig.siteUrl}/settings/notifications"[^>]*>Change this</a>`));
+    expect(text).toContain(`Only sent when something is new.\nChange this: ${appConfig.siteUrl}/notifications`);
+    expect(html).toMatch(new RegExp(`<a href="${appConfig.siteUrl}/notifications"[^>]*>Change this</a>`));
   });
 
   it("carries no amount, no account or plate, and no picture but the band", () => {
@@ -191,7 +191,7 @@ describe("renderEmail", () => {
   });
 
   it("a system notice (iPhone stopped accepting pushes) has its own heading and body, not 'Coming up'", () => {
-    const body = "iPhone stopped accepting pushes from hub, so it was removed. Turn pushes on again in Settings › Notifications.";
+    const body = "iPhone stopped accepting pushes from hub, so it was removed. Turn pushes on again in Notifications.";
     const message = systemMessage({
       recipient: OWNER,
       channel: "email",
@@ -199,7 +199,7 @@ describe("renderEmail", () => {
       dedupeKey: "push-gone:d1",
       title: "iPhone stopped accepting pushes",
       body,
-      href: "/settings/notifications",
+      href: "/notifications",
       today: TODAY,
     });
     const { subject, text, html } = renderEmail(message);
@@ -219,7 +219,7 @@ describe("renderEmail", () => {
   });
 
   it("words a device label that does not read well after Your", () => {
-    const notice = { recipient: OWNER, channel: "email" as const, kind: "push-gone" as const, dedupeKey: "push-gone:d2", body: "x", href: "/settings/notifications", today: TODAY };
+    const notice = { recipient: OWNER, channel: "email" as const, kind: "push-gone" as const, dedupeKey: "push-gone:d2", body: "x", href: "/notifications", today: TODAY };
     const { html } = renderEmail(systemMessage({ ...notice, title: "Browser stopped accepting pushes" }));
     expect(html).toContain(">Your browser stopped getting notifications</h1>");
   });
@@ -227,7 +227,7 @@ describe("renderEmail", () => {
   it("the test email has the fixed subject", () => {
     const { subject, text, html } = renderTestEmail();
     expect(subject).toBe("hub · Test");
-    expect(text).toContain(`${appConfig.siteUrl}/settings/notifications`);
+    expect(text).toContain(`${appConfig.siteUrl}/notifications`);
     expect(html).toContain("<title>hub · Test</title>");
   });
 });
@@ -395,7 +395,7 @@ describe("the live switch", () => {
   });
 });
 
-describe("Settings › Notifications › Email", () => {
+describe("Notifications › Email", () => {
   it("the status query checks the owner before reading the database", () => {
     const source = readFileSync(path.join("src", "features", "notifications", "email-settings.ts"), "utf8");
     const body = source.split("export async function getEmailStatus(")[1] ?? "";

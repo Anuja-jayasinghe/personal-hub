@@ -120,7 +120,7 @@ describe("createPushSender", () => {
       kind: "push-gone",
       dedupeKey: pushGoneDedupeKey(device.id),
       title: "iPhone stopped accepting pushes",
-      href: "/settings/notifications",
+      href: "/notifications",
       status: "dry_run",
     });
     // Nothing more to log, and a second send finds no device and writes nothing either.

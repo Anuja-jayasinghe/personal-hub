@@ -1,6 +1,6 @@
 import "server-only";
 import { connection } from "next/server";
-import { appConfig, isModuleEnabled } from "@/config/app.config";
+import { isModuleEnabled } from "@/config/app.config";
 import { listAllBills, listAllReadings, listLiveSwitches, listMeters } from "@/features/electricity/queries";
 import { electricitySnapshot } from "@/features/electricity/snapshot";
 import {
@@ -71,8 +71,7 @@ export async function loadHome() {
   const brief = homeBrief({ needs, ahead, electricity: note, windowDays: WINDOW_DAYS, settingUp });
 
   // Only areas that are switched on and that this person may see.
-  const areaOn = (area: "vehicles" | "cheques" | "warranties" | "bills" | "tasks") => (area === "tasks" ? appConfig.sharedPages.some((p) => p.key === "tasks") : isModuleEnabled(area));
-  const areas = areaGlances(results, WINDOW_DAYS).filter((g) => areaOn(g.area) && navItemVisible(access, g.area));
+  const areas = areaGlances(results, WINDOW_DAYS).filter((g) => isModuleEnabled(g.area) && navItemVisible(access, g.area));
 
   const entries = meters.map((m, i) => {
     const newest = snap.data.get(m.id)?.readingRows[0];

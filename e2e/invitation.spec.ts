@@ -124,8 +124,6 @@ test.describe("signing in from an invitation", () => {
     await expect(sections.getByRole("link", { name: /vehicles/i })).toBeVisible();
 
     // What was not granted answers "not found", as if it were not there.
-    await page.goto("/tasks");
-    await expect(page.getByText("This page fell in.")).toBeVisible();
     await page.goto("/settings/people");
     await expect(page.getByText("This page fell in.")).toBeVisible();
   });
