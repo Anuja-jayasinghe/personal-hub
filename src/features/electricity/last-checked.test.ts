@@ -18,7 +18,7 @@ describe("lastChecked", () => {
 describe("checkedText / isOverdue", () => {
   it("says it in plain words", () => {
     expect(checkedText(lastChecked("2026-11-16", "2026-11-16", 5))).toBe("Checked 16 Nov 2026");
-    expect(checkedText(lastChecked("2026-11-15", "2026-11-16", 5))).toBe("Checked Nov 15, 2026");
+    expect(checkedText(lastChecked("2026-11-15", "2026-11-16", 5))).toBe("Checked 15 Nov 2026");
     expect(checkedText(lastChecked("2026-11-10", "2026-11-16", 5))).toBe("Checked 10 Nov 2026");
     expect(checkedText({ state: "never" })).toBe("Never checked");
   });

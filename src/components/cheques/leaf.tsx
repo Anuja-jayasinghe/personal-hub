@@ -86,7 +86,7 @@ export function ChequeLeaf({
       {dash(16, 270, 112)}
       <rect x="296" y="82" width="132" height="34" rx="3" fill="rgba(255,255,255,.55)" stroke="#8D8B80" strokeWidth=".8" />
       {text(304, 104, 10, 500, "#6A6D66", "Rs.")}
-      <g {...inked(0.9)}>{text(421, 105, 15.5, 700, "#1B1D22", amount, { textAnchor: "end", ...(amount.length > 11 ? { textLength: 100, lengthAdjust: "spacingAndGlyphs" } : {}) })}</g>
+      <g {...inked(0.9)}>{text(421, 105, 15.5, 700, "#1B1D22", amount, { textAnchor: "end", ...(amount.length > 11 ? { textLength: 91, lengthAdjust: "spacingAndGlyphs" } : {}) })}</g>
       {Array.from({ length: 8 }, (_, i) => {
         const x = 262 + i * 15 + (i > 1 ? 5 : 0) + (i > 3 ? 5 : 0);
         return (
