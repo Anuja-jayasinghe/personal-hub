@@ -4,6 +4,7 @@ import { clerkAppearance } from "@/components/brand/clerk-appearance";
 import { Providers } from "@/components/providers";
 import { appConfig } from "@/config/app.config";
 import { fontVariables } from "@/theme/fonts";
+import { startupImages } from "@/theme/startup-images";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,6 +13,8 @@ export const metadata: Metadata = {
     template: `%s · ${appConfig.name}`,
   },
   description: appConfig.description,
+  // Installed on an iPhone: the opening picture is the loader's first frame, still (C352).
+  appleWebApp: { capable: true, title: appConfig.shortName, statusBarStyle: "black", startupImage: startupImages },
 };
 
 /**
