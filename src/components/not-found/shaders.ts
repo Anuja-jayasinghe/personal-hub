@@ -1,7 +1,7 @@
 /* The two shaders of the 404 (board E7-flow, DESIGN approved C331, C332), copied from the board unchanged. */
 
 export const HOLE_SHADER = `precision highp float;
-uniform vec2 uRes; uniform float uTime; uniform vec2 uCam; uniform float uFeed; uniform float uDeep; uniform float uFade;
+uniform vec2 uRes; uniform float uTime; uniform vec2 uCam; uniform float uFeed; uniform vec2 uPos; uniform float uFar; uniform float uDeep; uniform float uFade;
 
 float hash(vec3 p){ p=fract(p*0.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float noise(vec3 x){
@@ -31,9 +31,9 @@ vec3 stars(vec3 d){
 
 void main(){
   vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y;
-  uv=mat2(.97,-.24,.24,.97)*(uv-vec2(.30*(1.-uFeed),0.));
+  uv=mat2(.97,-.24,.24,.97)*(uv-uPos*(1.-uFeed));
   float yaw=uCam.x, pit=uCam.y;
-  float R=mix(21.,2.1,1.-pow(1.-uFeed*uFeed,2.)); R=mix(R,1.02,uDeep);
+  float R=mix(uFar,2.1,1.-pow(1.-uFeed*uFeed,2.)); R=mix(R,1.02,uDeep);
   vec3 ro=R*vec3(cos(pit)*sin(yaw), sin(pit), cos(pit)*cos(yaw));
   vec3 fw=normalize(-ro);
   vec3 rt=normalize(cross(vec3(0.,1.,0.),fw));
@@ -80,7 +80,7 @@ void main(){
       }
     }
     p=pn;
-    if(r>30. && dot(p,v)>0.) break;
+    if(r>uFar+9. && dot(p,v)>0.) break;
   }
   col+=glow+tr*stars(v);
   // faint lens halo around the hole

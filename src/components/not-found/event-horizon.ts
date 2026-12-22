@@ -242,7 +242,7 @@ export function startEventHorizon(parts: Parts, still: boolean, done: () => void
       pointer = [x, y];
     },
     goHome() {
-      if (stage === "there" || (stage === "emerge" && at > 2.6)) set("home");
+      if (stage === "there" || stage === "emerge") set("home");
       else if (stage === "lost") set("quick");
     },
     stop() {
