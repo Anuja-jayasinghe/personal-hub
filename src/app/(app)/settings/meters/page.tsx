@@ -5,7 +5,7 @@ import { SlabRulesForm } from "@/components/settings/rules-forms";
 import { MeterList } from "@/components/settings/meter-list";
 import { RuleInWords } from "@/components/settings/settings-sections";
 import { SettingsColumn, SettingsColumns, SettingsSection } from "@/components/settings/settings-ui";
-import { PageHeader } from "@/components/shell/page-header";
+import { SettingsPageHeader } from "@/components/settings/settings-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { currentLive } from "@/features/electricity/live";
 import { listLiveSwitches, listMeters } from "@/features/electricity/queries";
@@ -44,7 +44,7 @@ export default function MetersAndRulesPage() {
   return (
     <OwnerOnly>
       <>
-        <PageHeader title="Meters and rules" parent={{ href: "/settings", label: "Settings" }} back={{ href: "/settings", label: "Settings" }} />
+        <SettingsPageHeader title="Meters and rules" />
 
         <SettingsColumns>
           <SettingsColumn>

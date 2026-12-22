@@ -35,7 +35,7 @@ describe("Settings pages", () => {
     });
   }
 
-  it("/settings checks the person is let in, and shows anyone but an owner only On Home", () => {
+  it("/settings checks the person is let in, and shows anyone but an owner only What Home shows", () => {
     const source = readFileSync(root, "utf8");
     expect(source.indexOf('state.status !== "ok") notFound()')).toBeGreaterThan(0);
     expect(source.indexOf('state.status !== "ok"')).toBeLessThan(source.indexOf("<PageHeader"));

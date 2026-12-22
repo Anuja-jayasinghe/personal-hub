@@ -104,7 +104,7 @@ export function DeviceView({ state, device, busy, message, onTurnOn, onTurnOff, 
 
       {state === "unsupported" ? <p className="py-3.5 text-sm text-muted-foreground">This browser cannot receive pushes. Open {name} from an iPhone&rsquo;s Home Screen (iOS 16.4 or later).</p> : null}
 
-      {state === "not-set-up" ? <p className="py-3.5 text-sm text-muted-foreground">The server needs its VAPID keys (see HOSTING.md).</p> : null}
+      {state === "not-set-up" ? <p className="py-3.5 text-sm text-muted-foreground">Pushes are not set up on the server yet.</p> : null}
 
       {message ? (
         <p role={message.tone === "error" ? "alert" : "status"} className={`py-3 text-sm ${message.tone === "error" ? "text-status-overdue" : "text-status-ok"}`}>
@@ -310,9 +310,9 @@ export function PushLiveSwitch({ on, configured }: { on: boolean; configured: bo
         // Without the keys it can still be turned OFF (a switch left on from before), never on.
         disabled={busy || (!configured && !checked)}
         onClick={toggle}
-        className={`relative h-[26px] w-11 shrink-0 rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 ${checked ? "bg-primary" : "bg-raised ring-1 ring-border"}`}
+        className="hit-44 shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
       >
-        <span aria-hidden className={`absolute top-[3px] size-5 rounded-full transition-[left] ${checked ? "left-[21px] bg-primary-foreground" : "left-[3px] bg-quiet"}`} />
+        <SwitchTrack on={checked} />
       </button>
       {error ? (
         <span role="alert" className="max-w-48 text-right text-xs text-status-overdue">

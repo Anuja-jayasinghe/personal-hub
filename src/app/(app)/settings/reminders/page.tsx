@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { OwnerOnly } from "@/components/settings/owner-only";
 import { ReminderSettings } from "@/components/settings/reminder-settings";
-import { PageHeader } from "@/components/shell/page-header";
+import { SettingsPageHeader } from "@/components/settings/settings-header";
 
 export const metadata: Metadata = { title: "Reminder settings" };
 
@@ -11,8 +11,8 @@ export default function ReminderSettingsPage() {
   return (
     <OwnerOnly>
       <>
-        <PageHeader title="Reminders" parent={{ href: "/settings", label: "Settings" }} back={{ href: "/settings", label: "Settings" }} />
-        <ReminderSettings />
+        <SettingsPageHeader title="Reminders" />
+        <ReminderSettings titled />
       </>
     </OwnerOnly>
   );

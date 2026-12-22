@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { billsPaper, type PaperElectricityBill, type PaperItem } from "./paper";
+import { billsPaper, paperDate, type PaperElectricityBill, type PaperItem } from "./paper";
 
 const today = "2026-12-21";
 const item = (id: string, over: Partial<PaperItem> = {}): PaperItem => ({
@@ -29,7 +29,7 @@ const paper = (items: PaperItem[], electricityBills: PaperElectricityBill[] = []
 describe("billsPaper", () => {
   it("prints bills and every unpaid electricity bill in due order, and the total is their sum", () => {
     const p = paper([item("fibre"), item("water", { nextDueDate: "2026-12-18", anchorDay: 18 })], [bill("e1"), bill("e2", { billDate: "2027-02-01", amount: null })]);
-    expect(p.toPay.map((l) => l.name)).toEqual(["water", "fibre", "Electricity · Main", "water", "Electricity · Main"]);
+    expect(p.toPay.map((l) => l.name)).toEqual(["water", "fibre", "Electricity Main", "water", "Electricity Main"]);
     expect(p.toPayCents).toBe(p.toPay.reduce((sum, l) => sum + (l.cents ?? 0), 0));
     expect(p.withoutAmount).toBe(1);
   });
@@ -79,11 +79,24 @@ describe("billsPaper", () => {
       meters: [{ id: "m1", name: "Main", accountNumber: "123" }],
       today,
     });
-    expect(p.paid.map((l) => l.name)).toEqual(["Electricity · Main", "Old plan"]);
+    expect(p.paid.map((l) => l.name)).toEqual(["Electricity Main", "Old plan"]);
     expect(p.paidCents).toBe(6050);
     expect(p.earlierElectricity.map((l) => l.recordId)).toEqual(["e2"]);
     expect(p.toPay).toEqual([]);
     expect(p.later).toEqual([]);
     expect(p.archived.map((l) => l.name)).toEqual(["old"]);
+  });
+});
+
+describe("paperDate", () => {
+  it("leaves the year out this year and on a coming date within 60 days", () => {
+    expect(paperDate("2026-12-24", today)).toBe("24 Dec");
+    expect(paperDate("2027-01-14", today)).toBe("14 Jan");
+    expect(paperDate("2027-02-19", today)).toBe("19 Feb");
+  });
+  it("shows the year on any other date of another year", () => {
+    expect(paperDate("2027-02-20", today)).toBe("20 Feb 2027");
+    expect(paperDate("2025-12-24", today)).toBe("24 Dec 2025");
+    expect(paperDate("2026-12-28", "2027-01-05")).toBe("28 Dec 2026");
   });
 });

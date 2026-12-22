@@ -7,7 +7,7 @@ import { SETTINGS_PAGES, type SettingsSummaries } from "./settings-ui";
 
 /**
  * The list of Settings sections, each with what it holds now (board Sm, C315). Beside the section on a
- * computer, where `/settings` itself shows Reminders; the whole of `/settings` on a phone.
+ * computer, where `/settings` itself shows the first section; the whole of `/settings` on a phone.
  */
 export function SettingsMenu({ summaries }: { summaries?: SettingsSummaries }) {
   const pathname = usePathname();
@@ -19,8 +19,8 @@ export function SettingsMenuLinks({ pathname, summaries }: { pathname: string | 
     <ul className="divide-y overflow-hidden rounded-[20px] border bg-card">
       {SETTINGS_PAGES.map((p) => {
         const current = pathname === p.href;
-        // `/settings` shows Reminders on a computer, so that row is marked there, and only there.
-        const shown = pathname === "/settings" && p.key === "reminders";
+        // `/settings` shows the first section on a computer, so that row is marked there, and only there.
+        const shown = pathname === "/settings" && p.key === SETTINGS_PAGES[0].key;
         return (
           <li key={p.href}>
             <Link

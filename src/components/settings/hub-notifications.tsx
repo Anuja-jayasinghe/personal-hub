@@ -1,35 +1,66 @@
+import { ChevronDown } from "lucide-react";
 import { Suspense } from "react";
-import { ChannelRows, ComingUpLine, RecentList } from "@/components/settings/notifications";
+import { ChannelRows, ComingUpLine, MonthStrip, RecentList } from "@/components/settings/notifications";
 import { EmailRow } from "@/components/settings/notifications-email";
 import { SettingsSection } from "@/components/settings/settings-ui";
 import { Skeleton } from "@/components/ui/skeleton";
 import { appConfig } from "@/config/app.config";
 import { getEmailStatus } from "@/features/notifications/email-settings";
 import { getComingUp, getNotificationRunHealth, getPushSetup, listRecentNotifications } from "@/features/notifications/queries";
+import { dayMonth, dayMonthIn, todayIn } from "@/lib/dates";
+import { todayInAppTz } from "@/lib/format";
 
 async function ComingUp() {
-  const { today, days, failedSources } = await getComingUp();
-  const nextPush = days.find((day) => day.messages.some((message) => message.channel === "push"));
+  const [{ today, days, failedSources }, push] = await Promise.all([getComingUp(), getPushSetup()]);
+  const nextPush = days.find((day) => day.messages.some((message) => message.channel === "push"))?.date;
+  const when = nextPush === today ? "today" : nextPush && dayMonth(nextPush);
+  const silent = !push.configured ? "it will not be sent, because pushes are not set up yet" : "it will not be sent while iPhone pushes are off";
   return (
     <SettingsSection
-      label="Upcoming notification forecast"
+      label="Coming up"
       note={failedSources.length > 0 ? `Could not read ${failedSources.join(", ")}; what they would send is missing.` : "If nothing is paid, renewed or added in the meantime."}
     >
-      <p className="text-sm text-muted-foreground">
-        {nextPush ? `Next eligible push: ${nextPush.date}.` : "No push is forecast in the next 30 days."}
-      </p>
-      <ComingUpLine days={days} today={today} />
+      <div className="rounded-2xl border bg-card px-4">
+        <p className="flex min-h-14 items-center text-[13px] text-muted-foreground">
+          {!when ? "No push in the next 30 days." : push.configured && push.switchedOn ? `Next push: ${when}.` : `Next push: ${when}, but ${silent}.`}
+        </p>
+        <MonthStrip days={days} today={today} />
+        {days.length > 0 ? (
+          <details className="group border-t border-raised">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+              Day by day
+              <ChevronDown aria-hidden className="size-4 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+            </summary>
+            <ComingUpLine days={days} today={today} />
+          </details>
+        ) : null}
+      </div>
     </SettingsSection>
+  );
+}
+
+/** What the last check wrote on a channel, for everyone together. Written down is not the same as delivered. */
+function channelNote(live: boolean | undefined, messages: number): string {
+  const what = messages === 0 ? "nothing new" : `${messages} ${messages === 1 ? "message" : "messages"} for everyone`;
+  return `${live ? "on" : "off"} · ${what}${!live && messages > 0 ? ", not sent" : ""}`;
+}
+
+function Line({ label, value }: { label: string; value?: string }) {
+  return (
+    <div className="flex min-h-11 items-center justify-between gap-3 py-1.5 text-[13.5px]">
+      <span>{label}</span>
+      {value ? <span className="text-right font-mono text-xs">{value}</span> : null}
+    </div>
   );
 }
 
 async function DailyCheck() {
   const { last, lastClean, hoursSince } = await getNotificationRunHealth();
-  const format = new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "medium", timeStyle: "short", timeZone: appConfig.timeZone,
-  });
+  const today = todayInAppTz();
+  const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: appConfig.timeZone });
+  const at = (d: Date) => `${dayMonthIn(todayIn(appConfig.timeZone, d), today)} ${clock.format(d)}`;
   const status = last?.report.status;
-  const summary = !last ? "Waiting for the first recorded production check."
+  const summary = !last ? "The first check has not run yet."
     : hoursSince !== null && hoursSince > 26 ? "The daily check is overdue."
     : status === "running" ? (hoursSince !== null && hoursSince > 0.25 ? "The latest check did not finish." : "Checking for reminders.")
     : status === "failed" ? "The latest check failed."
@@ -37,23 +68,13 @@ async function DailyCheck() {
     : "The latest check completed.";
 
   return (
-    <SettingsSection label="Daily reminder check" note={`Runs around 7:30–8:29 am in Colombo. Times below use ${appConfig.timeZone}.`}>
-      <div className="space-y-1 rounded-2xl border bg-card p-4 text-sm">
-        <p className="font-medium">{summary}</p>
-        {last ? <p>Last started: {format.format(last.at)}</p> : null}
-        <p>Last successful check: {lastClean ? format.format(lastClean) : "None recorded yet"}</p>
-        {last?.report.pushMessages !== undefined ? (
-          <p className="text-muted-foreground">
-            {last.report.pushLive ? "Push was on." : "Push was in dry run mode."}{" "}
-            {last.report.pushMessages === 0 ? "No new push messages were logged." : `${last.report.pushMessages} push message(s) logged across all recipients.`}
-          </p>
-        ) : null}
-        {last?.report.emailMessages !== undefined ? (
-          <p className="text-muted-foreground">
-            {last.report.emailLive ? "Email was on." : "Email was in dry run mode."}{" "}
-            {last.report.emailMessages === 0 ? "No new email messages were logged." : `${last.report.emailMessages} email message(s) logged across all recipients.`}
-          </p>
-        ) : null}
+    <SettingsSection label="Daily check" note="Runs around 7:30 to 8:29 am in Colombo.">
+      <div className="flex flex-col divide-y divide-raised rounded-2xl border bg-card px-4">
+        <Line label={summary} />
+        {last ? <Line label="Last started" value={at(last.at)} /> : null}
+        <Line label="Last one without errors" value={lastClean ? at(lastClean) : "none yet"} />
+        {last?.report.pushMessages !== undefined ? <Line label="Push" value={channelNote(last.report.pushLive, last.report.pushMessages)} /> : null}
+        {last?.report.emailMessages !== undefined ? <Line label="Email" value={channelNote(last.report.emailLive, last.report.emailMessages)} /> : null}
       </div>
     </SettingsSection>
   );
@@ -86,7 +107,7 @@ export function HubNotifications() {
       <Suspense fallback={<Skeleton className="h-32 rounded-2xl" />}>
         <DailyCheck />
       </Suspense>
-      <SettingsSection label="Recent delivery attempts" note="A push marked accepted reached the push service. Your iPhone controls whether it appears.">
+      <SettingsSection label="Recently sent" note="Accepted means the push service took it. Your iPhone decides whether it shows.">
         <Suspense fallback={<Skeleton className="h-40 rounded-2xl" />}>
           <Recent />
         </Suspense>

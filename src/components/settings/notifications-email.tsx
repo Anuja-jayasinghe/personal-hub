@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Row, RowMeta } from "@/components/settings/settings-ui";
+import { SwitchTrack } from "@/components/settings/switch-track";
 import { Button } from "@/components/ui/button";
 import { appConfig } from "@/config/app.config";
 import { sendTestEmail, setEmailEnabled, type TestEmailResult } from "@/features/notifications/email-actions";
@@ -14,7 +15,7 @@ import type { EmailStatus } from "@/features/notifications/email-settings";
  * Gmail filter how-to are used once or twice, so they are tucked away under the row.
  */
 
-const PLANS = "plans ahead: renewals 30 days before, services 14, electricity bills 7";
+const PLANS = "Renewals 30 days before, services 14, electricity bills 7.";
 
 function EmailSwitch({ initial }: { initial: boolean }) {
   const [on, setOn] = useState(initial);
@@ -36,7 +37,6 @@ function EmailSwitch({ initial }: { initial: boolean }) {
 
   return (
     <span className="flex shrink-0 flex-col items-end gap-1">
-      {/* A 44 px tall touch target around the 44 by 26 switch (DESIGN.md). */}
       <button
         type="button"
         role="switch"
@@ -44,16 +44,9 @@ function EmailSwitch({ initial }: { initial: boolean }) {
         aria-label="Send plan-ahead emails"
         disabled={pending}
         onClick={flip}
-        className="group/s -mr-2 grid min-h-11 min-w-14 shrink-0 place-items-center rounded-full outline-none disabled:opacity-60"
+        className="hit-44 shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60"
       >
-        <span
-          aria-hidden
-          className={`relative h-[26px] w-11 rounded-full transition-colors group-focus-visible/s:ring-2 group-focus-visible/s:ring-ring ${on ? "bg-primary" : "bg-raised ring-1 ring-border"}`}
-        >
-          <span
-            className={`absolute top-[3px] left-[3px] size-5 rounded-full transition-transform motion-reduce:transition-none ${on ? "translate-x-[18px] bg-primary-foreground" : "bg-quiet"}`}
-          />
-        </span>
+        <SwitchTrack on={on} />
       </button>
       {error ? (
         <span role="alert" className="text-xs text-status-overdue">
@@ -133,14 +126,14 @@ function GmailFilter() {
 
 export function EmailRow({ status }: { status: EmailStatus }) {
   if (status.state !== "ready" || !status.maskedTo) {
-    const why = status.state === "no-address" ? "set up, but your sign-in address could not be read: reload and sign in again" : "waits for RESEND_API_KEY and NOTIFY_EMAIL_TO";
+    const why = status.state === "no-address" ? "Your sign-in address could not be read. Reload the page, or sign in again." : "Nothing is emailed: the email service and the address to send to are not set on the server yet.";
     return (
       <Row
-        label="Email"
+        label="Plan-ahead email"
         hint={
           <>
             {PLANS}
-            <span className="block font-mono text-[11px]">{why}</span>
+            <span className="block">{why}</span>
           </>
         }
         // A switch left on can still be turned OFF here (the same as the iPhone row); it cannot be turned on without the setup.
@@ -160,12 +153,12 @@ export function EmailRow({ status }: { status: EmailStatus }) {
   return (
     <div className="flex flex-col">
       <Row
-        label="Email"
+        label="Plan-ahead email"
         hint={
           <>
             {PLANS}
             <span className="block font-mono text-[11.5px] break-all text-foreground/80">{status.maskedTo}</span>
-            {status.enabled ? null : <span className="block">Switching on sends anything already inside its window, in one email.</span>}
+            {status.enabled ? null : <span className="block">Turning it on sends everything already close enough, in one email.</span>}
           </>
         }
         end={<EmailSwitch initial={status.enabled} />}

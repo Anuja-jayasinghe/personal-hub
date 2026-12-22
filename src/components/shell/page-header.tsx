@@ -45,8 +45,11 @@ export function PageHeader({
   parent,
   actions,
   back,
+  stamp,
 }: {
   title: string;
+  /** The day in small mono above the title, as on Home ("WED 23 DEC", from `dayStamp`). */
+  stamp?: string;
   description?: string;
   parent?: { href: string; label: string };
   /** On a phone, a round back button before the title, in place of the breadcrumb (boards Sm). */
@@ -72,7 +75,8 @@ export function PageHeader({
               <Crumb parent={parent} />
             </div>
           ) : null}
-          <h1 className="flex min-h-11 items-center text-2xl leading-tight font-semibold tracking-tight">
+          {stamp ? <p className="-mb-1 font-mono text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">{stamp}</p> : null}
+          <h1 className={`flex items-center text-2xl font-semibold tracking-tight ${stamp ? "" : "min-h-11 leading-tight"}`}>
             {title}
           </h1>
           {description ? <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">{description}</p> : null}

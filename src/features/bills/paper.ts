@@ -1,10 +1,22 @@
 import { billStatus } from "@/features/electricity/bill-logic";
 import { electricityDueDate } from "@/features/electricity/dates";
-import { addMonths, daysBetween, monthOf } from "@/lib/dates";
+import { addMonths, dayMonth, dayMonthIn, daysBetween, monthOf } from "@/lib/dates";
 import { toCents } from "@/lib/decimal";
 import { toPayNow } from "./line";
 import { payRefusal, payableFrom, rollForward, type Frequency } from "./schedule";
 import { commitments, toBillLike, upcoming, type Commitments } from "./upcoming";
+
+/** How far ahead a date next year can still only mean the coming one. */
+const NEAR_DAYS = 60;
+
+/**
+ * A date on the papers: the year shows when it is not this year (C369), except on a coming date so near that
+ * it cannot be misread ("14 Jan" seen in December, as on the boards).
+ */
+export function paperDate(ymd: string, today: string): string {
+  const ahead = daysBetween(today, ymd);
+  return ahead >= 0 && ahead <= NEAR_DAYS ? dayMonth(ymd) : dayMonthIn(ymd, today);
+}
 
 /**
  * What is printed on the Bills papers (DECISIONS C244, C245, C380). Pure: no database, no clock.
@@ -97,7 +109,7 @@ export function billsPaper(input: {
   const meterById = new Map(input.meters.map((m) => [m.id, m]));
   const electricityName = (meterId: string) => {
     const m = meterById.get(meterId);
-    return `Electricity · ${m?.name ?? "meter"}`;
+    return `Electricity ${m?.name ?? "meter"}`;
   };
 
   const seen = new Set<string>();
