@@ -56,7 +56,7 @@ export function LostScene() {
 
   return (
     <main
-      className="fixed inset-0 overflow-hidden bg-black select-none [-webkit-touch-callout:none]"
+      className="fixed inset-0 z-40 overflow-hidden bg-black select-none [-webkit-touch-callout:none]"
       onPointerMove={(e) => flow.current?.point(e.clientX / window.innerWidth - 0.5, e.clientY / window.innerHeight - 0.5)}
     >
       <canvas

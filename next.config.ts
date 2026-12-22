@@ -36,7 +36,9 @@ const nextConfig: NextConfig = {
   },
   turbopack: {
     rules: {
+      // Tailwind for the global sheets only: a CSS module must stay a module, or its class names vanish.
       "*.css": {
+        condition: { not: { path: "*.module.css" } },
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
