@@ -23,8 +23,8 @@ function Note({ tone, children, role = "status" }: { tone: "near" | "over"; chil
 }
 
 /**
- * The Electricity page's view (C220): the drawn meters side by side, "Read the meters" under them and any
- * warning, then everything else by bill month. Bills and amounts live in Bills (C214).
+ * The Electricity page's view (C220): the drawn meters side by side (swiped on a phone, the next one peeking), "Read
+ * the meters" under them on a phone and any warning, then everything else by bill month. Bills and amounts live in Bills (C214).
  */
 export function ElectricityOverview({
   meters,
@@ -62,24 +62,26 @@ export function ElectricityOverview({
 }) {
   const advice = adviceLine(limits.advice, limits, nameOf, units, live?.meterId ?? null);
   const nudge = checkNudge(meters.map((m) => ({ name: m.name, check: checks.get(m.id)! })));
+  const many = meters.length > 1;
   const limitOf = (id: string) => limits.meters.find((l) => l.id === id)!;
 
   const top = (
     <>
-      <section aria-label="The meters" className="grid gap-3 sm:grid-cols-2 sm:gap-5">
+      <section aria-label="The meters" data-no-gesture className={`-m-1 flex snap-x snap-mandatory gap-3 overflow-x-auto p-1 [scrollbar-width:none] md:m-0 md:grid md:overflow-visible md:p-0 ${many ? "md:grid-cols-2 md:gap-5" : ""}`}>
         {meters.map((m) => {
           const limit = limitOf(m.id);
           return (
-            <DrawnMeter
-              key={m.id}
-              name={m.name}
-              used={limit.known ? limit.used : null}
-              left={limit.known ? limit.left : null}
-              reading={data.get(m.id)!.readingRows[0]?.value ?? null}
-              live={live ? live.meterId === m.id : null}
-              nearUnits={nearUnits}
-              wireControl={liveControlFor?.(m.id)}
-            />
+            <div key={m.id} className={`shrink-0 snap-start md:w-auto ${many ? "w-[84%]" : "w-full"}`}>
+              <DrawnMeter
+                name={m.name}
+                used={limit.known ? limit.used : null}
+                left={limit.known ? limit.left : null}
+                reading={data.get(m.id)!.readingRows[0]?.value ?? null}
+                live={live ? live.meterId === m.id : null}
+                nearUnits={nearUnits}
+                wireControl={liveControlFor?.(m.id)}
+              />
+            </div>
           );
         })}
       </section>
@@ -104,6 +106,8 @@ export function ElectricityOverview({
       low={units.low * 100}
       high={units.high * 100}
       cycleDays={cycleDays}
+      left={Object.fromEntries(limits.meters.map((l) => [l.id, l.known ? l.left : null]))}
+      nearUnits={nearUnits}
       today={today}
       canEdit={canEdit}
     />
