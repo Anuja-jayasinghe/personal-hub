@@ -24,13 +24,25 @@ describe("Settings pages", () => {
     expect(found.length).toBeGreaterThanOrEqual(5);
   });
 
-  for (const page of found) {
+  // `/settings` itself is also the shared people's page (C200), so it branches instead; it is checked below.
+  const root = path.join(dir, "page.tsx");
+
+  for (const page of found.filter((p) => p !== root)) {
     it(`${page} renders everything inside <OwnerOnly>`, () => {
       const source = readFileSync(page, "utf8");
       const body = source.split(/export default function \w+\([^)]*\)\s*\{/)[1] ?? "";
       expect(body).toMatch(/^\s*(\/\/[^\n]*\n\s*)*return \(\n\s*<OwnerOnly>\n[^]*\n\s*<\/OwnerOnly>\n\s*\);\n\}\s*$/);
     });
   }
+
+  it("/settings checks the person is let in, and shows anyone but an owner only On Home", () => {
+    const source = readFileSync(root, "utf8");
+    expect(source.indexOf('state.status !== "ok") notFound()')).toBeGreaterThan(0);
+    expect(source.indexOf('state.status !== "ok"')).toBeLessThan(source.indexOf("<PageHeader"));
+    const [ownerBranch, sharedBranch] = source.split("{owner ? (")[1].split(") : (");
+    expect(ownerBranch).toContain("<SettingsList />");
+    expect(sharedBranch.split(")}")[0].trim()).toBe("<OnHome />");
+  });
 
   it("<OwnerOnly> checks the owner before rendering its children", () => {
     const source = readFileSync(path.join("src", "components", "settings", "owner-only.tsx"), "utf8");
