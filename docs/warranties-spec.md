@@ -1,35 +1,36 @@
 # Warranties spec
 
-**Status:** Version 1, 20 December 2026. The two-way private or shared choice is the owner's decision (C171). The other rules are the proposed baseline from [the research notes](research/warranty-vault.md) and are open to change.
+**Status:** Version 2, 22 December 2026 (the redesign: C277 to C290, C385). The two-way private or shared choice is the owner's decision (C171).
 
 This spec is normative with `CORE_RULES.md` HUB-007 and `docs/access-spec.md`.
 
 ## Intent and scope
 
-Keep track of what in the house is under warranty, until when, and where the proof is. It was listed fourth in C83.
+Answer one question for each thing in the house: is it still under warranty, and where is the proof. An item and its warranty period, nothing more (C281).
 
-Out of scope for version 1: reading receipts automatically, serial number scanning, recall checks, CSV export, and moving existing vehicle warranty papers out of Vehicle documents.
+Out of scope: claims, several covers on one item, reminders and notifications (C282), reading receipts automatically, and moving vehicle warranty papers out of Vehicle documents. Warranties are not on Home (C289).
 
 ## Records
 
-- **Item:** a thing with a warranty. Only the name is required. Optional: brand, model, serial number, purchase date, price, seller and phone, room, category, where the paper is kept, notes. Status: in use, replaced, sold or thrown away.
-- **Cover:** what part is covered, by whom, from when and until when. An item can have several.
-- **Claim:** a fault reported to the seller or maker: date, problem, contact, reference, outcome, cost.
-- **Files:** photos or PDFs of the receipt, warranty card and claim papers, on the item.
+- **Item:** its name (the only thing required), its kind (Fridge, Washer, TV, Laptop, Phone, Pump or Other; it picks the drawing), the shop, the serial number, and who can see it.
+- **Period:** either the day it was bought plus a length in months, or the end date alone.
+- **File:** a photo or PDF of the receipt or card.
+
+Brand, model, price, seller's phone, room, category, paper location, notes, status, claims and extra covers from version 1 are no longer shown or changed. They stay saved until the database clean-up (step 13, C366). Where an item has several old covers, the page shows the next one to end.
 
 ## Rules
 
 | ID | Rule |
 | --- | --- |
 | WARR-001 | The hub records what the seller or maker gave. It never works out a legal or assumed warranty period. |
-| WARR-002 | Only the item's name is required. Unknown values stay empty and are never guessed. |
-| WARR-003 | Each item is private or shared. Private items, with their covers, claims, files and reminders, are for owners only. New items start private. Only an owner can set this; an item added by a shared person is shared. |
+| WARR-002 | Only the item's name is required. Unknown values stay empty and are never guessed. A new item's form starts at today and 12 months, both visible and changeable. |
+| WARR-003 | Each item is private or shared. Private items, with their periods and files, are for owners only. New items start private. Only an owner can set this; an item added by a shared person is shared. |
 | WARR-004 | Tasks and notes attached to a warranty item are for owners only. |
-| WARR-005 | A cover ends on the end date given, else on the start date plus its length in months. The start is the purchase date unless another is given. With neither a length nor an end date, the cover is kept and never reminds. |
-| WARR-006 | A cover is "ending soon" in the 30 days up to and including its last day. |
-| WARR-007 | A cover of an item in use reminds up to its last day, with the lead days in Settings, then stops. It is never listed as overdue. |
-| WARR-008 | Replaced, sold and thrown away items are kept as history and do not remind. |
-| WARR-009 | Deleting an item is deliberate and confirmed, and removes its covers, claims and files. Nothing is deleted automatically. |
+| WARR-005 | The period ends on the end date given, or on the purchase date plus a length of 1 to 600 months. With neither, the item is kept and says "Warranty not set". |
+| WARR-006 | An item is "ending soon" (orange) in the 30 days up to and including its last day. |
+| WARR-007 | The film on the drawing is the time left. It peels only when the purchase date is known, keeps a small piece to the last day, and is gone, with the drawing grey, once ended. |
+| WARR-008 | Saving an item changes only what the form shows. The period is rewritten only when its end date or length changes. An end date before the purchase date is refused. |
+| WARR-009 | Deleting is by holding the button, with Undo for a few seconds, and removes the item's periods and files. Nothing is deleted automatically. |
 
 ## Access
 
@@ -42,13 +43,13 @@ The **Warranties** section follows `docs/access-spec.md`: Hidden, Read only or E
 | Read only | Not there | See |
 | No grant, demo of private items, signed out | Not there | No grant and signed out: not there. The demo shows invented shared items. |
 
-"Not there" means the same answer as for an item that does not exist. The server enforces this on pages, actions, `/files/<id>`, reminders and notifications. Warranty files are served as the original through a short-lived link, never from the browser-cached resized copy.
+"Not there" means the same answer as for an item that does not exist. The server enforces this on pages, actions and `/files/<id>`. Warranty files are served as the original through a short-lived link, never from the browser-cached resized copy.
 
 Every address in `ALLOWED_EMAILS` is an owner, so all owners see private items.
 
 ## Reminders and notifications
 
-Shared items remind people who have both Warranties and Reminders. Private items remind owners only. Owners get an email 30 days before and a push the day before. People get the push only. A notification says "Warranty" and never an item name, serial number or price.
+None (C282). The wall shows what is ending.
 
 ## Errors and empty states
 
@@ -57,9 +58,10 @@ An empty list offers one next step. A form error keeps what was typed and never 
 ## Acceptance checks
 
 - An item with only a name saves.
-- A 24 month cover bought on 10 March 2026 ends on 10 March 2028.
+- 24 months from 10 March 2026 ends on 10 March 2028.
 - A person with Edit cannot list, open, change or delete a private item, or open its receipt by its file address.
-- A cover whose last day has passed is not in Reminders.
+- Renaming an item saved by version 1 keeps its brand, price, notes and the cover's own words.
+- Nothing about a warranty appears in Reminders or notifications.
 
 ## Code and verification
 

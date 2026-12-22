@@ -5,8 +5,6 @@ import { addMonthsToDate, daysBetween } from "@/lib/dates";
 /** A cover counts as "ending soon" within this many days of its last day. */
 export const ENDING_SOON_DAYS = 30;
 
-export type CoverState = "active" | "ending" | "ended" | "unknown";
-
 /**
  * The last day of a cover: the end date when the seller gave one, else the start date plus the months.
  * Null when neither is known; the hub never guesses a period (HUB-004).
@@ -14,13 +12,6 @@ export type CoverState = "active" | "ending" | "ended" | "unknown";
 export function coverEnd(startsOn: string | null, months: number | null, endsOn: string | null): string | null {
   if (endsOn) return endsOn;
   return startsOn && months ? addMonthsToDate(startsOn, months) : null;
-}
-
-export function coverState(endsOn: string | null, today: string): CoverState {
-  if (!endsOn) return "unknown";
-  const left = daysBetween(today, endsOn);
-  if (left < 0) return "ended";
-  return left <= ENDING_SOON_DAYS ? "ending" : "active";
 }
 
 /**
@@ -34,12 +25,57 @@ export function leadCover<T extends { endsOn: string | null }>(covers: readonly 
   return dated.sort((a, b) => b.endsOn.localeCompare(a.endsOn))[0] ?? null;
 }
 
-/** "Ends today", "Ends in 12 days", "Ends 5 Jan 2027", "Ended 5 Jan 2026", "End date not recorded". */
-export function coverText(endsOn: string | null, today: string, formatDay: (ymd: string) => string): string {
-  if (!endsOn) return "End date not recorded";
+/** The drawings an item can be (C285). Null or anything unknown shows as "other". */
+export const KINDS = ["fridge", "washer", "tv", "laptop", "phone", "pump", "other"] as const;
+export type Kind = (typeof KINDS)[number];
+export const KIND_LABEL: Record<Kind, string> = { fridge: "Fridge", washer: "Washer", tv: "TV", laptop: "Laptop", phone: "Phone", pump: "Pump", other: "Other" };
+export const kindOf = (value: string | null | undefined): Kind => ((KINDS as readonly string[]).includes(value ?? "") ? (value as Kind) : "other");
+
+/** The smallest piece of film still shown on an item under warranty, so its last days stay visible. */
+const LEAST_FILM = 0.18;
+
+export type WarrantyState = {
+  state: "unknown" | "live" | "soon" | "ended";
+  /** How much of the film is still stuck, 0 to 1 (C279). It peels only when the purchase date is known (C283). */
+  share: number;
+  /** Days left, counting the last day as 0. */
+  left: number;
+};
+
+export function warrantyState(purchasedOn: string | null, endsOn: string | null, today: string): WarrantyState {
+  if (!endsOn) return { state: "unknown", share: 1, left: 0 };
   const left = daysBetween(today, endsOn);
-  if (left < 0) return `Ended ${formatDay(endsOn)}`;
-  if (left === 0) return "Ends today";
-  if (left === 1) return "Ends tomorrow";
-  return left <= ENDING_SOON_DAYS ? `Ends in ${left} days` : `Ends ${formatDay(endsOn)}`;
+  if (left < 0) return { state: "ended", share: 0, left };
+  const total = purchasedOn ? daysBetween(purchasedOn, endsOn) : 0;
+  const share = total > 0 ? Math.max(LEAST_FILM, Math.min(1, left / total)) : 1;
+  return { state: left <= ENDING_SOON_DAYS ? "soon" : "live", share, left };
+}
+
+/** The line under a tile: "Until 5 Jan 2027", "Ended 5 Jan 2026", "No end date". */
+export function warrantyLine(endsOn: string | null, today: string, formatDay: (ymd: string) => string): string {
+  if (!endsOn) return "No end date";
+  return `${daysBetween(today, endsOn) < 0 ? "Ended" : "Until"} ${formatDay(endsOn)}`;
+}
+
+/** The one question an item's page answers: is it under warranty? */
+export function warrantyAnswer(endsOn: string | null, today: string, formatDay: (ymd: string) => string): { head: string; sub: string } {
+  const { state, left } = warrantyState(null, endsOn, today);
+  if (state === "unknown") return { head: "Warranty not set", sub: "Add the period to see it" };
+  if (state === "soon") return { head: "Under warranty", sub: left === 0 ? "Ends today" : `${left} ${left === 1 ? "day" : "days"} left, until ${formatDay(endsOn!)}` };
+  return { head: state === "live" ? "Under warranty" : "No warranty", sub: warrantyLine(endsOn, today, formatDay) };
+}
+
+/** "1 year", "3 years", "18 months". */
+export function lengthWords(months: number): string {
+  if (months % 12 !== 0) return `${months} ${months === 1 ? "month" : "months"}`;
+  return months === 12 ? "1 year" : `${months / 12} years`;
+}
+
+/**
+ * The months to show as the period's length: only when the end really is that long after the purchase. Older
+ * covers could hold a length and a different end date from the seller, which must not be worked out again.
+ */
+export function shownLength(purchasedOn: string | null, cover: { startsOn: string | null; months: number | null; endsOn: string | null } | null): number | null {
+  if (!purchasedOn || !cover?.months || cover.startsOn !== purchasedOn) return null;
+  return coverEnd(purchasedOn, cover.months, null) === cover.endsOn ? cover.months : null;
 }

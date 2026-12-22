@@ -112,12 +112,12 @@ Rule status: **Current** means supported by current owner-approved product inten
 
 ### Warranties
 
-**Spec source:** [`docs/warranties-spec.md`](docs/warranties-spec.md), DECISIONS C171.
+**Spec source:** [`docs/warranties-spec.md`](docs/warranties-spec.md), DECISIONS C171, C277 to C290, C385.
 
 | ID | Status | Rule |
 | --- | --- | --- |
 | WARR-001 | Review | Record only the warranty the seller or maker gave; never work out a legal or assumed period. |
-| WARR-003 | Current | Each item is private (owners only) or shared (follows the Warranties grant). The server enforces it on pages, actions, private files, reminders and notifications. |
+| WARR-003 | Current | Each item is private (owners only) or shared (follows the Warranties grant). The server enforces it on pages, actions and private files. Warranties send no reminders or notifications (C282). |
 
 ## Feature-spec minimum
 

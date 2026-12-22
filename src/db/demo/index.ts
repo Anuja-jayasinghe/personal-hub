@@ -40,7 +40,6 @@ async function build(day: string): Promise<Db> {
   await demo.insert(schema.attachments).values(rows.attachments);
   await demo.insert(schema.warrantyItems).values(rows.warrantyItems);
   await demo.insert(schema.warrantyCovers).values(rows.warrantyCovers);
-  await demo.insert(schema.warrantyClaims).values(rows.warrantyClaims);
 
   // Same query builder as the real client; the pages only read through it, so the two drivers'
   // differences (raw `execute` results) never come up.

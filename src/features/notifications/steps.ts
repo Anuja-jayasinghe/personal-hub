@@ -33,7 +33,7 @@ export type StepRule =
   | { step: "now"; channel: "push" };
 
 /** Events that come from a due date (reminder items) and events happening now (`NoticeEvent`s, N.4). */
-export type DatedEventKey = "renewal" | "service" | "electricity-bill" | "bill" | "autopay" | "task" | "cheque" | "cheque-stale" | "warranty";
+export type DatedEventKey = "renewal" | "service" | "electricity-bill" | "bill" | "autopay" | "task" | "cheque" | "cheque-stale";
 export type NowEventKey = NoticeEvent["event"];
 export type EventKey = DatedEventKey | NowEventKey;
 
@@ -141,16 +141,6 @@ const DATED_EVENTS = {
       { step: "overdue", channel: "push" },
     ],
   },
-  /** A warranty cover reaching its last day: an email a month ahead, a push the day before. Nothing after. */
-  warranty: {
-    verb: "ends",
-    past: "has ended",
-    place: "Warranties",
-    steps: [
-      { step: "plan", channel: "email", daysBefore: 30 },
-      { step: "act", channel: "push", daysBefore: 1 },
-    ],
-  },
 } satisfies Record<DatedEventKey, EventRule>;
 
 /**
@@ -196,8 +186,6 @@ export function eventOf(item: Pick<ReminderItem, "id" | "kind">): DatedEventKey 
       return "cheque";
     case "cheque-stale":
       return "cheque-stale";
-    case "warranty":
-      return "warranty";
     default:
       return null;
   }

@@ -13,7 +13,6 @@ import type {
   vehicleRenewals,
   vehicleServices,
   vehicles,
-  warrantyClaims,
   warrantyCovers,
   warrantyItems,
 } from "@/db/schema";
@@ -44,7 +43,6 @@ type Rows = {
   attachments: (typeof attachments.$inferInsert)[];
   warrantyItems: (typeof warrantyItems.$inferInsert)[];
   warrantyCovers: (typeof warrantyCovers.$inferInsert)[];
-  warrantyClaims: (typeof warrantyClaims.$inferInsert)[];
 };
 
 /** Fixed ids, so demo addresses stay the same between visits. Group `g`, number `n`. */
@@ -118,7 +116,6 @@ export function demoRows(today: string): Rows {
     attachments: [],
     warrantyItems: [],
     warrantyCovers: [],
-    warrantyClaims: [],
   };
 
   // ---- Electricity: two meters, a reading every few days, three bills each -----------------------
@@ -345,17 +342,15 @@ export function demoRows(today: string): Rows {
   // ---- Warranties: invented things. One is private, which the demo must never show. ------------------
   const bought = (n: number) => addDays(today, -n);
   rows.warrantyItems.push(
-    { id: demoId(14, 1), name: "Sample fridge", category: "Appliance", room: "Kitchen", brand: "Frostline", model: "FL-320", serialNumber: "DEMO-FR-0001", purchasedOn: bought(345), seller: "Sample Electricals", price: money(185_000), paperLocation: "Blue file, study", visibility: "shared" },
-    { id: demoId(14, 2), name: "Sample washing machine", category: "Appliance", room: "Utility room", brand: "Spinwell", model: "SW-7", purchasedOn: bought(800), seller: "Sample Electricals", visibility: "shared" },
-    { id: demoId(14, 3), name: "Sample laptop", category: "Electronics", room: "Study", brand: "Notable", purchasedOn: bought(200), visibility: "private" },
+    { id: demoId(14, 1), name: "Sample fridge", kind: "fridge", category: "Appliance", room: "Kitchen", brand: "Frostline", model: "FL-320", serialNumber: "DEMO-FR-0001", purchasedOn: bought(345), seller: "Sample Electricals", price: money(185_000), paperLocation: "Blue file, study", visibility: "shared" },
+    { id: demoId(14, 2), name: "Sample washing machine", kind: "washer", category: "Appliance", room: "Utility room", brand: "Spinwell", model: "SW-7", purchasedOn: bought(800), seller: "Sample Electricals", visibility: "shared" },
+    { id: demoId(14, 3), name: "Sample laptop", kind: "laptop", category: "Electronics", room: "Study", brand: "Notable", purchasedOn: bought(200), visibility: "private" },
   );
   rows.warrantyCovers.push(
     { id: demoId(15, 1), itemId: demoId(14, 1), label: "Whole item", provider: "Sample Electricals", startsOn: bought(345), months: 12, endsOn: addDays(today, 20) },
-    { id: demoId(15, 2), itemId: demoId(14, 1), label: "Compressor", provider: "Frostline", startsOn: bought(345), months: 120, endsOn: addDays(today, 3_300) },
     { id: demoId(15, 3), itemId: demoId(14, 2), label: "Whole item", startsOn: bought(800), months: 24, endsOn: bought(70) },
     { id: demoId(15, 4), itemId: demoId(14, 3), label: "Whole item", startsOn: bought(200), months: 12, endsOn: addDays(today, 165) },
   );
-  rows.warrantyClaims.push({ id: demoId(16, 1), itemId: demoId(14, 2), claimedOn: bought(400), problem: "Drum would not spin.", contact: "Sample Electricals", reference: "DEMO-CLM-1", outcome: "repaired" });
 
   return rows;
 }
