@@ -1,8 +1,13 @@
 import * as React from "react"
 import { Input as InputPrimitive } from "@base-ui/react/input"
 import { cn } from "cn"
+import { numberTextAllowed } from "@/components/ui/number-input"
 
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+function Input({ className, type, onBeforeInput, onPaste, ...props }: React.ComponentProps<"input">) {
+  const negative = props.min === undefined || Number(props.min) < 0
+  const refuse = (e: React.SyntheticEvent, text: string | null | undefined) => {
+    if (type === "number" && text && !numberTextAllowed(text.trim(), negative)) e.preventDefault()
+  }
   return (
     <InputPrimitive
       type={type}
@@ -14,6 +19,14 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
         className
       )}
       {...props}
+      onBeforeInput={(e) => {
+        onBeforeInput?.(e)
+        refuse(e, (e as unknown as { data?: string }).data)
+      }}
+      onPaste={(e) => {
+        onPaste?.(e)
+        refuse(e, e.clipboardData.getData("text"))
+      }}
     />
   )
 }
