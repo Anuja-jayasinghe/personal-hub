@@ -52,3 +52,11 @@ describe("billPeriods", () => {
     expect(early.map((p) => p.month)).toEqual(["2026-11", "2026-12"]);
   });
 });
+
+describe("periods run from one bill to the next, not by the calendar (C230)", () => {
+  it("keeps two bills of one month apart and runs the chart on to the closing bill", () => {
+    const periods = billPeriods([{ id: "a", bills: [bill("2026-10-01", 100), bill("2026-10-31", 160, 60)], readings: [] }], "2026-12-22");
+    expect(periods.map((p) => [p.open, p.close, p.used.a])).toEqual([["2026-10-01", "2026-10-31", 6000], ["2026-10-31", null, 0]]);
+    expect(periods[0].points.a).toEqual([{ date: "2026-10-01", used: 0 }, { date: "2026-10-31", used: 6000 }]);
+  });
+});

@@ -6,6 +6,7 @@ import { HoldButton } from "@/components/shared/hold-button";
 import { HOLD_SECONDS } from "@/components/shared/hold";
 import { SheetPanel } from "@/components/shared/sheet-button";
 import { SubmitButton } from "@/components/shared/submit-button";
+import { useKeepValuesOnError } from "@/components/shared/use-keep-values-on-error";
 import { useUndoToast } from "@/components/shared/undo-toast";
 import { Input } from "@/components/ui/input";
 import { deleteReadingRow, restoreReadings, updateReadingRow, type DeletedReading } from "@/features/electricity/actions";
@@ -112,6 +113,7 @@ function Chart({ period, meters, liveId, low, high, cycleDays, today, move }: { 
 /** Both meters' figures for one day, in one sheet (C350): change them, or hold to delete them. */
 function EditReading({ row, meters, today, onDone }: { row: PeriodRow; meters: HistoryMeter[]; today: string; onDone: () => void }) {
   const [state, action] = useActionState(updateReadingRow, initialActionState);
+  const { formRef, onSubmit } = useKeepValuesOnError(state);
   const [deleting, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const showUndo = useUndoToast();
@@ -125,7 +127,7 @@ function EditReading({ row, meters, today, onDone }: { row: PeriodRow; meters: H
   const bringBack = async (deleted: DeletedReading[]) => {
     const res = await restoreReadings(deleted);
     // Keep the offer if it failed, with the reason.
-    if (!res.ok) queueMicrotask(() => showUndo(res.error ?? "Could not bring it back.", () => bringBack(deleted)));
+    if (!res.ok) showUndo(res.error ?? "Could not bring it back.", () => bringBack(deleted));
   };
 
   const remove = () =>
@@ -144,7 +146,7 @@ function EditReading({ row, meters, today, onDone }: { row: PeriodRow; meters: H
 
   return (
     <div className="flex flex-col gap-3">
-      <form action={action} className="flex flex-col gap-3">
+      <form ref={formRef} action={action} onSubmit={onSubmit} className="flex flex-col gap-3">
         <label className="flex flex-col gap-1 text-sm">
           <span className="text-muted-foreground">Date</span>
           <Input type="date" name="readingDate" required max={today} defaultValue={row.date} className="h-11" />

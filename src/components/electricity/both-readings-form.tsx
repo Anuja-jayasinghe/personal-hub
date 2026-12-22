@@ -34,6 +34,7 @@ export function BothReadingsForm({ meters, liveId = null, askLive = false, defau
   const [queried, setQueried] = useState("");
   const dateRef = useRef<HTMLInputElement>(null);
   const [replaced, setReplaced] = useState<Record<string, boolean>>({});
+  const [oldFinal, setOldFinal] = useState<Record<string, string>>({});
   const reviewRef = useRef<HTMLParagraphElement>(null);
 
   // With two meters, saving is followed by "which meter is live?" (C217).
@@ -147,7 +148,7 @@ export function BothReadingsForm({ meters, liveId = null, askLive = false, defau
                 {replaced[m.id] ? (
                   <label className="flex flex-col gap-1 text-sm">
                     <span className="text-muted-foreground">Old meter&apos;s final reading</span>
-                    <Input name={`replacedFinal:${m.id}`} inputMode="numeric" autoComplete="off" maxLength={6} required className="h-11 max-w-40 font-mono tabular-nums" />
+                    <Input name={`replacedFinal:${m.id}`} value={oldFinal[m.id] ?? ""} onChange={(e) => setOldFinal((v) => ({ ...v, [m.id]: e.target.value }))} inputMode="numeric" autoComplete="off" maxLength={6} required className="h-11 max-w-40 font-mono tabular-nums" />
                   </label>
                 ) : null}
               </>

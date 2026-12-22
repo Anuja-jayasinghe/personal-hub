@@ -65,7 +65,8 @@ export function UndoToastProvider({ children }: { children: ReactNode }) {
                 onClick={() =>
                   startTransition(async () => {
                     await toast.undo();
-                    hide();
+                    // Leave a message the undo itself put up (why it failed).
+                    setToast((current) => (current?.id === toast.id ? null : current));
                   })
                 }
               >

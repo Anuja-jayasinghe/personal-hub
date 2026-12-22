@@ -83,8 +83,10 @@ export function checkReadingFits(
   candidate: { date: string; value: number; replacedFinal: number | null; createdAt: Date },
 ): FitCheck {
   const sorted = sortReadings(existing);
-  const before = [...sorted].reverse().find((r) => r.date <= candidate.date);
-  const after = sorted.find((r) => r.date > candidate.date);
+  // On one day the order entered counts, as in `sortReadings`.
+  const precedes = (r: Reading) => r.date < candidate.date || (r.date === candidate.date && r.createdAt.getTime() <= candidate.createdAt.getTime());
+  const before = [...sorted].reverse().find(precedes);
+  const after = sorted.find((r) => !precedes(r));
 
   if (candidate.replacedFinal !== null) {
     if (before && candidate.replacedFinal < before.value) {

@@ -1,9 +1,9 @@
-import { addMonths, monthOf } from "@/lib/dates";
+import { addMonths, daysBetween, monthOf } from "@/lib/dates";
 import type { BillMark } from "./since-bill";
 import { sortReadings, usageFrom, type Reading } from "./usage";
 
 /**
- * Old data by bill month, from one bill to the next (C230), for all meters together. Pure: no database, no
+ * Old data by bill, from one bill to the next, not the calendar (C230), for all meters together. Pure: no database, no
  * clock. Amounts are hundredths of a kWh. A period is named after the bill that closes it; the running one
  * after the month its bill is due. Only dates, readings and units go in and out: no money.
  */
@@ -42,20 +42,41 @@ export type Period = {
 };
 
 type Boundary = { date: string; bill: PeriodBill | null };
+type Cycle = { date: string; first: string; bills: Map<string, PeriodBill> };
 
-/** A meter's end of one bill month: its own bill, or else the day the other meter was billed. */
-function boundary(meter: PeriodMeterInput, all: readonly PeriodMeterInput[], month: string): Boundary {
-  const newest = (bills: readonly PeriodBill[]) =>
-    bills.filter((b) => monthOf(b.readingDate) === month).sort((a, b) => b.readingDate.localeCompare(a.readingDate) || b.createdAt.getTime() - a.createdAt.getTime())[0];
-  const own = newest(meter.bills);
-  if (own) return { date: own.readingDate, bill: own };
-  return { date: newest(all.flatMap((m) => m.bills))!.readingDate, bill: null };
+/** Bills of one round: each meter once, taken within a few days of each other. */
+const SAME_ROUND_DAYS = 15;
+
+/** The bill rounds, oldest first: a meter billed again, or a long gap, starts the next one. */
+function billRounds(meters: readonly PeriodMeterInput[]): Cycle[] {
+  const all = meters
+    .flatMap((m) => m.bills.map((bill) => ({ meter: m.id, bill })))
+    .sort((a, b) => a.bill.readingDate.localeCompare(b.bill.readingDate) || a.bill.createdAt.getTime() - b.bill.createdAt.getTime());
+  const rounds: Cycle[] = [];
+  for (const { meter, bill } of all) {
+    const open = rounds.at(-1);
+    // The same reading day entered twice is a correction: the later entry wins.
+    const again = open?.bills.get(meter);
+    if (!open || (again && again.readingDate !== bill.readingDate) || daysBetween(open.first, bill.readingDate) > SAME_ROUND_DAYS) {
+      rounds.push({ date: bill.readingDate, first: bill.readingDate, bills: new Map([[meter, bill]]) });
+    } else {
+      open.bills.set(meter, bill);
+      open.date = bill.readingDate;
+    }
+  }
+  return rounds;
+}
+
+/** A meter's end of one round: its own bill, or else the day the others were billed. */
+function boundary(meter: PeriodMeterInput, round: Cycle): Boundary {
+  const own = round.bills.get(meter.id);
+  return own ? { date: own.readingDate, bill: own } : { date: round.date, bill: null };
 }
 
 /** The bill periods, oldest first. There is always at least the running one. */
 export function billPeriods(meters: readonly PeriodMeterInput[], today: string): Period[] {
-  const months = [...new Set(meters.flatMap((m) => m.bills.map((b) => monthOf(b.readingDate))))].sort();
-  const last = months.length - 1;
+  const rounds = billRounds(meters);
+  const last = rounds.length - 1;
   const periods: Period[] = [];
 
   // -1 is what came before the first bill (or everything, when there is no bill yet).
@@ -71,8 +92,8 @@ export function billPeriods(meters: readonly PeriodMeterInput[], today: string):
     };
 
     for (const meter of meters) {
-      const lower = i >= 0 ? boundary(meter, meters, months[i]) : null;
-      const upper = running ? null : boundary(meter, meters, months[i + 1]);
+      const lower = i >= 0 ? boundary(meter, rounds[i]) : null;
+      const upper = running ? null : boundary(meter, rounds[i + 1]);
       if (lower && (!period.open || lower.date > period.open)) period.open = lower.date;
       if (upper && (!period.close || upper.date > period.close)) period.close = upper.date;
 
@@ -93,7 +114,10 @@ export function billPeriods(meters: readonly PeriodMeterInput[], today: string):
       // A past period ends on its closing bill's reading, unless someone read the meter that day.
       if (upper?.bill && !seen.has(upper.date)) {
         const value = upper.bill.currentReading;
-        put(upper.date, 0, meter.id, { id: null, value, delta: previous === null || value < previous ? null : value - previous, replacedFinal: null });
+        const delta = previous === null || value < previous ? null : value - previous;
+        put(upper.date, 0, meter.id, { id: null, value, delta, replacedFinal: null });
+        // The chart runs on to the bill, not just to the last reading by hand.
+        if (opening !== null && delta !== null) points.push({ date: upper.date, used: (total += delta) });
       }
 
       period.bill[meter.id] = opening;
@@ -102,7 +126,7 @@ export function billPeriods(meters: readonly PeriodMeterInput[], today: string):
     }
 
     if (i === -1 && !running && ![...rows.values()].some((r) => Object.values(r.cells).some((c) => c.id !== null))) continue;
-    period.month = !running ? months[i + 1] : last >= 0 ? addMonths(months[last], 1) : monthOf(today);
+    period.month = !running ? monthOf(rounds[i + 1].date) : last >= 0 ? addMonths(monthOf(rounds[last].date), 1) : monthOf(today);
     period.rows = [...rows.values()].sort((a, b) => b.key.localeCompare(a.key));
     periods.push(period);
   }
