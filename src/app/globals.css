@@ -271,3 +271,15 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* The Bills papers come out of their printers (C255, C258). */
+@keyframes hub-print-down {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@keyframes hub-print-up {
+  from {
+    transform: translateY(100%);
+  }
+}

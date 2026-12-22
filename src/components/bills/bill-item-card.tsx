@@ -38,7 +38,7 @@ export function BillItemCard({
   const tone = days === null ? "text-muted-foreground" : days < 0 ? "font-medium text-status-overdue" : days <= 7 ? "text-status-soon" : "text-muted-foreground";
 
   return (
-    <li id={`item-${item.id}`} className="scroll-mt-20 py-4 first:pt-3 last:pb-3">
+    <li className="py-4 first:pt-3 last:pb-3">
       <div className="grid gap-x-4 gap-y-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
         <div className="min-w-0">
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
