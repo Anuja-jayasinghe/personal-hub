@@ -1,0 +1,22 @@
+/* Home's entrances (C392): short, once per arrival, and only for those who allow motion. Without it, everything is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .home-draw { stroke-dasharray: 1; animation: home-draw 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .home-sign { stroke-dasharray: 1; animation: home-draw 0.7s ease-in-out 0.35s backwards; }
+  .home-dot { transform-box: fill-box; transform-origin: center; animation: home-dot 0.35s cubic-bezier(0.3, 1.5, 0.6, 1) backwards; }
+  .home-pulse { transform-box: fill-box; transform-origin: center; animation: home-pulse 2.6s ease-out 1.2s infinite; opacity: 0; }
+  .home-rise { animation: home-rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .home-feed { animation: home-feed 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s backwards; }
+  .home-roll { animation: home-roll 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .home-wheel { transform-box: fill-box; transform-origin: center; animation: home-wheel 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .home-wipe { animation: home-wipe 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.15s backwards; }
+  [data-wait].home-rise, [data-wait] * { animation-play-state: paused; }
+}
+.home-pulse { opacity: 0; }
+@keyframes home-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes home-dot { from { opacity: 0; transform: scale(0.2); } }
+@keyframes home-pulse { 0% { opacity: 0.5; transform: scale(1); } 60%, 100% { opacity: 0; transform: scale(2.1); } }
+@keyframes home-rise { from { opacity: 0; transform: translateY(6px); } }
+@keyframes home-feed { from { opacity: 0; transform: translateY(16px); } }
+@keyframes home-roll { from { opacity: 0; transform: translateX(-26px); } }
+@keyframes home-wheel { from { transform: rotate(-420deg); } }
+@keyframes home-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }

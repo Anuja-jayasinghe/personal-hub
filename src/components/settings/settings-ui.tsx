@@ -8,6 +8,7 @@ import Link from "next/link";
 /** The sections of Settings (board Sm, C315): a list that opens them. `key` names the summary under each row. */
 export const SETTINGS_PAGES = [
   { key: "reminders", href: "/settings/reminders", label: "Reminders" },
+  { key: "home", href: "/settings/home", label: "On Home" },
   { key: "meters", href: "/settings/meters", label: "Meters and rules" },
   { key: "backup", href: "/settings/backup", label: "Data and backup" },
   { key: "people", href: "/settings/people", label: "People and roles" },

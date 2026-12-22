@@ -1,11 +1,11 @@
-import { addDays, daysBetween } from "@/lib/dates";
+import { lookOf, type Seen } from "@/features/cheques/logic";
 import type { ReminderResult } from "@/features/reminders/engine";
-import { badgeLetter } from "@/features/electricity/overview";
+import { addDays, daysBetween } from "@/lib/dates";
 
-/**
- * The pieces of Home that are worth testing (R.4, boards HHomePhone and HHome). Pure: no database,
- * no clock; the page passes everything in.
- */
+/** The pieces of Home that are worth testing. Pure: no database, no clock; the page passes everything in. */
+
+/** How far ahead Home looks. */
+export const WINDOW_DAYS = 30;
 
 /** "Morning", "Afternoon" or "Evening" for an hour of the day (0 to 23) in the app time zone. */
 export function greetingFor(hour: number): "Morning" | "Afternoon" | "Evening" {
@@ -19,75 +19,18 @@ export function meterCheckDue(lastReadingDate: string | null, checkEveryDays: nu
   return lastReadingDate === null ? today : addDays(lastReadingDate, checkEveryDays);
 }
 
-export type TimelineItem = {
-  key: string;
-  label: string;
-  href: string;
-  /** "overdue" is past its date (shown at today), "check" a meter read, "due" anything else. */
-  tone: "overdue" | "due" | "check";
-  /** Days from today to the item's own date; negative when overdue. */
-  daysUntil: number;
-};
-
-export type TimelineDay = {
-  /** Days from today, 0 to `days`. */
-  day: number;
-  date: string;
-  items: TimelineItem[];
-};
-
-/**
- * The next `days` days as dated groups for the line on Home: every reminder due within the window,
- * plus each meter's next read. Anything already overdue is gathered at today. Days with nothing on
- * them are left out; the result is sorted by day.
- */
-export function nextDays(input: {
-  reminders: readonly ReminderResult[];
-  checks: readonly { meterName: string; dueDate: string }[];
-  today: string;
-  days: number;
-}): TimelineDay[] {
-  const byDay = new Map<number, TimelineItem[]>();
-  const add = (day: number, item: TimelineItem) => {
-    if (day > input.days) return;
-    const d = Math.max(0, day);
-    byDay.set(d, [...(byDay.get(d) ?? []), item]);
-  };
-
-  for (const c of input.checks) {
-    const day = daysBetween(input.today, c.dueDate);
-    add(day, { key: `check:${c.meterName}`, label: `Read ${c.meterName}`, href: "/electricity", tone: day < 0 ? "overdue" : "check", daysUntil: day });
-  }
-  for (const r of input.reminders) {
-    add(r.daysUntil, { key: r.item.id, label: r.item.title, href: r.item.href, tone: r.daysUntil < 0 ? "overdue" : "due", daysUntil: r.daysUntil });
-  }
-
-  return [...byDay.entries()]
-    .sort(([a], [b]) => a - b)
-    .map(([day, items]) => ({ day, date: addDays(input.today, day), items }));
-}
-
-/** What first-day setup still needs: each step is done once its records exist (board HStates). */
+/** What first-day setup still needs: each step is done once its records exist (board Fr). */
 export function setupSteps(input: { meters: number; bills: number; readingsSinceBill: number }) {
   return [
     // Each step opens the one place where that thing is done (S.2a, C106).
-    { key: "meters", title: "Add your meters", hint: "a name and the account number", done: input.meters > 0, href: "/settings/meters" },
-    { key: "bill", title: "Type the last bill", hint: "so the hub knows where the cycle starts", done: input.bills > 0, href: "/bills#electricity" },
-    { key: "reading", title: "Read the meters", hint: "the slab rule lights up", done: input.readingsSinceBill > 0, href: "/electricity" },
+    { key: "meters", title: "Add your meters", hint: "A name and the account number", done: input.meters > 0, href: "/settings/meters" },
+    { key: "bill", title: "Type the last bill", hint: "So the hub knows where the cycle starts", done: input.bills > 0, href: "/bills#electricity" },
+    { key: "reading", title: "Read the meters", hint: "The slab rule lights up", done: input.readingsSinceBill > 0, href: "/electricity" },
   ] as const;
 }
 
 const WEEKDAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-
-/** A short "when" in the mono label style: "TODAY", "3 DAYS LATE", "FRI 20" within a week, "4 DEC" after. */
-export function whenLabel(daysUntil: number, date: string): string {
-  if (daysUntil < 0) return daysUntil === -1 ? "1 DAY LATE" : `${-daysUntil} DAYS LATE`;
-  if (daysUntil === 0) return "TODAY";
-  const [y, m, d] = date.split("-").map(Number);
-  if (daysUntil <= 6) return `${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${d}`;
-  return `${d} ${MONTHS[m - 1]}`;
-}
 
 /** "WED 18 NOV" for the line above the greeting. */
 export function dayStamp(date: string): string {
@@ -95,183 +38,121 @@ export function dayStamp(date: string): string {
   return `${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${d} ${MONTHS[m - 1]}`;
 }
 
-/** Which day of the year a date is, and how many days that year has: { day: 323, of: 365 } (S.1). */
-export function dayOfYear(date: string): { day: number; of: number } {
-  const [y, m, d] = date.split("-").map(Number);
-  const day = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / 86_400_000) + 1;
-  const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
-  return { day, of: leap ? 366 : 365 };
-}
+export type UpTone = "late" | "soon" | "later";
+const RANK: Record<UpTone, number> = { late: 2, soon: 1, later: 0 };
+const toneOf = (daysUntil: number): UpTone => (daysUntil < 0 ? "late" : daysUntil <= 7 ? "soon" : "later");
 
-/** A few characters for a day on the line: "2 LATE", "READ A·B", "2 DUE", or "READ A +1". */
-export function dayLabel(items: readonly TimelineItem[]): string {
-  const late = items.filter((i) => i.tone === "overdue").length;
-  if (late > 0) return `${late} LATE`;
-  const reads = items.filter((i) => i.tone === "check");
-  const dues = items.length - reads.length;
-  if (dues === 0) return `READ ${reads.map((r) => badgeLetter(r.label.replace(/^Read /, ""))).join("·")}`;
-  if (reads.length === 0) return `${dues} DUE`;
-  return `${dues} DUE +${reads.length}`;
-}
+export type UpArea = "bills" | "vehicles" | "cheques" | "warranties" | "electricity";
 
-export type PlacedLabel = { day: number; text: string; lane: "up" | "down" } | { day: number; text: null; lane: null };
+export type UpRow = { key: string; label: string; href: string; area: UpArea; daysUntil: number; date: string; tone: UpTone };
+
+const AREAS: UpArea[] = ["bills", "vehicles", "cheques", "warranties"];
 
 /**
- * Where each day's label goes on a line `widthPx` wide: above or below, whichever lane is free, and
- * no label at all when both lanes are taken there (the node still shows; the list below has it).
- * Labels are about 6px a character in the 9.5px mono face.
+ * "Next up" (boards H, C202): every reminder due within 30 days or late, and a meter read once it is due,
+ * soonest first. Hiding a tile never removes a date from here.
  */
-export function placeLabels(days: readonly TimelineDay[], windowDays: number, widthPx: number): PlacedLabel[] {
-  const ends = { up: -Infinity, down: -Infinity };
-  return days.map((d) => {
-    const text = dayLabel(d.items);
-    const x = (d.day / windowDays) * widthPx;
-    const w = text.length * 6 + 8;
-    const start = Math.max(0, Math.min(x - w / 2, widthPx - w));
-    for (const lane of ["up", "down"] as const) {
-      if (start >= ends[lane]) {
-        ends[lane] = start + w;
-        return { day: d.day, text, lane };
-      }
-    }
-    return { day: d.day, text: null, lane: null };
-  });
-}
-
-// ---- The redesigned Home (issue #218, C157): greeting, what needs you, a glance at each area ----
-
-/** "Good morning, Anuja." or, without a name, "Good evening." (the name is the signed-in person's own first name, never a guess). */
-export function greetingLine(hour: number, firstName: string | null): string {
-  return `Good ${greetingFor(hour).toLowerCase()}${firstName ? `, ${firstName}` : ""}.`;
-}
-
-/** "tomorrow", "in 12 days", "today", "3 days ago" for a count of days from today. */
-export function daysWords(daysUntil: number): string {
-  if (daysUntil === 0) return "today";
-  if (daysUntil === 1) return "tomorrow";
-  if (daysUntil === -1) return "yesterday";
-  return daysUntil < 0 ? `${-daysUntil} days ago` : `in ${daysUntil} days`;
-}
-
-/** Items due within this many days (or late) are "needs you"; the rest are "coming up". The reminder engine's own "soon" window. */
-export const NEEDS_WITHIN_DAYS = 7;
-
-export type NeedRow = TimelineItem & { date: string; sub: string };
-
-/**
- * What needs the person now, most urgent first: everything late, everything due within a week (what the
- * Reminders page calls overdue, today and soon), and a meter read once it is due or late. Later dates are
- * not here (they are on the 30-day line and in each area's glance). Nothing is dropped: it is the same
- * reminders and meter reads that `nextDays` works from.
- */
-export function needsNow(input: {
+export function nextUp(input: {
   reminders: readonly ReminderResult[];
   checks: readonly { meterName: string; dueDate: string }[];
-  checkEveryDays: number;
   today: string;
-}): NeedRow[] {
-  const rows: NeedRow[] = [];
+}): UpRow[] {
+  const rows: UpRow[] = [];
   for (const c of input.checks) {
     const day = daysBetween(input.today, c.dueDate);
-    if (day > 0) continue;
-    rows.push({ key: `check:${c.meterName}`, label: `Read ${c.meterName}`, href: "/electricity", tone: day < 0 ? "overdue" : "check", daysUntil: day, date: c.dueDate, sub: `every ${input.checkEveryDays} days` });
+    if (day <= 0) rows.push({ key: `check:${c.meterName}`, label: `Read ${c.meterName}`, href: "/electricity", area: "electricity", daysUntil: day, date: c.dueDate, tone: toneOf(day) });
   }
   for (const r of input.reminders) {
-    if (r.daysUntil > NEEDS_WITHIN_DAYS) continue;
-    rows.push({ key: r.item.id, label: r.item.title, href: r.item.href, tone: r.daysUntil < 0 ? "overdue" : "due", daysUntil: r.daysUntil, date: r.item.dueDate, sub: r.item.kind });
+    if (r.daysUntil > WINDOW_DAYS) continue;
+    const area = AREAS.find((a) => r.item.href.startsWith(`/${a}`)) ?? "electricity";
+    rows.push({ key: r.item.id, label: r.item.title, href: r.item.href, area, daysUntil: r.daysUntil, date: r.item.dueDate, tone: toneOf(r.daysUntil) });
   }
   return rows.sort((a, b) => a.daysUntil - b.daysUntil || a.label.localeCompare(b.label));
 }
 
-export type AreaGlance = {
-  area: "vehicles" | "cheques" | "warranties" | "bills";
-  /** Reminders due in the window (late ones included). */
-  due: number;
-  overdue: number;
-  /** The most urgent of them (a late one first), or null with nothing due. */
-  soonest: { title: string; href: string; kind: string; daysUntil: number; date: string } | null;
-  /** How many distinct records (vehicles) have something due, from `ownerId`. */
-  records: number;
-};
-
-/** For each area: how much is due in the window, how much is late, and the soonest item with where it opens. */
-export function areaGlances(reminders: readonly ReminderResult[], days: number): AreaGlance[] {
-  const areas: AreaGlance["area"][] = ["bills", "vehicles", "cheques", "warranties"];
-  return areas.map((area) => {
-    const mine = reminders.filter((r) => r.daysUntil <= days && r.item.href.startsWith(`/${area}`)).sort((a, b) => a.daysUntil - b.daysUntil);
-    const first = mine[0];
-    return {
-      area,
-      due: mine.length,
-      overdue: mine.filter((r) => r.daysUntil < 0).length,
-      soonest: first ? { title: first.item.title, href: first.item.href, kind: first.item.kind, daysUntil: first.daysUntil, date: first.item.dueDate } : null,
-      records: new Set(mine.map((r) => r.item.ownerId ?? r.item.id)).size,
-    };
-  });
-}
-
-export type ElectricityNote = { tone: "overdue" | "soon"; text: string };
+export type LineDot = { day: number; tone: UpTone; text: string | null };
 
 /**
- * One line on the slab rule for the brief: the meter over its limit (red) or near it (amber), or null when all is well.
- * `left` and `limit` are in HUNDREDTHS of a unit, as the slab maths keeps them (the electricity card shows whole units
- * the same way): "8 units from 120", never "800 from 12000". Units left round down and an overrun rounds up, so the
- * note never understates how close or how far over a meter is.
+ * The dots on the 30-day line: one per day that has something (late ones gathered at today), coloured by the
+ * worst of that day. A dot is labelled with its day of the month unless the label would touch the one before.
  */
-export function electricityNote(
-  limits: readonly { id: string; state: "ok" | "near" | "over"; left: number; limit: number }[],
-  nameOf: (id: string) => string,
-): ElectricityNote | null {
-  const over = limits.find((m) => m.state === "over");
-  if (over) return { tone: "overdue", text: `${nameOf(over.id)} is ${Math.ceil(-over.left / 100)} over ${Math.round(over.limit / 100)}` };
-  const near = limits.find((m) => m.state === "near");
-  if (near) return { tone: "soon", text: `${nameOf(near.id)} is ${Math.floor(near.left / 100)} units from ${Math.round(near.limit / 100)}` };
-  return null;
-}
-
-export type HomeBrief = {
-  tone: "overdue" | "soon" | "ok";
-  headline: string;
-  /** The detail behind the headline, each in its own state colour. Empty when all is well. */
-  chips: { text: string; tone: "overdue" | "soon" }[];
-  /** With nothing needing the person: what comes next ("Next up: Revenue license, in 12 days."), or that nothing is coming. */
-  nextUp: string | null;
-};
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
-/**
- * The one line under the greeting: how many things need the person, split into late, due this week, meter
- * reads and the slab rule, or a calm "all clear" with what comes next. The tone is the worst of them.
- */
-export function homeBrief(input: {
-  needs: readonly NeedRow[];
-  ahead: readonly { label: string; daysUntil: number }[];
-  electricity: ElectricityNote | null;
-  windowDays: number;
-  /** The owner is still on the first-day steps: welcome them instead of saying "All clear". */
-  settingUp?: boolean;
-}): HomeBrief {
-  const late = input.needs.filter((n) => n.daysUntil < 0).length;
-  const reads = input.needs.filter((n) => n.daysUntil >= 0 && n.tone === "check").length;
-  const week = input.needs.length - late - reads;
-  const total = input.needs.length + (input.electricity ? 1 : 0);
-
-  if (total === 0 && input.settingUp) return { tone: "ok", headline: "Welcome to your hub.", chips: [], nextUp: null };
-  if (total === 0) {
-    const next = [...input.ahead].sort((a, b) => a.daysUntil - b.daysUntil)[0];
-    return {
-      tone: "ok",
-      headline: "All clear.",
-      chips: [],
-      nextUp: next ? `Next up: ${next.label}, ${daysWords(next.daysUntil)}.` : `Nothing is due in the next ${input.windowDays} days.`,
-    };
+export function lineDots(rows: readonly UpRow[], today: string): LineDot[] {
+  const byDay = new Map<number, UpTone>();
+  for (const r of rows) {
+    const day = Math.max(0, r.daysUntil);
+    const held = byDay.get(day);
+    if (held === undefined || RANK[r.tone] > RANK[held]) byDay.set(day, r.tone);
   }
-  const chips: HomeBrief["chips"] = [];
-  if (late > 0) chips.push({ text: `${late} late`, tone: "overdue" });
-  if (week > 0) chips.push({ text: `${plural(week, "item", "items")} due this week`, tone: "soon" });
-  if (reads > 0) chips.push({ text: plural(reads, "meter read", "meter reads") + " due", tone: "soon" });
-  if (input.electricity) chips.push(input.electricity);
-  const tone = late > 0 || input.electricity?.tone === "overdue" ? "overdue" : "soon";
-  return { tone, headline: `${plural(total, "thing needs", "things need")} you.`, chips, nextUp: null };
+  let labelled = -Infinity;
+  return [...byDay.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([day, tone]) => {
+      // Two figures need about two days of the line.
+      const room = day - labelled >= 2;
+      if (room) labelled = day;
+      return { day, tone, text: room ? String(Number(addDays(today, day).slice(8))) : null };
+    });
+}
+
+/** "today", "tomorrow", "3 days", "2 days late". */
+export function dueWords(daysUntil: number): string {
+  if (daysUntil === 0) return "today";
+  if (daysUntil === 1) return "tomorrow";
+  if (daysUntil > 1) return `${daysUntil} days`;
+  return daysUntil === -1 ? "1 day late" : `${-daysUntil} days late`;
+}
+
+/** "4 Jan" */
+export function shortDay(date: string): string {
+  const [, m, d] = date.split("-").map(Number);
+  return `${d} ${MONTHS[m - 1][0]}${MONTHS[m - 1].slice(1).toLowerCase()}`;
+}
+
+export type TileText = { figure: string; line: string };
+
+export function billsTile(input: { cents: number; count: number; withoutAmount: number }, money: (cents: number) => string): TileText {
+  if (input.count === 0) return { figure: "Nothing", line: "to pay" };
+  const bills = input.count === 1 ? "1 bill" : `${input.count} bills`;
+  const figure = input.withoutAmount === input.count ? bills : money(input.cents);
+  if (input.withoutAmount === input.count) return { figure, line: "amount not entered" };
+  return { figure, line: input.withoutAmount > 0 ? `${bills}, ${input.withoutAmount} without an amount` : bills };
+}
+
+export function vehiclesTile(rows: readonly UpRow[]): TileText {
+  const mine = rows.filter((r) => r.area === "vehicles");
+  if (mine.length === 0) return { figure: "All", line: "in date" };
+  const late = mine.filter((r) => r.daysUntil < 0).length;
+  const first = mine[0];
+  return { figure: late > 0 ? `${late} late` : `${mine.length} due`, line: `${first.label}, ${dueWords(first.daysUntil)}` };
+}
+
+/**
+ * The cheques the wall counts as awaiting deposit: blank, undated and stale ones are not "held" money. When
+ * only stale ones are left it says so, rather than "None".
+ */
+export function chequesTile(cheques: readonly Seen[], today: string): TileText {
+  const looks = cheques.map((c) => ({ date: c.chequeDate, look: lookOf(c, today, (iso) => iso.slice(0, 10)) }));
+  const waiting = looks.filter((c) => c.look.section === "waiting");
+  if (waiting.length === 0) {
+    const stale = looks.filter((c) => c.look.section === "review").length;
+    return stale > 0 ? { figure: `${stale} stale`, line: "check with the bank" } : { figure: "None", line: "to deposit" };
+  }
+  const next = waiting.flatMap((c) => (c.date ? [c.date] : [])).sort()[0];
+  return { figure: `${waiting.length} held`, line: waiting.some((c) => c.look.ready) ? "one can go to the bank" : `next ${shortDay(next)}` };
+}
+
+/** As many dots as fit beside the words on a phone. */
+const MOST_DOTS = 10;
+
+/** The dots beside "Checked yesterday": the days still left of the check interval, and the words. */
+export function checkDots(lastDays: readonly (number | null)[], checkEveryDays: number): { words: string; filled: number; of: number } {
+  const of = Math.min(checkEveryDays, MOST_DOTS);
+  const known = lastDays.filter((d): d is number => d !== null);
+  if (known.length < lastDays.length || known.length === 0) return { words: "Not checked yet", filled: 0, of };
+  // The meter looked at longest ago decides.
+  const days = Math.max(...known);
+  const words = days <= 0 ? "Checked today" : days === 1 ? "Checked yesterday" : `Checked ${days} days ago`;
+  const left = Math.max(0, checkEveryDays - days);
+  // A longer interval shows the share of it that is left.
+  return { words, filled: Math.ceil((left / checkEveryDays) * of), of };
 }
