@@ -12,7 +12,7 @@ function Line({ rows, today }: { rows: readonly UpRow[]; today: string }) {
   const dots = lineDots(rows, today);
   const summary = rows.map((r) => `${r.label}, ${dueWords(r.daysUntil)}`).join("; ");
   return (
-    <svg viewBox="0 0 326 66" role="img" aria-label={`The next ${WINDOW_DAYS} days: ${summary}.`} className="mt-3 w-full font-mono">
+    <svg viewBox="0 0 326 66" role="img" aria-label={`The next ${WINDOW_DAYS} days: ${summary}.`} className="mt-3 w-full overflow-visible font-mono">
       <path d="M8 40H318" pathLength={1} stroke="var(--input)" strokeWidth={2} className="home-draw" />
       {Array.from({ length: WINDOW_DAYS + 1 }, (_, d) => (
         <path key={d} d={`M${x(d)} 37v6`} stroke="var(--input)" />

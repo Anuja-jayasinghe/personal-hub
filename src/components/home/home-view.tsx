@@ -67,6 +67,12 @@ export function HomeView({ data: h }: { data: HomeData }) {
         <HeaderAccount />
       </header>
 
+      {h.failedSources.length > 0 ? (
+        <p role="alert" className="text-sm text-destructive">
+          Couldn&apos;t load reminders from: {h.failedSources.join(", ")}.
+        </p>
+      ) : null}
+
       {h.settingUp ? (
         <Welcome steps={h.steps} />
       ) : (
@@ -80,12 +86,6 @@ export function HomeView({ data: h }: { data: HomeData }) {
           {chart}
         </>
       )}
-
-      {h.failedSources.length > 0 ? (
-        <p role="alert" className="text-sm text-destructive">
-          Couldn&apos;t load reminders from: {h.failedSources.join(", ")}.
-        </p>
-      ) : null}
     </div>
   );
 }

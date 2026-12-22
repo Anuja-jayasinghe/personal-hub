@@ -1,3 +1,4 @@
+import { lookOf, type Seen } from "@/features/cheques/logic";
 import type { ReminderResult } from "@/features/reminders/engine";
 import { addDays, daysBetween } from "@/lib/dates";
 
@@ -125,21 +126,33 @@ export function vehiclesTile(rows: readonly UpRow[]): TileText {
   return { figure: late > 0 ? `${late} late` : `${mine.length} due`, line: `${first.label}, ${dueWords(first.daysUntil)}` };
 }
 
-/** Cheques waiting in hand, and the day the next one can go to the bank. */
-export function chequesTile(waiting: readonly { chequeDate: string | null }[], today: string): TileText {
-  if (waiting.length === 0) return { figure: "None", line: "to deposit" };
-  const dates = waiting.flatMap((c) => (c.chequeDate ? [c.chequeDate] : [])).sort();
-  const figure = `${waiting.length} held`;
-  if (dates.length === 0) return { figure, line: "no date written" };
-  return { figure, line: dates[0] <= today ? "one can go to the bank" : `next ${shortDay(dates[0])}` };
+/**
+ * The cheques the wall counts as awaiting deposit: blank, undated and stale ones are not "held" money. When
+ * only stale ones are left it says so, rather than "None".
+ */
+export function chequesTile(cheques: readonly Seen[], today: string): TileText {
+  const looks = cheques.map((c) => ({ date: c.chequeDate, look: lookOf(c, today, (iso) => iso.slice(0, 10)) }));
+  const waiting = looks.filter((c) => c.look.section === "waiting");
+  if (waiting.length === 0) {
+    const stale = looks.filter((c) => c.look.section === "review").length;
+    return stale > 0 ? { figure: `${stale} stale`, line: "check with the bank" } : { figure: "None", line: "to deposit" };
+  }
+  const next = waiting.flatMap((c) => (c.date ? [c.date] : [])).sort()[0];
+  return { figure: `${waiting.length} held`, line: waiting.some((c) => c.look.ready) ? "one can go to the bank" : `next ${shortDay(next)}` };
 }
+
+/** As many dots as fit beside the words on a phone. */
+const MOST_DOTS = 10;
 
 /** The dots beside "Checked yesterday": the days still left of the check interval, and the words. */
 export function checkDots(lastDays: readonly (number | null)[], checkEveryDays: number): { words: string; filled: number; of: number } {
+  const of = Math.min(checkEveryDays, MOST_DOTS);
   const known = lastDays.filter((d): d is number => d !== null);
-  if (known.length < lastDays.length || known.length === 0) return { words: "Not checked yet", filled: 0, of: checkEveryDays };
+  if (known.length < lastDays.length || known.length === 0) return { words: "Not checked yet", filled: 0, of };
   // The meter looked at longest ago decides.
   const days = Math.max(...known);
   const words = days <= 0 ? "Checked today" : days === 1 ? "Checked yesterday" : `Checked ${days} days ago`;
-  return { words, filled: Math.max(0, checkEveryDays - days), of: checkEveryDays };
+  const left = Math.max(0, checkEveryDays - days);
+  // A longer interval shows the share of it that is left.
+  return { words, filled: Math.ceil((left / checkEveryDays) * of), of };
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { InView } from "@/components/home/in-view";
 import type { TileKey } from "@/features/home/choices";
 import type { HomeTile } from "@/features/home/load";
 
@@ -57,10 +58,11 @@ export function Tiles({ tiles }: { tiles: readonly HomeTile[] }) {
   if (tiles.length === 0) return null;
   return (
     <ul aria-label="Your sections" className="flex flex-wrap gap-2 md:hidden">
-      {tiles.map((t, i) => {
+      {tiles.map((t) => {
         const Art = ART[t.key];
         return (
-          <li key={t.key} className="home-rise grow basis-[calc(50%-0.5rem)]" style={{ animationDelay: `${i * 70}ms` }}>
+          <li key={t.key} className="grow basis-[calc(50%-0.5rem)]">
+            <InView className="home-rise h-full">
             <Link href={t.href} aria-label={`${NAME[t.key]}: ${t.figure}, ${t.line}`} className="flex h-full min-h-32 flex-col justify-between gap-2 rounded-2xl border bg-card p-3 outline-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-transform motion-safe:active:scale-[0.98]">
               <Art />
               <span>
@@ -68,6 +70,7 @@ export function Tiles({ tiles }: { tiles: readonly HomeTile[] }) {
                 <span className="block text-xs text-muted-foreground">{t.line}</span>
               </span>
             </Link>
+            </InView>
           </li>
         );
       })}

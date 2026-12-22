@@ -4,6 +4,7 @@ import { billsTile, checkDots, chequesTile, dayStamp, dueWords, greetingFor, lin
 
 const today = "2026-12-21";
 const reminder = (id: string, href: string, daysUntil: number, dueDate = today) => ({ item: { id, title: id, href, kind: "x", dueDate }, daysUntil }) as unknown as ReminderResult;
+const cheque = (chequeDate: string | null, kind: "regular" | "blank" = "regular") => ({ kind, status: "waiting" as const, chequeDate, depositedOn: null, completedOn: null, statusHistory: [] });
 const money = (cents: number) => `LKR ${cents / 100}`;
 
 describe("greetingFor and the date line", () => {
@@ -22,6 +23,7 @@ describe("meter checks", () => {
     expect(checkDots([1, 0], 5)).toEqual({ words: "Checked yesterday", filled: 4, of: 5 });
     expect(checkDots([9], 5)).toEqual({ words: "Checked 9 days ago", filled: 0, of: 5 });
     expect(checkDots([1, null], 5).words).toBe("Not checked yet");
+    expect(checkDots([15], 30)).toEqual({ words: "Checked 15 days ago", filled: 5, of: 10 });
   });
 });
 
@@ -72,9 +74,13 @@ describe("tiles", () => {
 
   it("counts cheques in hand", () => {
     expect(chequesTile([], today)).toEqual({ figure: "None", line: "to deposit" });
-    expect(chequesTile([{ chequeDate: "2026-12-24" }, { chequeDate: null }], today)).toEqual({ figure: "2 held", line: "next 24 Dec" });
-    expect(chequesTile([{ chequeDate: "2026-12-01" }], today).line).toBe("one can go to the bank");
-    expect(chequesTile([{ chequeDate: null }], today).line).toBe("no date written");
+    expect(chequesTile([cheque("2026-12-24"), cheque(null), cheque(null, "blank")], today)).toEqual({ figure: "1 held", line: "next 24 Dec" });
+    expect(chequesTile([cheque("2026-12-01")], today).line).toBe("one can go to the bank");
+  });
+
+  it("leaves stale and blank cheques out of the count, and says so when only stale ones are left", () => {
+    expect(chequesTile([cheque("2026-01-05"), cheque("2026-12-24")], today).figure).toBe("1 held");
+    expect(chequesTile([cheque("2026-01-05"), cheque(null, "blank")], today)).toEqual({ figure: "1 stale", line: "check with the bank" });
   });
 });
 
