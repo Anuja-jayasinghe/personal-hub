@@ -60,3 +60,17 @@ The invitation email lists each section the person gets, one row each, with Read
 |---|---|
 | An invite with Vehicles at Edit and Bills & subscriptions at Read only | Two rows: "Vehicles, Edit" and "Bills & subscriptions, Read only". |
 | The mail app blocks pictures | The name still shows on the black band; nothing else is missing. |
+
+## Signing in and invitation links
+
+The methods are a code by email and Google (C66). Signing in grants nothing by itself; the checks above are unchanged.
+
+- A sign-up link with a code that works welcomes the person by the inviter's first name and shows no address (C154).
+- A link with a code that ended (14 days), was used, was withdrawn or never existed shows "This invite has burned out." with **Ask to join** (sign-up without the code, which waits for approval) and **Sign in**. It never says which of these it was and shows no name or address (C361 to C364, replacing C154's "a bad code looks exactly like no code").
+
+Acceptance checks:
+
+- A working code shows "invited you" and never the invited address.
+- An unknown, ended or used code shows the burned-out page, the same words for each.
+- No code shows the plain form.
+- If the code cannot be looked up (a database fault), the plain form is shown, never the burned-out page.

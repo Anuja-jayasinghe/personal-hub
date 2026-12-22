@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
  * The sign-up page's welcome line (issue #236, DECISIONS C154): a first name for a valid, unexpired code and
- * nothing else; never an address; unknown, expired, used or malformed codes look like no code at all; the
+ * nothing else; never an address; unknown, expired, used and malformed codes all read as dead (C361), a failed lookup never does; the
  * "opened" mark is set once, after the response, and can never break the page.
  */
 vi.mock("server-only", () => ({}));
@@ -21,7 +21,7 @@ vi.mock("@/db", async () => {
 
 const { db } = await import("@/db");
 const { people } = await import("@/db/schema");
-const { findInvitationBanner, invitationBannerFor, markInvitationOpened } = await import("./invite-banner");
+const { findInvitationBanner, lookupInvitation, markInvitationOpened } = await import("./invite-banner");
 
 const CODE = "abcdefghijklmnopqrstuv";
 const EMAIL = "someone@example.com";
@@ -97,33 +97,42 @@ describe("markInvitationOpened", () => {
   });
 });
 
-describe("invitationBannerFor (the page's wrapper)", () => {
-  it("shows the banner and marks it opened after the response, once", async () => {
-    await add({ inviteExpiresAt: new Date(Date.now() + 365 * 86_400_000) });
-    expect(await invitationBannerFor(CODE)).toEqual({ inviterName: "Asha" });
+describe("lookupInvitation (the page's wrapper)", () => {
+  const good = () => add({ inviteExpiresAt: new Date(Date.now() + 365 * 86_400_000) });
+
+  it("valid: welcomes and marks it opened after the response, once", async () => {
+    await good();
+    expect(await lookupInvitation(CODE)).toEqual({ state: "valid", inviterName: "Asha" });
     expect((await row()).inviteOpenedAt).toBeNull(); // not before the response
     expect(await runScheduled()).toBe(1);
     const opened = (await row()).inviteOpenedAt;
     expect(opened).not.toBeNull();
-    await invitationBannerFor(CODE);
+    await lookupInvitation(CODE);
     await runScheduled();
     expect((await row()).inviteOpenedAt?.getTime()).toBe(opened?.getTime());
   });
 
-  it("an unknown or malformed code shows nothing and marks nothing", async () => {
-    await add({ inviteExpiresAt: new Date(Date.now() + 365 * 86_400_000) });
-    expect(await invitationBannerFor("zzzzzzzzzzzzzzzzzzzzzz")).toBeNull();
-    expect(await invitationBannerFor("not a code")).toBeNull();
-    expect(await invitationBannerFor(undefined)).toBeNull();
+  it("dead: an unknown, malformed, ended or used code, all the same, and marks nothing", async () => {
+    await good();
+    for (const code of ["zzzzzzzzzzzzzzzzzzzzzz", "not a code"]) expect(await lookupInvitation(code)).toEqual({ state: "dead" });
+    await db.update(people).set({ status: "active" }).where(eq(people.email, EMAIL));
+    expect(await lookupInvitation(CODE)).toEqual({ state: "dead" });
+    await db.update(people).set({ status: "invited", inviteExpiresAt: new Date(Date.now() - 1000) }).where(eq(people.email, EMAIL));
+    expect(await lookupInvitation(CODE)).toEqual({ state: "dead" });
     expect(await runScheduled()).toBe(0);
     expect((await row()).inviteOpenedAt).toBeNull();
   });
 
-  it("never throws into the page, whatever fails, and never logs the code or an address", async () => {
+  it("none: no code at all", async () => {
+    expect(await lookupInvitation(undefined)).toEqual({ state: "none" });
+    expect(await lookupInvitation("")).toEqual({ state: "none" });
+  });
+
+  it("none, never dead, when the lookup fails; never throws or logs the code or an address", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
-    await add({ inviteExpiresAt: new Date(Date.now() + 365 * 86_400_000) });
+    await good();
     scheduled.throwOnSchedule = true;
-    expect(await invitationBannerFor(CODE)).toBeNull();
+    expect(await lookupInvitation(CODE)).toEqual({ state: "none" });
     expect(log).toHaveBeenCalledTimes(1);
     expect(log.mock.calls.flat().join(" ")).not.toContain(CODE);
     expect(log.mock.calls.flat().join(" ")).not.toContain(EMAIL);

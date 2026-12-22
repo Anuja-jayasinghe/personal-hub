@@ -140,13 +140,6 @@
   }
 }
 
-/* The same, for lines dashed "2 28" (the sign-in picture, the 404 drawing). */
-@keyframes hub-flow-long {
-  to {
-    stroke-dashoffset: -30;
-  }
-}
-
 /* Loading: three nodes light up in turn, and placeholder blocks carry a slow shimmer (DESIGN.md, Motion). */
 @keyframes hub-node {
   0%,
@@ -362,3 +355,8 @@
 .paper-row { animation: paper-row .35s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes paper-row { from { opacity: 0; transform: translateX(-14px); } }
 @media (prefers-reduced-motion: reduce) { .paper-row { animation: none; } }
+
+/* The offline pill's light, running up to the break and back (boards Er2-off). */
+@keyframes hub-wire {
+  50% { transform: translateX(6px); }
+}

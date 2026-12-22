@@ -1,0 +1,49 @@
+.hub-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--background);
+}
+.hub-loader-lines { stroke: #4388f5; animation: hub-loader-dim 0.7s ease-in-out both; }
+.hub-loader-joints { fill: #4388f5; animation: hub-loader-fill 0.7s ease-in-out both; }
+.hub-loader-light { stroke: #e8f1ff; animation: hub-loader-walk linear infinite, hub-loader-in 0.7s ease-in-out both; }
+.hub-loader-late,
+.hub-loader-lost {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(50% + 88px);
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted-foreground);
+  opacity: 0;
+  visibility: hidden;
+}
+.hub-loader-late { animation: hub-loader-in 0.5s 8s both, hub-loader-out 0.3s 30s forwards; }
+.hub-loader-lost { animation: hub-loader-in 0.5s 30s both; }
+.hub-loader-lost a { color: var(--foreground); text-decoration: underline; text-underline-offset: 4px; padding: 12px 4px; }
+
+/* A computer has no opening picture, so the loader only comes after 0.3 s of waiting. */
+@media (min-width: 768px) and (pointer: fine) {
+  .hub-loader-mark { animation: hub-loader-in 0.3s 0.3s both; }
+}
+
+/* The mark starts whole and blue, like the opening picture, then goes dim behind the light. */
+@keyframes hub-loader-dim { to { stroke: #18264a; } }
+@keyframes hub-loader-fill { to { fill: #1f3364; } }
+@keyframes hub-loader-walk {
+  from { stroke-dashoffset: var(--from); }
+  to { stroke-dashoffset: var(--to); }
+}
+@keyframes hub-loader-in {
+  from { opacity: 0; visibility: hidden; }
+  to { opacity: 1; visibility: visible; }
+}
+@keyframes hub-loader-out { to { opacity: 0; visibility: hidden; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-loader-light { display: none; }
+  .hub-loader-lines, .hub-loader-joints { animation: none; }
+}
