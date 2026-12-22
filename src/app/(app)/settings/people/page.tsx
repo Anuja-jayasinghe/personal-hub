@@ -4,7 +4,7 @@ import { OwnerOnly } from "@/components/settings/owner-only";
 import { AccessGrid, AddPersonForm, InviteActions, InviteForm } from "@/components/settings/people";
 import { SettingsColumn, SettingsColumns, SettingsSection } from "@/components/settings/settings-ui";
 import { SubmitButton } from "@/components/shared/submit-button";
-import { PageHeader } from "@/components/shell/page-header";
+import { SettingsPageHeader } from "@/components/settings/settings-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { removePerson, setPersonNotifications, setPersonStatus } from "@/features/people/actions";
 import { AREAS } from "@/features/people/access";
@@ -116,6 +116,20 @@ async function PeopleLists() {
   return (
     <SettingsColumns>
       <SettingsColumn>
+        {waiting.length > 0 ? (
+          <SettingsSection label={`Waiting for you · ${waiting.length}`} note="They signed in by themselves. Approve to give them a place here, then choose what they see.">
+            <div className="flex flex-col divide-y divide-raised rounded-2xl border bg-card px-4">
+              {waiting.map((p) => (
+                <div key={p.id} className="flex flex-wrap items-center gap-3 py-3">
+                  <Who person={p} />
+                  <StatusForm id={p.id} status="active" label="Approve" variant="default" />
+                  <StatusForm id={p.id} status="blocked" label="Block" />
+                </div>
+              ))}
+            </div>
+          </SettingsSection>
+        ) : null}
+
         <SettingsSection label="Invite someone" note="They get an email from hub with a sign-up link. You choose what they can do before it is sent.">
           <InviteForm />
         </SettingsSection>
@@ -132,20 +146,6 @@ async function PeopleLists() {
       </SettingsColumn>
 
       <SettingsColumn>
-          {waiting.length > 0 ? (
-            <SettingsSection label={`Waiting for you · ${waiting.length}`} note="They signed in by themselves. Approve to give them a place here, then choose what they see.">
-              <div className="flex flex-col divide-y divide-raised rounded-2xl border border-status-soon-mark/40 bg-card px-4">
-                {waiting.map((p) => (
-                  <div key={p.id} className="flex flex-wrap items-center gap-3 py-3">
-                    <Who person={p} />
-                    <StatusForm id={p.id} status="active" label="Approve" variant="default" />
-                    <StatusForm id={p.id} status="blocked" label="Block" />
-                  </div>
-                ))}
-              </div>
-            </SettingsSection>
-          ) : null}
-
           {invited.length > 0 ? (
             <SettingsSection
               label={`Invited · ${invited.length}`}
@@ -159,7 +159,7 @@ async function PeopleLists() {
             </SettingsSection>
           ) : null}
 
-          <SettingsSection label="People with access">
+          <SettingsSection label="People">
             <div className="flex flex-col gap-3">
               <div className="flex items-center gap-3 rounded-2xl border bg-card px-4 py-3">
                 <span className="flex min-w-0 flex-1 flex-col">
@@ -223,7 +223,7 @@ export default function PeoplePage() {
   return (
     <OwnerOnly>
       <>
-        <PageHeader title="People and roles" parent={{ href: "/settings", label: "Settings" }} back={{ href: "/settings", label: "Settings" }} />
+        <SettingsPageHeader title="People and roles" />
         <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
           <PeopleLists />
         </Suspense>

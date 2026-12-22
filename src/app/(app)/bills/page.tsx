@@ -3,6 +3,7 @@ import { requirePage } from "@/lib/auth";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AddBillButton, BillSlipProvider } from "@/components/bills/add-bill";
 import { BillsPapers, type LineDetail } from "@/components/bills/papers";
 import { AttachmentsPanel } from "@/components/shared/attachments-panel";
 import { PageHeader } from "@/components/shell/page-header";
@@ -14,6 +15,7 @@ import { listBillItems, listPayments } from "@/features/bills/queries";
 import { billDayWording, FREQUENCY_LABELS } from "@/features/bills/schedule";
 import { listAllBills, listMeters } from "@/features/electricity/queries";
 import { formatKwh } from "@/features/electricity/usage";
+import { dayStamp } from "@/features/home/home";
 import { attachmentsByOwner } from "@/features/shared/queries";
 import { dayMonthIn } from "@/lib/dates";
 import { toCents } from "@/lib/decimal";
@@ -57,7 +59,6 @@ async function BillsContent() {
     if (item.paymentMethod) facts.push(["Paid with", item.paymentMethod]);
     if (item.notes) facts.push(["Notes", item.notes]);
     const own = files.get(item.id) ?? [];
-    facts.push(["Papers", String(own.length)]);
     details[`item:${item.id}`] = {
       facts,
       item: {
@@ -73,20 +74,19 @@ async function BillsContent() {
         notes: item.notes,
       },
       history: sortPayments(payments.filter((p) => p.itemId === item.id)).map((p) => p.id),
+      papersCount: own.length,
       papers: <AttachmentsPanel key={item.id} owner={{ ownerType: "bill_item", ownerId: item.id }} items={own} canAdd={canItems} canEdit={canItems} />,
     };
   }
   for (const bill of electricityBills) {
     const meter = meterById.get(bill.meterId);
     const facts: [string, string][] = [["Billed", dayMonthIn(bill.billDate, today)], ["Used", formatKwh(toCents(bill.units))]];
-    if (bill.paidDate) facts.push(["Paid", dayMonthIn(bill.paidDate, today)]);
-    else if (bill.dueDate) facts.push(["Due", dayMonthIn(bill.dueDate, today)]);
     if (meter?.accountNumber) facts.push(["Account", meter.accountNumber]);
     if (meter?.archivedAt) facts.push(["Meter", "Archived"]);
     if (bill.notes) facts.push(["Notes", bill.notes]);
     details[`electricity:${bill.id}`] = {
       facts,
-      reading: { id: bill.id, name: `Electricity · ${meter?.name ?? "meter"}`, previousReading: bill.previousReading, currentReading: bill.currentReading, amount: bill.amount },
+      reading: { id: bill.id, name: `Electricity ${meter?.name ?? "meter"}`, previousReading: bill.previousReading, currentReading: bill.currentReading, amount: bill.amount },
     };
   }
   const slipPayments = Object.fromEntries(
@@ -111,8 +111,8 @@ async function BillsContent() {
   const partialBillAccess = (isModuleEnabled("bills") && !seeItems) || (isModuleEnabled("electricity") && !seeElectricity);
 
   return (
-    <>
-      <PageHeader title="Bills" />
+    <BillSlipProvider>
+      <PageHeader title="Bills" stamp={dayStamp(today)} actions={canItems || meters ? <AddBillButton /> : undefined} />
       <BillsPapers
         paper={paper}
         details={details}
@@ -126,7 +126,7 @@ async function BillsContent() {
           ...(partialBillAccess ? ["Total covers the bill sections you can access."] : []),
         ]}
       />
-    </>
+    </BillSlipProvider>
   );
 }
 

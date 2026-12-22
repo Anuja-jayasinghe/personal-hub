@@ -3,7 +3,7 @@
 /** The dot-matrix printer the unpaid invoice drops out of (computer). */
 export function DotMatrixPrinter({ className = "" }: { className?: string }) {
   return (
-    <div aria-hidden className={`relative z-10 w-[110%] max-w-[484px] -scale-y-100 ${className}`}>
+    <div aria-hidden className={`relative z-10 w-full max-w-[484px] -scale-y-100 ${className}`}>
       <svg aria-hidden viewBox="0 0 484 117" className="block h-auto w-full overflow-visible">
 <path d="M10 16H474L483 46H1Z" fill="#1D1D1F" stroke="rgba(255,255,255,.22)" />
 <path d="M34 24H450L456 40H28Z" fill="#0C0C0D" stroke="rgba(255,255,255,.10)" />
@@ -39,6 +39,8 @@ export function DotMatrixPrinter({ className = "" }: { className?: string }) {
 <rect x="8.0" y="24" width="468" height="4" rx="2" fill="#8E9092" />
 <rect x="8.0" y="28" width="468" height="2" fill="#3A3B3D" />
 </svg>
+      {/* The paper-feed knob. */}
+      <span aria-hidden className="absolute top-[34%] -right-2 h-[34%] w-[11px] rounded border border-white/20 bg-[repeating-linear-gradient(#333_0_3px,#0c0c0c_3px_6px)]" />
       {/* The print head runs along its rail while the paper comes out, then rests (C248). */}
       <svg aria-hidden viewBox="0 0 52 38" className="absolute -top-0.5 left-[9%] w-[11%] motion-safe:animate-[hub-print-head_1.4s_ease-in-out]">
         <rect x="1" y="8" width="50" height="26" rx="5" fill="#2B2B2E" stroke="rgba(255,255,255,.34)" />
@@ -51,10 +53,27 @@ export function DotMatrixPrinter({ className = "" }: { className?: string }) {
   );
 }
 
-/** The receipt printer: above the paper on a phone, below the paid roll on a computer (`flipped`). */
-export function ReceiptPrinter({ className = "", flipped = false }: { className?: string; flipped?: boolean }) {
+/** The slimmer receipt printer the one receipt comes out of on a phone (board Bl-receipt-phone). */
+export function PhonePrinter() {
   return (
-    <div aria-hidden className={`relative z-10 w-full ${flipped ? "-scale-y-100" : ""} ${className}`}>
+    <div aria-hidden className="relative z-10 h-[62px] rounded-[14px_14px_20px_20px] border border-white/28 bg-[#19191B]">
+      <span className="absolute inset-x-3 top-1.5 h-0.5 rounded-full bg-white/16" />
+      <span className="absolute inset-x-0 top-[22px] h-1 border-b border-white/12 bg-black" />
+      <span className="absolute top-[17px] left-1/2 h-[11px] w-11 -translate-x-1/2 rounded border border-white/28 bg-[#2C2C2F]" />
+      <span className="absolute top-[33px] left-4 size-[7px] rounded-full bg-[#7CD68A]" />
+      <span className="absolute top-[33px] left-[29px] size-[7px] rounded-full bg-[#4388F5]" />
+      <span className="absolute inset-x-2 bottom-[5px] h-3 rounded border border-white/14 bg-[#050505]" />
+      {/* The tear bar. */}
+      <span className="absolute inset-x-3 bottom-0.5 h-[5px] bg-[#8E9092]" />
+      <span className="absolute inset-x-3 -bottom-[3px] h-[5px] bg-[linear-gradient(135deg,#8E9092_50%,transparent_50%),linear-gradient(225deg,#8E9092_50%,transparent_50%)] bg-[length:8px_8px]" />
+    </div>
+  );
+}
+
+/** The receipt printer below the paid roll (computer). */
+export function ReceiptPrinter({ className = "" }: { className?: string }) {
+  return (
+    <div aria-hidden className={`relative z-10 w-full -scale-y-100 ${className}`}>
       <svg aria-hidden viewBox="0 0 304 102" className="block h-auto w-full overflow-visible">
 <path d="M14 1H290Q303 1 303 20V84Q303 96 292 96H12Q1 96 1 84V20Q1 1 14 1Z" fill="#19191B" stroke="rgba(255,255,255,.22)" />
 <path d="M12 8H292" stroke="rgba(255,255,255,.16)" strokeWidth="2" strokeLinecap="round" />
@@ -70,5 +89,15 @@ export function ReceiptPrinter({ className = "", flipped = false }: { className?
 <path d="M18.0 95L22 101L26 95L30 101L34 95L38 101L42 95L46 101L50 95L54 101L58 95L62 101L66 95L70 101L74 95L78 101L82 95L86 101L90 95L94 101L98 95L102 101L106 95L110 101L114 95L118 101L122 95L126 101L130 95L134 101L138 95L142 101L146 95L150 101L154 95L158 101L162 95L166 101L170 95L174 101L178 95L182 101L186 95L190 101L194 95L198 101L202 95L206 101L210 95L214 101L218 95L222 101L226 95L230 101L234 95L238 101L242 95L246 101L250 95L254 101L258 95L262 101L266 95L270 101L274 95L278 101L282 95V95Z" fill="#8E9092" />
 </svg>
     </div>
+  );
+}
+
+/** The punched edges of the dot-matrix paper (computer); the paper around them is `relative`. */
+export function TractorHoles() {
+  return (
+    <>
+      <span aria-hidden className="absolute inset-y-0 left-0 hidden w-[22px] border-r border-dashed border-black/35 bg-[radial-gradient(circle_at_50%_9px,#000_0_4px,transparent_4.5px)] bg-[length:22px_18px] lg:block" />
+      <span aria-hidden className="absolute inset-y-0 right-0 hidden w-[22px] border-l border-dashed border-black/35 bg-[radial-gradient(circle_at_50%_9px,#000_0_4px,transparent_4.5px)] bg-[length:22px_18px] lg:block" />
+    </>
   );
 }

@@ -12,7 +12,7 @@ export function HubFacts() {
   return (
     <RowCard>
       <Row label="Currency" hint="all amounts are shown in this" end={<RowMeta>{appConfig.currency.code}</RowMeta>} />
-      <Row label="Time zone" hint="decides what today is" end={<RowMeta>{appConfig.timeZone}</RowMeta>} />
+      <Row label="Time zone" hint="decides what today is" end={<RowMeta>{appConfig.timeZone.split("/").pop()?.replaceAll("_", " ")}</RowMeta>} />
     </RowCard>
   );
 }
