@@ -28,7 +28,7 @@ export const pushGoneDedupeKey = (subscriptionId: string) => `push-gone:${subscr
 export function pushGoneText(deviceLabel: string): { title: string; body: string; href: string } {
   return {
     title: `${deviceLabel} stopped accepting pushes`,
-    body: `${deviceLabel} stopped accepting pushes from ${appConfig.name}, so it was removed. To get them again, open ${appConfig.name} from the Home Screen and turn pushes on in Settings › Notifications.`,
+    body: `${deviceLabel} stopped accepting pushes from ${appConfig.name}, so it was removed. To get them again, open ${appConfig.name} from the Home Screen and turn pushes on in Notifications.`,
     href: "/notifications",
   };
 }

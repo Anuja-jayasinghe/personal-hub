@@ -51,3 +51,12 @@ WHERE grant_row.person_id = old_grant.person_id
 - An old Add grant resolves as Edit, and migration preserves a rollback record before conversion.
 - Cheques remain inaccessible to every non-owner regardless of submitted form data.
 - Standard invite grants Edit to electricity readings, electricity bills, and bills/subscriptions; presets do not grant Cheques.
+
+## Invitation email (C353)
+
+The invitation email lists each section the person gets, one row each, with Read only or Edit. Its only picture is the fixed band at the top, the same address in every email.
+
+| Example | Result |
+|---|---|
+| An invite with Vehicles at Edit and Bills & subscriptions at Read only | Two rows: "Vehicles, Edit" and "Bills & subscriptions, Read only". |
+| The mail app blocks pictures | The name still shows on the black band; nothing else is missing. |

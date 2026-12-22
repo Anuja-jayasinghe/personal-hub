@@ -118,6 +118,10 @@ while it is still timely, **but at most 3 times**; after that it is never planne
 (Resend answers 422) loses a notice after three mornings: fix the configuration promptly. **Email is the owners'
 only** (N.5, C144): shared people are never emailed, whatever their grants; they get pushes.
 
+Every email has the same frame (`src/lib/email-frame.ts`, C353) with one picture, the band
+`public/brand/email-band.png`, loaded from `siteUrl`. It shows only once that file is on the live site; until then, and
+with pictures blocked, a black band with the name shows instead.
+
 ## Invitations (issue #236, C154)
 
 Settings › People › Invite someone emails a sign-up link (`<site>/sign-up?invite=<code>`) through the same Resend setup:

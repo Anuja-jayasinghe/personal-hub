@@ -3,8 +3,12 @@ import { createHash } from "node:crypto";
 import { appConfig } from "@/config/app.config";
 import { describeDays } from "@/features/reminders/engine";
 import { todayIn } from "@/lib/dates";
+import { bigDateRow, buttonRow, defuseLinks, emailFrame, headingRow, listRows } from "@/lib/email-frame";
 import { NotSentError, type ChannelSender, type SendContext } from "./channels";
 import type { Message, Notice } from "./planner";
+import { NOTIFICATION_STEPS, type DatedEventKey } from "./steps";
+
+export { defuseLinks, escapeHtml } from "@/lib/email-frame";
 
 /**
  * The plan-ahead email (Notifications N.2, DECISIONS C139 and C141). Resend's REST API through `fetch`
@@ -25,6 +29,7 @@ import type { Message, Notice } from "./planner";
  * The message words come from the planner, which never puts an amount, a plate or free text in them.
  * Names people typed (bill names, service types, vehicle nicknames) are escaped in the HTML, and a
  * zero-width space after ".", ":" and "/" keeps Gmail from turning URL-like text into a link.
+ * The look is the shared frame (src/lib/email-frame.ts, C353).
  */
 
 export const RESEND_URL = "https://api.resend.com/emails";
@@ -92,116 +97,117 @@ export function maskAddress(address: string): string {
   return `${shown}•••${tag}@${address.slice(at + 1)}`;
 }
 
-/** Escapes text for HTML text and attribute values. */
-export function escapeHtml(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
-
 /** One line, without control characters, C0 or C1 (a subject is a header). */
 export const oneLine = (value: string) => value.replace(/[\u0000-\u001f\u007f-\u009f]+/g, " ").replace(/\s+/g, " ").trim();
-
-/**
- * Words people typed, made safe from auto-linking: a zero-width space after every ".", ":" and "/", so
- * a name like "evil.example/login" is not turned into a link by Gmail. Used in the text and HTML parts
- * (the HTML is escaped afterwards); never on the hub's own links.
- */
-export const defuseLinks = (value: string) => value.replace(/([.:/])/g, "$1​");
 
 /** A link into the hub: the site address plus an app path (anything else falls back to Reminders). */
 const hubLink = (href: string) => `${appConfig.siteUrl}${href.startsWith("/") && !href.startsWith("//") ? href : "/reminders"}`;
 
 export const SETTINGS_PATH = "/notifications";
-const FOOTER = "Change these in Notifications";
+const FOOTER = "Only sent when something is new.";
+const CHANGE = "Change this";
 
 export type RenderedEmail = { subject: string; text: string; html: string };
 
-type Line = { title: string; note: string; href: string };
+const textFooter = (line = FOOTER) => ["", line, `${CHANGE}: ${hubLink(SETTINGS_PATH)}`];
 
-/** The HTML shell shared by every email. Plain tables, inline styles, no images or pixels. */
-function page(subject: string, heading: string, lines: readonly Line[], intro?: string): string {
-  const e = escapeHtml;
-  const font = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
-  const mono = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
-  const rows = lines
-    .map(
-      (l) => `<tr><td style="padding:14px 24px;border-top:1px solid #e3e8ef;">
-<a href="${e(hubLink(l.href))}" style="color:#2869d8;text-decoration:none;font:600 16px/1.35 ${font};">${e(l.title)}</a>${
-        l.note ? `\n<div style="padding-top:3px;color:#5b6779;font:400 13px/1.4 ${font};">${e(l.note)}</div>` : ""
-      }
-</td></tr>`,
-    )
-    .join("\n");
-  return `<!doctype html>
-<html lang="en" dir="ltr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
-<title>${e(defuseLinks(subject))}</title>
-</head>
-<body style="margin:0;padding:0;background:#ecf0f5;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ecf0f5;">
-<tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;background:#ffffff;border:1px solid #d5dce6;border-radius:18px;">
-<tr><td style="padding:22px 24px 4px;color:#2869d8;font:600 11px/1.4 ${mono};letter-spacing:0.16em;text-transform:uppercase;">${e(appConfig.name)}</td></tr>
-<tr><td style="padding:0 24px 14px;"><h1 style="margin:0;color:#11151d;font:600 21px/1.3 ${font};">${e(heading)}</h1>${
-    intro ? `<p style="margin:8px 0 0;color:#5b6779;font:400 14px/1.5 ${font};">${e(intro)}</p>` : ""
-  }</td></tr>
-${rows}
-<tr><td style="padding:16px 24px 22px;border-top:1px solid #e3e8ef;color:#5b6779;font:400 12px/1.5 ${font};">${e(appConfig.name)} writes only when something is new. <a href="${e(hubLink(SETTINGS_PATH))}" style="color:#2869d8;font-weight:600;">${e(FOOTER)}</a></td></tr>
-</table>
-</td></tr>
-</table>
-</body>
-</html>`;
-}
-
-const textFooter = () => ["", `${appConfig.name} writes only when something is new.`, `${FOOTER}: ${hubLink(SETTINGS_PATH)}`];
+const html = (subject: string, bodyHtml: string, footer = FOOTER) =>
+  emailFrame({ subject, bodyHtml, footer, changeHref: hubLink(SETTINGS_PATH) });
 
 /** A system notice (N.3: "iPhone stopped accepting pushes") speaks for itself; a planner notice says when. */
 const isSystem = (n: Notice) => n.step === "system";
 const noteOf = (n: Notice) => defuseLinks(isSystem(n) ? n.body : describeDays(n.daysUntil));
 
+/** The parts of a planner notice the design shows apart. Only the planner's words and names (C139). */
+function parts(n: Notice) {
+  const rule = NOTIFICATION_STEPS[n.event as DatedEventKey];
+  const what = n.item.notice?.what ?? "A reminder";
+  const who = n.item.notice?.who;
+  return {
+    title: defuseLinks(`${what} ${rule.verb}`),
+    who: who ? defuseLinks(who) : "",
+    days: describeDays(n.daysUntil),
+    place: rule.place,
+    // A vehicle's button opens that vehicle; anything else opens its section.
+    open: (n.event === "renewal" || n.event === "service") && who ? defuseLinks(who) : rule.place,
+  };
+}
+
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+/** The device labels that do not read well after "Your" (push/subscription.ts). */
+const DEVICE_WORDS: Record<string, string> = { Android: "Android device", Windows: "Windows computer", Browser: "browser" };
+
+/** The one email about a device that stopped taking pushes (C140), in the design's own words. */
+function pushGoneEmail(subject: string, n: Notice): RenderedEmail {
+  const label = n.title.replace(/ stopped accepting pushes$/, "");
+  const device = defuseLinks(DEVICE_WORDS[label] ?? label);
+  const heading = `Your ${device} stopped getting notifications`;
+  const body = `The ${appConfig.name} could no longer reach it, so it was removed. To get them again, open the ${appConfig.name} from your Home Screen and turn pushes on in Settings.`;
+  return {
+    subject,
+    text: [heading, "", body, "", hubLink(n.href), ...textFooter()].join("\n"),
+    html: html(subject, headingRow(heading, body) + buttonRow("Open Settings", hubLink(n.href))),
+  };
+}
+
 /**
- * The email for one batched message. The subject is the planner's (C139): `hub · <what> · <when>`, or
- * `hub · N things coming up`. Each item links into the hub through its own href. A planner notice says
- * when ("In 30 days"); a system notice (N.3's push-gone email) says its own body, and alone it is the
- * email's heading and text.
+ * The email for one batched message (C353). The subject is the planner's (C139): `hub · <what> · <when>`,
+ * or `hub · N things coming up`. One thing is a large date tile, its words and a button; several are a
+ * row each, linking to their own page, and one button to the hub.
  */
 export function renderEmail(message: Message): RenderedEmail {
   const subject = oneLine(message.title);
   const notices = message.notices;
-  const onlySystem = notices.length > 0 && notices.every(isSystem);
+  const [first] = notices;
 
-  if (onlySystem && notices.length === 1) {
-    // Its link is the footer's when it points at Settings › Notifications, otherwise a line of its own.
-    const [n] = notices;
-    const title = defuseLinks(n.title);
-    const body = defuseLinks(n.body);
-    const own = n.href !== SETTINGS_PATH;
-    const lines = own ? [{ title: `Open ${appConfig.name}`, note: "", href: n.href }] : [];
-    const text = [title, "", body, ...(own ? ["", hubLink(n.href)] : []), ...textFooter()].join("\n");
-    return { subject, text, html: page(subject, title, lines, body) };
+  if (notices.length === 1 && first.event === "push-gone") return pushGoneEmail(subject, first);
+
+  if (notices.length === 1 && isSystem(first)) {
+    const title = defuseLinks(first.title);
+    const body = defuseLinks(first.body);
+    return {
+      subject,
+      text: [title, "", body, "", hubLink(first.href), ...textFooter()].join("\n"),
+      html: html(subject, headingRow(title, body) + buttonRow(`Open the ${appConfig.name}`, hubLink(first.href))),
+    };
   }
 
-  const lines = notices.map((n) => ({ title: defuseLinks(n.title), note: noteOf(n), href: n.href }));
-  const heading = onlySystem ? `${notices.length} updates` : notices.length === 1 ? "Coming up" : `${notices.length} things coming up`;
-  const text = [
-    ...notices.map((n) =>
-      isSystem(n) ? `• ${defuseLinks(n.title)}\n  ${noteOf(n)}\n  ${hubLink(n.href)}` : `• ${defuseLinks(n.title)} (${noteOf(n).toLowerCase()})\n  ${hubLink(n.href)}`,
-    ),
-    ...textFooter(),
-  ].join("\n");
-  return { subject, text, html: page(subject, heading, lines) };
+  if (notices.length === 1) {
+    const p = parts(first);
+    const heading = `${p.title} ${lowerFirst(p.days)}`;
+    return {
+      subject,
+      text: [heading, ...(p.who ? [p.who] : []), "", hubLink(first.href), ...textFooter()].join("\n"),
+      html: html(subject, bigDateRow(first.dueDate) + headingRow(heading, p.who, 20) + buttonRow(`Open ${p.open}`, hubLink(first.href))),
+    };
+  }
+
+  const items = notices.map((n) => {
+    if (isSystem(n)) return { date: null, title: defuseLinks(n.title), note: noteOf(n), href: hubLink(n.href) };
+    const p = parts(n);
+    return { date: n.dueDate, title: p.title, note: p.who ? `${p.who} · ${lowerFirst(p.days)}` : p.days, href: hubLink(n.href) };
+  });
+  const heading = notices.every(isSystem) ? `${notices.length} updates` : `${notices.length} things coming up`;
+  const open = hubLink(message.listHref ?? "/reminders");
+  const text = [heading, "", ...items.map((i) => `• ${i.title} (${i.note})\n  ${i.href}`), ...textFooter()].join("\n");
+  const gap = `<tr><td height="12" style="font-size:0;line-height:0;">&nbsp;</td></tr>`;
+  return { subject, text, html: html(subject, headingRow(heading) + gap + listRows(items) + buttonRow(`Open the ${appConfig.name}`, open)) };
 }
 
 export const TEST_SUBJECT = `${appConfig.name} · Test`;
 
 /** "Send a test email" in Settings: a fixed subject, no notices. */
 export function renderTestEmail(): RenderedEmail {
-  const intro = "This is a test. Plan-ahead notices arrive like this: renewals 30 days before, services 14, electricity bills 7.";
-  const text = [intro, "", hubLink(SETTINGS_PATH), ...textFooter()].join("\n");
-  return { subject: TEST_SUBJECT, text, html: page(TEST_SUBJECT, "Email works", [], intro) };
+  const heading = "Email works";
+  const intro = "Reminders will arrive like this: renewals 30 days before, services 14, electricity bills 7.";
+  const footer = "You asked for this test in Settings.";
+  const open = hubLink("/");
+  return {
+    subject: TEST_SUBJECT,
+    text: [heading, "", intro, "", open, ...textFooter(footer)].join("\n"),
+    html: html(TEST_SUBJECT, headingRow(heading, intro) + buttonRow(`Open the ${appConfig.name}`, open), footer),
+  };
 }
 
 const sha = (value: string) => createHash("sha256").update(value).digest("hex").slice(0, 32);
