@@ -185,3 +185,12 @@ export async function getFirstName(): Promise<string | null> {
   const name = user?.firstName?.trim();
   return name ? name : null;
 }
+
+/** The signed-in person's full name from their account, for the profile bubble; null when unknown. */
+export async function getFullName(): Promise<string | null> {
+  const state = await getAuthState();
+  if (state.status !== "ok" && state.status !== "pending") return null;
+  const user = await currentUser();
+  const name = [user?.firstName, user?.lastName].map((part) => part?.trim()).filter(Boolean).join(" ");
+  return name || null;
+}

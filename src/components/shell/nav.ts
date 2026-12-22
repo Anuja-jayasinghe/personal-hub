@@ -26,11 +26,6 @@ export function railItems(): NavItem[] {
   return [home, ...moduleItems(), ...sharedItems()];
 }
 
-/** Desktop rail, pinned to the bottom: Settings (S.1, owner's list item 8). */
-export function railBottomItems(): NavItem[] {
-  return [settings];
-}
-
 /** Phone bar: Home, Electricity, Bills, Vehicles, More. The rest lives on the More page. */
 export function phoneBarItems(): NavItem[] {
   const phoneOrder = ["electricity", "bills", "vehicles"];

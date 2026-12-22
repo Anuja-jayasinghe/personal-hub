@@ -5,7 +5,7 @@ import { HomeHero } from "@/components/home/home-hero";
 import { NeedsPanel } from "@/components/home/needs-panel";
 import { NextDaysLine } from "@/components/home/next-days-line";
 import { SetupCard } from "@/components/home/setup-card";
-import { HeaderAccount, PhoneMark } from "@/components/shell/page-header";
+import { HeaderAccount } from "@/components/shell/page-header";
 import { dayStamp, greetingLine } from "@/features/home/home";
 import { WINDOW_DAYS, type HomeData } from "@/features/home/load";
 
@@ -31,7 +31,6 @@ export function HomeView({ data: h }: { data: HomeData }) {
   return (
     <div className="mx-auto flex w-full max-w-[1560px] flex-col gap-5 md:gap-6">
       <header className="flex items-center gap-3">
-        <PhoneMark />
         <p className="min-w-0 flex-1 font-mono text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">
           {dayStamp(h.today)}
         </p>
