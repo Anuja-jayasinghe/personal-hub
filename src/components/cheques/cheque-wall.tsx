@@ -4,7 +4,7 @@ import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ChequeCaption } from "@/components/cheques/caption";
-import { hasLanded, takeLanded } from "@/components/cheques/landed";
+import { takeLanded, takeTabSwitch } from "@/components/cheques/landed";
 import { ChequeLeaf } from "@/components/cheques/leaf";
 import { rememberTile } from "@/components/shared/grow-from-tile";
 import { UnlessDeleted } from "@/components/shared/undo-toast";
@@ -122,7 +122,7 @@ export function ChequeWall({ cheques, today }: { cheques: WallCheque[]; today: s
   // Something just went into the bank: show the tab it lands on.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- set elsewhere, before this page is shown again
-    if (hasLanded()) setTab("deposit");
+    if (takeTabSwitch()) setTab("deposit");
   });
 
   // A link to one cheque's tile (an older notification) opens on the tab that holds it.

@@ -360,3 +360,25 @@
 @keyframes hub-wire {
   50% { transform: translateX(6px); }
 }
+
+/* The page wakes outwards from the logo as the hub opens (board Ld3-light, C334, C336): the menus fade in
+   and the parts of the page follow, nearest the logo first. The logo is at the top on a computer and at
+   the bottom on a phone. `Arrive` takes `data-wake` off, so changing pages never plays it again. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-wake] > aside,
+  [data-wake] > nav { animation: hub-wake-bar 0.2s ease-out backwards; }
+  [data-wake] > main > div > * { animation: hub-wake-part 0.26s cubic-bezier(0.25, 1, 0.5, 1) 0.09s backwards; }
+  [data-wake] > main > div > :nth-last-child(1) { animation-delay: 0s; }
+  [data-wake] > main > div > :nth-last-child(2) { animation-delay: 0.023s; }
+  [data-wake] > main > div > :nth-last-child(3) { animation-delay: 0.045s; }
+  [data-wake] > main > div > :nth-last-child(4) { animation-delay: 0.068s; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+  [data-wake] > main > div > :nth-child(n) { animation-delay: 0.09s; }
+  [data-wake] > main > div > :nth-child(1) { animation-delay: 0s; }
+  [data-wake] > main > div > :nth-child(2) { animation-delay: 0.023s; }
+  [data-wake] > main > div > :nth-child(3) { animation-delay: 0.045s; }
+  [data-wake] > main > div > :nth-child(4) { animation-delay: 0.068s; }
+}
+@keyframes hub-wake-bar { from { opacity: 0; } }
+@keyframes hub-wake-part { from { opacity: 0; translate: 0 8px; } }
