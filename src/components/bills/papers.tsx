@@ -256,9 +256,16 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
         type: "payment",
         payment,
         footer: (
-          <button type="button" className="mt-2 min-h-11 w-full rounded-lg border border-black/40 font-sans text-sm font-semibold" onClick={() => notPaid(payment.id, payment.name, payment.paidDate, !!payment.electricity)}>
-            Not paid
-          </button>
+          <div className="mt-2 flex flex-col gap-2 font-sans text-sm font-semibold">
+            {payment.electricity ? (
+              <button type="button" className="min-h-11 rounded-lg border border-black/40" onClick={() => setWriting({ type: "reading", id: payment.id })}>
+                Change bill
+              </button>
+            ) : null}
+            <button type="button" className="min-h-11 rounded-lg border border-black/40" onClick={() => notPaid(payment.id, payment.name, payment.paidDate, !!payment.electricity)}>
+              Not paid
+            </button>
+          </div>
         ),
       };
     }
@@ -505,7 +512,7 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
                   {error}
                 </p>
               ) : null}
-              {slip ? <BillSlip key={writing!.type} slip={slip} today={today} canAddItems={can.items} meters={meters} onClose={closeSlip} /> : toPayPaper}
+              {slip ? <BillSlip key={"id" in writing! ? `${writing.type}-${writing.id}` : "new"} slip={slip} today={today} canAddItems={can.items} meters={meters} onClose={closeSlip} /> : toPayPaper}
             </div>
           </div>
         </div>
