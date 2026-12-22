@@ -15,10 +15,10 @@ export function GlanceCards({ cards, basePath }: { cards: readonly GlanceCard[];
       {cards.map((c) => {
         // A date inside 30 days gets the brighter edge; a late one the red one.
         const edge = c.days !== null && c.days < 0 ? "border-status-overdue/60" : c.days !== null && c.days <= 30 ? "border-foreground/30" : "border-border";
-        const cls = `flex flex-col items-center gap-2 rounded-[20px] border bg-card p-3.5 text-center text-card-foreground md:flex-row md:gap-3.5 md:py-4 md:text-left ${edge}`;
+        const cls = `flex flex-col items-center gap-2 rounded-[20px] border bg-card px-3.5 py-4 text-center text-card-foreground md:flex-row md:gap-3.5 md:text-left ${edge}`;
         const body = (
           <>
-            {c.days !== null ? <DaysRing days={c.days} ofDays={c.span} size={56} bare label={c.label} /> : null}
+            {c.days !== null ? <DaysRing days={c.days} ofDays={c.span} size={56} bare label={c.label} className="md:size-16" /> : null}
             <span className="flex min-w-0 flex-col gap-0.5">
               <span className="text-sm leading-tight font-semibold">{c.title}</span>
               {c.dateLine ? <span className="font-mono text-[11px] text-muted-foreground">{c.dateLine}</span> : null}

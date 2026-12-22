@@ -20,16 +20,27 @@ export function FilmDefs() {
   return <svg ref={ref} width="0" height="0" aria-hidden className="absolute" dangerouslySetInnerHTML={{ __html: `<defs>${DEFS}</defs>` }} />;
 }
 
-// One engine, and so one WebGL context, serves every film on the page.
+// One engine, and so one WebGL context, serves every film on the page. It lasts while a film is wanted or drawn.
 let users = 0;
-let engine: { stop: () => void } | null = null;
+let engine: ReturnType<typeof filmEngine> | null = null;
+const canvases = new Set<HTMLCanvasElement>();
+
+function attach(el: HTMLCanvasElement) {
+  engine ??= filmEngine();
+  engine.add(el);
+  canvases.add(el);
+  return () => {
+    engine?.drop(el);
+    canvases.delete(el);
+  };
+}
 
 function useFilm(wanted: boolean) {
   useEffect(() => {
     if (!wanted) return;
-    if (users++ === 0) engine = filmEngine(() => document.body);
+    users++;
     return () => {
-      if (--users === 0) {
+      if (--users === 0 && canvases.size === 0) {
         engine?.stop();
         engine = null;
       }
@@ -66,8 +77,8 @@ export function FilmArt({
   const art = ART[kind];
   return (
     <span className={cn("relative block", className)}>
-      <svg viewBox="0 0 200 150" width="100%" height="100%" aria-hidden className={cn("block", ended && "opacity-45 grayscale")} dangerouslySetInnerHTML={{ __html: art.ground + art.draw }} />
-      {film ? <canvas key={kind} data-k={kind} data-goal={share} data-soon={soon ? 1 : 0} data-from={from} data-delay={delay} aria-hidden className="pointer-events-none absolute inset-0 size-full" /> : null}
+      <svg viewBox="0 0 200 150" width="100%" height="100%" aria-hidden className={cn("block overflow-visible", ended && "opacity-45 grayscale")} dangerouslySetInnerHTML={{ __html: art.ground + art.draw }} />
+      {film ? <canvas key={kind} ref={attach} data-k={kind} data-goal={share} data-soon={soon ? 1 : 0} data-from={from} data-delay={delay} aria-hidden className="pointer-events-none absolute inset-0 size-full" /> : null}
     </span>
   );
 }

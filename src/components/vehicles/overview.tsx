@@ -72,7 +72,7 @@ export async function VehicleOverview({
   const type = findVehicleType(appConfig.vehicles.types, vehicle.vehicleType);
 
   return (
-    <div className="flex flex-col gap-4 md:gap-5">
+    <div className="flex flex-col gap-3 md:gap-3.5">
       <ScrollToAnchor />
       {blank ? (
         checklist ? (
@@ -90,7 +90,7 @@ export async function VehicleOverview({
       )}
 
       {blank ? null : (
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <div className="grid items-start gap-3 md:gap-3.5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <div className="min-w-0">
             <OdometerSection
               vehicleId={vehicle.id}
@@ -104,7 +104,7 @@ export async function VehicleOverview({
             />
           </div>
 
-          <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex min-w-0 flex-col gap-3 md:gap-3.5">
             {model.show.services ? (
               <OverviewServices
                 firstShown={SERVICES_SHOWN}

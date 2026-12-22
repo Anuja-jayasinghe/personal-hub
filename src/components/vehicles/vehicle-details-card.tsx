@@ -17,13 +17,13 @@ function Detail({ term, value }: { term: string; value: React.ReactNode }) {
 
 export function VehicleDetailsCard({ vehicle, typeLabel }: { vehicle: Vehicle; typeLabel: string | undefined }) {
   return (
-    <details className="group rounded-[18px] border bg-card md:rounded-[20px]">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-[inherit] px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring md:px-5 [&::-webkit-details-marker]:hidden">
+    <details className="group rounded-[20px] border bg-card">
+      <summary className="flex min-h-[50px] cursor-pointer list-none items-center gap-3 rounded-[inherit] px-[18px] text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <span className="font-semibold">Vehicle details</span>
-        <span className="ml-auto truncate font-mono text-[11px] text-muted-foreground">{[typeLabel, vehicle.fuelType].filter(Boolean).join(" · ")}</span>
+        <span className="ml-auto truncate text-muted-foreground">{[typeLabel, vehicle.fuelType].filter(Boolean).join(" · ")}</span>
         <ChevronRight aria-hidden className="size-4 text-label transition-transform group-open:rotate-90 motion-reduce:transition-none" />
       </summary>
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-t px-4 py-4 md:px-5">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-t px-[18px] py-4">
         <Detail term="Type" value={typeLabel} />
         <Detail term="Registration" value={vehicle.registrationNumber} />
         <Detail term="Make" value={vehicle.make} />

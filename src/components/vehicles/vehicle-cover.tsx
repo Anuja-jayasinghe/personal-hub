@@ -7,13 +7,13 @@ import type { Vehicle } from "@/db/schema";
 import { vehicleLook } from "@/features/vehicles/vehicle-look";
 import { findVehicleType } from "@/features/vehicles/vehicle-type";
 
-const STAGE = "bg-[radial-gradient(120%_80%_at_50%_65%,color-mix(in_oklab,var(--foreground)_8%,var(--deepest))_0%,var(--deepest)_62%)]";
+const STAGE = "bg-[#050505]";
 
 /**
  * The vehicle's cover photo (through the signed-link route); without one, a drawing that looks like
  * the vehicle (issue #172): the sedan for a car-like type, a superbike, supermoto, commuter bike or
  * scooter picked from the type, make and model (`vehicleLook`), or the type's icon for the rest
- * (bus, three-wheeler...), on the deep stage.
+ * (bus, three-wheeler...), on the deep stage. The whole drawing always fits its box.
  */
 export function VehicleCover({
   vehicle,
@@ -22,7 +22,7 @@ export function VehicleCover({
   priority = false,
   eager = false,
   position,
-  renderClassName = "w-full",
+  renderClassName = "max-w-[500px]",
 }: {
   vehicle: Pick<Vehicle, "id" | "coverAttachmentId" | "vehicleType" | "make" | "model">;
   alt: string;
@@ -32,7 +32,7 @@ export function VehicleCover({
   eager?: boolean;
   /** CSS object-position of a photo, to keep the vehicle in a crop (the owner's photos are portrait). */
   position?: string;
-  /** Size classes of the drawing on its stage (default: the stage's width). */
+  /** Size classes of the drawing on its stage (default: as wide as the list's board allows). */
   renderClassName?: string;
 }) {
   const look = vehicleLook(vehicle);
@@ -41,13 +41,13 @@ export function VehicleCover({
 
   return (
     <div className={`relative overflow-hidden ${STAGE} ${className}`}>
-      <div className={`absolute inset-0 flex justify-center ${look.family === "icon" ? "items-center text-muted-foreground" : "items-end"}`} aria-hidden>
+      <div className={`absolute inset-0 flex items-center justify-center ${look.family === "icon" ? "text-muted-foreground" : ""}`} aria-hidden>
         {look.family === "icon" ? (
           <VehicleTypeIcon name={type?.icon} className="size-10" />
         ) : look.family === "car" ? (
-          <CarRender idPrefix={idPrefix} className={renderClassName} />
+          <CarRender idPrefix={idPrefix} className={`size-full ${renderClassName}`} />
         ) : (
-          <BikeRender idPrefix={idPrefix} kind={look.family === "scooter" ? "scooter" : look.kind} paint={look.paint} className={renderClassName} />
+          <BikeRender idPrefix={idPrefix} kind={look.family === "scooter" ? "scooter" : look.kind} paint={look.paint} className={`size-full ${renderClassName}`} />
         )}
       </div>
       {vehicle.coverAttachmentId ? (

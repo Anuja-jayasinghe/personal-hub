@@ -8,6 +8,7 @@ import { HOLD_SECONDS } from "@/components/shared/hold";
 import { SheetBody } from "@/components/shared/sheet-button";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { useUndoToast } from "@/components/shared/undo-toast";
+import { BOARD_BUTTON_GREY } from "@/components/vehicles/board-button";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetTrigger } from "@/components/ui/sheet";
@@ -16,7 +17,6 @@ import type { Vehicle } from "@/db/schema";
 import { archiveVehicle, deleteVehicle, removeVehicleCover, unarchiveVehicle } from "@/features/vehicles/actions";
 import { vehiclePath } from "@/features/vehicles/plate";
 
-const TRIGGER = "h-[46px] rounded-[14px] px-3 text-sm font-semibold md:h-[42px] md:rounded-xl md:px-4";
 const row = "flex min-h-14 w-full items-center gap-3 rounded-xl px-2 text-left text-sm font-semibold outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
@@ -32,7 +32,7 @@ export function VehicleManageMenu({ vehicle }: { vehicle: Vehicle }) {
     <>
       <div className="contents md:hidden">
         <Sheet open={phoneOpen} onOpenChange={setPhoneOpen}>
-          <SheetTrigger render={<Button type="button" variant="outline" className={TRIGGER} />}>Manage</SheetTrigger>
+          <SheetTrigger render={<Button type="button" variant="outline" className={BOARD_BUTTON_GREY} />}>Manage</SheetTrigger>
           <SheetBody title={vehicle.nickname} crumb={`/ ${vehicle.nickname} / Manage`} close={() => setPhoneOpen(false)}>
             <ManageBody vehicle={vehicle} done={() => setPhoneOpen(false)} />
           </SheetBody>
@@ -40,7 +40,7 @@ export function VehicleManageMenu({ vehicle }: { vehicle: Vehicle }) {
       </div>
       <div className="hidden md:contents">
         <Popover open={wideOpen} onOpenChange={setWideOpen}>
-          <PopoverTrigger render={<Button type="button" variant="outline" className={TRIGGER} />}>Manage</PopoverTrigger>
+          <PopoverTrigger render={<Button type="button" variant="outline" className={BOARD_BUTTON_GREY} />}>Manage</PopoverTrigger>
           <PopoverContent align="end" aria-label={`Manage ${vehicle.nickname}`}>
             <div className="flex w-full min-w-72 flex-col gap-1 p-1">
               <p className="px-2 pt-1 font-display text-lg font-semibold">{vehicle.nickname}</p>

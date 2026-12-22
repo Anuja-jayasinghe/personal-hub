@@ -46,7 +46,7 @@ State colours communicate recorded state only and always appear with text or an 
 
 ## Vehicle drawings
 
-A vehicle without a photo is drawn as a car, bike or scooter in slate grey with a soft contact shadow. No coloured light, floor grid or ground line (C323). The number plate is drawn as issued in Sri Lanka wherever it shows (C271).
+A vehicle without a photo is drawn as a car, bike or scooter in slate grey, whole and never cropped, with a pool of soft grey light and a contact shadow on the floor. No coloured light, floor grid or ground line (C323). The number plate is drawn as issued in Sri Lanka wherever it shows (C271).
 
 ## Layout and navigation
 

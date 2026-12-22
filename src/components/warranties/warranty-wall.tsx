@@ -27,15 +27,15 @@ export function WarrantyWall({ items, today }: { items: readonly Tile[]; today: 
                   href={`/warranties/${item.id}`}
                   data-tile
                   onClick={(e) => rememberTile(e.currentTarget)}
-                  className={cn("flex w-full min-w-0 flex-col gap-2.5 rounded-[20px] border bg-card p-3.5 outline-none hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring", soon && "border-status-soon/55 bg-status-soon-soft")}
+                  className={cn("flex w-full min-w-0 flex-col gap-2 overflow-hidden rounded-[20px] border bg-card p-2.5 outline-none md:gap-2.5 md:p-3.5 hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring", soon && "border-status-soon/55 bg-[#120c06]")}
                 >
-                  <FilmArt kind={kindOf(item.kind)} share={share} soon={soon} ended={state === "ended"} film={state === "live" || soon} delay={i * 0.09} from={1} className="aspect-[4/3] w-full" />
+                  <FilmArt kind={kindOf(item.kind)} share={share} soon={soon} ended={state === "ended"} film={state === "live" || soon} delay={i * 0.09} from={1} className="h-[116px] w-full md:h-[196px]" />
                   <span className="min-w-0">
-                    <span className="flex items-center gap-1.5 text-[15px] font-semibold">
+                    <span className="flex items-center gap-1.5 text-[13px] leading-tight font-semibold md:text-[15px]">
                       <span className="line-clamp-2 break-words">{item.name}</span>
                       {item.isPrivate ? <Lock aria-label="Private" className="size-3.5 shrink-0 text-muted-foreground" /> : null}
                     </span>
-                    <span className={cn("block truncate font-mono text-[11px]", soon ? "text-status-soon" : "text-muted-foreground")}>{warrantyLine(item.endsOn, today, formatDate)}</span>
+                    <span className={cn("mt-[3px] block truncate font-mono text-[10px] md:text-[11px]", soon ? "text-status-soon" : "text-muted-foreground")}>{warrantyLine(item.endsOn, today, formatDate)}</span>
                   </span>
                 </Link>
               </li>

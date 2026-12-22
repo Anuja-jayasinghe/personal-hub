@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/shell/page-header";
+import { BOARD_BUTTON } from "@/components/vehicles/board-button";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WarrantyWall } from "@/components/warranties/warranty-wall";
@@ -23,7 +24,7 @@ async function WarrantiesContent() {
   const canEdit = allows(access, "warranties", "edit");
   const today = todayInAppTz();
   const add = canEdit ? (
-    <Link href="/warranties/new" className={buttonVariants({ className: "min-h-11 rounded-[14px]" })}>
+    <Link href="/warranties/new" className={buttonVariants({ className: BOARD_BUTTON })}>
       + Add
     </Link>
   ) : null;
@@ -52,9 +53,9 @@ export default function WarrantiesPage() {
       fallback={
         <div role="status" aria-label="Loading warranties" className="flex flex-col gap-4">
           <Skeleton className="h-11 w-48" />
-          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3">
-            <Skeleton className="h-52 rounded-[20px]" />
-            <Skeleton className="h-52 rounded-[20px]" />
+          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3.5">
+            <Skeleton className="h-[180px] rounded-[20px] md:h-[272px]" />
+            <Skeleton className="h-[180px] rounded-[20px] md:h-[272px]" />
           </div>
         </div>
       }
