@@ -1,18 +1,31 @@
 import { isValidDate } from "@/lib/dates";
+import { daysBetween } from "@/lib/dates";
 import { toCents } from "@/lib/decimal";
+import { wholeUnits } from "./usage";
+
+export { wholeUnits };
 
 /**
  * Rules for entering both meters' readings in one go (2b.1). Pure (plain values in and out), so
  * they are easy to test; the server action checks each value against the database afterwards.
  */
 
-const KWH = /^(?:\d{1,10}|\d{1,3}(?:,\d{3}){1,3})(?:\.\d{1,2})?$/;
+const KWH = /^(?:\d{1,5}|\d{1,2},\d{3})$/;
 
-/** A kWh figure typed by a person ("17,489", "17489.5") as a clean decimal string, or null when it is not one. */
+/** A rise of more than this many units a day since the last reading is queried (C215, provisional). */
+export const DAILY_RISE_CAP = 30;
+
+/** True when `value` has risen unusually much since `last` (both hundredths); never blocks, only asks. */
+export function unusualRise(last: number, lastDate: string, value: number, date: string): boolean {
+  const days = Math.max(1, daysBetween(lastDate, date));
+  return value - wholeUnits(last) > DAILY_RISE_CAP * days * 100;
+}
+
+/** A whole kWh figure typed by a person ("17,489", "17489") as a clean decimal string, or null when it is not one. */
 export function cleanKwh(raw: string | undefined): string | null {
   const v = (raw ?? "").trim();
   const cleaned = v.replace(/,/g, "");
-  return KWH.test(v) && cleaned.split(".")[0].length <= 10 ? cleaned : null;
+  return KWH.test(v) ? cleaned : null;
 }
 
 export type BatchEntry = { meterId: string; name: string; raw: string | undefined };
@@ -32,7 +45,7 @@ export function parseBatch(date: string | undefined, entries: readonly BatchEntr
   for (const e of entries) {
     const value = cleanKwh(e.raw);
     if (!(e.raw ?? "").trim()) problems.push(`${e.name}: enter or confirm the reading.`);
-    else if (value === null) problems.push(`${e.name}: enter a number like 12345 or 12345.6 (kWh).`);
+    else if (value === null) problems.push(`${e.name}: enter a whole number like 12345 (kWh).`);
     else rows.push({ meterId: e.meterId, name: e.name, value });
   }
   if (problems.length > 0) return { ok: false, error: problems.join("\n") };
@@ -56,6 +69,6 @@ export function previewReading(last: number | null, typed: string): ReadingPrevi
   const clean = cleanKwh(typed);
   if (clean === null) return { state: "invalid" };
   const value = toCents(clean);
-  if (last !== null && value < last) return { state: "lower", last };
-  return { state: "ok", delta: last === null ? null : value - last };
+  if (last !== null && value < wholeUnits(last)) return { state: "lower", last: wholeUnits(last) };
+  return { state: "ok", delta: last === null ? null : value - wholeUnits(last) };
 }

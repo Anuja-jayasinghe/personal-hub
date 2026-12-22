@@ -4,14 +4,14 @@ import { billStatus } from "./bill-logic";
 import { cycleSeries } from "./cycle";
 import { readingRows } from "./overview";
 import { latestBill, sinceLastBill } from "./since-bill";
-import { toReading } from "./usage";
+import { toReading, wholeUnits } from "./usage";
 
 /** Everything the Electricity page shows about one meter, worked out from its rows. Pure. */
 export function describeMeter(input: { bills: readonly ElectricityBill[]; readings: readonly ElectricityReading[]; today: string; cycleDays: number }) {
   const marks = input.bills.map((b) => ({
     billDate: b.billDate,
     readingDate: b.readingDate,
-    currentReading: toCents(b.currentReading),
+    currentReading: wholeUnits(toCents(b.currentReading)),
     createdAt: b.createdAt,
     row: b,
   }));

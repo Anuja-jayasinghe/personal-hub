@@ -21,6 +21,9 @@ export type Reading = {
 };
 
 /** Converts a stored row (decimal strings) into a Reading. */
+/** The meter's digits only: an older reading with a decimal counts as its whole part (C359). Hundredths. */
+export const wholeUnits = (hundredths: number) => Math.floor(hundredths / 100) * 100;
+
 export function toReading(row: {
   id: string;
   readingDate: string;
@@ -31,8 +34,8 @@ export function toReading(row: {
   return {
     id: row.id,
     date: row.readingDate,
-    value: toCents(row.value),
-    replacedFinal: row.replacedFinalValue === null ? null : toCents(row.replacedFinalValue),
+    value: wholeUnits(toCents(row.value)),
+    replacedFinal: row.replacedFinalValue === null ? null : wholeUnits(toCents(row.replacedFinalValue)),
     createdAt: row.createdAt,
   };
 }

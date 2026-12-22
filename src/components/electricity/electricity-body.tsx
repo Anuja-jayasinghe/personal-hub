@@ -98,6 +98,8 @@ export function ElectricityBody({
       <div className="flex justify-center">
         <AddBothReadingsButton
           defaultDate={today}
+          liveId={live?.meterId ?? null}
+          askLive={can.switchLive}
           meters={meters.map((m) => {
             const newest = data.get(m.id)?.readingRows[0];
             return { id: m.id, name: m.name, toneIndex: toneIndexOf(m.id), lastValue: newest?.value ?? null, lastDate: newest?.date ?? null };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkReadingFits, formatKwh, sortReadings, usageFrom, type Reading } from "./usage";
+import { checkReadingFits, formatKwh, sortReadings, usageFrom, type Reading, toReading } from "./usage";
 
 let n = 0;
 const r = (date: string, kwh: number, replacedFinal: number | null = null): Reading => {
@@ -85,5 +85,12 @@ describe("checkReadingFits", () => {
     const withReplacement = [r("2026-10-01", 1000), r("2026-11-20", 0, 1250)];
     expect(checkReadingFits(withReplacement, cand("2026-11-05", 1240)).ok).toBe(true);
     expect(checkReadingFits(withReplacement, cand("2026-11-05", 1260)).ok).toBe(false);
+  });
+});
+
+describe("older readings with a decimal (C359)", () => {
+  it("count as their whole part, so the same whole number is no usage", () => {
+    const row = (id: string, readingDate: string, value: string) => toReading({ id, readingDate, value, replacedFinalValue: null, createdAt: new Date(readingDate) });
+    expect(usageFrom(row("a", "2026-11-01", "10720.40").value, [row("b", "2026-11-02", "10720.00")])).toBe(0);
   });
 });
