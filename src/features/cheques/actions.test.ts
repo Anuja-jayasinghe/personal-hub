@@ -59,7 +59,7 @@ vi.mock("@/features/shared/files", () => ({
 }));
 vi.mock("@/lib/format", async (original) => ({ ...(await original<typeof import("@/lib/format")>()), todayInAppTz: () => h.today }));
 
-const { createCheque, prepareChequePhoto, updateCheque, writeAndDepositCheque, setChequeStatus, deleteCheque } = await import("./actions");
+const { createCheque, prepareChequeSide, removeChequePhoto, saveChequePhoto, undoChequeMove, updateCheque, writeAndDepositCheque, setChequeStatus, deleteCheque } = await import("./actions");
 
 const form = (fields: Record<string, string>) => {
   const fd = new FormData();
@@ -106,44 +106,22 @@ describe("every cheque action is for the owner alone", () => {
 });
 
 describe("createCheque and updateCheque", () => {
-  it("prepares a private front photo only after checking owner and cheque details", async () => {
+  it("prepares a private photo upload only for the owner and a saved cheque", async () => {
+    const { id } = await add();
     const file = { fileName: "front.png", mimeType: "image/png", size: 2000 };
-    expect((await prepareChequePhoto({ fields: { ...made, amount: "bad" }, file })).ok).toBe(false);
-    expect(h.signed).toHaveLength(0);
-    const result = await prepareChequePhoto({ fields: made, file });
-    expect(result).toMatchObject({ ok: true, signedUrl: "https://storage.test/upload" });
-    expect(h.signed).toHaveLength(1);
+    expect((await prepareChequeSide({ id: crypto.randomUUID(), file })).ok).toBe(false);
     h.owner = false;
-    expect((await prepareChequePhoto({ fields: made, file })).ok).toBe(false);
-    expect(h.signed).toHaveLength(1);
-  });
-
-  it("saves a cheque and its front photo together", async () => {
-    const prepared = await prepareChequePhoto({ fields: made, file: { fileName: "front.png", mimeType: "image/png", size: 2000 } });
-    if (!prepared.ok) throw new Error("prepare failed");
-    expect(await createCheque({ ok: false }, form({ ...made, uploadId: prepared.id, uploadedPath: prepared.path }))).toEqual({ ok: true });
-    expect(await rows()).toHaveLength(1);
-    expect(await h.db.select().from(attachments)).toMatchObject([{ ownerId: prepared.id, fileName: "cheque_2026-12-10_1.png", storagePath: prepared.path }]);
-    expect(h.verified).toHaveLength(1);
-  });
-
-  it("rolls back the cheque and discards the uploaded photo if attachment saving fails", async () => {
-    const prepared = await prepareChequePhoto({ fields: made, file: { fileName: "front.png", mimeType: "image/png", size: 2000 } });
-    if (!prepared.ok) throw new Error("prepare failed");
-    h.failPhotoInsert = true;
-    expect((await createCheque({ ok: false }, form({ ...made, uploadId: prepared.id, uploadedPath: prepared.path }))).ok).toBe(false);
-    expect(await rows()).toHaveLength(0);
-    expect(await h.db.select().from(attachments)).toHaveLength(0);
-    expect(h.discarded).toEqual([prepared.path]);
+    expect((await prepareChequeSide({ id, file })).ok).toBe(false);
+    expect(h.signed).toHaveLength(0);
   });
 
   it("saves a valid cheque as waiting", async () => {
-    expect(await createCheque({ ok: false }, form(made))).toEqual({ ok: true });
+    expect(await createCheque({ ok: false }, form(made))).toMatchObject({ ok: true });
     expect(await rows()).toMatchObject([{ fromParty: "Made-Up Traders", amount: "25000.50", chequeDate: "2026-12-10", bank: "Test Bank", status: "waiting", depositedOn: null }]);
   });
 
   it("saves a signed blank cheque without an amount or written date", async () => {
-    expect(await createCheque({ ok: false }, form({ kind: "blank", bank: "Test Bank", note: "Insurance security" }))).toEqual({ ok: true });
+    expect(await createCheque({ ok: false }, form({ kind: "blank", bank: "Test Bank", note: "Insurance security" }))).toMatchObject({ ok: true });
     const [row] = await rows();
     expect(row).toMatchObject({ kind: "blank", amount: null, chequeDate: null, status: "waiting" });
     expect((await move(row.id, "deposited")).ok).toBe(false);
@@ -159,20 +137,20 @@ describe("createCheque and updateCheque", () => {
 
   it("edits the fields but never the status or the deposit date", async () => {
     const row = await add({ status: "deposited", depositedOn: "2026-11-20" });
-    expect(await updateCheque({ ok: false }, form({ ...made, id: row.id, chequeDate: "2026-11-01", status: "cleared", depositedOn: "2020-01-01", fromParty: "Renamed" }))).toEqual({ ok: true });
+    expect(await updateCheque({ ok: false }, form({ ...made, id: row.id, chequeDate: "2026-11-01", status: "cleared", depositedOn: "2020-01-01", fromParty: "Renamed" }))).toMatchObject({ ok: true });
     expect(await byId(row.id)).toMatchObject({ fromParty: "Renamed", status: "deposited", depositedOn: "2026-11-20" });
   });
 
   it("lets an old cheque be edited without questioning its unchanged date", async () => {
     const row = await add({ chequeDate: "2025-01-10", status: "cleared", depositedOn: "2025-01-12" });
-    expect(await updateCheque({ ok: false }, form({ ...made, id: row.id, chequeDate: "2025-01-10", note: "fixed" }))).toEqual({ ok: true });
+    expect(await updateCheque({ ok: false }, form({ ...made, id: row.id, chequeDate: "2025-01-10", note: "fixed" }))).toMatchObject({ ok: true });
     expect((await byId(row.id)).note).toBe("fixed");
   });
 
   it("refuses an edit that moves the written date after an actual deposit", async () => {
     const row = await add({ status: "deposited", depositedOn: "2026-11-20" });
     expect(await updateCheque({ ok: false }, form({ ...made, id: row.id, chequeDate: "2026-11-21" }))).toEqual({ ok: false, error: "The cheque date cannot be after its recorded deposit date." });
-    expect(await updateCheque({ ok: false }, form({ ...made, id: row.id, chequeDate: "2026-05-19" }))).toEqual({ ok: true });
+    expect(await updateCheque({ ok: false }, form({ ...made, id: row.id, chequeDate: "2026-05-19" }))).toMatchObject({ ok: true });
     expect((await byId(row.id)).chequeDate).toBe("2026-05-19");
   });
 
@@ -185,11 +163,11 @@ describe("createCheque and updateCheque", () => {
 describe("setChequeStatus", () => {
   it("records a held blank cheque returned to its issuer, or damaged/lost, and allows correction", async () => {
     const blank = await add({ kind: "blank", amount: null, chequeDate: null, depositedOn: null });
-    expect(await move(blank.id, "returned_to_issuer")).toEqual({ ok: true });
+    expect(await move(blank.id, "returned_to_issuer")).toMatchObject({ ok: true });
     expect(await byId(blank.id)).toMatchObject({ kind: "blank", status: "returned_to_issuer", depositedOn: null });
     expect((await updateCheque({ ok: false }, form({ id: blank.id, kind: "regular", amount: "50", chequeDate: "2026-11-20" }))).ok).toBe(false);
-    expect(await move(blank.id, "waiting")).toEqual({ ok: true });
-    expect(await setChequeStatus({ ok: false }, form({ id: blank.id, status: "discarded", discardReason: "lost" }))).toEqual({ ok: true });
+    expect(await move(blank.id, "waiting")).toMatchObject({ ok: true });
+    expect(await setChequeStatus({ ok: false }, form({ id: blank.id, status: "discarded", discardReason: "lost" }))).toMatchObject({ ok: true });
     const closed = await byId(blank.id);
     expect(closed).toMatchObject({ kind: "blank", status: "discarded", depositedOn: null });
     expect(closed.statusHistory.at(-1)).toMatchObject({ from: "waiting", to: "discarded", discardReason: "lost" });
@@ -207,11 +185,11 @@ describe("setChequeStatus", () => {
 
   it("keeps returned cheques unresolved until settlement and preserves correction history", async () => {
     const row = await add();
-    expect(await move(row.id, "deposited", "2026-11-20")).toEqual({ ok: true });
-    expect(await move(row.id, "unrealised")).toEqual({ ok: true });
-    expect(await move(row.id, "settled", undefined, "Paid by transfer")).toEqual({ ok: true });
+    expect(await move(row.id, "deposited", "2026-11-20")).toMatchObject({ ok: true });
+    expect(await move(row.id, "unrealised")).toMatchObject({ ok: true });
+    expect(await move(row.id, "settled", undefined, "Paid by transfer")).toMatchObject({ ok: true });
     expect(await byId(row.id)).toMatchObject({ status: "settled", completedOn: "2026-11-24" });
-    expect(await move(row.id, "waiting")).toEqual({ ok: true });
+    expect(await move(row.id, "waiting")).toMatchObject({ ok: true });
     const corrected = await byId(row.id);
     expect(corrected).toMatchObject({ status: "waiting", depositedOn: null, completedOn: null });
     expect(corrected.settlementNote).toBeNull();
@@ -226,8 +204,8 @@ describe("setChequeStatus", () => {
   it("waiting to deposited records the day, today when none is given", async () => {
     const a = await add({ chequeDate: "2026-11-01" });
     const b = await add({ chequeDate: "2026-11-01" });
-    expect(await move(a.id, "deposited")).toEqual({ ok: true });
-    expect(await move(b.id, "deposited", "2026-11-20")).toEqual({ ok: true });
+    expect(await move(a.id, "deposited")).toMatchObject({ ok: true });
+    expect(await move(b.id, "deposited", "2026-11-20")).toMatchObject({ ok: true });
     expect(await byId(a.id)).toMatchObject({ status: "deposited", depositedOn: "2026-11-24" });
     expect(await byId(b.id)).toMatchObject({ status: "deposited", depositedOn: "2026-11-20" });
   });
@@ -241,16 +219,16 @@ describe("setChequeStatus", () => {
   it("deposited to realised keeps the deposit date; returned stays unresolved", async () => {
     const a = await add({ chequeDate: "2026-11-01" });
     await move(a.id, "deposited", "2026-11-20");
-    expect(await move(a.id, "cleared")).toEqual({ ok: true });
+    expect(await move(a.id, "cleared")).toMatchObject({ ok: true });
     expect(await byId(a.id)).toMatchObject({ status: "cleared", depositedOn: "2026-11-20", completedOn: "2026-11-24" });
     const w = await add();
     expect((await move(w.id, "bounced")).ok).toBe(false);
     await move(w.id, "deposited");
-    expect(await move(w.id, "bounced")).toEqual({ ok: true });
+    expect(await move(w.id, "bounced")).toMatchObject({ ok: true });
     expect((await byId(w.id)).status).toBe("bounced");
     const d = await add({ chequeDate: "2026-11-01" });
     await move(d.id, "deposited");
-    expect(await move(d.id, "cancelled")).toEqual({ ok: true });
+    expect(await move(d.id, "cancelled")).toMatchObject({ ok: true });
     expect(await byId(d.id)).toMatchObject({ status: "cancelled", depositedOn: "2026-11-24" });
   });
 
@@ -267,12 +245,12 @@ describe("setChequeStatus", () => {
 
   it("puts a finished or deposited cheque back to waiting and forgets the deposit date (a corrected mistake)", async () => {
     const a = await add({ status: "cleared", depositedOn: "2026-11-01" });
-    expect(await move(a.id, "waiting")).toEqual({ ok: true });
+    expect(await move(a.id, "waiting")).toMatchObject({ ok: true });
     expect(await byId(a.id)).toMatchObject({ status: "waiting", depositedOn: null });
     const b = await add({ status: "cancelled" });
-    expect(await move(b.id, "waiting")).toEqual({ ok: true });
+    expect(await move(b.id, "waiting")).toMatchObject({ ok: true });
     const c = await add({ status: "deposited", depositedOn: "2026-11-02" });
-    expect(await move(c.id, "waiting")).toEqual({ ok: true });
+    expect(await move(c.id, "waiting")).toMatchObject({ ok: true });
     expect(await byId(c.id)).toMatchObject({ status: "waiting", depositedOn: null });
   });
 
@@ -293,7 +271,7 @@ describe("writeAndDepositCheque", () => {
     const blank = await add({ kind: "blank", amount: null, chequeDate: null, bank: "Test Bank" });
     await h.db.insert(attachments).values({ ownerType: "cheque", ownerId: blank.id, bucket: "attachments", storagePath: `cheque/${blank.id}/11111111-1111-4111-8111-111111111111-front.png`, fileName: "cheque_undated_1.png", mimeType: "image/png", sizeBytes: 2000 });
     const result = await writeAndDepositCheque({ ok: false }, form({ id: blank.id, amount: "1250.50", chequeDate: "2026-11-20", depositedOn: "2026-11-24" }));
-    expect(result).toEqual({ ok: true });
+    expect(result).toMatchObject({ ok: true });
     const saved = await byId(blank.id);
     expect(saved).toMatchObject({ id: blank.id, kind: "regular", amount: "1250.50", chequeDate: "2026-11-20", depositedOn: "2026-11-24", status: "deposited", bank: "Test Bank" });
     expect(saved.statusHistory.at(-1)).toMatchObject({ from: "waiting", to: "deposited", kindFrom: "blank", kindTo: "regular", depositedOn: "2026-11-24" });
@@ -343,5 +321,106 @@ describe("what the actions log", () => {
     expect(r).toEqual({ ok: false, error: "Something went wrong. Please try again." });
     expect(h.logged.join("\n")).toMatch(/Cheque action failed: Error \(08006\)/);
     expect(h.logged.join("\n")).not.toMatch(/Made-Up|25000/);
+  });
+});
+
+describe("undoChequeMove", () => {
+  const undo = (id: string) => undoChequeMove(form({ id }));
+
+  it("takes back two moves in a row and keeps every entry", async () => {
+    const { id } = await add();
+    await move(id, "deposited", "2026-11-20");
+    await setChequeStatus({ ok: false }, form({ id, status: "cleared", completedOn: "2026-11-23" }));
+    expect(await undo(id)).toMatchObject({ ok: true });
+    expect(await byId(id)).toMatchObject({ status: "deposited", depositedOn: "2026-11-20", completedOn: null });
+    expect(await undo(id)).toMatchObject({ ok: true });
+    const row = await byId(id);
+    expect(row).toMatchObject({ status: "waiting", depositedOn: null });
+    expect(row.statusHistory.map((e) => [e.to, e.undo ?? false])).toEqual([["deposited", false], ["cleared", false], ["deposited", true], ["waiting", true]]);
+    expect((await undo(id)).ok).toBe(false);
+  });
+
+  it.each(["bounced", "cancelled"] as const)("puts a %s cheque back where it was", async (to) => {
+    const { id } = await add();
+    await move(id, "deposited", "2026-11-20");
+    await move(id, to);
+    expect(await undo(id)).toMatchObject({ ok: true });
+    expect(await byId(id)).toMatchObject({ status: "deposited", depositedOn: "2026-11-20" });
+  });
+
+  it("takes back a settlement, and a move back to waiting", async () => {
+    const { id } = await add();
+    await move(id, "deposited", "2026-11-20");
+    await move(id, "bounced");
+    await move(id, "settled", undefined, "Paid in cash");
+    expect(await undo(id)).toMatchObject({ ok: true });
+    expect(await byId(id)).toMatchObject({ status: "bounced", completedOn: null, settlementNote: null });
+    await move(id, "waiting");
+    expect(await undo(id)).toMatchObject({ ok: true });
+    expect(await byId(id)).toMatchObject({ status: "bounced", depositedOn: "2026-11-20" });
+  });
+
+  it("makes a written and deposited blank cheque blank again", async () => {
+    const { id } = await add({ kind: "blank", amount: null, chequeDate: null });
+    await writeAndDepositCheque({ ok: false }, form({ id, amount: "500", chequeDate: "2026-11-20", depositedOn: "2026-11-21" }));
+    expect(await undo(id)).toMatchObject({ ok: true });
+    expect(await byId(id)).toMatchObject({ kind: "blank", status: "waiting", amount: null, chequeDate: null, depositedOn: null });
+  });
+
+  it("is the owner's alone", async () => {
+    const { id } = await add();
+    await move(id, "cancelled");
+    h.owner = false;
+    expect((await undo(id)).ok).toBe(false);
+    expect((await byId(id)).status).toBe("cancelled");
+  });
+});
+
+describe("cheque photos", () => {
+  const files = () => h.db.select().from(attachments);
+  const pathFor = (id: string, n: number) => `cheque/${id}/11111111-1111-4111-8111-11111111111${n}-photo.png`;
+
+  it("replaces one side while both are full, and only then removes the old file", async () => {
+    const { id } = await add();
+    await saveChequePhoto({ id, side: 1, path: pathFor(id, 1) });
+    await saveChequePhoto({ id, side: 2, path: pathFor(id, 2) });
+    expect((await prepareChequeSide({ id, file: { fileName: "a.png", mimeType: "image/png", size: 2000 } })).ok).toBe(true);
+    expect(await saveChequePhoto({ id, side: 1, path: pathFor(id, 3) })).toMatchObject({ ok: true });
+    expect((await files()).map((f) => [f.fileName, f.storagePath]).sort()).toEqual([["cheque_2026-11-01_1.png", pathFor(id, 3)], ["cheque_2026-11-01_2.png", pathFor(id, 2)]]);
+    expect(h.discarded).toEqual([pathFor(id, 1)]);
+  });
+
+  it("keeps the old photo when the new one cannot be saved", async () => {
+    const { id } = await add();
+    await saveChequePhoto({ id, side: 1, path: pathFor(id, 1) });
+    h.failPhotoInsert = true;
+    expect((await saveChequePhoto({ id, side: 1, path: pathFor(id, 2) })).ok).toBe(false);
+    expect((await files()).map((f) => f.storagePath)).toEqual([pathFor(id, 1)]);
+    expect(h.discarded).toEqual([pathFor(id, 2)]);
+  });
+
+  it("keeps the sides apart when two old names end alike", async () => {
+    const { id } = await add();
+    const old = (n: number, fileName: string) => ({ ownerType: "cheque", ownerId: id, bucket: "attachments", storagePath: pathFor(id, n), fileName, mimeType: "image/png", sizeBytes: 1, createdAt: new Date(2026, 0, n) });
+    await h.db.insert(attachments).values([old(1, "cheque_undated_1.png"), old(2, "cheque_2026-11-01_1.png")]);
+    expect(await saveChequePhoto({ id, side: 1, path: pathFor(id, 3) })).toEqual({ ok: true });
+    expect((await files()).map((f) => [f.fileName, f.storagePath]).sort()).toEqual([["cheque_2026-11-01_1.png", pathFor(id, 3)], ["cheque_2026-11-01_2.png", pathFor(id, 2)]]);
+  });
+
+  it("leaves the back as the back when the front is removed", async () => {
+    const { id } = await add();
+    const old = (n: number, fileName: string) => ({ ownerType: "cheque", ownerId: id, bucket: "attachments", storagePath: pathFor(id, n), fileName, mimeType: "image/png", sizeBytes: 1, createdAt: new Date(2026, 0, n) });
+    const [front] = await h.db.insert(attachments).values([old(1, "cheque_undated_1.png"), old(2, "cheque_2026-11-01_1.png")]).returning();
+    await removeChequePhoto(form({ id: front.id }));
+    expect((await files()).map((f) => f.fileName)).toEqual(["cheque_2026-11-01_2.png"]);
+    expect(h.discarded).toEqual([pathFor(id, 1)]);
+  });
+
+  it("refuses another cheque's folder and a path already saved", async () => {
+    const { id } = await add();
+    expect((await saveChequePhoto({ id, side: 1, path: pathFor(crypto.randomUUID(), 1) })).ok).toBe(false);
+    await saveChequePhoto({ id, side: 1, path: pathFor(id, 1) });
+    expect((await saveChequePhoto({ id, side: 2, path: pathFor(id, 1) })).ok).toBe(false);
+    expect(h.discarded).toEqual([]);
   });
 });

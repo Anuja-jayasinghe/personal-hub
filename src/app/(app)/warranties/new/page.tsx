@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Fresh } from "@/components/warranties/fresh";
+import { Fresh } from "@/components/shared/fresh";
 import { WarrantyForm } from "@/components/warranties/warranty-form";
 import { isModuleEnabled } from "@/config/app.config";
 import { requirePage } from "@/lib/auth";
