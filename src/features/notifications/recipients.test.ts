@@ -54,7 +54,7 @@ describe("a shared person as a recipient (N.5, C144)", () => {
   const row = (over: Partial<Parameters<typeof personRecipient>[0]> = {}) => ({ email: "Friend@Example.com", status: "active", notificationsEnabled: true, grants: [{ area: "bills", level: "see" }], ...over });
 
   it("is push only, with the access their grants give", () => {
-    expect(personRecipient(row(), owners)).toEqual({ email: "friend@example.com", access: { owner: false, grants: { bills: "see" } }, channels: ["push"], listHref: "/" });
+    expect(personRecipient(row(), owners)).toEqual({ email: "friend@example.com", access: { owner: false, grants: { bills: "see", electricity_readings: "edit" } }, channels: ["push"], listHref: "/" });
   });
 
   it("opens Reminders for a batch of different pages only for someone who may see it, otherwise Home", () => {
@@ -78,7 +78,7 @@ describe("a shared person as a recipient (N.5, C144)", () => {
 
   it("ignores grants for a section or level that does not exist", () => {
     const r = personRecipient(row({ grants: [{ area: "nonsense", level: "see" }, { area: "bills", level: "root" }] }), owners);
-    expect(r?.access).toEqual({ owner: false, grants: {} });
+    expect(r?.access).toEqual({ owner: false, grants: { electricity_readings: "edit" } });
   });
 });
 
@@ -93,17 +93,9 @@ describe("events for a recipient", () => {
     expect(keys(OWNER)).toEqual(["a", "b", "c", "d"]);
   });
 
-  it("Electricity readings at see gives the slab events but not 'reading due'", () => {
-    expect(keys(person({ electricity_readings: "see" }))).toEqual(["a", "b"]);
-  });
-
-  it("Electricity readings at Edit also gives 'reading due'", () => {
-    expect(keys(person({ electricity_readings: "edit" }))).toEqual(["a", "b", "c"]);
-  });
-
-  it("a person with no electricity grant hears none of them, and electricity bills do not count", () => {
-    expect(keys(person({}))).toEqual([]);
-    expect(keys(person({ electricity_bills: "edit", bills: "edit", vehicles: "edit", tasks_notes: "edit" }))).toEqual([]);
+  it("everyone hears the electricity events, whatever they were given (C188)", () => {
+    expect(keys(person({}))).toEqual(["a", "b", "c"]);
+    expect(keys(person({ electricity_readings: "see" }))).toEqual(["a", "b", "c"]);
   });
 
   it("a sign-up request never reaches a person, with every grant at edit", () => {

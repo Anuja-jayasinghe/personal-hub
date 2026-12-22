@@ -14,7 +14,8 @@ There is no Add-only level. Existing Add grants are converted to Edit, as explic
 
 ## Sections and relationships
 
-- Electricity readings, electricity bills, and other bills/subscriptions can be granted independently. The standard invite preset grants Edit to those three sections together because electricity and bills are the common household share.
+- **Electricity readings are everyone's** (2026-12-21, C188, C210, C219): every person who has been let in can view meters and usage, add, change and delete readings, and set the live meter, whatever else they were given. It cannot be hidden or set to Read only, and they hear its notices. Meters, slab rules and everything owner-only stay with the owners.
+- Electricity bills and other bills/subscriptions are granted independently (C247). The standard invite preset grants Edit to those three sections together because electricity and bills are the common household share.
 - Vehicles and vehicle documents remain separately grantable. A vehicle cover photo follows Vehicles; other vehicle papers follow Vehicle documents.
 - Reminders reflect the sections a person can see. Tasks and notes are separately grantable; attached tasks, notes, and files also obey the access of the record they belong to.
 - Cheques, including cheque photos and return CRN files, are owner-only.
@@ -41,6 +42,7 @@ WHERE grant_row.person_id = old_grant.person_id
 
 ## Acceptance checks
 
+- A person with no grants can take a reading and switch the live meter, and cannot see electricity bills.
 - Settings only offers Hidden, Read only, and Edit.
 - Read only can view a section but server actions reject every write or file mutation for it.
 - Edit can use all section actions, including deletion and file management.

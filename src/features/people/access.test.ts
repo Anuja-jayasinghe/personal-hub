@@ -97,3 +97,11 @@ describe("sharedVisible", () => {
     expect(sharedVisible(accessFromGrants([{ area: "vehicles", level: "edit" }]), "vehicle")).toBe(false);
   });
 });
+
+describe("electricity is everyone's (C188, C210)", () => {
+  it("lets every person take readings, even with no grant or a Read only one", () => {
+    for (const rows of [[], [{ area: "electricity_readings", level: "see" }]]) expect(allows(accessFromGrants(rows), "electricity_readings", "edit")).toBe(true);
+  });
+
+  it("does not give electricity bills with it (C247)", () => expect(allows(accessFromGrants([]), "electricity_bills", "see")).toBe(false));
+});

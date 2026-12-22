@@ -245,7 +245,7 @@ export async function markBillUnpaid(fd: FormData): Promise<void> {
  */
 export async function switchLiveMeter(fd: FormData): Promise<ActionState & { switchId?: string }> {
   try {
-    await requireUser("owner");
+    await requireUser({ area: "electricity_readings", level: "edit" });
     const meterId = idFrom(fd, "meterId");
     const given = fd.get("switchedOn");
     const today = todayInAppTz();
@@ -267,7 +267,7 @@ export async function switchLiveMeter(fd: FormData): Promise<ActionState & { swi
 
 /** Takes a switch back (the Undo message after switching). Only removes that one row. */
 export async function undoLiveSwitch(fd: FormData): Promise<void> {
-  await requireUser("owner");
+  await requireUser({ area: "electricity_readings", level: "edit" });
   await db.delete(electricityLiveSwitches).where(eq(electricityLiveSwitches.id, idFrom(fd)));
   refresh();
 }

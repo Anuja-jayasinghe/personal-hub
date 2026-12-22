@@ -35,7 +35,7 @@ Rule status: **Current** means supported by current owner-approved product inten
 | --- | --- | --- |
 | ACCESS-001 | Current | A shared section is Hidden (no grant), Read only, or Edit. Edit includes every owner action within that section; there is no Add-only level. |
 | ACCESS-002 | Current | Existing Add-only grants convert to Edit with a protected rollback record. Cheques and cheque return documents remain owner-only. |
-| ACCESS-003 | Current | Electricity readings, electricity bills, and other bills can be granted independently; the standard invite preset groups them as Edit. Vehicles and vehicle documents remain separate. |
+| ACCESS-003 | Current | Electricity readings are everyone's at Edit, including the live meter (C188, C219). Electricity bills and other bills are granted independently; the standard invite preset groups the three as Edit. Vehicles and vehicle documents remain separate. |
 | ACCESS-004 | Current | Enforce access on the server for pages, mutations, notifications, and private files. Attached records and files also obey the access of their parent section. |
 
 ## Domain rules
