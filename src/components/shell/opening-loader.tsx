@@ -11,10 +11,9 @@ const LINES = [...new Set(walk.lines.map(([, , i]) => i))];
 const LOOP = `${walk.duration.toFixed(3)}s`;
 const line = (i: number) => `M${LIGHT_POINTS[LIGHT_EDGES[i][0]].join(" ")}L${LIGHT_POINTS[LIGHT_EDGES[i][1]].join(" ")}`;
 const width = (i: number) => (i < 37 ? 18 : 10);
-/** Layers of dashes make the fading tail: [how long, how wide, how solid]. The first two are the head's glow. */
+/** Layers of dashes make the fading tail: [how long, how wide, how solid]. The first is the head's glow, blurred. */
 const TAIL = [
-  [1, 190, 0.07],
-  [1, 90, 0.13],
+  [1, 120, 0.45],
   [520, 11, 0.2],
   [340, 14, 0.35],
   [180, 17, 0.6],
@@ -54,7 +53,7 @@ export function OpeningLoader() {
             <path
               key={`${dash}-${size}`}
               d={path}
-              className="hub-loader-light"
+              className={size > 100 ? "hub-loader-light hub-loader-glow" : "hub-loader-light"}
               strokeWidth={size}
               strokeOpacity={solid}
               strokeDasharray={`${dash} ${length - dash}`}

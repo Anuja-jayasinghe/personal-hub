@@ -7,9 +7,11 @@
   justify-content: center;
   background: var(--background);
 }
+.hub-loader-mark { overflow: visible; }
 .hub-loader-lines { stroke: #4388f5; animation: hub-loader-dim 0.7s ease-in-out both; }
 .hub-loader-joints { fill: #4388f5; animation: hub-loader-fill 0.7s ease-in-out both; }
 .hub-loader-light { stroke: #e8f1ff; animation: hub-loader-walk linear infinite, hub-loader-in 0.7s ease-in-out both; }
+.hub-loader-glow { stroke: #82b2ff; filter: blur(7px); }
 /* Set off by the light. Their names and length come from the walk (loader-frames.ts). */
 .hub-loader-warm path { stroke: #4388f5; opacity: 0; animation: 0s linear infinite; }
 .hub-loader-rings circle,
