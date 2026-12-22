@@ -1,49 +1,48 @@
 import "server-only";
 import { connection } from "next/server";
 import { isModuleEnabled } from "@/config/app.config";
+import { billsPaper } from "@/features/bills/paper";
+import { listBillItems } from "@/features/bills/queries";
+import { listWaitingCheques } from "@/features/cheques/queries";
 import { listAllBills, listAllReadings, listLiveSwitches, listMeters } from "@/features/electricity/queries";
+import { billPeriods } from "@/features/electricity/periods";
 import { electricitySnapshot } from "@/features/electricity/snapshot";
-import {
-  areaGlances,
-  daysWords,
-  electricityNote,
-  homeBrief,
-  meterCheckDue,
-  nextDays,
-  needsNow,
-  setupSteps,
-  type NeedRow,
-} from "@/features/home/home";
+import { toReading, wholeUnits } from "@/features/electricity/usage";
+import { getHiddenTiles, type TileKey } from "@/features/home/choices";
+import { billsTile, checkDots, chequesTile, meterCheckDue, nextUp, setupSteps, vehiclesTile, type TileText } from "@/features/home/home";
 import { allows, navItemVisible } from "@/features/people/access";
 import { getReminders } from "@/features/reminders/load";
 import { getRules } from "@/features/settings/queries";
-import { getAccess, getFirstName } from "@/lib/auth";
-import { daysBetween } from "@/lib/dates";
-import { hourInAppTz } from "@/lib/format";
+import { getAccess } from "@/lib/auth";
+import { toCents } from "@/lib/decimal";
+import { formatMoney, hourInAppTz } from "@/lib/format";
 
-/** How far ahead Home looks (the line and the glances). */
-export const WINDOW_DAYS = 30;
+export type HomeTile = TileText & { key: TileKey; href: string };
 
 /**
- * Everything the Home page shows, read once at request time (issue #218, C157). The same reads as before the
- * redesign (the reminders, the meters, readings, bills and live switches, the person's first name and the rules);
- * no new query. Only what this person may see (S.8, C114): the reminders are already filtered by section, the
- * electricity reads are skipped without access, and each area's glance is dropped when its section is hidden.
- * Signed-out visitors and people waiting for approval read the demo through `readDb()` inside these queries.
+ * Everything Home shows, read once at request time. Only what this person may see (S.8, C114): the reminders
+ * arrive filtered by section, and each tile's records are read only with its grant. Signed-out visitors and
+ * people waiting for approval read the demo through `readDb()` inside these queries.
  */
 export async function loadHome() {
   await connection();
   const access = (await getAccess()) ?? { owner: false as const, grants: {} };
   const electricityOn = isModuleEnabled("electricity") && allows(access, "electricity_readings", "see");
-  const canRead = allows(access, "electricity_readings", "edit");
-  const [meters, readings, bills, switches, reminders, firstName, rules] = await Promise.all([
+  const seeItems = isModuleEnabled("bills") && allows(access, "bills", "see");
+  const seeElectricityBills = isModuleEnabled("bills") && electricityOn && allows(access, "electricity_bills", "see");
+  const seeVehicles = isModuleEnabled("vehicles") && navItemVisible(access, "vehicles");
+  const seeCheques = isModuleEnabled("cheques") && access.owner;
+
+  const [meters, readings, bills, switches, reminders, rules, items, waiting, hidden] = await Promise.all([
     electricityOn ? listMeters(false) : Promise.resolve([]),
     electricityOn ? listAllReadings() : Promise.resolve([]),
     electricityOn ? listAllBills() : Promise.resolve([]),
     electricityOn ? listLiveSwitches() : Promise.resolve([]),
     getReminders(),
-    getFirstName(),
     getRules(),
+    seeItems ? listBillItems(false) : Promise.resolve([]),
+    seeCheques ? listWaitingCheques() : Promise.resolve([]),
+    getHiddenTiles(),
   ]);
   const { today, results } = reminders;
   const snap = electricitySnapshot({ meters, readings, bills, switches, rules, today });
@@ -59,44 +58,44 @@ export async function loadHome() {
   const settingUp = electricityOn && access.owner && steps.some((s) => !s.done);
 
   const checks = meters.map((m) => ({ meterName: m.name, dueDate: meterCheckDue(snap.data.get(m.id)!.readingRows[0]?.date ?? null, checkEveryDays, today) }));
-  const days = nextDays({ reminders: results, checks, today, days: WINDOW_DAYS });
-  const needs: NeedRow[] = needsNow({ reminders: results, checks, checkEveryDays, today });
+  const rows = nextUp({ reminders: results, checks, today });
 
-  const nameOf = (id: string) => meters.find((m) => m.id === id)?.name ?? "Meter";
-  const note = meters.length > 0 && !settingUp ? electricityNote(snap.limits.meters, nameOf) : null;
-  const ahead = [
-    ...results.filter((r) => r.daysUntil > 7).map((r) => ({ label: r.item.title, daysUntil: r.daysUntil })),
-    ...checks.map((c) => ({ label: `Read ${c.meterName}`, daysUntil: daysBetween(today, c.dueDate) })).filter((c) => c.daysUntil > 0),
-  ];
-  const brief = homeBrief({ needs, ahead, electricity: note, windowDays: WINDOW_DAYS, settingUp });
+  const tiles: HomeTile[] = [];
+  if (seeItems || seeElectricityBills) {
+    // The Bills page's own "to pay", over only the parts this person may see.
+    const paper = billsPaper({ items, payments: [], itemNames: new Map(), electricityBills: seeElectricityBills ? bills : [], meters, today });
+    tiles.push({ key: "bills", href: "/bills", ...billsTile({ cents: paper.toPayCents, count: paper.toPay.length, withoutAmount: paper.withoutAmount }, (c) => formatMoney(c / 100)) });
+  }
+  if (seeVehicles) tiles.push({ key: "vehicles", href: "/vehicles", ...vehiclesTile(rows) });
+  if (seeCheques) tiles.push({ key: "cheques", href: "/cheques", ...chequesTile(waiting, today) });
 
-  // Only areas that are switched on and that this person may see.
-  const areas = areaGlances(results, WINDOW_DAYS).filter((g) => isModuleEnabled(g.area) && navItemVisible(access, g.area));
-
-  const entries = meters.map((m, i) => {
-    const newest = snap.data.get(m.id)?.readingRows[0];
-    return { id: m.id, name: m.name, toneIndex: i, lastValue: newest?.value ?? null, lastDate: newest?.date ?? null };
-  });
+  // The live meter first (the phone shows one and the edge of the next).
+  const ordered = [...meters].sort((a, b) => Number(snap.live?.meterId === b.id) - Number(snap.live?.meterId === a.id));
+  const period = billPeriods(
+    ordered.map((m) => ({
+      id: m.id,
+      bills: bills.filter((b) => b.meterId === m.id).map((b) => ({ billDate: b.billDate, readingDate: b.readingDate, currentReading: wholeUnits(toCents(b.currentReading)), units: toCents(b.units), createdAt: b.createdAt })),
+      readings: readings.filter((r) => r.meterId === m.id).map(toReading),
+    })),
+    today,
+  ).at(-1)!;
 
   return {
     today,
     hour: hourInAppTz(),
-    firstName,
-    canRead,
-    electricityOn,
-    meters,
     snap,
-    entries,
+    meters: ordered,
     steps,
     settingUp,
-    days,
-    needs,
-    brief,
-    areas,
-    checkEveryDays,
+    /** Nothing but electricity: the page is filled with the check and the cycle instead. */
+    hasSections: seeItems || seeElectricityBills || seeVehicles || seeCheques,
+    rows,
+    tiles: tiles.filter((t) => !hidden.includes(t.key)),
+    period,
+    cycleDays: rules.billingCycleDays,
+    nearUnits: rules.nearUnits,
+    check: checkDots(ordered.map((m) => (snap.checks.get(m.id)!.state === "known" ? (snap.checks.get(m.id) as { days: number }).days : null)), checkEveryDays),
     failedSources: reminders.failedSources,
-    /** For the line under the greeting when something is coming but nothing needs the person yet. */
-    ahead: ahead.sort((a, b) => a.daysUntil - b.daysUntil).slice(0, 1).map((a) => ({ ...a, words: daysWords(a.daysUntil) })),
   };
 }
 
