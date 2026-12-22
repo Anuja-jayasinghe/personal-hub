@@ -19,8 +19,8 @@ export function SettingsSection({ label, note, children }: { label: string; note
   return (
     <section aria-label={label} className="flex flex-col gap-3">
       <h2 className="text-base font-semibold tracking-tight">{label}</h2>
+      {note ? <p className="-mt-1 text-xs text-muted-foreground">{note}</p> : null}
       {children}
-      {note ? <p className="text-xs text-muted-foreground">{note}</p> : null}
     </section>
   );
 }

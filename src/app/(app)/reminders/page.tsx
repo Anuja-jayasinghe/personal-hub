@@ -24,7 +24,7 @@ async function Reminders() {
   await requirePage({ area: "reminders", level: "see" });
   const { today, results, failedSources } = await getReminders();
   const byLevel = groupByLevel(results);
-  const groups = groupOrder.filter((level) => byLevel[level].length > 0).map((level) => ({ level, title: groupTitles[level], rows: byLevel[level].map(reminderRow) }));
+  const groups = groupOrder.filter((level) => byLevel[level].length > 0).map((level) => ({ level, title: groupTitles[level], rows: byLevel[level].map((r) => reminderRow(r, today)) }));
   const { days, late } = reminderStrip(results, today);
   const { leadDays } = await getRules();
   const state = await getAuthState();

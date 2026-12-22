@@ -45,7 +45,7 @@ async function Content() {
 export default function NotificationsPage() {
   return (
     <>
-      <PageHeader title="Notifications" />
+      <PageHeader title="Notifications" back={{ href: "/more", label: "More" }} />
       <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
         <Content />
       </Suspense>

@@ -1,11 +1,10 @@
-import { topicNeeds, type Topic } from "@/features/notifications/topics";
+import type { Topic } from "@/features/notifications/topics";
 
 /**
- * What a person will be told about (Notifications N.5, DECISIONS C144), read-only: one node per topic
- * they can hear about (DESIGN.md: node-and-line), its name, the one thing that triggers a push and, in
- * mono, the grants it depends on. `heldBack` are topics whose section they have but which stay silent
- * until the owner also gives them Reminders. It only draws; the page works the topics out from the
- * person's grants.
+ * What a person will be told about (Notifications N.5, DECISIONS C144), read-only: one plain row per
+ * topic they can hear about (boards Sm). `heldBack` are topics whose section they have but which stay
+ * silent until the owner also gives them Reminders. It only draws; the page works the topics out from
+ * the person's grants.
  */
 export function TopicsLine({ topics, paused, heldBack = [] }: { topics: readonly Topic[]; paused: boolean; heldBack?: readonly Topic[] }) {
   const needReminders =
@@ -27,19 +26,13 @@ export function TopicsLine({ topics, paused, heldBack = [] }: { topics: readonly
   }
   return (
     <div className="flex flex-col gap-3">
-      <ol className="relative flex flex-col gap-4 rounded-2xl border bg-card px-4 py-4">
-        <span aria-hidden className="absolute top-6 bottom-6 left-[1.4rem] w-0.5 bg-border" />
+      <ul className="flex flex-col divide-y divide-raised rounded-2xl border bg-card px-4">
         {topics.map((t) => (
-          <li key={t.key} className="relative flex gap-3.5">
-            <span aria-hidden className={`relative mt-1 size-3 shrink-0 rounded-full border-2 border-card ${paused ? "bg-quiet" : "bg-primary"}`} />
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="text-[15px] font-semibold">{t.label}</span>
-              <span className="text-[12.5px] text-muted-foreground">{t.detail}</span>
-              <span className="font-mono text-[10px] tracking-[0.12em] text-label uppercase">{topicNeeds(t)}</span>
-            </span>
+          <li key={t.key} className="flex min-h-14 items-center py-2 text-sm">
+            {t.label}
           </li>
         ))}
-      </ol>
+      </ul>
       {needReminders}
       {paused ? (
         <p role="status" className="text-xs text-status-soon">

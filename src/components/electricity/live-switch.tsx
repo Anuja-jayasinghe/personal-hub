@@ -6,7 +6,6 @@ import { useUndoToast } from "@/components/shared/undo-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { switchLiveMeter, undoLiveSwitch } from "@/features/electricity/actions";
-import { liveForText } from "@/features/electricity/live";
 import { addDays } from "@/lib/dates";
 
 type Meter = { id: string; name: string };
@@ -165,51 +164,5 @@ export function SwitchLiveButton({
         </AlertDialog.Popup>
       </AlertDialog.Portal>
     </AlertDialog.Root>
-  );
-}
-
-/**
- * The controls under the meter board: one "Switch to …" per idle meter once a meter is live, or
- * "Which meter is live?" with a button per meter while nothing is set.
- */
-export function LiveControls({
-  meters,
-  live,
-  today,
-  framed = true,
-  showStatus = true,
-}: {
-  meters: Meter[];
-  live: { meterId: string; since: string } | null;
-  today: string;
-  /** Draw the dashed box around the "which is live?" question (off when already inside a card). */
-  framed?: boolean;
-  /** Say "Meter B is live for 4 days" next to the switch (off where the page says it already). */
-  showStatus?: boolean;
-}) {
-  const current = live ? (meters.find((m) => m.id === live.meterId) ?? null) : null;
-  if (!current) {
-    return (
-      <div className={`flex flex-wrap items-center gap-2.5 ${framed ? "rounded-2xl border border-dashed px-4 py-3" : ""}`}>
-        <p className="mr-auto text-sm text-muted-foreground">Which meter is carrying the house now?</p>
-        {meters.map((m) => (
-          <SwitchLiveButton key={m.id} target={m} current={null} since={null} today={today} label={`${m.name} is live`} size="sm" />
-        ))}
-      </div>
-    );
-  }
-  return (
-    <div className="flex flex-wrap items-center justify-end gap-2.5">
-      {showStatus ? (
-        <p className="mr-auto text-sm text-muted-foreground">
-          <span className="font-semibold text-foreground">{current.name}</span> is live {liveForText(live!.since, today)}.
-        </p>
-      ) : null}
-      {meters
-        .filter((m) => m.id !== current.id)
-        .map((m) => (
-          <SwitchLiveButton key={m.id} target={m} current={current} since={live!.since} today={today} />
-        ))}
-    </div>
   );
 }

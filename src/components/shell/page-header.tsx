@@ -44,22 +44,35 @@ export function PageHeader({
   description,
   parent,
   actions,
+  back,
 }: {
   title: string;
   description?: string;
   parent?: { href: string; label: string };
+  /** On a phone, a round back button before the title, in place of the breadcrumb (boards Sm). */
+  back?: { href: string; label: string };
   /** Buttons for this page (e.g. "Add vehicle"), shown before the profile circle. */
   actions?: React.ReactNode;
 }) {
   return (
     <header className="flex flex-wrap items-start gap-3">
+      {back ? (
+        <Link href={back.href} aria-label={`Back to ${back.label}`} className="flex size-11 shrink-0 items-center justify-center rounded-full border bg-card outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring md:hidden">
+          <ArrowLeft aria-hidden className="size-4" />
+        </Link>
+      ) : null}
       {/* The title and its buttons wrap among themselves, so the profile stays at the top right. The title
           column has no min-w-0: it never gets narrower than its longest word, and a button that does not fit
           beside it moves to the next line instead of covering it. */}
       <div className="flex min-w-0 flex-1 flex-wrap items-start gap-3">
         <div className="flex flex-1 flex-col gap-1">
-          {parent ? <Crumb parent={parent} /> : null}
-          <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight md:text-3xl">
+          {parent ? (
+            // The round button stands in for the breadcrumb on a phone.
+            <div className={back ? "hidden md:block" : undefined}>
+              <Crumb parent={parent} />
+            </div>
+          ) : null}
+          <h1 className={`leading-tight font-semibold tracking-tight md:text-3xl ${back ? "text-2xl max-md:flex max-md:min-h-11 max-md:items-center" : "text-[1.75rem]"}`}>
             {title}
           </h1>
           {description ? <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">{description}</p> : null}

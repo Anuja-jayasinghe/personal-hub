@@ -395,6 +395,7 @@ How it runs:
 
 
 - [x] After steps 8 to 10: the approved items they left out, the loader's motion (C334 to C337) and the done reminder sliding away (C311), with a cheques tab fix (#359, C390).
+- [x] Reminders, Notifications, Settings and the 404 matched to their boards again after a browser check (#363, C391).
 
 Research notes: [`docs/research/redesign-2026-12.md`](docs/research/redesign-2026-12.md).
 

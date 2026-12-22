@@ -41,7 +41,7 @@ export default function DataAndBackupPage() {
   return (
     <OwnerOnly>
       <>
-        <PageHeader title="Data and backup" parent={{ href: "/settings", label: "Settings" }} />
+        <PageHeader title="Data and backup" parent={{ href: "/settings", label: "Settings" }} back={{ href: "/settings", label: "Settings" }} />
 
         <SettingsColumns>
           <SettingsColumn>

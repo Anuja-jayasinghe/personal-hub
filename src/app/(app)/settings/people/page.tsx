@@ -223,7 +223,7 @@ export default function PeoplePage() {
   return (
     <OwnerOnly>
       <>
-        <PageHeader title="People and roles" parent={{ href: "/settings", label: "Settings" }} />
+        <PageHeader title="People and roles" parent={{ href: "/settings", label: "Settings" }} back={{ href: "/settings", label: "Settings" }} />
         <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
           <PeopleLists />
         </Suspense>

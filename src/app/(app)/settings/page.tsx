@@ -15,7 +15,7 @@ export default function SettingsPage() {
   return (
     <OwnerOnly>
       <>
-        <PageHeader title="Settings" />
+        <PageHeader title="Settings" back={{ href: "/more", label: "More" }} />
         <div className="md:hidden">
           <SettingsList />
         </div>

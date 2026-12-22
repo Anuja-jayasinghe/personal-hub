@@ -1,4 +1,4 @@
-import { formatDate } from "@/lib/format";
+import { dayMonth, dayMonthIn } from "@/lib/dates";
 import type { ReminderResult } from "./engine";
 
 /** How soon, as the Reminders rows say it: "2 days late", "Today", "Tomorrow", "In 5 days". Pure. */
@@ -19,6 +19,21 @@ export function iconFor(href: string): string {
   return "bell";
 }
 
-export function reminderRow({ item, daysUntil, level }: ReminderResult) {
-  return { id: item.id, title: item.title, href: item.href, meta: `${item.kind} · ${formatDate(item.dueDate)}`, when: whenWords(daysUntil), icon: iconFor(item.href), level, daysUntil };
+/** The section a reminder comes from, as the boards name it (Rm-n): "Bills", "Vehicles", "Cheques". */
+export function sectionWord(href: string): string {
+  if (href.startsWith("/electricity") || href.startsWith("/bills")) return "Bills";
+  if (href.startsWith("/vehicles")) return "Vehicles";
+  if (href.startsWith("/cheques")) return "Cheques";
+  if (href.startsWith("/warranties")) return "Warranties";
+  return "Reminders";
+}
+
+/**
+ * One row. The date reads "20 Dec" (board Rm-n). Something late from another year says which year, so
+ * it is never read as this year's (the year rule, C155). A bill that pays itself still says so.
+ */
+export function reminderRow({ item, daysUntil, level }: ReminderResult, today: string) {
+  const date = daysUntil < 0 ? dayMonthIn(item.dueDate, today) : dayMonth(item.dueDate);
+  const meta = [sectionWord(item.href), item.kind === "autopay" ? "autopay" : null, date].filter(Boolean).join(" · ");
+  return { id: item.id, title: item.title, href: item.href, meta, when: whenWords(daysUntil), icon: iconFor(item.href), level, daysUntil };
 }
