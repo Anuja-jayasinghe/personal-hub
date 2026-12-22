@@ -52,3 +52,25 @@ export function topicNeeds(t: Topic): string {
   const own = t.level === "see" ? label : `${label} at Edit`;
   return t.needsReminders ? `${own} + Reminders` : own;
 }
+
+/** The boards' words for each topic on the Notifications page; both kinds of bill read as one row. */
+const PAGE_WORDS: Record<string, string> = {
+  "readings-due": "A meter reading is missed",
+  slab: "A meter is near its slab limit",
+  "electricity-bills": "Bills due",
+  bills: "Bills due",
+  vehicles: "Vehicle papers and services",
+};
+
+/**
+ * The rows of "You will be told about", in the boards' order (Sm). Owners also hear about cheques and
+ * sign-up requests (the `cheque` steps in steps.ts and `OWNER_ONLY_EVENTS` in recipients.ts), which no
+ * grant opens, so they are not in TOPICS.
+ */
+export function topicRows(topics: readonly Topic[], owner: boolean): string[] {
+  const words = new Set(topics.map((t) => PAGE_WORDS[t.key] ?? t.label));
+  if (owner) words.add("Cheques to deposit").add("Someone is waiting for approval");
+  const order = ["Bills due", "Vehicle papers and services", "Cheques to deposit", PAGE_WORDS["readings-due"], PAGE_WORDS.slab, "Someone is waiting for approval"];
+  const rank = (w: string) => order.indexOf(w) + 1 || order.length + 1;
+  return [...words].sort((a, b) => rank(a) - rank(b));
+}

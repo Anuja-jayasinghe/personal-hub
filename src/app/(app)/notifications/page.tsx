@@ -30,7 +30,7 @@ async function Content() {
         </p>
       ) : null}
       <SettingsSection label="You will be told about" note="Pushes only, and only for what you can see. Never an amount or a name.">
-        <TopicsLine topics={topicsFor(access)} paused={paused} heldBack={topicsNeedingReminders(access)} />
+        <TopicsLine topics={topicsFor(access)} owner={access.owner} paused={paused} heldBack={topicsNeedingReminders(access)} />
       </SettingsSection>
       {access.owner ? <HubNotifications /> : null}
     </SettingsColumns>
@@ -45,7 +45,7 @@ async function Content() {
 export default function NotificationsPage() {
   return (
     <>
-      <PageHeader title="Notifications" />
+      <PageHeader title="Notifications" back={{ href: "/more", label: "More" }} />
       <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
         <Content />
       </Suspense>

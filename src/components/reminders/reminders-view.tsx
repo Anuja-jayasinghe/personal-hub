@@ -14,7 +14,7 @@ export type ReminderRow = {
   id: string;
   title: string;
   href: string;
-  /** What it is and its date: "insurance · 31 Dec 2026". */
+  /** Where it comes from and its date: "Vehicles · 31 Dec". */
   meta: string;
   /** How soon, in words: "2 days late", "Today", "In 3 days". */
   when: string;
@@ -201,10 +201,10 @@ export function RemindersView({ who, complete, empty, ...current }: Shown & { wh
                           <span aria-hidden className={`size-2.5 shrink-0 rounded-full ${lamp[r.level]} ${r.level === "overdue" ? styles.late : ""}`} />
                           <Icon aria-hidden className="size-[18px] shrink-0 text-muted-foreground" />
                           <span className="min-w-0 flex-1">
-                            <span className="line-clamp-2 text-[14.5px] leading-snug font-semibold">{r.title}</span>
+                            <span className="block text-[14.5px] leading-snug font-semibold break-words">{r.title}</span>
                             <span className="line-clamp-2 font-mono text-[11px] text-muted-foreground uppercase">{r.meta}</span>
                           </span>
-                          <span className={`shrink-0 font-mono text-[10.5px] font-medium tracking-[0.09em] uppercase ${r.level === "overdue" ? "text-status-overdue" : ""}`}>{r.when}</span>
+                          <span className={`shrink-0 font-mono text-[10.5px] font-medium tracking-[0.09em] uppercase ${r.level === "overdue" ? "text-status-overdue" : r.level === "upcoming" ? "text-muted-foreground" : ""}`}>{r.when}</span>
                         </Link>
                       </li>
                     );

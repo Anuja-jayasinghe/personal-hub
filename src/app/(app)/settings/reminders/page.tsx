@@ -11,7 +11,7 @@ export default function ReminderSettingsPage() {
   return (
     <OwnerOnly>
       <>
-        <PageHeader title="Reminders" parent={{ href: "/settings", label: "Settings" }} />
+        <PageHeader title="Reminders" parent={{ href: "/settings", label: "Settings" }} back={{ href: "/settings", label: "Settings" }} />
         <ReminderSettings />
       </>
     </OwnerOnly>
