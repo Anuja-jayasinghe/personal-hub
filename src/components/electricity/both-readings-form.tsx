@@ -33,6 +33,7 @@ export function BothReadingsForm({ meters, liveId = null, askLive = false, defau
   // The values already queried as unusual: sending the same ones again saves them (C215).
   const [queried, setQueried] = useState("");
   const dateRef = useRef<HTMLInputElement>(null);
+  const [replaced, setReplaced] = useState<Record<string, boolean>>({});
   const reviewRef = useRef<HTMLParagraphElement>(null);
 
   // With two meters, saving is followed by "which meter is live?" (C217).
@@ -44,7 +45,7 @@ export function BothReadingsForm({ meters, liveId = null, askLive = false, defau
 
   const rise = (m: MeterForEntry) => {
     const value = cleanKwh(typed[m.id]);
-    return value !== null && m.lastValue !== null && !!m.lastDate && date >= m.lastDate && unusualRise(m.lastValue, m.lastDate, toCents(value), date);
+    return !replaced[m.id] && value !== null && m.lastValue !== null && !!m.lastDate && date >= m.lastDate && unusualRise(m.lastValue, m.lastDate, toCents(value), date);
   };
   const unusual = meters.filter(rise);
   const signature = JSON.stringify([date, unusual.map((m) => typed[m.id])]);
@@ -58,7 +59,7 @@ export function BothReadingsForm({ meters, liveId = null, askLive = false, defau
     }
     const invalid = meters.find((m) => {
       const preview = previewReading(m.lastDate && date >= m.lastDate ? m.lastValue : null, typed[m.id] ?? "");
-      return preview.state === "lower" || preview.state === "invalid";
+      return (preview.state === "lower" && !replaced[m.id]) || preview.state === "invalid";
     });
     if (invalid) {
       event.preventDefault();
@@ -117,7 +118,7 @@ export function BothReadingsForm({ meters, liveId = null, askLive = false, defau
               value={typed[m.id] ?? ""}
               placeholder="Reading"
               aria-describedby={hintId}
-              aria-invalid={preview.state === "lower" || preview.state === "invalid" ? true : undefined}
+              aria-invalid={(preview.state === "lower" && !replaced[m.id]) || preview.state === "invalid" ? true : undefined}
               onChange={(e) => {
                 setMessage("");
                 setTyped((t) => ({ ...t, [m.id]: e.target.value }));
@@ -129,13 +130,28 @@ export function BothReadingsForm({ meters, liveId = null, askLive = false, defau
               {!isSuggested && preview.state === "ok" && preview.delta !== null ? (
                 <span className="text-status-ok">+{formatKwh(preview.delta)} since the last reading</span>
               ) : null}
-              {preview.state === "lower" ? (
+              {preview.state === "lower" && !replaced[m.id] ? (
                 <span className="text-destructive">Lower than the last reading ({formatKwh(preview.last)}). Check the number.</span>
               ) : null}
               {preview.state === "invalid" ? <span className="text-destructive">Enter a whole number like 17489.</span> : null}
               {rise(m) && queried ? <span className="block text-status-soon">This much is unusual usage. Check it.</span> : null}
               {preview.state === "empty" ? <span className="font-normal text-muted-foreground">Enter this meter’s reading.</span> : null}
             </p>
+            {/* A lower figure is only right when the meter was swapped. */}
+            {preview.state === "lower" || replaced[m.id] ? (
+              <>
+                <label className="flex min-h-11 items-center gap-2 text-sm">
+                  <input type="checkbox" name={`replaced:${m.id}`} checked={replaced[m.id] ?? false} onChange={(e) => setReplaced((v) => ({ ...v, [m.id]: e.target.checked }))} className="size-4" />
+                  Meter replaced
+                </label>
+                {replaced[m.id] ? (
+                  <label className="flex flex-col gap-1 text-sm">
+                    <span className="text-muted-foreground">Old meter&apos;s final reading</span>
+                    <Input name={`replacedFinal:${m.id}`} inputMode="numeric" autoComplete="off" maxLength={6} required className="h-11 max-w-40 font-mono tabular-nums" />
+                  </label>
+                ) : null}
+              </>
+            ) : null}
           </div>
         );
       })}

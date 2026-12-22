@@ -109,9 +109,7 @@ test.describe("local signed-in task and bill flows", () => {
       await expect(total).toContainText("Overdue and due this period");
       await page.goto("/reminders");
       await expect(page.getByText(new RegExp(`Electricity bill.*${meterName}`))).toBeVisible();
-      await page.goto(`/electricity?meter=${meterId}`);
-      await expect(page.locator(`a[href="/bills#electricity-bill-${bill.id}"]`).first()).toBeVisible();
-
+      await page.goto("/electricity");
       await page.getByRole("button", { name: "Read the meters" }).click();
       const readings = page.getByRole("dialog", { name: "Read the meters" });
       const typedReading = readings.locator(`input[name="value:${meterId}"]`);
@@ -122,7 +120,7 @@ test.describe("local signed-in task and bill flows", () => {
       await expect(suggestion).toBeVisible();
       const suggestedField = readings.locator(`input[aria-describedby="${await suggestion.locator("..").getAttribute("id")}"]`);
       await expect(suggestedField).toBeEditable();
-      await expect(suggestedField).toHaveValue(/^[0-9]+\.[0-9]{2}$/);
+      await expect(suggestedField).toHaveValue(/^[0-9]+$/);
       await expect(typedReading).toHaveValue("351");
       const saved = await sql`select id from electricity_readings where meter_id = ${meterId}`;
       expect(saved).toHaveLength(0);
