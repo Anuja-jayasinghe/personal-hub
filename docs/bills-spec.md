@@ -19,6 +19,9 @@ Electricity bills are listed, paid and changed on the Bills page (C106, C245). E
 - **Mark paid** takes one press and offers Undo for six seconds. Only an item's oldest line can be paid.
 - **Paid this month** lists payments dated in the current month, archived items included.
 - **Later** holds every active item with nothing to pay now, so it can still be opened. **Earlier electricity bills** holds those paid before this month.
+- **Add and change on a slip** (C259, C355): Repeats, Once or Electricity; essentials shown, the rest under More. Changing an electricity bill changes its reading and amount only; an unchanged reading keeps the units printed on the bill.
+- **Archive** hides an item under Archived, with Bring back. **Hold to delete**, and **Not paid** on a payment, hide the line at once and delete six seconds later unless Undo is pressed.
+- **Every month** shows what recurring items come to (electricity and one-off bills not counted, BILL-003) and what was paid in each of the last six months, electricity included. It replaces the month calendar.
 - A link to `/bills#item-<id>` or `/bills#electricity-bill-<id>` opens that line.
 
 ## Data and status

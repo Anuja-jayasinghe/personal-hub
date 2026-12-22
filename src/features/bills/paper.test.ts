@@ -36,15 +36,21 @@ describe("billsPaper", () => {
 
   it("offers Mark paid and the link anchor on the oldest line of an item only", () => {
     const lines = paper([item("water", { nextDueDate: "2026-12-18", anchorDay: 18 })]).toPay;
-    expect(lines.map((l) => [l.days, l.canPay, l.anchor])).toEqual([
-      [-3, true, "item-water"],
-      [28, false, null],
+    expect(lines.map((l) => [l.days, l.settles, l.anchor])).toEqual([
+      [-3, "2026-12-18", "item-water"],
+      [28, null, null],
     ]);
   });
 
-  it("does not offer Mark paid on an autopay line that shows a later charge than the stored date", () => {
+  it("says which stored date an autopay line would settle when it shows a later charge", () => {
     const [line] = paper([item("auto", { autopay: true, nextDueDate: "2026-11-24" })]).toPay;
-    expect([line.date, line.canPay]).toEqual(["2026-12-24", false]);
+    expect([line.date, line.settles]).toEqual(["2026-12-24", "2026-11-24"]);
+  });
+
+  it("totals the last six months, electricity included", () => {
+    const p = paper([item("a")], [bill("e1", { paidDate: "2026-12-05" })], [{ id: "p1", itemId: "a", paidDate: "2026-10-02", amount: "10.00" }]);
+    expect(p.paidByMonth.map((m) => m.month)).toEqual(["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"]);
+    expect(p.paidByMonth.map((m) => m.cents)).toEqual([0, 0, 0, 1000, 0, 5050]);
   });
 
   it("keeps everything with nothing to pay under Later", () => {
@@ -78,5 +84,6 @@ describe("billsPaper", () => {
     expect(p.earlierElectricity.map((l) => l.recordId)).toEqual(["e2"]);
     expect(p.toPay).toEqual([]);
     expect(p.later).toEqual([]);
+    expect(p.archived.map((l) => l.name)).toEqual(["old"]);
   });
 });

@@ -301,10 +301,27 @@ export async function createBill(_prev: ActionState, fd: FormData): Promise<Acti
   }
 }
 
-export async function updateBill(_prev: ActionState, fd: FormData): Promise<ActionState> {
+/** The slip's change to a bill (C355): this reading and the amount; the units follow the reading. */
+export async function updateBillReading(_prev: ActionState, fd: FormData): Promise<ActionState> {
   try {
     await requireUser({ area: "electricity_bills", level: "edit" });
-    await db.update(electricityBills).set(billFields(fd)).where(eq(electricityBills.id, idFrom(fd)));
+    const id = idFrom(fd);
+    const [bill] = await db.select().from(electricityBills).where(eq(electricityBills.id, id));
+    if (!bill) throw new ValidationError("That bill could not be found.");
+    const r = parseBill({
+      billDate: bill.billDate,
+      readingDate: bill.readingDate,
+      previousReading: bill.previousReading,
+      currentReading: String(fd.get("currentReading") ?? ""),
+      amount: String(fd.get("amount") ?? ""),
+    });
+    if (!r.ok) throw new ValidationError(r.error);
+    // An unchanged reading keeps the units on the paper bill (a replaced meter's were typed by hand).
+    const same = toCents(r.value.currentReading) === toCents(bill.currentReading);
+    await db
+      .update(electricityBills)
+      .set({ currentReading: r.value.currentReading, units: same ? bill.units : r.value.units, amount: r.value.amount })
+      .where(eq(electricityBills.id, id));
     refresh();
     return { ok: true };
   } catch (err) {

@@ -2,9 +2,7 @@
 
 import { ChevronDown, MoreHorizontal, Plus } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { createBill } from "@/features/electricity/actions";
 import { SheetButton } from "@/components/shared/sheet-button";
-import { BillForm } from "@/components/electricity/bill-form";
 import { BothReadingsForm, type MeterForEntry } from "@/components/electricity/both-readings-form";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -46,34 +44,6 @@ export function PopoverButton({
         {typeof children === "function" ? children(close) : children}
       </PopoverContent>
     </Popover>
-  );
-}
-
-/** "+ Add bill": the bill form in a bottom sheet; the previous reading comes from the last bill (C73). */
-export function AddBillButton({
-  meterId,
-  meterName,
-  defaultDate,
-  defaultPrevious,
-  previousDate,
-}: {
-  meterId: string;
-  meterName: string;
-  defaultDate: string;
-  defaultPrevious?: string;
-  previousDate?: string;
-}) {
-  return (
-    <SheetButton
-      label="Add bill"
-      title="Add this month's bill"
-      crumb={`/ ${meterName} / New bill`}
-      description={defaultPrevious !== undefined ? "Copy the figures off the paper bill. The previous reading comes from the last bill." : undefined}
-    >
-      {(close) => (
-        <BillForm action={createBill} meterId={meterId} defaultDate={defaultDate} defaultPrevious={defaultPrevious} previousDate={previousDate} onDone={close} />
-      )}
-    </SheetButton>
   );
 }
 
