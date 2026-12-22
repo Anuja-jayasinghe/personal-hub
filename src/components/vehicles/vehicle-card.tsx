@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { DaysRing } from "@/components/shared/days-ring";
 import { GovPlate } from "@/components/vehicles/gov-plate";
 import { VehicleCover } from "@/components/vehicles/vehicle-cover";
 import { appConfig } from "@/config/app.config";
+import type { OwnerDue } from "@/features/reminders/by-owner";
 import type { Vehicle } from "@/db/schema";
 import { vehiclePath } from "@/features/vehicles/plate";
 import { findVehicleType } from "@/features/vehicles/vehicle-type";
@@ -11,7 +13,7 @@ import { findVehicleType } from "@/features/vehicles/vehicle-type";
  * have a real photo; the government-style Sri Lankan plate (C130) sits on the photo; then the name, make / model / year and what
  * is due. Without a photo, a drawing that looks like the vehicle (VehicleCover) or the type's icon.
  */
-export function VehicleCard({ vehicle, due, eager = false, density = "few" }: { vehicle: Vehicle; due?: { total: number; overdue: number }; eager?: boolean; density?: "few" | "balanced" | "dense" }) {
+export function VehicleCard({ vehicle, due, watched = false, eager = false, density = "few" }: { vehicle: Vehicle; due?: OwnerDue; /** It has a date being watched. */ watched?: boolean; eager?: boolean; density?: "few" | "balanced" | "dense" }) {
   const subtitle = [vehicle.make, vehicle.model, vehicle.year].filter(Boolean).join(" ");
   const type = findVehicleType(appConfig.vehicles.types, vehicle.vehicleType);
   return (
@@ -38,12 +40,14 @@ export function VehicleCard({ vehicle, due, eager = false, density = "few" }: { 
             </span>
           </span>
           {due && due.total > 0 ? (
-            <span className="flex shrink-0 flex-col items-end">
-              <span className={`font-display text-2xl leading-none font-semibold ${due.overdue > 0 ? "text-status-overdue" : "text-status-soon"}`}>
-                {due.overdue > 0 ? due.overdue : due.total}
+            <span className="flex shrink-0 items-center gap-2">
+              <DaysRing days={due.soonest} ofDays={60} size={44} bare label={due.soonest < 0 ? `${-due.soonest} days late` : `${due.soonest} days left`} />
+              <span className={`font-mono text-[11px] ${due.overdue > 0 ? "text-status-overdue" : "text-foreground"}`}>
+                {due.overdue > 0 ? `${due.overdue} late` : `${due.total} due`}
               </span>
-              <span className="text-[11px] text-muted-foreground">{due.overdue > 0 ? "overdue" : "due soon"}</span>
             </span>
+          ) : watched && !vehicle.archivedAt ? (
+            <span className="shrink-0 font-mono text-[11px] text-muted-foreground">all clear</span>
           ) : null}
         </span>
       </Link>

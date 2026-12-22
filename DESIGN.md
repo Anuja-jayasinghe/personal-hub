@@ -44,6 +44,10 @@ State colours communicate recorded state only and always appear with text or an 
 - Use one clear border or one soft shadow to define a surface, not both. Keep ordinary content flat and let spacing separate sections.
 - Minimum 44px touch targets on coarse pointers. Body text and controls must remain readable at mobile widths and browser zoom.
 
+## Vehicle drawings
+
+A vehicle without a photo is drawn as a car, bike or scooter in slate grey with a soft contact shadow. No coloured light, floor grid or ground line (C323). The number plate is drawn as issued in Sri Lanka wherever it shows (C271).
+
 ## Layout and navigation
 
 - Desktop: a floating, rounded, icon-only rail; the mark on top is Home, then Electricity, Bills, Vehicles, Cheques, Warranties (and Tasks until step 8). Settings is in the profile bubble (C319). Phone: a floating glass pill with Home, Electricity, Bills, Vehicles, More. The mark carries a moving light only at Home, and on hover on a computer; it is still with reduced motion (C344, C345).

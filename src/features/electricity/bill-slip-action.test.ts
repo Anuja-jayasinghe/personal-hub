@@ -46,4 +46,4 @@ it("changes a bill's reading and amount, and leaves the rest of the bill alone",
   paid.set("amount", "875");
   expect(await updateBillPaid({ ok: false }, paid)).toEqual({ ok: true });
   expect(await stored()).toMatchObject({ paidDate: "2026-12-03", amount: "875.00", currentReading: "180.00" });
-});
+}, 30_000); // the first query builds the in-memory database, slow on a busy machine

@@ -54,7 +54,7 @@ export function OdometerSection({
   return (
     <section aria-labelledby="odometer" className="flex flex-col gap-4 rounded-[18px] border bg-card p-4 md:rounded-[20px] md:p-5">
       <div className="flex items-center gap-3">
-        <h2 id="odometer" className="font-mono text-[10.5px] font-normal tracking-[0.14em] text-label uppercase md:text-[11px]">
+        <h2 id="odometer" className="text-sm font-semibold">
           Odometer
         </h2>
         {canAdd ? (
@@ -72,9 +72,11 @@ export function OdometerSection({
               .map((d, i, all) => (
                 <span
                   key={i}
-                  className={`flex h-10 w-7 items-center justify-center rounded-lg font-mono text-xl font-semibold md:h-11 md:w-8 ${i === all.length - 1 ? "bg-primary text-primary-foreground" : "bg-raised"}`}
+                  className={`flex h-10 w-7 items-center justify-center overflow-hidden rounded-[7px] border font-mono text-xl font-medium md:h-11 md:w-8 md:text-2xl ${i === all.length - 1 ? "bg-foreground text-background" : "bg-raised"}`}
                 >
-                  {d}
+                  <span className="motion-safe:animate-[hub-digit-roll_0.9s_cubic-bezier(.2,.8,.2,1)_both]" style={{ animationDelay: `${i * 60}ms` }}>
+                    {d}
+                  </span>
                 </span>
               ))}
           </span>
@@ -92,7 +94,7 @@ export function OdometerSection({
       <OdometerTimeline points={points} unfit={unfit} />
 
       {history.length > 0 ? (
-        <details className="group rounded-xl border" open={history.length <= 6}>
+        <details className="group rounded-xl border" >
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-[inherit] px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring md:px-4 [&::-webkit-details-marker]:hidden">
             <ChevronRight aria-hidden className="size-4 text-label transition-transform group-open:rotate-90 motion-reduce:transition-none" />
             History ({history.length})

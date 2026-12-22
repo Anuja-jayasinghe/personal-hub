@@ -1,8 +1,7 @@
 "use client";
 
-import { FileText, Gauge, Plus, StickyNote, Wrench } from "lucide-react";
+import { FileText, Gauge, Plus, Wrench } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { NoteForm } from "@/components/shared/note-form";
 import { SheetBody, SheetPanel } from "@/components/shared/sheet-button";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -10,14 +9,13 @@ import { Sheet, SheetTrigger } from "@/components/ui/sheet";
 import { OdometerForm } from "@/components/vehicles/odometer-form";
 import { PaperPanel } from "@/components/vehicles/paper-sheet";
 import { ServiceForm } from "@/components/vehicles/service-form";
-import { createNote } from "@/features/shared/actions";
 import type { AddChoices } from "@/features/vehicles/add-menu";
 import { addOdometerReading } from "@/features/vehicles/odometer-actions";
 import { createService } from "@/features/vehicles/service-actions";
 import type { PaperContext } from "@/features/vehicles/paper-flow";
 import type { OilRules } from "@/features/vehicles/service-logic";
 
-type Choice = "paper" | "service" | "reading" | "note";
+type Choice = "paper" | "service" | "reading";
 
 /** The choices in the order the owner-approved design shows them: the most common first is the paper, then the rest. */
 const OPTIONS: { key: Choice; title: string; hint: string; icon: ReactNode; tile: string }[] = [
@@ -41,13 +39,6 @@ const OPTIONS: { key: Choice; title: string; hint: string; icon: ReactNode; tile
     hint: "Today's km, with the date you read it.",
     icon: <Gauge aria-hidden className="size-[22px]" />,
     tile: "bg-status-ok/15 text-status-ok",
-  },
-  {
-    key: "note",
-    title: "A note",
-    hint: "Anything worth remembering.",
-    icon: <StickyNote aria-hidden className="size-[22px]" />,
-    tile: "bg-muted text-muted-foreground",
   },
 ];
 
@@ -76,11 +67,11 @@ function ChoiceList({ choices, onPick }: { choices: AddChoices; onPick: (pick: C
   );
 }
 
-const TRIGGER = "h-[46px] flex-1 rounded-[14px] px-5 text-[15px] font-semibold md:h-[42px] md:flex-none md:rounded-xl md:text-sm";
+const TRIGGER = "h-[46px] rounded-[14px] px-3 text-[15px] font-semibold md:h-[42px] md:rounded-xl md:px-5 md:text-sm";
 
 /**
  * The one Add button on a vehicle's page (V.1a, C147; the owner-approved design), next to Manage. "What
- * happened?": a paper, a service, an odometer reading or a note, each shown only if the signed-in person may do
+ * happened?": a paper, a service, or an odometer reading, each shown only if the signed-in person may do
  * it (`addChoices`, worked out on the server; this component only receives plain booleans). On a phone it is a
  * bottom sheet, on a wide screen a popover under the button. Picking a choice opens that form in the same sheet
  * every other add form uses. The button is not shown at all when there is nothing to add.
@@ -162,11 +153,6 @@ export function VehicleAddMenu({
           description="With the date you read it, so an old number is never mistaken for today's."
         >
           {(close) => <OdometerForm action={addOdometerReading} vehicleId={vehicleId} defaultDate={defaultDate} onDone={close} />}
-        </SheetPanel>
-      ) : null}
-      {choices.note ? (
-        <SheetPanel open={form === "note"} onOpenChange={(o) => (o ? setForm("note") : closeForm())} title="Add a note" crumb={`/ ${vehicleName} / New note`}>
-          {(close) => <NoteForm action={createNote} owner={{ ownerType: "vehicle", ownerId: vehicleId }} onDone={close} />}
         </SheetPanel>
       ) : null}
     </>

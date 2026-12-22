@@ -7,7 +7,7 @@ import type { Vehicle } from "@/db/schema";
 import { vehicleLook } from "@/features/vehicles/vehicle-look";
 import { findVehicleType } from "@/features/vehicles/vehicle-type";
 
-const STAGE = "bg-[radial-gradient(120%_80%_at_50%_65%,color-mix(in_oklab,var(--primary)_14%,var(--deepest))_0%,var(--deepest)_62%)]";
+const STAGE = "bg-[radial-gradient(120%_80%_at_50%_65%,color-mix(in_oklab,var(--foreground)_8%,var(--deepest))_0%,var(--deepest)_62%)]";
 
 /**
  * The vehicle's cover photo (through the signed-link route); without one, a drawing that looks like

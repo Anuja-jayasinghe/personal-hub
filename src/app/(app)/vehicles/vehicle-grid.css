@@ -13,7 +13,8 @@
 }
 
 .vehicle-grid--quad {
-  --vehicle-card-min: 32rem;
+  /* A small fleet: two across on a computer. */
+  --vehicle-card-min: 28rem;
 }
 
 .vehicle-grid--dense {
