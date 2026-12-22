@@ -9,7 +9,7 @@ import { getIcon } from "@/components/shell/icons";
 import { publicModules } from "@/config/app.config";
 import { startEventHorizon } from "./event-horizon";
 
-/** The jump icons in the board's order (Er-404): Electricity, Bills, Vehicles, then whatever else is public. */
+/** The jump icons in the board's order (E7-flow): Electricity, Bills, Vehicles, then whatever else is public. */
 const JUMP_ORDER = ["electricity", "bills", "vehicles"];
 const rank = (key: string) => (JUMP_ORDER.indexOf(key) + 1 || JUMP_ORDER.length + 1);
 const jumpModules = [...publicModules].sort((a, b) => rank(a.key) - rank(b.key));

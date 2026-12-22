@@ -8,7 +8,7 @@ async function Forms() {
   const rules = await getRules();
   return (
     <SettingsColumns>
-      <SettingsSection label="Reminders" note="How many days before a due date something is flagged. It is always flagged on the day, and stays until done.">
+      <SettingsSection label="Before a due date" note="How many days before a due date something is flagged. It is always flagged on the day, and stays until done.">
         <ReminderDaysForm rules={rules} />
       </SettingsSection>
       <SettingsSection label="Oil change" note="Dates only: the odometer never sets a reminder.">

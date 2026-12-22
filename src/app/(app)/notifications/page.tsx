@@ -30,7 +30,7 @@ async function Content() {
         </p>
       ) : null}
       <SettingsSection label="You will be told about" note="Pushes only, and only for what you can see. Never an amount or a name.">
-        <TopicsLine topics={topicsFor(access)} paused={paused} heldBack={topicsNeedingReminders(access)} />
+        <TopicsLine topics={topicsFor(access)} owner={access.owner} paused={paused} heldBack={topicsNeedingReminders(access)} />
       </SettingsSection>
       {access.owner ? <HubNotifications /> : null}
     </SettingsColumns>

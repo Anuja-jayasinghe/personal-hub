@@ -1,4 +1,4 @@
-import type { Topic } from "@/features/notifications/topics";
+import { topicRows, type Topic } from "@/features/notifications/topics";
 
 /**
  * What a person will be told about (Notifications N.5, DECISIONS C144), read-only: one plain row per
@@ -6,7 +6,7 @@ import type { Topic } from "@/features/notifications/topics";
  * silent until the owner also gives them Reminders. It only draws; the page works the topics out from
  * the person's grants.
  */
-export function TopicsLine({ topics, paused, heldBack = [] }: { topics: readonly Topic[]; paused: boolean; heldBack?: readonly Topic[] }) {
+export function TopicsLine({ topics, owner, paused, heldBack = [] }: { topics: readonly Topic[]; owner: boolean; paused: boolean; heldBack?: readonly Topic[] }) {
   const needReminders =
     heldBack.length > 0 ? (
       <p className="text-xs text-status-soon">
@@ -27,9 +27,9 @@ export function TopicsLine({ topics, paused, heldBack = [] }: { topics: readonly
   return (
     <div className="flex flex-col gap-3">
       <ul className="flex flex-col divide-y divide-raised rounded-2xl border bg-card px-4">
-        {topics.map((t) => (
-          <li key={t.key} className="flex min-h-14 items-center py-2 text-sm">
-            {t.label}
+        {topicRows(topics, owner).map((words) => (
+          <li key={words} className="flex min-h-14 items-center py-2 text-sm">
+            {words}
           </li>
         ))}
       </ul>

@@ -47,27 +47,29 @@ function Stepper({
   const btn =
     "flex size-11 items-center justify-center rounded-lg border bg-background text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40";
   return (
-    <div className="flex min-h-16 flex-wrap items-center gap-3 py-2">
-      <label htmlFor={`rule-${name}`} className="flex min-w-44 flex-1 flex-col gap-0.5">
+    <div className="flex min-h-16 items-center gap-2 py-2">
+      <label htmlFor={`rule-${name}`} className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-[15px] font-semibold">{label}</span>
         <span className="text-[12.5px] text-muted-foreground">{hint}</span>
       </label>
-      <div className="flex items-center gap-1.5">
+      <div className="flex shrink-0 items-center gap-1.5">
         <button type="button" className={btn} onClick={() => step(-1)} disabled={n <= min} aria-label={`${label}: one less`}>
           <Minus className="size-4" aria-hidden />
         </button>
+        <span className="flex w-[4.5rem] flex-col items-center">
         <input
           id={`rule-${name}`}
           name={name}
           inputMode="numeric"
           value={value}
           onChange={(e) => setValue(e.target.value.replace(/[^0-9]/g, ""))}
-          className="h-11 w-16 rounded-lg border bg-background text-center font-display text-xl font-semibold tabular-nums outline-none focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary"
+          className="h-8 w-full rounded-md bg-transparent text-center font-mono text-base font-medium tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
+          <span className="font-mono text-[10px] tracking-[0.12em] text-label uppercase">{unit}</span>
+        </span>
         <button type="button" className={btn} onClick={() => step(1)} disabled={n >= max} aria-label={`${label}: one more`}>
           <Plus className="size-4" aria-hidden />
         </button>
-        <span className="w-10 font-mono text-[10px] tracking-[0.12em] text-label uppercase">{unit}</span>
       </div>
     </div>
   );
@@ -111,7 +113,7 @@ export function OilChangeForm({ rules }: { rules: HubRules }) {
     startTransition(async () => {
       const next = Math.min(max, Math.max(min, months + by));
       setOptimistic(next);
-      const res = await saveOilRules(initialActionState, oilMonthsForm(next, rules));
+      const res = await saveOilRules(initialActionState, oilMonthsForm(next, rules)).catch(() => ({ ok: false, error: undefined }));
       setMonthsError(res.ok ? undefined : (res.error ?? "Could not save."));
     });
 
@@ -182,7 +184,7 @@ export function ReminderDaysForm({ rules }: { rules: HubRules }) {
     }
     startTransition(async () => {
       setOptimistic(next);
-      const res = await saveReminderDays(initialActionState, leadDaysForm(next));
+      const res = await saveReminderDays(initialActionState, leadDaysForm(next)).catch(() => ({ ok: false, error: undefined }));
       setError(res.ok ? undefined : (res.error ?? "Could not save."));
     });
   };
