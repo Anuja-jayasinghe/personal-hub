@@ -4,7 +4,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { db } from "@/db";
 import { attachments, cheques } from "@/db/schema";
-import { CHEQUE_PHOTO_TYPES, CHEQUE_PHOTO_TYPE_MESSAGE, chequePhotoName, photoSides } from "@/features/cheques/photos";
+import { CHEQUE_PHOTO_TYPES, CHEQUE_PHOTO_TYPE_MESSAGE, chequePhotoName, photoSides, sideName } from "@/features/cheques/photos";
 import { deleteSharedDataOf } from "@/features/shared/cleanup";
 import { discardUpload, insertAttachment, signUpload, verifyUpload, type UploadInfo } from "@/features/shared/files";
 import type { ActionState } from "@/features/shared/types";
@@ -205,10 +205,12 @@ async function storeSide({ id, side, path }: SidePhoto): Promise<void> {
   const old = side === 1 ? sides.front : sides.back;
   try {
     const stored = await verifyUpload(owner, path, CHEQUE_PHOTO_TYPES, CHEQUE_PHOTO_TYPE_MESSAGE);
-    const kept = photos.filter((p) => p.id !== old?.id).map((p) => p.fileName);
-    const fileName = chequePhotoName(cheque.date, kept, extensionFor(stored.mimeType), side);
+    const other = side === 1 ? sides.back : sides.front;
+    const otherName = other ? sideName(cheque.date, other.fileName, side === 1 ? 2 : 1) : null;
+    const fileName = chequePhotoName(cheque.date, otherName ? [otherName] : [], extensionFor(stored.mimeType), side);
     await db.transaction(async (tx) => {
       if (old) await tx.delete(attachments).where(eq(attachments.id, old.id));
+      if (other && otherName) await tx.update(attachments).set({ fileName: otherName }).where(eq(attachments.id, other.id));
       await insertAttachment(tx, owner, { path, fileName }, stored);
     });
   } catch (err) {
@@ -216,6 +218,23 @@ async function storeSide({ id, side, path }: SidePhoto): Promise<void> {
     throw err;
   }
   if (old) await discardUpload(old.storagePath);
+}
+
+/** Removes one side's photo. The other is first named for its own side, so it does not move across. */
+export async function removeChequePhoto(fd: FormData): Promise<void> {
+  await requireUser("owner");
+  const id = idFrom(fd);
+  const [row] = await db.select().from(attachments).where(and(eq(attachments.id, id), eq(attachments.ownerType, "cheque")));
+  if (!row) return;
+  const [cheque] = await db.select({ date: cheques.chequeDate }).from(cheques).where(eq(cheques.id, row.ownerId));
+  const { front, back } = photoSides(await db.select().from(attachments).where(and(eq(attachments.ownerType, "cheque"), eq(attachments.ownerId, row.ownerId))));
+  const other = front?.id === id ? back : front;
+  await db.transaction(async (tx) => {
+    await tx.delete(attachments).where(eq(attachments.id, id));
+    if (other && other.id !== id) await tx.update(attachments).set({ fileName: sideName(cheque?.date ?? null, other.fileName, other === back ? 2 : 1) }).where(eq(attachments.id, other.id));
+  });
+  await discardUpload(row.storagePath);
+  refresh();
 }
 
 /** Permanent: the cheque, its photos and its private return document. */

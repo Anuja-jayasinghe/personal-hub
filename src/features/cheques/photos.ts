@@ -39,3 +39,8 @@ export function chequePhotoName(chequeDate: string | null, taken: readonly strin
   while (used.has(`cheque_${chequeDate}_${n}`)) n++;
   return `cheque_${chequeDate}_${n}.${ext}`;
 }
+
+/** A photo's name with the number of the side it is on, so it stays there when the other one goes. */
+export function sideName(chequeDate: string | null, fileName: string, side: Side): string {
+  return `cheque_${chequeDate ?? "undated"}_${side}.${fileName.split(".").pop()}`;
+}

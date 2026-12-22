@@ -120,6 +120,18 @@ describe("undo the last move", () => {
     expect(undoneState(seen({ chequeDate: "2026-12-15", statusHistory: history }))).toMatchObject({ ok: false });
   });
 
+  it("uses the move's own deposit day when nothing earlier was recorded", () => {
+    for (const from of ["deposited", "bounced"] as const) {
+      const row = seen({ status: "cleared", depositedOn: "2026-12-11", completedOn: "2026-12-14", statusHistory: [event(from, "cleared", { depositedOn: "2026-12-11", completedOn: "2026-12-14" })] });
+      expect(undoneState(row)).toMatchObject({ ok: true, value: { status: from, depositedOn: "2026-12-11", completedOn: null } });
+    }
+  });
+
+  it("refuses a blank cheque's outcome once it has become a deposit cheque", () => {
+    const history = [event("waiting", "returned_to_issuer"), event("returned_to_issuer", "waiting")];
+    expect(undoneState(seen({ statusHistory: history }))).toMatchObject({ ok: false, error: expect.stringContaining("type was changed") });
+  });
+
   it("offers nothing when the history does not reach where the cheque is", () => {
     expect(undoneState(seen({ status: "cancelled" }))).toBeNull();
     expect(undoneState(seen({ status: "cancelled", statusHistory: [event("waiting", "deposited")] }))).toBeNull();

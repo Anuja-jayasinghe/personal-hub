@@ -5,7 +5,7 @@ import { sendToStorage, optimizeImageUpload, putToStorage } from "@/components/s
 import { SheetPanel } from "@/components/shared/sheet-button";
 import { useDeleteSoon, UnlessDeleted } from "@/components/shared/undo-toast";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { prepareChequeSide, saveChequePhoto } from "@/features/cheques/actions";
+import { prepareChequeSide, removeChequePhoto, saveChequePhoto } from "@/features/cheques/actions";
 import { photoSides, type Side } from "@/features/cheques/photos";
 import { deleteAttachment, uploadAttachment } from "@/features/shared/actions";
 import { initialActionState } from "@/features/shared/types";
@@ -100,7 +100,7 @@ export function PhotoPanel({ chequeId, photos, document, returned }: { chequeId:
     setOpen(null);
     const fd = new FormData();
     fd.set("id", file.id);
-    deleteSoon(file.id, `${what} removed.`, () => deleteAttachment(fd));
+    deleteSoon(file.id, `${what} removed.`, () => (file === document ? deleteAttachment(fd) : removeChequePhoto(fd)));
   };
 
   const tile = (key: "front" | "back" | "doc", file: ChequeFile | null, name: string, hint: string, add: React.ReactNode) =>

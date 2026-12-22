@@ -167,8 +167,11 @@ export function undoneState(c: Seen): { ok: true; value: Undone } | { ok: false;
   if (!last) return null;
   const status = last.from;
   const kind = last.kindFrom ?? c.kind;
-  const depositedOn = status === "waiting" ? null : (before?.depositedOn ?? null);
+  // A cheque saved before moves were recorded has no earlier entry: the move itself kept the deposit day.
+  const depositedOn = status === "waiting" ? null : (before?.depositedOn ?? last.depositedOn ?? null);
   const completedOn = status === "cleared" || status === "settled" ? (before?.completedOn ?? null) : null;
+  const closedBlank = status === "returned_to_issuer" || status === "discarded";
+  if ((closedBlank && kind !== "blank") || (kind === "blank" && depositedOn)) return { ok: false, error: "The cheque type was changed after that move, so it cannot be undone." };
   const missing = (["deposited", "cleared", "settled"].includes(status) && !depositedOn) || (["cleared", "settled"].includes(status) && !completedOn);
   if (missing) return { ok: false, error: "That move's dates were not kept. Move the cheque back to waiting instead." };
   if (depositedOn && (!c.chequeDate || depositedOn < c.chequeDate)) return { ok: false, error: "The written date is now after that deposit. Correct the date first." };

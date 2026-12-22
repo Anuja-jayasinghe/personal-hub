@@ -8,3 +8,4 @@ export const takeLanded = (id: string): boolean => {
   landed = null;
   return true;
 };
+export const hasLanded = () => landed !== null;

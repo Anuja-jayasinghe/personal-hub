@@ -59,7 +59,7 @@ vi.mock("@/features/shared/files", () => ({
 }));
 vi.mock("@/lib/format", async (original) => ({ ...(await original<typeof import("@/lib/format")>()), todayInAppTz: () => h.today }));
 
-const { createCheque, prepareChequeSide, saveChequePhoto, undoChequeMove, updateCheque, writeAndDepositCheque, setChequeStatus, deleteCheque } = await import("./actions");
+const { createCheque, prepareChequeSide, removeChequePhoto, saveChequePhoto, undoChequeMove, updateCheque, writeAndDepositCheque, setChequeStatus, deleteCheque } = await import("./actions");
 
 const form = (fields: Record<string, string>) => {
   const fd = new FormData();
@@ -397,6 +397,23 @@ describe("cheque photos", () => {
     expect((await saveChequePhoto({ id, side: 1, path: pathFor(id, 2) })).ok).toBe(false);
     expect((await files()).map((f) => f.storagePath)).toEqual([pathFor(id, 1)]);
     expect(h.discarded).toEqual([pathFor(id, 2)]);
+  });
+
+  it("keeps the sides apart when two old names end alike", async () => {
+    const { id } = await add();
+    const old = (n: number, fileName: string) => ({ ownerType: "cheque", ownerId: id, bucket: "attachments", storagePath: pathFor(id, n), fileName, mimeType: "image/png", sizeBytes: 1, createdAt: new Date(2026, 0, n) });
+    await h.db.insert(attachments).values([old(1, "cheque_undated_1.png"), old(2, "cheque_2026-11-01_1.png")]);
+    expect(await saveChequePhoto({ id, side: 1, path: pathFor(id, 3) })).toEqual({ ok: true });
+    expect((await files()).map((f) => [f.fileName, f.storagePath]).sort()).toEqual([["cheque_2026-11-01_1.png", pathFor(id, 3)], ["cheque_2026-11-01_2.png", pathFor(id, 2)]]);
+  });
+
+  it("leaves the back as the back when the front is removed", async () => {
+    const { id } = await add();
+    const old = (n: number, fileName: string) => ({ ownerType: "cheque", ownerId: id, bucket: "attachments", storagePath: pathFor(id, n), fileName, mimeType: "image/png", sizeBytes: 1, createdAt: new Date(2026, 0, n) });
+    const [front] = await h.db.insert(attachments).values([old(1, "cheque_undated_1.png"), old(2, "cheque_2026-11-01_1.png")]).returning();
+    await removeChequePhoto(form({ id: front.id }));
+    expect((await files()).map((f) => f.fileName)).toEqual(["cheque_2026-11-01_2.png"]);
+    expect(h.discarded).toEqual([pathFor(id, 1)]);
   });
 
   it("refuses another cheque's folder and a path already saved", async () => {

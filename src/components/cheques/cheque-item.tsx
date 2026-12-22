@@ -20,7 +20,7 @@ import { Input } from "@/components/ui/input";
 import { textareaClass } from "@/components/shared/form-styles";
 import { appConfig } from "@/config/app.config";
 import { deleteCheque, setChequeStatus, undoChequeMove, writeAndDepositCheque } from "@/features/cheques/actions";
-import { canMove, lastMove, lookOf, staleDate } from "@/features/cheques/logic";
+import { canMove, lastMove, lookOf, staleDate, undoneState } from "@/features/cheques/logic";
 import type { ChequeStatus } from "@/db/schema/cheques";
 import { initialActionState, type ActionState } from "@/features/shared/types";
 import { dayMonthIn, todayIn } from "@/lib/dates";
@@ -202,6 +202,7 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
 
   const status = cheque.status;
   const isBlank = cheque.kind === "blank";
+  const undo = undoneState(cheque);
   const returned = status === "bounced" || status === "unrealised";
   const history = [...cheque.statusHistory].reverse();
   const SHEET: Record<Sheet, { title: string; cta: string }> = {
@@ -238,7 +239,7 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
               <Act label="Discard or lost" disabled={pending} onClick={open("lost")} />
             </>
           ) : null}
-          {isBlank && status !== "waiting" && !move ? <Act label="Restore to held" primary disabled={pending} onClick={() => to("waiting")} /> : null}
+          {isBlank && status !== "waiting" ? <Act label="Restore to held" primary disabled={pending} onClick={() => to("waiting")} /> : null}
           {!isBlank && status === "waiting" ? (
             <>
               {cheque.chequeDate ? (
@@ -258,9 +259,8 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
             </>
           ) : null}
           {returned ? <Act label="Mark settled" primary disabled={pending} onClick={open("settle")} /> : null}
-          {/* A cheque saved before moves were recorded has nothing to undo: it can still go back. */}
-          {!isBlank && !returned && !move && status !== "deposited" && canMove(status, "waiting", cheque.kind) ? <Act label="Move back to waiting" disabled={pending} onClick={() => to("waiting")} /> : null}
-          {(returned || status === "deposited") && !move ? <Act label="Move back to waiting" disabled={pending} onClick={() => to("waiting")} /> : null}
+          {/* When there is nothing that can be undone (an old record, or dates not kept), it can still go back. */}
+          {!isBlank && status !== "waiting" && !undo?.ok && canMove(status, "waiting", cheque.kind) ? <Act label="Move back to waiting" disabled={pending} onClick={() => to("waiting")} /> : null}
         </div>
         {error && !sheet ? (
           <p role="alert" className="text-sm text-destructive">
@@ -309,6 +309,8 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
             }}
             className="flex flex-col gap-3"
           >
+            {/* Keeps what is typed to this cheque's own sheet. */}
+            <input type="hidden" name="id" value={cheque.id} />
             {sheet === "deposit" ? (
               <>
                 <p className="text-[13px] text-muted-foreground">The day you took it to the bank. It stops the reminders and waits for the bank’s answer.</p>
