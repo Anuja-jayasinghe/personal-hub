@@ -18,12 +18,12 @@ function Detail({ term, value }: { term: string; value: React.ReactNode }) {
 export function VehicleDetailsCard({ vehicle, typeLabel }: { vehicle: Vehicle; typeLabel: string | undefined }) {
   return (
     <details className="group rounded-[20px] border bg-card">
-      <summary className="flex min-h-[50px] cursor-pointer list-none items-center gap-3 rounded-[inherit] px-[18px] text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-[inherit] px-5 text-base md:px-6 outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <span className="font-semibold">Vehicle details</span>
         <span className="ml-auto truncate text-muted-foreground">{[typeLabel, vehicle.fuelType].filter(Boolean).join(" · ")}</span>
         <ChevronRight aria-hidden className="size-4 text-label transition-transform group-open:rotate-90 motion-reduce:transition-none" />
       </summary>
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-t px-[18px] py-4">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-t px-5 py-5 md:px-6">
         <Detail term="Type" value={typeLabel} />
         <Detail term="Registration" value={vehicle.registrationNumber} />
         <Detail term="Make" value={vehicle.make} />

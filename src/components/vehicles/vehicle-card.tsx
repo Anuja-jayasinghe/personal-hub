@@ -13,7 +13,7 @@ import { findVehicleType } from "@/features/vehicles/vehicle-type";
  * have a real photo; the government-style Sri Lankan plate (C130) sits on the photo; then the name, make / model / year and what
  * is due. Without a photo, a drawing that looks like the vehicle (VehicleCover) or the type's icon.
  */
-export function VehicleCard({ vehicle, due, watched = false, eager = false, density = "few", photos = false }: { vehicle: Vehicle; due?: OwnerDue; /** It has a date being watched. */ watched?: boolean; eager?: boolean; density?: "few" | "balanced" | "dense"; /** Some vehicle in the list has a photo, so every picture keeps the taller shape (VEH-004). */ photos?: boolean }) {
+export function VehicleCard({ vehicle, due, watched = false, eager = false, density = "few" }: { vehicle: Vehicle; due?: OwnerDue; /** It has a date being watched. */ watched?: boolean; eager?: boolean; density?: "few" | "balanced" | "dense"; }) {
   const subtitle = [vehicle.make, vehicle.model, vehicle.year].filter(Boolean).join(" ");
   const type = findVehicleType(appConfig.vehicles.types, vehicle.vehicleType);
   return (
@@ -27,21 +27,22 @@ export function VehicleCard({ vehicle, due, watched = false, eager = false, dens
             vehicle={vehicle}
             alt=""
             eager={eager}
-            className={photos ? "aspect-[16/10] w-full" : "aspect-[358/184] max-h-[250px] w-full"}
+            className="aspect-[16/10] w-full"
+            renderClassName="max-w-[680px]"
           />
-          {vehicle.registrationNumber ? <GovPlate registration={vehicle.registrationNumber} height={density === "dense" ? 30 : density === "balanced" ? 34 : 38} className="absolute bottom-3 left-3.5" /> : null}
+          {vehicle.registrationNumber ? <GovPlate registration={vehicle.registrationNumber} height={density === "dense" ? 30 : density === "balanced" ? 34 : 42} className="absolute bottom-4 left-4 origin-bottom-left max-md:bottom-3 max-md:left-3 max-md:scale-[0.72]" /> : null}
         </div>
-        <span className={`flex items-center gap-3 ${density === "dense" ? "px-2.5 pt-2.5 pb-3" : density === "balanced" ? "px-3 pt-3 pb-3.5" : "min-h-[66px] px-4 py-3"}`}>
+        <span className={`flex items-center gap-3 ${density === "dense" ? "px-2.5 pt-2.5 pb-3" : density === "balanced" ? "px-3 pt-3 pb-3.5" : "min-h-20 px-5 py-4"}`}>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className={`truncate font-display font-semibold tracking-tight ${density === "dense" ? "text-[15px]" : "text-[17px]"}`}>{vehicle.nickname}</span>
-            <span className={`truncate font-mono text-label uppercase ${density === "dense" ? "text-[10px]" : "text-[11px]"}`}>
+            <span className={`truncate font-display font-semibold tracking-tight ${density === "dense" ? "text-[15px]" : density === "balanced" ? "text-[17px]" : "text-xl"}`}>{vehicle.nickname}</span>
+            <span className={`truncate font-mono text-label uppercase ${density === "dense" ? "text-[10px]" : density === "balanced" ? "text-[11px]" : "text-xs"}`}>
               {subtitle || type?.label}
               {vehicle.archivedAt ? " · archived" : ""}
             </span>
           </span>
           {due && due.total > 0 ? (
             <span className="flex shrink-0 items-center gap-2">
-              <DaysRing days={due.soonest} ofDays={60} size={40} bare label={due.soonest < 0 ? `${-due.soonest} days late` : `${due.soonest} days left`} />
+              <DaysRing days={due.soonest} ofDays={60} size={density === "few" ? 48 : 40} bare label={due.soonest < 0 ? `${-due.soonest} days late` : `${due.soonest} days left`} />
               <span className={`font-mono text-[11px] ${due.overdue > 0 ? "text-status-overdue" : "text-foreground"}`}>
                 {due.overdue > 0 ? `${due.overdue} late` : `${due.total} due`}
               </span>

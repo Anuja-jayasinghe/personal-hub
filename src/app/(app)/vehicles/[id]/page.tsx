@@ -74,7 +74,7 @@ async function VehicleContent({
 
   return (
     // The page keeps a readable width on a very wide screen (about 2000 px): the content is centred in a 1400 px column.
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3.5">
+    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 md:gap-5">
       <PageTopBar
         parent={{ href: "/vehicles", label: "Vehicles" }}
         actions={

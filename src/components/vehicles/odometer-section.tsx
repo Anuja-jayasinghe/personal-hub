@@ -53,9 +53,9 @@ export function OdometerSection({
   const rowOf = new Map(readings.map((r) => [r.id, r]));
 
   return (
-    <section aria-labelledby="odometer" className="flex flex-col gap-3 rounded-[20px] border bg-card px-[18px] py-4">
+    <section aria-labelledby="odometer" className="flex flex-col gap-4 rounded-[20px] border bg-card p-5 md:p-6">
       <div className="flex items-center gap-3">
-        <h2 id="odometer" className="text-sm font-semibold">
+        <h2 id="odometer" className="text-base font-semibold">
           Odometer
         </h2>
         {canAdd ? (
@@ -73,7 +73,7 @@ export function OdometerSection({
               .map((d, i, all) => (
                 <span
                   key={i}
-                  className={`flex h-10 w-[29px] items-center justify-center overflow-hidden rounded-[7px] border font-mono text-[22px] font-medium md:h-11 md:w-8 md:text-2xl ${i === all.length - 1 ? "bg-[#9aa6b8] text-black" : "bg-raised"}`}
+                  className={`flex h-10 w-[29px] items-center justify-center overflow-hidden rounded-[7px] border font-mono text-[22px] font-medium md:h-14 md:w-10 md:text-3xl ${i === all.length - 1 ? "bg-[#9aa6b8] text-black" : "bg-raised"}`}
                 >
                   <span className="motion-safe:animate-[hub-digit-roll_0.9s_cubic-bezier(.2,.8,.2,1)_both]" style={{ animationDelay: `${i * 60}ms` }}>
                     {d}
@@ -81,7 +81,7 @@ export function OdometerSection({
                 </span>
               ))}
           </span>
-          <span className="font-mono text-[11px] text-label">
+          <span className="font-mono text-xs text-label">
             km · {dayMonthIn(latest.date, today)}
             <span className="sr-only"> · {SOURCE_NAMES[latest.source]}</span>
           </span>

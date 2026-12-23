@@ -32,8 +32,6 @@ async function VehicleList({ showArchived }: { showArchived: boolean }) {
   const due = countByOwner(reminders.results);
   const density = list.length >= 16 ? "dense" : list.length >= 7 ? "balanced" : "few";
 
-  const photos = list.some((v) => v.coverAttachmentId !== null);
-
   return (
     <>
       {list.length === 0 ? (
@@ -49,7 +47,7 @@ async function VehicleList({ showArchived }: { showArchived: boolean }) {
         <div className="@container">
           <ul className={`vehicle-grid vehicle-grid--${density}${list.length > 1 && list.length < 7 ? " vehicle-grid--quad" : ""}`}>
             {list.map((v, index) => (
-              <VehicleCard key={v.id} vehicle={v} due={due.get(v.id)} watched={watched.has(v.id)} eager={index < 4} density={density} photos={photos} />
+              <VehicleCard key={v.id} vehicle={v} due={due.get(v.id)} watched={watched.has(v.id)} eager={index < 4} density={density} />
             ))}
           </ul>
         </div>
