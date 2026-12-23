@@ -22,7 +22,7 @@ export type ServiceRow = {
   href: string;
 };
 
-const label = "text-sm font-semibold";
+const label = "text-base font-semibold";
 
 export function OverviewServices({ rows, firstShown }: { rows: readonly ServiceRow[]; firstShown: number }) {
   const [all, setAll] = useState(false);
@@ -30,7 +30,7 @@ export function OverviewServices({ rows, firstShown }: { rows: readonly ServiceR
   const more = rows.length > firstShown;
 
   return (
-    <section id={SERVICES_ANCHOR} aria-label="Services" className="flex scroll-mt-4 flex-col rounded-[20px] border bg-card px-[18px] pt-4 pb-1.5">
+    <section id={SERVICES_ANCHOR} aria-label="Services" className="flex scroll-mt-4 flex-col rounded-[20px] border bg-card px-5 pt-5 pb-2 md:px-6">
       <div className="flex items-center justify-between pb-2.5">
         <h2 className={label}>Services</h2>
         {more ? (
@@ -51,11 +51,11 @@ export function OverviewServices({ rows, firstShown }: { rows: readonly ServiceR
               <Link
                 href={s.href}
                 scroll={false}
-                className="flex min-h-11 items-start gap-2.5 rounded-md py-3 outline-none hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex min-h-11 items-start gap-2.5 rounded-md py-4 outline-none hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="text-sm font-semibold">{s.title}</span>
-                  <span className="font-mono text-[11px] text-muted-foreground">{s.detail}</span>
+                  <span className="font-mono text-xs text-muted-foreground">{s.detail}</span>
                 </span>
                 {s.cost ? <span className="shrink-0 font-mono text-[13px] text-muted-foreground">{s.cost}</span> : null}
               </Link>

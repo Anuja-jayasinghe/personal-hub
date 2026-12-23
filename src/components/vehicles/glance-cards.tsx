@@ -11,19 +11,19 @@ import { itemHref, kmGlanceWords, type GlanceCard } from "@/features/vehicles/ov
 export function GlanceCards({ cards, basePath }: { cards: readonly GlanceCard[]; basePath: string }) {
   if (cards.length === 0) return null;
   return (
-    <section aria-label="At a glance" className="grid grid-cols-2 gap-2.5 md:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] md:gap-3.5">
+    <section aria-label="At a glance" className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fit,minmax(240px,1fr))] md:gap-5">
       {cards.map((c) => {
         // A date inside 30 days gets the brighter edge; a late one the red one.
         const edge = c.days !== null && c.days < 0 ? "border-status-overdue/60" : c.days !== null && c.days <= 30 ? "border-foreground/30" : "border-border";
-        const cls = `flex flex-col items-center gap-2 rounded-[20px] border bg-card px-3.5 py-4 text-center text-card-foreground md:flex-row md:gap-3.5 md:text-left ${edge}`;
+        const cls = `flex flex-col items-center gap-3 rounded-[20px] border bg-card px-4 py-5 text-center text-card-foreground md:flex-row md:gap-5 md:px-6 md:py-6 md:text-left ${edge}`;
         const body = (
           <>
-            {c.days !== null ? <DaysRing days={c.days} ofDays={c.span} size={56} bare label={c.label} className="md:size-16" /> : null}
-            <span className="flex min-w-0 flex-col gap-0.5">
-              <span className="text-sm leading-tight font-semibold">{c.title}</span>
-              {c.dateLine ? <span className="font-mono text-[11px] text-muted-foreground">{c.dateLine}</span> : null}
-              {c.days === null && c.sub ? <span className="font-mono text-[11px] text-muted-foreground">{c.sub}</span> : null}
-              {c.km ? <span className="font-mono text-[11px] text-muted-foreground">{kmGlanceWords(c.km)}</span> : null}
+            {c.days !== null ? <DaysRing days={c.days} ofDays={c.span} size={72} bare label={c.label} className="md:size-[84px]" /> : null}
+            <span className="flex min-w-0 flex-col gap-1">
+              <span className="text-base leading-tight font-semibold">{c.title}</span>
+              {c.dateLine ? <span className="font-mono text-xs text-muted-foreground">{c.dateLine}</span> : null}
+              {c.days === null && c.sub ? <span className="font-mono text-xs text-muted-foreground">{c.sub}</span> : null}
+              {c.km ? <span className="font-mono text-xs text-muted-foreground">{kmGlanceWords(c.km)}</span> : null}
             </span>
           </>
         );
