@@ -5,7 +5,7 @@ import { getAuthState } from "@/lib/auth";
 
 /**
  * Settings, for people who have been let in (never the demo). Owners get the grid with the sub-menu.
- * Anyone else has only On Home on `/settings` (C200), with no menu. This is not the guard of the other
+ * Anyone else has only What Home shows on `/settings` (C200), with no menu. This is not the guard of the other
  * pages: each one checks the owner itself (`<OwnerOnly>`, a test checks it).
  */
 export default async function SettingsLayout({ children }: { children: React.ReactNode }) {

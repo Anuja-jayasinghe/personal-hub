@@ -5,8 +5,19 @@
   animation-delay: calc(var(--i) * 38ms + 250ms);
 }
 .today {
-  animation: lit 0.45s ease 250ms both, breathe 6s ease-in-out 1.2s infinite;
+  position: relative;
+  animation: lit 0.45s ease 250ms both;
   box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--label);
+}
+/* The breath is a second ring that only fades, so the page is not repainted on every frame. */
+.today::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 4px transparent, 0 0 14px 4px color-mix(in srgb, var(--foreground) 28%, transparent);
+  opacity: 0;
+  animation: breathe 6s ease-in-out 1.2s infinite;
 }
 .late {
   animation: glow 8s ease-in-out infinite;
@@ -18,12 +29,8 @@
   }
 }
 @keyframes breathe {
-  0%,
-  100% {
-    box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--label);
-  }
   50% {
-    box-shadow: 0 0 0 2px var(--background), 0 0 0 5px var(--label), 0 0 14px color-mix(in srgb, var(--foreground) 28%, transparent);
+    opacity: 1;
   }
 }
 @keyframes glow {
@@ -39,6 +46,7 @@
 @media (prefers-reduced-motion: reduce) {
   .dot,
   .today,
+  .today::after,
   .late {
     animation: none;
   }

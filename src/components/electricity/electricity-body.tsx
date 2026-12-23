@@ -11,8 +11,25 @@ import type { LiveMeter } from "@/features/electricity/live";
 import { unitsOf, type HubRules } from "@/features/settings/rules";
 import { describeMeter } from "@/features/electricity/meter-data";
 import { billPeriods } from "@/features/electricity/periods";
-import { toReading, wholeUnits } from "@/features/electricity/usage";
+import { sortReadings, toReading, wholeUnits } from "@/features/electricity/usage";
 import { toCents } from "@/lib/decimal";
+
+/** "Read the meters": one button reads every active meter (C209). Nothing when there is none to read or the person may not. */
+export function ReadMeters({ meters, readings, live, can, today, place }: { meters: ElectricityMeter[]; readings: ElectricityReading[]; live: LiveMeter | null; can: { addReadings: boolean; switchLive?: boolean }; today: string; place: "header" | "page" }) {
+  if (!can.addReadings || meters.length === 0) return null;
+  return (
+    <AddBothReadingsButton
+      place={place}
+      defaultDate={today}
+      liveId={live?.meterId ?? null}
+      askLive={can.switchLive}
+      meters={meters.map((m, i) => {
+        const newest = sortReadings(readings.filter((r) => r.meterId === m.id).map(toReading)).at(-1);
+        return { id: m.id, name: m.name, toneIndex: i, lastValue: newest?.value ?? null, lastDate: newest?.date ?? null };
+      })}
+    />
+  );
+}
 
 /**
  * Everything on the Electricity page below the title, given the rows already loaded (C220): the drawn
@@ -97,21 +114,8 @@ export function ElectricityBody({
     today,
   );
 
-  // One button reads every meter (C209).
-  const readAll =
-    !showArchived && can.addReadings ? (
-      <div className="flex justify-center">
-        <AddBothReadingsButton
-          defaultDate={today}
-          liveId={live?.meterId ?? null}
-          askLive={can.switchLive}
-          meters={meters.map((m, i) => {
-            const newest = data.get(m.id)?.readingRows[0];
-            return { id: m.id, name: m.name, toneIndex: i, lastValue: newest?.value ?? null, lastDate: newest?.date ?? null };
-          })}
-        />
-      </div>
-    ) : null;
+  // The live meter first, as on Home: the phone shows one and the edge of the next.
+  const ordered = [...meters].sort((a, b) => Number(live?.meterId === b.id) - Number(live?.meterId === a.id));
 
   return (
     <>
@@ -122,7 +126,7 @@ export function ElectricityBody({
         />
       ) : (
         <ElectricityOverview
-          meters={meters}
+          meters={ordered}
           periods={periods}
           data={data}
           limits={showArchived ? { ...limits, advice: null, meters: meters.map((m) => limitFor(m.id)) } : limits}
@@ -133,7 +137,7 @@ export function ElectricityBody({
           liveControlFor={liveControlFor}
           cycleDays={rules.billingCycleDays}
           nearUnits={rules.nearUnits}
-          action={readAll}
+          action={showArchived ? null : <ReadMeters place="page" meters={meters} readings={readings} live={live} can={can} today={today} />}
           today={today}
           canEdit={can.editReadings}
         />

@@ -21,22 +21,25 @@ export function SheetButton({
   variant = "outline",
   size = "default",
   plus = true,
+  className,
   children,
 }: {
-  label: string;
+  label: ReactNode;
   title: string;
   /** The breadcrumb above the title, e.g. "/ Electricity / New reading". */
   crumb: string;
   description?: string;
-  variant?: "default" | "outline" | "ghost";
+  variant?: "default" | "outline" | "secondary" | "ghost";
   size?: "default" | "sm" | "lg";
   plus?: boolean;
+  /** Extra classes for the button itself. */
+  className?: string;
   children: ReactNode | ((close: () => void) => ReactNode);
 }) {
   const [open, setOpen] = useState(false);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger render={<Button type="button" variant={variant} size={size} />}>
+      <SheetTrigger render={<Button type="button" variant={variant} size={size} className={className} />}>
         {plus ? <Plus aria-hidden /> : null}
         {label}
       </SheetTrigger>

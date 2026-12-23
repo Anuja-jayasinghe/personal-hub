@@ -7,8 +7,8 @@ import Link from "next/link";
 
 /** The sections of Settings (board Sm, C315): a list that opens them. `key` names the summary under each row. */
 export const SETTINGS_PAGES = [
+  { key: "home", href: "/settings/home", label: "What Home shows" },
   { key: "reminders", href: "/settings/reminders", label: "Reminders" },
-  { key: "home", href: "/settings/home", label: "On Home" },
   { key: "meters", href: "/settings/meters", label: "Meters and rules" },
   { key: "backup", href: "/settings/backup", label: "Data and backup" },
   { key: "people", href: "/settings/people", label: "People and roles" },
@@ -16,11 +16,12 @@ export const SETTINGS_PAGES = [
 
 export type SettingsSummaries = Partial<Record<(typeof SETTINGS_PAGES)[number]["key"], string>>;
 
-export function SettingsSection({ label, note, children }: { label: string; note?: React.ReactNode; children: React.ReactNode }) {
+/** `titled`: on a phone the page title already says `label`, so the heading shows only on a computer. */
+export function SettingsSection({ label, note, titled = false, children }: { label: string; note?: React.ReactNode; titled?: boolean; children: React.ReactNode }) {
   return (
-    <section aria-label={label} className="flex flex-col gap-3">
-      <h2 className="text-base font-semibold tracking-tight">{label}</h2>
-      {note ? <p className="-mt-1 text-xs text-muted-foreground">{note}</p> : null}
+    <section aria-label={label} className="flex flex-col gap-2.5">
+      <h2 className={`text-[15px] font-semibold ${titled ? "max-md:hidden" : ""}`}>{label}</h2>
+      {note ? <p className="text-[12.5px] leading-snug text-muted-foreground">{note}</p> : null}
       {children}
     </section>
   );
@@ -28,7 +29,7 @@ export function SettingsSection({ label, note, children }: { label: string; note
 
 /** A section's page is one column beside the list (board Sm). */
 export function SettingsColumns({ children }: { children: React.ReactNode }) {
-  return <div className="flex min-w-0 max-w-3xl flex-col gap-6">{children}</div>;
+  return <div className="flex min-w-0 flex-col gap-6">{children}</div>;
 }
 
 /** A group of sections inside SettingsColumns. */
@@ -38,7 +39,7 @@ export function SettingsColumn({ children }: { children: React.ReactNode }) {
 
 /** A card holding rows, each separated by a thin line. */
 export function RowCard({ children }: { children: React.ReactNode }) {
-  return <div className="flex flex-col divide-y divide-raised rounded-xl border bg-card px-4">{children}</div>;
+  return <div className="flex flex-col divide-y divide-raised rounded-2xl border bg-card px-4">{children}</div>;
 }
 
 /** One row: a label with a hint underneath, and something on the right (a value, a state, an arrow). */
@@ -59,8 +60,8 @@ export function Row({
     <>
       {icon}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 py-3">
-        <span className="text-[15px] font-semibold">{label}</span>
-        {hint ? <span className="text-[12.5px] text-muted-foreground">{hint}</span> : null}
+        <span className="text-sm">{label}</span>
+        {hint ? <span className="text-xs text-muted-foreground">{hint}</span> : null}
       </span>
       {end}
       {href ? (

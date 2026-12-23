@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import { labelClass, labelTextClass, selectClass } from "@/components/shared/form-styles";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { useKeepValuesOnError } from "@/components/shared/use-keep-values-on-error";
+import { BOARD_BUTTON, BOARD_BUTTON_GREY } from "@/components/vehicles/board-button";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Vehicle } from "@/db/schema";
@@ -106,8 +107,8 @@ export function VehicleForm({ action, fuelTypes, vehicleTypes, vehicle }: Props)
       ) : null}
 
       <div className="flex flex-wrap gap-2">
-        <SubmitButton pendingLabel="Saving…">{vehicle ? "Save changes" : "Add vehicle"}</SubmitButton>
-        <Link href={vehicle ? vehiclePath(vehicle) : "/vehicles"} className={buttonVariants({ variant: "outline" })}>
+        <SubmitButton pendingLabel="Saving…" className={BOARD_BUTTON}>{vehicle ? "Save changes" : "Add vehicle"}</SubmitButton>
+        <Link href={vehicle ? vehiclePath(vehicle) : "/vehicles"} className={buttonVariants({ variant: "outline", className: BOARD_BUTTON_GREY })}>
           Cancel
         </Link>
       </div>

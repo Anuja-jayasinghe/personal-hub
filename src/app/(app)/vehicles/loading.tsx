@@ -8,9 +8,9 @@ export default function VehiclesLoading() {
       <PageHeader title="Vehicles" />
       <ul className="vehicle-grid vehicle-grid--quad">
         {Array.from({ length: 4 }, (_, index) => (
-          <li key={index} className="overflow-hidden rounded-xl border bg-card">
-            <Skeleton className="aspect-[16/10] rounded-none" />
-            <div className="flex flex-col gap-2 p-3">
+          <li key={index} className="overflow-hidden rounded-[20px] border bg-card">
+            <Skeleton className="aspect-[358/184] max-h-[250px] w-full rounded-none" />
+            <div className="flex flex-col min-h-[66px] justify-center gap-2 px-4 py-3">
               <Skeleton className="h-5 w-2/3" />
               <Skeleton className="h-3 w-4/5" />
             </div>

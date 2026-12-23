@@ -65,13 +65,14 @@ export function flyMark(from: MarkBox, { arrival = false } = {}) {
     });
     // The mark in the menu and the light drawn over it (C344) both wait.
     const waiting = arrival ? ([...(target.parentElement?.children ?? [])] as HTMLElement[]) : [];
-    for (const part of waiting) part.style.visibility = "hidden";
+    // An animation, not a style: React may still be waking this part of the page and would see a changed element.
+    const holds = waiting.map((part) => part.animate({ visibility: ["hidden", "hidden"] }, { duration: 5000 }));
     if (arrival) {
       path.animate([{ fill: "#e8f1ff" }, { fill: "#e8f1ff", offset: 0.3 }, { fill: getComputedStyle(path).fill }], { duration: 420 });
     }
     const land = () => {
       svg.remove();
-      for (const part of waiting) part.style.visibility = "";
+      for (const hold of holds) hold.cancel();
     };
     flight.onfinish = () => {
       land();

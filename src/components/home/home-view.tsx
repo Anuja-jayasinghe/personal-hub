@@ -34,6 +34,9 @@ function Meters({ h }: { h: HomeData }) {
   );
 }
 
+/** More rows than fit beside the meters on a computer. */
+const LONG = 5;
+
 function Checked({ check }: { check: HomeData["check"] }) {
   return (
     <Link href="/electricity" className="flex min-h-12 items-center justify-between gap-3 rounded-2xl border bg-card px-4 outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -57,6 +60,8 @@ export function HomeView({ data: h }: { data: HomeData }) {
     <CycleCard period={h.period} meters={h.meters} low={h.snap.units.low * 100} high={h.snap.units.high * 100} cycleDays={h.cycleDays} today={h.today} className={h.hasSections ? "hidden md:block" : ""} />
   ) : null;
 
+  const long = metered && h.hasSections && h.rows.length > LONG;
+
   return (
     <div className="mx-auto flex w-full max-w-[1560px] flex-col gap-4 md:gap-5">
       <header className="flex items-center gap-3">
@@ -77,13 +82,19 @@ export function HomeView({ data: h }: { data: HomeData }) {
         <Welcome steps={h.steps} />
       ) : (
         <>
-          <div className={`grid min-w-0 gap-4 md:gap-5 ${h.hasSections && metered ? "lg:grid-cols-[minmax(0,2.6fr)_minmax(17rem,1fr)] lg:items-start" : ""}`}>
+          {/* A long list runs down beside the chart rather than leaving a hole under the meters. */}
+          <div className={`grid min-w-0 gap-4 md:gap-5 ${h.hasSections && metered ? "lg:grid-cols-[minmax(0,2.6fr)_minmax(17rem,1fr)] lg:items-start" : ""} ${long ? "lg:grid-rows-[auto_1fr]" : ""}`}>
             {metered ? <Meters h={h} /> : null}
-            {h.hasSections ? <NextUp rows={h.rows} today={h.today} /> : null}
+            {h.hasSections ? (
+              <div className={long ? "min-w-0 lg:row-span-2" : "min-w-0"}>
+                <NextUp rows={h.rows} today={h.today} />
+              </div>
+            ) : null}
+            {long ? chart : null}
           </div>
           {!h.hasSections && metered ? <Checked check={h.check} /> : null}
           <Tiles tiles={h.tiles} />
-          {chart}
+          {long ? null : chart}
         </>
       )}
     </div>

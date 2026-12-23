@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState, type ReactNode } from "react";
+import { TractorHoles } from "@/components/bills/printers";
 import { useKeepValuesOnError } from "@/components/shared/use-keep-values-on-error";
 import { Input } from "@/components/ui/input";
 import { createBillItem, updateBillItem, updateBillPayment } from "@/features/bills/actions";
@@ -264,8 +265,13 @@ function NewSlip({ today, canAddItems, meters, onClose }: { today: string; canAd
 /** A dark inset on the slip for what the app's own file controls draw. */
 function Inset({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <details className="mt-3">
-      <summary className="min-h-11 cursor-pointer py-3 text-[11px] font-semibold uppercase">{label}</summary>
+    <details className="group mt-3">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-[11px] font-semibold uppercase outline-none focus-visible:ring-2 focus-visible:ring-black [&::-webkit-details-marker]:hidden">
+        {label}
+        <span aria-hidden className="group-open:rotate-180">
+          ▾
+        </span>
+      </summary>
       <div className="rounded-xl bg-background p-3 font-sans text-foreground">{children}</div>
     </details>
   );
@@ -274,7 +280,8 @@ function Inset({ label, children }: { label: string; children: ReactNode }) {
 export function BillSlip({ slip, today, canAddItems, meters, onClose }: { slip: Slip; today: string; canAddItems: boolean; meters: SlipMeter[] | null; onClose: () => void }) {
   const title = slip.type === "new" ? "New bill" : slip.type === "payment" ? "Change payment" : "Change bill";
   return (
-    <section aria-label={title} className="bg-[#F5F4F0] px-4 pt-4 pb-4 font-mono text-[#161616] motion-safe:animate-[hub-print-down_0.8s_cubic-bezier(.3,.6,.3,1)_both] lg:px-8">
+    <section aria-label={title} className="relative scheme-light bg-[#F5F4F0] px-4 pt-4 pb-4 font-mono text-[#161616] motion-safe:animate-[hub-print-down_0.8s_cubic-bezier(.3,.6,.3,1)_both] lg:bg-[#EDECE6] lg:px-8">
+      <TractorHoles />
       <div className="mb-3 flex justify-between text-[11px] text-[#5F5F5B] uppercase">
         <h2>{title}</h2>
         <span>{dayMonthIn(today, today)}</span>

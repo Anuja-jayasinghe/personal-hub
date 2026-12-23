@@ -24,7 +24,7 @@ export function EveryMonth({ monthly, paidByMonth, electricity }: Pick<BillsPape
       <ul>
         {monthly.lines.map((l) => (
           <li key={l.id}>
-            <a href={`/bills#item-${l.id}`} className="flex min-h-9 items-center justify-between gap-2 border-b border-dashed border-black/25 text-[12px] uppercase">
+            <a href={`/bills#item-${l.id}`} className="flex min-h-9 items-center pointer-coarse:min-h-11 justify-between gap-2 border-b border-dashed border-black/25 text-[12px] uppercase">
               <span className="min-w-0 truncate">{l.name}</span>
               <span className="tabular-nums">{money(l.monthly)}</span>
             </a>

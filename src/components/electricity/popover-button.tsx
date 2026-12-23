@@ -47,17 +47,21 @@ export function PopoverButton({
   );
 }
 
-/** "Read the meters": every meter's reading in one bottom sheet (2b.1, R.3b), closing itself after saving. The primary action of the page. */
-export function AddBothReadingsButton({ meters, liveId, askLive, defaultDate, compact = false }: { meters: MeterForEntry[]; liveId?: string | null; askLive?: boolean; defaultDate: string; compact?: boolean }) {
+/**
+ * "Read the meters": every meter's reading in one bottom sheet (2b.1, R.3b), closing itself after saving. A
+ * white pill in the header on a computer, a quiet full-width button in the page on a phone (C222).
+ */
+export function AddBothReadingsButton({ meters, liveId, askLive, defaultDate, place }: { meters: MeterForEntry[]; liveId?: string | null; askLive?: boolean; defaultDate: string; place: "header" | "page" }) {
   return (
     <SheetButton
       label="Read the meters"
       title="Read the meters"
       crumb="/ Electricity / New reading"
       description="Enter what each dial shows. If only one changed, you can review and confirm the previous value for the other."
-      variant={compact ? "outline" : "default"}
-      size={compact ? "sm" : "lg"}
-      plus={compact}
+      variant={place === "header" ? "default" : "secondary"}
+      size="lg"
+      plus={false}
+      className={place === "header" ? "-my-1 hidden rounded-full px-6 md:inline-flex" : "h-[54px] w-full rounded-2xl border-foreground/40 text-base md:hidden"}
     >
       {(close) => <BothReadingsForm meters={meters} liveId={liveId} askLive={askLive} defaultDate={defaultDate} onDone={close} />}
     </SheetButton>

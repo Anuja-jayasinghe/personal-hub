@@ -20,8 +20,8 @@ async function Summaries() {
   return (
     <SettingsMenu
       summaries={{
+        home: count(tiles.filter((t) => t.shown).length, "part", "parts"),
         reminders: count(rules.leadDays.length, "alert", "alerts"),
-        home: `${tiles.filter((t) => t.shown).length} of ${tiles.length} tiles`,
         meters: count(meters.length, "meter", "meters"),
         backup: !backup ? "no backup yet" : `backup ${backup.date === todayInAppTz() ? `today ${backup.time}` : formatDate(backup.date)}`,
         people: `${count(active, "person", "people")}${waiting ? ` · ${waiting} waiting` : ""}`,

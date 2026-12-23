@@ -6,6 +6,7 @@ import { OdometerTimeline, SOURCE_NAMES, SourceMarker } from "@/components/vehic
 import { latestPoint, pointKey, toPoints, unfitKeys, withDistances } from "@/features/vehicles/odometer";
 import type { VehicleOdometerReading, VehicleRenewal, VehicleService } from "@/db/schema";
 import { carriesOdometer } from "@/features/vehicles/renewal-validate";
+import { dayMonthIn } from "@/lib/dates";
 import { formatDate, todayInAppTz } from "@/lib/format";
 
 const km = (n: number) => `${n.toLocaleString("en-LK")} km`;
@@ -52,7 +53,7 @@ export function OdometerSection({
   const rowOf = new Map(readings.map((r) => [r.id, r]));
 
   return (
-    <section aria-labelledby="odometer" className="flex flex-col gap-4 rounded-[18px] border bg-card p-4 md:rounded-[20px] md:p-5">
+    <section aria-labelledby="odometer" className="flex flex-col gap-3 rounded-[20px] border bg-card px-[18px] py-4">
       <div className="flex items-center gap-3">
         <h2 id="odometer" className="text-sm font-semibold">
           Odometer
@@ -64,7 +65,7 @@ export function OdometerSection({
         ) : null}
       </div>
       {latest ? (
-        <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <span role="img" aria-label={`${km(latest.km)}`} className="flex gap-1">
             {String(latest.km)
               .padStart(6, "0")
@@ -72,7 +73,7 @@ export function OdometerSection({
               .map((d, i, all) => (
                 <span
                   key={i}
-                  className={`flex h-10 w-7 items-center justify-center overflow-hidden rounded-[7px] border font-mono text-xl font-medium md:h-11 md:w-8 md:text-2xl ${i === all.length - 1 ? "bg-foreground text-background" : "bg-raised"}`}
+                  className={`flex h-10 w-[29px] items-center justify-center overflow-hidden rounded-[7px] border font-mono text-[22px] font-medium md:h-11 md:w-8 md:text-2xl ${i === all.length - 1 ? "bg-[#9aa6b8] text-black" : "bg-raised"}`}
                 >
                   <span className="motion-safe:animate-[hub-digit-roll_0.9s_cubic-bezier(.2,.8,.2,1)_both]" style={{ animationDelay: `${i * 60}ms` }}>
                     {d}
@@ -80,9 +81,9 @@ export function OdometerSection({
                 </span>
               ))}
           </span>
-          <span className="flex items-center gap-1.5 font-mono text-[11px] text-label uppercase">
-            km · as of {formatDate(latest.date)} · <SourceMarker source={latest.source} />
-            <span className="sr-only">{SOURCE_NAMES[latest.source]}</span>
+          <span className="font-mono text-[11px] text-label">
+            km · {dayMonthIn(latest.date, today)}
+            <span className="sr-only"> · {SOURCE_NAMES[latest.source]}</span>
           </span>
         </p>
       ) : (

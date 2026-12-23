@@ -17,9 +17,9 @@ describe("lastChecked", () => {
 
 describe("checkedText / isOverdue", () => {
   it("says it in plain words", () => {
-    expect(checkedText(lastChecked("2026-11-16", "2026-11-16", 5))).toBe("Checked Nov 16, 2026");
-    expect(checkedText(lastChecked("2026-11-15", "2026-11-16", 5))).toBe("Checked Nov 15, 2026");
-    expect(checkedText(lastChecked("2026-11-10", "2026-11-16", 5))).toBe("Checked Nov 10, 2026");
+    expect(checkedText(lastChecked("2026-11-16", "2026-11-16", 5))).toBe("Checked 16 Nov 2026");
+    expect(checkedText(lastChecked("2026-11-15", "2026-11-16", 5))).toBe("Checked 15 Nov 2026");
+    expect(checkedText(lastChecked("2026-11-10", "2026-11-16", 5))).toBe("Checked 10 Nov 2026");
     expect(checkedText({ state: "never" })).toBe("Never checked");
   });
   it("treats never-checked as overdue", () => {
@@ -36,11 +36,11 @@ describe("checkNudge", () => {
   it("names only the meters that are overdue", () => {
     expect(
       checkNudge([{ name: "Meter A", check: lastChecked("2026-11-10", today, 5) }, { name: "Meter B", check: lastChecked("2026-11-16", today, 5) }]),
-    ).toBe("Time to read the meters: Meter A was last checked on Nov 10, 2026.");
+    ).toBe("Time to read the meters: Meter A was last checked on 10 Nov 2026.");
   });
   it("mentions a meter with no reading", () => {
     expect(checkNudge([{ name: "Meter A", check: { state: "never" } }, { name: "Meter B", check: lastChecked("2026-11-01", today, 5) }])).toBe(
-      "Time to read the meters: Meter A has no reading yet, Meter B was last checked on Nov 1, 2026.",
+      "Time to read the meters: Meter A has no reading yet, Meter B was last checked on 1 Nov 2026.",
     );
   });
 });

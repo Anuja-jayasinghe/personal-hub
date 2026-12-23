@@ -1,10 +1,10 @@
-import { Pencil } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { PageTopBar } from "@/components/shell/page-header";
+import { BOARD_BUTTON_GREY } from "@/components/vehicles/board-button";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Fresh } from "@/components/shared/fresh";
@@ -67,8 +67,8 @@ async function WarrantyContent({ params, searchParams }: { params: Promise<{ id:
         parent={{ href: "/warranties", label: "Warranties" }}
         actions={
           canEdit ? (
-            <Link href={`/warranties/${item.id}?edit=1`} className={buttonVariants({ variant: "outline", className: "min-h-11 rounded-[14px]" })}>
-              <Pencil aria-hidden className="size-4" /> Edit
+            <Link href={`/warranties/${item.id}?edit=1`} className={buttonVariants({ variant: "outline", className: BOARD_BUTTON_GREY })}>
+              Edit
             </Link>
           ) : undefined
         }
@@ -79,6 +79,7 @@ async function WarrantyContent({ params, searchParams }: { params: Promise<{ id:
           today={today}
           files={files}
           who={access.owner ? (item.visibility === "private" ? "Only owners see this." : "Shared with people who have Warranties access.") : null}
+          isPrivate={access.owner && item.visibility === "private"}
           canEdit={canEdit}
           sample={await isDemo()}
           fresh={query.new === "1"}

@@ -1,6 +1,7 @@
 import { lookOf, type Seen } from "@/features/cheques/logic";
 import type { ReminderResult } from "@/features/reminders/engine";
 import { addDays, daysBetween } from "@/lib/dates";
+import { splitAmount } from "@/lib/format";
 
 /** The pieces of Home that are worth testing. Pure: no database, no clock; the page passes everything in. */
 
@@ -65,7 +66,7 @@ export function nextUp(input: {
   for (const r of input.reminders) {
     if (r.daysUntil > WINDOW_DAYS) continue;
     const area = AREAS.find((a) => r.item.href.startsWith(`/${a}`)) ?? "electricity";
-    rows.push({ key: r.item.id, label: r.item.title, href: r.item.href, area, daysUntil: r.daysUntil, date: r.item.dueDate, tone: toneOf(r.daysUntil) });
+    rows.push({ key: r.item.id, label: splitAmount(r.item.title).name, href: r.item.href, area, daysUntil: r.daysUntil, date: r.item.dueDate, tone: toneOf(r.daysUntil) });
   }
   return rows.sort((a, b) => a.daysUntil - b.daysUntil || a.label.localeCompare(b.label));
 }

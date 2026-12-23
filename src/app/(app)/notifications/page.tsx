@@ -26,7 +26,7 @@ async function Content() {
       )}
       {setup.configured && !setup.switchedOn ? (
         <p className="text-xs text-muted-foreground">
-          {access.owner ? "The hub is not sending pushes yet: turn iPhone on below." : "The hub is not sending pushes yet. Turn them on here now and they start when the owner switches them on."}
+          {access.owner ? "The hub is not sending pushes yet: turn iPhone pushes on below." : "The hub is not sending pushes yet. Turn them on here now and they start when the owner switches them on."}
         </p>
       ) : null}
       <SettingsSection label="You will be told about" note="Pushes only, and only for what you can see. Never an amount or a name.">

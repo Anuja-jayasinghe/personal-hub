@@ -14,11 +14,11 @@ async function Switches() {
   return <HomeTileSwitches tiles={tileChoices(state.access, await getHiddenTiles())} />;
 }
 
-/** Settings › On Home (C199, C200): which tiles Home shows for the person looking. */
-export function OnHome() {
+/** Settings › What Home shows (C199, C200; boards Sm): which tiles Home shows for the person looking. */
+export function OnHome({ titled }: { titled?: boolean }) {
   return (
     <SettingsColumns>
-      <SettingsSection label="On Home">
+      <SettingsSection label="What Home shows" titled={titled} note="Electricity is always there. Pick the other parts you want on Home.">
         <Suspense fallback={<Skeleton className="h-28 rounded-2xl" />}>
           <Switches />
         </Suspense>

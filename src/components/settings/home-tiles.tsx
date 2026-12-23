@@ -1,12 +1,11 @@
 "use client";
 
-import { createElement, useOptimistic, useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { SwitchTrack } from "@/components/settings/switch-track";
-import { getIcon } from "@/components/shell/icons";
 import { setHomeTile } from "@/features/home/actions";
 import type { TileChoice } from "@/features/home/tiles";
 
-/** One row, all of it the switch (board H-settings-shared). It moves at once and falls back if the save fails. */
+/** One row, all of it the switch (boards Sm). It moves at once and falls back if the save fails. */
 function TileSwitch({ tile }: { tile: TileChoice }) {
   const [shown, setOptimistic] = useOptimistic(tile.shown);
   const [error, setError] = useState<string | null>(null);
@@ -27,9 +26,8 @@ function TileSwitch({ tile }: { tile: TileChoice }) {
         aria-checked={shown}
         disabled={busy}
         onClick={toggle}
-        className="flex min-h-[52px] w-full items-center gap-3 text-left text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex min-h-16 w-full items-center gap-3 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        {createElement(getIcon(tile.icon), { className: "size-5 text-muted-foreground" })}
         <span className="flex-1">{tile.label}</span>
         <SwitchTrack on={shown} />
       </button>
@@ -43,16 +41,12 @@ function TileSwitch({ tile }: { tile: TileChoice }) {
 }
 
 export function HomeTileSwitches({ tiles }: { tiles: TileChoice[] }) {
+  if (tiles.length === 0) return <p className="rounded-2xl border bg-card px-4 py-3.5 text-sm text-muted-foreground">Nothing else is shared with you yet.</p>;
   return (
-    <>
-      {tiles.length > 0 ? (
-        <div className="flex flex-col divide-y divide-raised rounded-2xl border bg-card px-4">
-          {tiles.map((tile) => (
-            <TileSwitch key={tile.key} tile={tile} />
-          ))}
-        </div>
-      ) : null}
-      <p className="text-xs text-muted-foreground">The meters always show.</p>
-    </>
+    <div className="flex flex-col divide-y divide-raised rounded-2xl border bg-card px-4">
+      {tiles.map((tile) => (
+        <TileSwitch key={tile.key} tile={tile} />
+      ))}
+    </div>
   );
 }

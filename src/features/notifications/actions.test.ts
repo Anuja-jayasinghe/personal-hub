@@ -320,12 +320,15 @@ describe("test pushes are capped per person per day", () => {
   const testRow = (recipient: string, n: number, createdAt: Date, kind = "push-test") =>
     h.db.insert(notifications).values({ recipient, dedupeKey: `${kind}:${n}`, channel: "push", kind, title: "t", body: "b", href: "/", dueDate: "2026-11-23", status: "dry_run", createdAt });
 
+  // Midday in Colombo, so "two minutes ago" is always the same day.
   beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-23T06:30:00Z") });
     await addPerson(ALICE);
     await addPerson(BOB);
     signIn(ALICE);
     await subscribePush(sub(ENDPOINT_A), "iPhone");
   });
+  afterEach(() => vi.useRealTimers());
 
   it("refuses the eleventh test of the day, without contacting the push service", async () => {
     // Ten earlier tests today (the minute limit only looks at this minute).

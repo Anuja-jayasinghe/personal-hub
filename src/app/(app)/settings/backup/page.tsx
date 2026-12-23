@@ -4,7 +4,7 @@ import { OwnerOnly } from "@/components/settings/owner-only";
 import { BackupStatus, StorageLine } from "@/components/settings/backup-panels";
 import { HubFacts } from "@/components/settings/settings-sections";
 import { SettingsColumn, SettingsColumns, SettingsSection } from "@/components/settings/settings-ui";
-import { PageHeader } from "@/components/shell/page-header";
+import { SettingsPageHeader } from "@/components/settings/settings-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { appConfig } from "@/config/app.config";
 import { EXPORTS, type ExportKey } from "@/features/settings/exports";
@@ -41,7 +41,7 @@ export default function DataAndBackupPage() {
   return (
     <OwnerOnly>
       <>
-        <PageHeader title="Data and backup" parent={{ href: "/settings", label: "Settings" }} back={{ href: "/settings", label: "Settings" }} />
+        <SettingsPageHeader title="Data and backup" />
 
         <SettingsColumns>
           <SettingsColumn>
@@ -57,9 +57,6 @@ export default function DataAndBackupPage() {
               <Suspense fallback={<Skeleton className="h-28 rounded-2xl" />}>
                 <StoragePanel />
               </Suspense>
-            </SettingsSection>
-            <SettingsSection label="This hub">
-              <HubFacts />
             </SettingsSection>
           </SettingsColumn>
           <SettingsSection label="Download a copy" note="Spreadsheet files (CSV) of what is in the hub right now, archived records included. Photos and documents are only in the full backup.">
@@ -81,6 +78,9 @@ export default function DataAndBackupPage() {
                 </div>
               ))}
             </div>
+          </SettingsSection>
+          <SettingsSection label="This hub">
+            <HubFacts />
           </SettingsSection>
         </SettingsColumns>
 

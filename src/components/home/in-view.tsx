@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/** Holds its entrance until it is scrolled to, so what sits below the fold on a phone is still seen to move. */
+/** Holds the drawing's entrance (never the tile itself) until it is scrolled to, so what sits below the fold on a phone is still seen to move. */
 export function InView({ children, className }: { children: React.ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(false);

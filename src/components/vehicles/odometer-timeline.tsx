@@ -11,16 +11,17 @@ import { formatDate } from "@/lib/format";
  */
 
 const W = 640;
-const H = 170;
-const PAD = { left: 8, right: 8, top: 26, bottom: 26 };
+const H = 144;
+const PAD = { left: 8, right: 8, top: 12, bottom: 26 };
 const km = (n: number) => `${n.toLocaleString("en-LK")} km`;
+const LINE = "#9aa6b8";
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
 export const SOURCE_NAMES: Record<OdometerSource, string> = { reading: "Reading", service: "Service", emission: "Emission test" };
 
 /** One point's marker, centred on (x, y): its shape is its source; `unfit` paints it in the overdue colour. */
 function Marker({ source, x, y, size = 5, unfit = false }: { source: OdometerSource; x: number; y: number; size?: number; unfit?: boolean }) {
-  const colour = unfit ? "var(--status-overdue)" : source === "emission" ? "var(--chart-3)" : "var(--primary)";
+  const colour = unfit ? "var(--status-overdue)" : source === "emission" ? "var(--label)" : LINE;
   if (source === "reading") return <circle cx={x} cy={y} r={size - 0.75} fill="var(--card)" stroke={colour} strokeWidth={1.75} />;
   if (source === "service") return <rect x={x - size + 0.5} y={y - size + 0.5} width={(size - 0.5) * 2} height={(size - 0.5) * 2} rx={1} fill={colour} />;
   const d = size + 1;
@@ -52,8 +53,6 @@ export function OdometerTimeline({ points, unfit }: { points: readonly OdometerP
   const years: { year: number; at: number }[] = [];
   for (let year = Number(first.slice(0, 4)) + 1; year <= Number(last.slice(0, 4)); year++) years.push({ year, at: x(`${year}-01-01`) });
   const sources = [...new Set(points.map((p) => p.source))];
-  const newest = fitting.at(-1);
-  const oldest = fitting[0];
 
   return (
     <figure className="flex flex-col gap-2" data-no-gesture>
@@ -65,16 +64,16 @@ export function OdometerTimeline({ points, unfit }: { points: readonly OdometerP
       >
         {years.map((t) => (
           <g key={t.year}>
-            <line x1={t.at} x2={t.at} y1={PAD.top - 8} y2={H - PAD.bottom} stroke="var(--raised)" strokeWidth={1} />
+            <line x1={t.at} x2={t.at} y1={PAD.top} y2={H - PAD.bottom} stroke="var(--raised)" strokeWidth={1} />
             {/* Near the right edge the label sits on the left of its tick, so it is not cut off. */}
-            <text x={t.at > W - 40 ? t.at - 4 : t.at + 4} y={H - 8} fontSize={10} textAnchor={t.at > W - 40 ? "end" : "start"} fill="var(--label)" fontFamily="var(--font-mono)">
+            <text x={t.at > W - 60 ? t.at - 4 : t.at + 4} y={H - 8} className="text-[18px] md:text-[11px]" textAnchor={t.at > W - 60 ? "end" : "start"} fill="var(--label)" fontFamily="var(--font-mono)">
               {t.year}
             </text>
           </g>
         ))}
         <line x1={PAD.left} x2={W - PAD.right} y1={H - PAD.bottom} y2={H - PAD.bottom} stroke="var(--raised)" strokeWidth={1} />
         {fitting.length > 1 ? (
-          <polyline points={fitting.map((p) => `${x(p.date)},${y(p.km)}`).join(" ")} fill="none" stroke="var(--primary)" strokeWidth={1.5} strokeLinejoin="round" opacity={0.7} />
+          <polyline points={fitting.map((p) => `${x(p.date)},${y(p.km)}`).join(" ")} fill="none" stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
         ) : null}
         {points.map((p) => {
           const bad = unfit.has(pointKey(p));
@@ -85,18 +84,8 @@ export function OdometerTimeline({ points, unfit }: { points: readonly OdometerP
             </g>
           );
         })}
-        {oldest && newest && oldest !== newest ? (
-          <>
-            <text x={x(oldest.date)} y={y(oldest.km) - 10} fontSize={10.5} fill="var(--label)" fontFamily="var(--font-mono)">
-              {oldest.km.toLocaleString("en-LK")}
-            </text>
-            <text x={x(newest.date)} y={y(newest.km) - 10} fontSize={11} fontWeight={600} textAnchor="end" fill="currentColor" fontFamily="var(--font-mono)">
-              {newest.km.toLocaleString("en-LK")} km
-            </text>
-          </>
-        ) : null}
       </svg>
-      <figcaption className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10.5px] tracking-wide text-label uppercase">
+      <figcaption className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-label">
         {sources.map((s) => (
           <span key={s} className="flex items-center gap-1.5">
             <SourceMarker source={s} />
