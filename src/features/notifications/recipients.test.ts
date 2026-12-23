@@ -30,9 +30,9 @@ describe("recipients", () => {
     const loaded = [
       { area: "vehicles" as const, items: [item("renewal:1")] },
       { area: "bills" as const, items: [item("bill-item:1")] },
-      { area: "tasks_notes" as const, items: [item("task:1")] },
+      { area: "warranties" as const, items: [item("warranty:2")] },
     ];
-    expect(itemsFor(OWNER, loaded).map((i) => i.id)).toEqual(["renewal:1", "bill-item:1", "task:1"]);
+    expect(itemsFor(OWNER, loaded).map((i) => i.id)).toEqual(["renewal:1", "bill-item:1", "warranty:2"]);
     // Due dates need the Reminders section too, exactly as the Reminders page does.
     expect(itemsFor(person({ reminders: "see", bills: "see" }), loaded).map((i) => i.id)).toEqual(["bill-item:1"]);
     expect(itemsFor(person({ reminders: "see" }), loaded)).toEqual([]);
@@ -44,7 +44,7 @@ describe("recipients", () => {
       { area: "vehicles" as const, items: [item("renewal:1")] },
       { area: "bills" as const, items: [item("bill-item:1")] },
     ];
-    expect(itemsFor(person({ bills: "edit", vehicles: "edit", tasks_notes: "edit", electricity_bills: "edit" }), loaded)).toEqual([]);
+    expect(itemsFor(person({ bills: "edit", vehicles: "edit", electricity_bills: "edit" }), loaded)).toEqual([]);
     expect(itemsFor(person({ reminders: "see", bills: "see", vehicles: "see" }), loaded).map((i) => i.id)).toEqual(["renewal:1", "bill-item:1"]);
   });
 });
@@ -54,7 +54,7 @@ describe("a shared person as a recipient (N.5, C144)", () => {
   const row = (over: Partial<Parameters<typeof personRecipient>[0]> = {}) => ({ email: "Friend@Example.com", status: "active", notificationsEnabled: true, grants: [{ area: "bills", level: "see" }], ...over });
 
   it("is push only, with the access their grants give", () => {
-    expect(personRecipient(row(), owners)).toEqual({ email: "friend@example.com", access: { owner: false, grants: { bills: "see" } }, channels: ["push"], listHref: "/" });
+    expect(personRecipient(row(), owners)).toEqual({ email: "friend@example.com", access: { owner: false, grants: { bills: "see", electricity_readings: "edit" } }, channels: ["push"], listHref: "/" });
   });
 
   it("opens Reminders for a batch of different pages only for someone who may see it, otherwise Home", () => {
@@ -78,7 +78,7 @@ describe("a shared person as a recipient (N.5, C144)", () => {
 
   it("ignores grants for a section or level that does not exist", () => {
     const r = personRecipient(row({ grants: [{ area: "nonsense", level: "see" }, { area: "bills", level: "root" }] }), owners);
-    expect(r?.access).toEqual({ owner: false, grants: {} });
+    expect(r?.access).toEqual({ owner: false, grants: { electricity_readings: "edit" } });
   });
 });
 
@@ -93,17 +93,9 @@ describe("events for a recipient", () => {
     expect(keys(OWNER)).toEqual(["a", "b", "c", "d"]);
   });
 
-  it("Electricity readings at see gives the slab events but not 'reading due'", () => {
-    expect(keys(person({ electricity_readings: "see" }))).toEqual(["a", "b"]);
-  });
-
-  it("Electricity readings at Edit also gives 'reading due'", () => {
-    expect(keys(person({ electricity_readings: "edit" }))).toEqual(["a", "b", "c"]);
-  });
-
-  it("a person with no electricity grant hears none of them, and electricity bills do not count", () => {
-    expect(keys(person({}))).toEqual([]);
-    expect(keys(person({ electricity_bills: "edit", bills: "edit", vehicles: "edit", tasks_notes: "edit" }))).toEqual([]);
+  it("everyone hears the electricity events, whatever they were given (C188)", () => {
+    expect(keys(person({}))).toEqual(["a", "b", "c"]);
+    expect(keys(person({ electricity_readings: "see" }))).toEqual(["a", "b", "c"]);
   });
 
   it("a sign-up request never reaches a person, with every grant at edit", () => {
@@ -173,7 +165,6 @@ describe("what the notifications page says", () => {
       { area: "electricity_bills" as const, items: [item("electricity-bill:1")] },
       { area: "bills" as const, items: [item("bill-item:1")] },
       { area: "vehicles" as const, items: [item("renewal:1")] },
-      { area: "tasks_notes" as const, items: [item("task:1")] },
       { area: "warranties" as const, items: [item("warranty:1")] },
     ];
     const events = [{ area: "electricity_readings" as const, items: [event("slab-near", "s"), event("reading-due", "r")] }];

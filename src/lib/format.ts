@@ -1,5 +1,5 @@
 import { appConfig } from "@/config/app.config";
-import { todayIn } from "@/lib/dates";
+import { dayMonth, todayIn } from "@/lib/dates";
 
 const { code, locale, fractionDigits } = appConfig.currency;
 
@@ -15,16 +15,21 @@ export function formatMoney(amount: number): string {
   return moneyFormatter.format(amount);
 }
 
-const dateFormatter = new Intl.DateTimeFormat(locale, {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-  timeZone: appConfig.timeZone,
-});
-
-/** Formats a date in the app locale and time zone, e.g. "13 Nov 2026". */
+/**
+ * Formats a date in the app time zone, e.g. "13 Nov 2026". Built from the calendar day, not the locale's own
+ * pattern: that pattern changes with the Node version ("Nov 13, 2026" on 26) and could differ from the browser's.
+ */
 export function formatDate(date: Date | string | number): string {
-  return dateFormatter.format(new Date(date));
+  const day = todayIn(appConfig.timeZone, new Date(date));
+  return `${dayMonth(day)} ${day.slice(0, 4)}`;
+}
+
+const TRAILING_AMOUNT = new RegExp(` · (${code}\\s[\\d,.]+)$`);
+
+/** Splits "Water · LKR 1,150.00" into its name and its amount, for rows too narrow to carry both on one line. */
+export function splitAmount(title: string): { name: string; amount: string | null } {
+  const found = TRAILING_AMOUNT.exec(title);
+  return found ? { name: title.slice(0, found.index), amount: found[1] } : { name: title, amount: null };
 }
 
 /** Human-readable file size, e.g. "2.4 MB". */

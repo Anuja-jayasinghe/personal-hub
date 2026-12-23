@@ -119,9 +119,14 @@ test.describe("sharing with a person who signs in by themselves", () => {
     await expect(sections.getByRole("link", { name: /bills/i })).toHaveCount(0);
 
     await page.goto("/electricity");
-    await expect(page.getByText("This page isn’t connected to anything.")).toBeVisible();
+    await expect(page.getByText("This page fell in.")).toBeVisible();
+    // Settings holds only their own Home choice (C200); the owner's pages stay closed.
     await page.goto("/settings");
-    await expect(page.getByText("This page isn’t connected to anything.")).toBeVisible();
+    await expect(page.getByRole("switch", { name: "Vehicles" })).toBeVisible();
+    await expect(page.getByRole("switch", { name: "Cheques" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /people and roles/i })).toHaveCount(0);
+    await page.goto("/settings/meters");
+    await expect(page.getByText("This page fell in.")).toBeVisible();
 
     // 4. An upload: allowed to add documents, it puts a TEST file on a vehicle and the file opens.
     await sql`insert into access_grants (person_id, area, level) values (${waiting.id}, 'vehicle_documents', 'edit')`;

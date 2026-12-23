@@ -2,6 +2,7 @@
 
 import { Plus } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { useSheetDraft } from "@/components/ui/use-sheet-draft";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHandle, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
@@ -20,22 +21,25 @@ export function SheetButton({
   variant = "outline",
   size = "default",
   plus = true,
+  className,
   children,
 }: {
-  label: string;
+  label: ReactNode;
   title: string;
   /** The breadcrumb above the title, e.g. "/ Electricity / New reading". */
   crumb: string;
   description?: string;
-  variant?: "default" | "outline" | "ghost";
+  variant?: "default" | "outline" | "secondary" | "ghost";
   size?: "default" | "sm" | "lg";
   plus?: boolean;
+  /** Extra classes for the button itself. */
+  className?: string;
   children: ReactNode | ((close: () => void) => ReactNode);
 }) {
   const [open, setOpen] = useState(false);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger render={<Button type="button" variant={variant} size={size} />}>
+      <SheetTrigger render={<Button type="button" variant={variant} size={size} className={className} />}>
         {plus ? <Plus aria-hidden /> : null}
         {label}
       </SheetTrigger>
@@ -88,6 +92,7 @@ export function SheetBody({
   close: () => void;
   children: ReactNode | ((close: () => void) => ReactNode);
 }) {
+  const draft = useSheetDraft(crumb, title);
   return (
     <SheetContent
       side="bottom"
@@ -97,7 +102,7 @@ export function SheetBody({
       <p className="font-mono text-[10.5px] tracking-[0.14em] text-primary uppercase">{crumb}</p>
       <SheetTitle className="mt-0.5 pr-12 font-display text-[26px] leading-tight font-semibold tracking-tight">{title}</SheetTitle>
       {description ? <SheetDescription className="mt-1 text-sm leading-relaxed text-muted-foreground">{description}</SheetDescription> : null}
-      <div className="@container mt-4">{typeof children === "function" ? children(close) : children}</div>
+      <div ref={draft} className="@container mt-4">{typeof children === "function" ? children(close) : children}</div>
     </SheetContent>
   );
 }

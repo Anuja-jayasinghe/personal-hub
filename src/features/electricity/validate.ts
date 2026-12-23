@@ -20,7 +20,7 @@ export function parseMeter(raw: Record<string, string | undefined>): MeterResult
 
 export type ReadingFields = {
   readingDate: string;
-  /** kWh as a decimal string with up to 2 decimals. */
+  /** kWh as a whole number of units, the five digits on the meter (C212). */
   value: string;
   note: string | null;
   /** Set when the entry records a meter replacement: the old meter's final reading. */
@@ -30,7 +30,7 @@ export type ReadingResult = { ok: true; value: ReadingFields } | { ok: false; er
 
 function kwh(raw: string | undefined): string | null {
   const v = (raw ?? "").replace(/,/g, "").trim();
-  return /^\d{1,10}(\.\d{1,2})?$/.test(v) ? v : null;
+  return /^\d{1,5}$/.test(v) ? v : null;
 }
 
 export function parseReading(raw: Record<string, string | undefined>): ReadingResult {
@@ -39,7 +39,7 @@ export function parseReading(raw: Record<string, string | undefined>): ReadingRe
   if (!isValidDate(readingDate)) return { ok: false, error: "Reading date must be a valid date." };
 
   const value = kwh(raw.value);
-  if (value === null) return { ok: false, error: "Reading must be a number like 12345 or 12345.6 (kWh)." };
+  if (value === null) return { ok: false, error: "Reading must be a whole number like 12345 (kWh)." };
 
   let replacedFinalValue: string | null = null;
   if (raw.replaced === "on" || raw.replaced === "true") {

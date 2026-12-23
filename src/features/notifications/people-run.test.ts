@@ -52,7 +52,6 @@ const ITEMS: Record<string, ReminderItem[]> = {
   ],
   "bill-items": [item("bill-item:b1", "bill", tomorrow, "Water bill", undefined, "/bills")],
   "electricity-bills": [item("electricity-bill:e1", "bill", tomorrow, "Electricity bill", "Main house", "/bills")],
-  tasks: [item("task:t1", "task", TODAY, "Task", undefined, "/tasks")],
 };
 const reminderSources: ReminderSource[] = Object.entries(ITEMS).map(([key, items]) => ({ key, label: key, load: async () => items }));
 
@@ -77,10 +76,13 @@ const senders = () => ({
   push: { channel: "push" as const, implemented: true, send: (m: Message) => pushSend(m) } satisfies ChannelSender,
 });
 
-const run = (day = TODAY, allowedEmails = OWNER) => {
+const run = (day = TODAY, allowedEmails = OWNER, notices = noticeSources) => {
   vi.setSystemTime(at(day));
-  return runDaily({ db, now: at(day), allowedEmails, sources: reminderSources, noticeSources, senders: senders() });
+  return runDaily({ db, now: at(day), allowedEmails, sources: reminderSources, noticeSources: notices, senders: senders() });
 };
+
+/** A run with no electricity events, which everyone hears (C188): for tests about what a grant opens. */
+const runGrantsOnly = (day = TODAY) => run(day, OWNER, noticeSources.slice(1));
 
 type Grants = Record<string, "see" | "edit">;
 async function addPerson(email: string, grants: Grants, over: { status?: "pending" | "active" | "blocked"; enabled?: boolean; device?: boolean; reminders?: boolean } = {}) {
@@ -116,42 +118,46 @@ describe("who the run writes to", () => {
     const report = await run();
     expect(report.recipients).toBe(1);
     expect(report.people).toBe(0);
-    expect(await kindsOf(OWNER)).toEqual(["access-request", "bill", "electricity-bill", "reading-due", "renewal", "renewal", "slab-near", "task"]);
+    expect(await kindsOf(OWNER)).toEqual(["access-request", "bill", "electricity-bill", "reading-due", "renewal", "renewal", "slab-near"]);
     expect(emailed.map((m) => m.recipient)).toEqual([OWNER]);
     expect(pushedTo(OWNER)).toHaveLength(1);
   });
 
-  it("a person with no grants gets nothing", async () => {
+  it("a person with no grants hears nothing from the other sections", async () => {
     await addPerson("none@example.com", {});
-    const report = await run();
+    const report = await runGrantsOnly();
     expect(report.people).toBe(1);
     expect(await rowsOf("none@example.com")).toEqual([]);
     expect(pushedTo("none@example.com")).toEqual([]);
     expect(emailed.some((m) => m.recipient === "none@example.com")).toBe(false);
   });
 
+  it("every person hears about electricity, whatever their grants (C188)", async () => {
+    await addPerson("none@example.com", {}, { reminders: false });
+    await run();
+    expect(await kindsOf("none@example.com")).toEqual(["reading-due", "slab-near"]);
+  });
+
   it("a person with only the bills grant gets only bill notices", async () => {
     await addPerson("bills@example.com", { bills: "see" });
-    await run();
+    await runGrantsOnly();
     expect(await kindsOf("bills@example.com")).toEqual(["bill"]);
     const [m] = pushedTo("bills@example.com");
     expect(m.title).toBe("Water bill due tomorrow");
   });
 
-  it("each section opens its own notices: electricity bills, vehicles, tasks", async () => {
+  it("each section opens its own notices: electricity bills, vehicles", async () => {
     await addPerson("e@example.com", { electricity_bills: "see" });
     await addPerson("v@example.com", { vehicles: "see" });
-    await addPerson("t@example.com", { tasks_notes: "see" });
-    await run();
+    await runGrantsOnly();
     expect(await kindsOf("e@example.com")).toEqual(["electricity-bill"]);
     // The vehicle renewal due tomorrow, by push; the 20-day one waits for an email a person never gets.
     expect(await kindsOf("v@example.com")).toEqual(["renewal"]);
-    expect(await kindsOf("t@example.com")).toEqual(["task"]);
   });
 
-  it("a person with Bills, Vehicles, Tasks and Electricity bills but no Reminders hears nothing about due dates", async () => {
-    await addPerson("noreminders@example.com", { bills: "edit", vehicles: "edit", tasks_notes: "edit", electricity_bills: "edit" }, { reminders: false });
-    const report = await run();
+  it("a person with Bills, Vehicles and Electricity bills but no Reminders hears nothing about due dates", async () => {
+    await addPerson("noreminders@example.com", { bills: "edit", vehicles: "edit", electricity_bills: "edit" }, { reminders: false });
+    const report = await runGrantsOnly();
     expect(report.people).toBe(1);
     expect(await rowsOf("noreminders@example.com")).toEqual([]);
     expect(pushedTo("noreminders@example.com")).toEqual([]);
@@ -164,28 +170,15 @@ describe("who the run writes to", () => {
     const [m] = pushedTo("meter@example.com");
     expect(m.notices).toHaveLength(2);
     expect(m.href).toBe("/electricity");
-    // A single one opens it too, and never the Reminders page.
-    await addPerson("seeonly@example.com", { electricity_readings: "see" }, { reminders: false });
-    await run(addDays(TODAY, 1));
-    expect(pushedTo("seeonly@example.com").map((x) => x.href)).toEqual(["/electricity"]);
-    expect(pushed.every((x) => x.recipient === OWNER || x.href !== "/reminders")).toBe(true);
   });
 
   it("with Reminders, a batch about different pages opens Reminders", async () => {
-    await addPerson("mixed@example.com", { bills: "see", tasks_notes: "see" });
-    await run();
+    await addPerson("mixed@example.com", { bills: "see", vehicles: "see" });
+    await runGrantsOnly();
     const [m] = pushedTo("mixed@example.com");
-    expect(m.notices.map((n) => n.event).sort()).toEqual(["bill", "task"]);
+    expect(m.notices.map((n) => n.event).sort()).toEqual(["bill", "renewal"]);
     expect(m.href).toBe("/reminders");
     expect(m.listHref).toBe("/reminders");
-  });
-
-  it("electricity readings at Read only: slab events but not 'reading due'; at Edit: both", async () => {
-    await addPerson("see@example.com", { electricity_readings: "see" });
-    await addPerson("add@example.com", { electricity_readings: "edit" });
-    await run();
-    expect(await kindsOf("see@example.com")).toEqual(["slab-near"]);
-    expect(await kindsOf("add@example.com")).toEqual(["reading-due", "slab-near"]);
   });
 
   it("'reading due' stops for everyone once a reading is added (the event goes away)", async () => {
@@ -197,12 +190,12 @@ describe("who the run writes to", () => {
   });
 
   it("a sign-up request never reaches a person, whatever their grants", async () => {
-    const all: Grants = { electricity_readings: "edit", electricity_bills: "edit", bills: "edit", vehicles: "edit", vehicle_documents: "edit", reminders: "edit", tasks_notes: "edit" };
+    const all: Grants = { electricity_readings: "edit", electricity_bills: "edit", bills: "edit", vehicles: "edit", vehicle_documents: "edit", reminders: "edit" };
     await addPerson("all@example.com", all);
     await run();
     const kinds = await kindsOf("all@example.com");
     expect(kinds).not.toContain("access-request");
-    expect(kinds).toEqual(["bill", "electricity-bill", "reading-due", "renewal", "slab-near", "task"]);
+    expect(kinds).toEqual(["bill", "electricity-bill", "reading-due", "renewal", "slab-near"]);
     expect(pushedTo("all@example.com").flatMap((m) => m.notices.map((n) => n.event))).not.toContain("access-request");
     expect(pushedTo(OWNER).flatMap((m) => m.notices.map((n) => n.event))).toContain("access-request");
   });
@@ -236,20 +229,20 @@ describe("who the run writes to", () => {
   });
 
   it("a revoked grant stops its notices at the next run; a blocked person stops altogether", async () => {
-    const p = await addPerson("p@example.com", { bills: "see", tasks_notes: "see" });
-    await run();
-    expect(await kindsOf("p@example.com")).toEqual(["bill", "task"]);
+    const p = await addPerson("p@example.com", { bills: "see", vehicles: "see" });
+    await runGrantsOnly();
+    expect(await kindsOf("p@example.com")).toEqual(["bill", "renewal"]);
 
-    // Day 2: the owner revokes Tasks; new items are due in both sections.
-    await db.delete(accessGrants).where(sql`${accessGrants.personId} = ${p.id} and ${accessGrants.area} = 'tasks_notes'`);
+    // Day 2: the owner revokes Vehicles; new items are due in both sections.
+    await db.delete(accessGrants).where(sql`${accessGrants.personId} = ${p.id} and ${accessGrants.area} = 'vehicles'`);
     const day2 = addDays(TODAY, 1);
     const fresh: ReminderSource[] = [
       { key: "bill-items", label: "b", load: async () => [item("bill-item:b2", "bill", addDays(day2, 1), "Gas bill", undefined, "/bills")] },
-      { key: "tasks", label: "t", load: async () => [item("task:t2", "task", day2, "Task", undefined, "/tasks")] },
+      { key: "vehicle-renewals", label: "v", load: async () => [item("renewal:r9", "renewal", addDays(day2, 1), "Insurance", "Silver car", "/vehicles/v1")] },
     ];
     vi.setSystemTime(at(day2));
     await runDaily({ db, now: at(day2), allowedEmails: OWNER, sources: fresh, noticeSources: [], senders: senders() });
-    expect(await kindsOf("p@example.com")).toEqual(["bill", "bill", "task"]);
+    expect(await kindsOf("p@example.com")).toEqual(["bill", "bill", "renewal"]);
 
     // Day 3: blocked; something new is due, and nothing is sent.
     await db.update(people).set({ status: "blocked" }).where(eq(people.id, p.id));
@@ -257,7 +250,7 @@ describe("who the run writes to", () => {
     const third: ReminderSource[] = [{ key: "bill-items", label: "b", load: async () => [item("bill-item:b3", "bill", addDays(day3, 1), "Phone bill", undefined, "/bills")] }];
     vi.setSystemTime(at(day3));
     await runDaily({ db, now: at(day3), allowedEmails: OWNER, sources: third, noticeSources: [], senders: senders() });
-    expect(await kindsOf("p@example.com")).toEqual(["bill", "bill", "task"]);
+    expect(await kindsOf("p@example.com")).toEqual(["bill", "bill", "renewal"]);
   });
 
   it("an owner's address in the people table is still only an owner", async () => {
@@ -270,7 +263,7 @@ describe("who the run writes to", () => {
 
 describe("what a person is sent", () => {
   it("push only, never email, and one push a day however many things are due", async () => {
-    await addPerson("all@example.com", { bills: "see", vehicles: "see", tasks_notes: "see", electricity_bills: "see" });
+    await addPerson("all@example.com", { bills: "see", vehicles: "see", electricity_bills: "see" });
     await run();
     expect(emailed.some((m) => m.recipient === "all@example.com")).toBe(false);
     const rows = await rowsOf("all@example.com");
@@ -284,14 +277,14 @@ describe("what a person is sent", () => {
 
   it("the plan-ahead email is simply not planned for a person: no row, no held notice", async () => {
     await addPerson("v@example.com", { vehicles: "see" });
-    const report = await run();
+    const report = await runGrantsOnly();
     const rows = await rowsOf("v@example.com");
     expect(rows.map((r) => r.dedupeKey)).toEqual([`renewal:r1:act:${tomorrow}`]);
     expect(report.held).toBe(0);
   });
 
   it("never carries an amount, a plate, a document number or free text", async () => {
-    await addPerson("all@example.com", { bills: "see", vehicles: "see", tasks_notes: "see", electricity_bills: "see", electricity_readings: "edit" });
+    await addPerson("all@example.com", { bills: "see", vehicles: "see", electricity_bills: "see", electricity_readings: "edit" });
     await run();
     const everything = [
       ...(await rowsOf("all@example.com")).flatMap((r) => [r.title, r.body, r.href]),
@@ -307,11 +300,11 @@ describe("what a person is sent", () => {
   it("each person is deduped on their own, and a second run the same day sends nothing", async () => {
     await addPerson("a@example.com", { bills: "see" });
     await addPerson("b@example.com", { bills: "see" });
-    await run();
+    await runGrantsOnly();
     const before = pushed.length;
     expect(await kindsOf("a@example.com")).toEqual(["bill"]);
     expect(await kindsOf("b@example.com")).toEqual(["bill"]);
-    await run();
+    await runGrantsOnly();
     expect(pushed).toHaveLength(before);
     expect((await rowsOf("a@example.com")).length).toBe(1);
   });

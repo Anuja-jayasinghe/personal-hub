@@ -210,7 +210,7 @@ function RenewalContent({
           <div className="flex gap-2.5">
             {model.can.edit ? (
               <div className="flex-1 [&>button]:w-full">
-                <EditRenewalSheet renewal={safe} vehicleName={vehicle.nickname} types={types} askOdometer={askOdometer} />
+                <EditRenewalSheet canDelete={model.can.delete} renewal={safe} vehicleName={vehicle.nickname} types={types} askOdometer={askOdometer} />
               </div>
             ) : null}
             {model.can.download && first ? (
@@ -218,7 +218,7 @@ function RenewalContent({
                 Download
               </a>
             ) : null}
-            {model.can.replace || model.can.delete ? <RenewalMenu renewalId={r.id} type={r.type} replaceFileId={model.can.replace && first ? first.id : null} canDelete={model.can.delete} /> : null}
+            {model.can.replace && first ? <RenewalMenu renewalId={r.id} replaceFileId={first.id} /> : null}
           </div>
         ) : null}
       </div>
@@ -325,7 +325,7 @@ function ServiceContent({ s, model, vehicle, namePrefix, rules }: { s: VehicleSe
         <div className="flex gap-2.5">
           {model.can.edit ? (
             <div className="flex-1 [&>button]:w-full">
-              <EditServiceSheet service={s} vehicleName={vehicle.nickname} serviceTypes={appConfig.vehicles.serviceTypes} />
+              <EditServiceSheet canDelete={model.can.delete} service={s} vehicleName={vehicle.nickname} serviceTypes={appConfig.vehicles.serviceTypes} />
             </div>
           ) : null}
           {model.can.download && files?.[0] ? (
@@ -333,7 +333,7 @@ function ServiceContent({ s, model, vehicle, namePrefix, rules }: { s: VehicleSe
               Download
             </a>
           ) : null}
-          {model.can.delete || model.can.deleteFile ? <ServiceMenu serviceId={s.id} serviceType={s.serviceType} deleteFileId={model.can.deleteFile && files?.[0] ? files[0].id : null} canDelete={model.can.delete} /> : null}
+          {model.can.deleteFile && files?.[0] ? <ServiceMenu deleteFileId={files[0].id} /> : null}
         </div>
       ) : null}
     </div>

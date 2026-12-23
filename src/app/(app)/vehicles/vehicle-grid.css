@@ -5,7 +5,13 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--vehicle-card-min)), 1fr));
   justify-content: start;
   align-items: start;
-  gap: 0.875rem;
+  gap: 1rem;
+}
+
+@media (min-width: 48rem) {
+  .vehicle-grid {
+    gap: 1.25rem;
+  }
 }
 
 .vehicle-grid--balanced {
@@ -13,7 +19,8 @@
 }
 
 .vehicle-grid--quad {
-  --vehicle-card-min: 32rem;
+  /* A small fleet: two across on a computer. */
+  --vehicle-card-min: 28rem;
 }
 
 .vehicle-grid--dense {

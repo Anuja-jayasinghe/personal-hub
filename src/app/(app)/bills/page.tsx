@@ -1,195 +1,142 @@
 import { allows } from "@/features/people/access";
 import { requirePage } from "@/lib/auth";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BillItemCard } from "@/components/bills/bill-item-card";
-import { BillsCalendar, type PaidMark } from "@/components/bills/bills-calendar";
-import { CommitmentsCard } from "@/components/bills/commitments-card";
-import { ElectricityBills } from "@/components/bills/electricity-bills";
-import { AddBillItemSheet } from "@/components/shared/add-sheets";
-import { EmptyState, PageHeader } from "@/components/shell/page-header";
+import { AddBillButton, BillSlipProvider } from "@/components/bills/add-bill";
+import { BillsPapers, type LineDetail } from "@/components/bills/papers";
+import { AttachmentsPanel } from "@/components/shared/attachments-panel";
+import { PageHeader } from "@/components/shell/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
-import { appConfig, isModuleEnabled } from "@/config/app.config";
-import { electricityOccurrences } from "@/features/bills/electricity";
+import { isModuleEnabled } from "@/config/app.config";
+import { billsPaper } from "@/features/bills/paper";
+import { sortPayments } from "@/features/bills/payments";
 import { listBillItems, listPayments } from "@/features/bills/queries";
-import { commitments, lastDayOf, occurrencesOf, toBillLike, upcoming } from "@/features/bills/upcoming";
-import { listAllBills, listMeters, listUnpaidBillsWithDueDate } from "@/features/electricity/queries";
+import { billDayWording, FREQUENCY_LABELS } from "@/features/bills/schedule";
+import { listAllBills, listMeters } from "@/features/electricity/queries";
+import { formatKwh } from "@/features/electricity/usage";
+import { dayStamp } from "@/features/home/home";
 import { attachmentsByOwner } from "@/features/shared/queries";
-import { toPay, toPayNow } from "@/features/bills/line";
-import { addMonths, monthOf } from "@/lib/dates";
+import { dayMonthIn } from "@/lib/dates";
 import { toCents } from "@/lib/decimal";
-import { electricityBillHref, meterBillLabel } from "@/features/electricity/links";
-import { formatMoney, todayInAppTz } from "@/lib/format";
-import { unpaidTotal } from "@/features/electricity/overview";
+import { todayInAppTz } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Bills & subscriptions" };
 
-async function BillsContent({ searchParams }: { searchParams: Promise<{ archived?: string; month?: string }> }) {
+async function BillsContent() {
   // Bills holds two sections (S.8, C114): bills & subscriptions, and electricity bills. A person sees
   // the page when they may see either, and only the parts they may see.
   const access = await requirePage("signed-in");
   const seeItems = allows(access, "bills", "see");
   const seeElectricity = allows(access, "electricity_bills", "see");
   if (!seeItems && !seeElectricity) notFound();
-  const params = await searchParams;
-  const showArchived = params.archived === "1";
-  const electricityOn = !showArchived && isModuleEnabled("electricity") && seeElectricity;
-  const canAddItems = allows(access, "bills", "edit");
-  const canAddElectricity = electricityOn && allows(access, "electricity_bills", "edit");
-  const [items, archivedItems, unpaidElectricityWithDueDate, electricityMeters, archivedElectricityMeters, electricityBills] = await Promise.all([
-    seeItems ? listBillItems(showArchived) : Promise.resolve([]),
+  const canItems = allows(access, "bills", "edit");
+  const canElectricity = allows(access, "electricity_bills", "edit");
+  const electricityOn = isModuleEnabled("electricity") && seeElectricity;
+  const [activeItems, archivedItems, electricityMeters, archivedElectricityMeters, electricityBills] = await Promise.all([
+    seeItems ? listBillItems(false) : Promise.resolve([]),
     seeItems ? listBillItems(true) : Promise.resolve([]),
-    electricityOn ? listUnpaidBillsWithDueDate() : Promise.resolve([]),
     electricityOn ? listMeters(false) : Promise.resolve([]),
     electricityOn ? listMeters(true) : Promise.resolve([]),
     electricityOn ? listAllBills() : Promise.resolve([]),
   ]);
+  const items = [...activeItems, ...archivedItems];
   const itemIds = items.map((i) => i.id);
   const [files, payments] = await Promise.all([attachmentsByOwner("bill_item", itemIds), listPayments(itemIds)]);
   const receipts = await attachmentsByOwner("bill_payment", payments.map((p) => p.id));
   const today = todayInAppTz(); // after the queries, which opt this render into request time
 
-  // The summaries cover the active items (the list above the archived view is not shown there).
-  const bills = showArchived ? [] : items.map(toBillLike);
-  const horizon = appConfig.bills.upcomingDays;
-  const thisMonth = monthOf(today);
-  const lastMonth = addMonths(thisMonth, appConfig.bills.calendarMonthsAhead);
-  const requested = params.month && /^\d{4}-(0[1-9]|1[0-2])$/.test(params.month) ? params.month : thisMonth;
-  const month = requested < thisMonth ? thisMonth : requested > lastMonth ? lastMonth : requested;
-  // Electricity bills are handled here too (C106, reversing C57): due ones join the list, and each meter's bills have their own group below.
-  const electricity = electricityOccurrences(unpaidElectricityWithDueDate, today);
-  const inMonth = [...bills.flatMap((b) => occurrencesOf(b, today, lastDayOf(month))), ...electricity].filter((o) => monthOf(o.date) === month);
-  const soon = upcoming(bills, electricity, today, horizon);
-  // What was already paid in the month shown, as green nodes on the calendar (S.5b).
+  const meterById = new Map([...electricityMeters, ...archivedElectricityMeters].map((m) => [m.id, m]));
   const nameOfItem = new Map(items.map((i) => [i.id, i.name]));
-  const allMeters = [...electricityMeters, ...archivedElectricityMeters];
-  const metersWithBills = [...electricityMeters, ...archivedElectricityMeters.filter((m) => electricityBills.some((b) => b.meterId === m.id))];
-  const meterById = new Map(allMeters.map((m) => [m.id, m]));
-  const paidMarks: PaidMark[] = [
-    ...payments
-      .filter((p) => monthOf(p.paidDate) === month)
-      .map((p) => ({ key: `paid:${p.id}`, date: p.paidDate, title: nameOfItem.get(p.itemId) ?? "Payment", amount: p.amount === null ? null : toCents(p.amount), href: `/bills#item-${p.itemId}` })),
-    ...electricityBills
-      .filter((b) => b.paidDate && monthOf(b.paidDate) === month)
-      .map((b) => {
-        const m = meterById.get(b.meterId);
-        return {
-          key: `paid-e:${b.id}`,
-          date: b.paidDate!,
-          title: `Electricity · ${m ? meterBillLabel(m) : "meter"}`,
-          amount: b.amount === null ? null : toCents(b.amount),
-          href: electricityBillHref(b.id),
-        };
-      }),
-  ];
-  // To pay now (S.5): this period's bill of each item plus anything late, not every date in the window.
-  const payNow = toPayNow(soon.filter((o) => o.kind !== "electricity"), today);
-  const scheduledTotal = toPay(payNow);
-  const unpaidElectricityBills = electricityBills.filter((b) => b.paidDate === null);
-  const electricityTotal = unpaidTotal(unpaidElectricityBills);
-  const due = {
-    cents: scheduledTotal.cents + electricityTotal.cents,
-    withoutAmount: scheduledTotal.withoutAmount + electricityTotal.withoutAmount,
-  };
-  const partialBillAccess = (isModuleEnabled("bills") && !seeItems) || (isModuleEnabled("electricity") && !seeElectricity);
-  const electricityOptions = canAddElectricity ? electricityMeters.map((meter) => {
+  const paper = billsPaper({ items, payments, itemNames: nameOfItem, electricityBills, meters: [...meterById.values()], today });
+
+  const details: Record<string, LineDetail> = {};
+  for (const item of items) {
+    const facts: [string, string][] = [["How often", FREQUENCY_LABELS[item.frequency] + (item.autopay ? " · autopay" : "")]];
+    const day = item.nextDueDate ? billDayWording(item, item.nextDueDate, today) : null;
+    if (day?.payable) facts.push(["Bill of", day.billOf], ["Pay by", day.payBy]);
+    if (day && !day.payable) facts.push(["Next bill", day.nextBill], ["Payable from", day.payableFrom]);
+    if (item.paymentMethod) facts.push(["Paid with", item.paymentMethod]);
+    if (item.notes) facts.push(["Notes", item.notes]);
+    const own = files.get(item.id) ?? [];
+    details[`item:${item.id}`] = {
+      facts,
+      item: {
+        id: item.id,
+        kind: item.kind,
+        name: item.name,
+        frequency: item.frequency,
+        nextDueDate: item.nextDueDate,
+        anchorDay: item.anchorDay,
+        amount: item.amount,
+        autopay: item.autopay,
+        paymentMethod: item.paymentMethod,
+        notes: item.notes,
+      },
+      history: sortPayments(payments.filter((p) => p.itemId === item.id)).map((p) => p.id),
+      papersCount: own.length,
+      papers: <AttachmentsPanel key={item.id} owner={{ ownerType: "bill_item", ownerId: item.id }} items={own} canAdd={canItems} canEdit={canItems} />,
+    };
+  }
+  for (const bill of electricityBills) {
+    const meter = meterById.get(bill.meterId);
+    const facts: [string, string][] = [["Billed", dayMonthIn(bill.billDate, today)], ["Used", formatKwh(toCents(bill.units))]];
+    if (meter?.accountNumber) facts.push(["Account", meter.accountNumber]);
+    if (meter?.archivedAt) facts.push(["Meter", "Archived"]);
+    if (bill.notes) facts.push(["Notes", bill.notes]);
+    details[`electricity:${bill.id}`] = {
+      facts,
+      reading: { id: bill.id, name: `Electricity ${meter?.name ?? "meter"}`, previousReading: bill.previousReading, currentReading: bill.currentReading, amount: bill.amount },
+    };
+  }
+  const slipPayments = Object.fromEntries(
+    payments.map((p) => [
+      p.id,
+      {
+        fileCount: receipts.get(p.id)?.length ?? 0,
+        id: p.id,
+        name: nameOfItem.get(p.itemId) ?? "Payment",
+        amount: p.amount,
+        paidDate: p.paidDate,
+        note: p.note,
+        receipts: <AttachmentsPanel key={p.id} owner={{ ownerType: "bill_payment", ownerId: p.id }} items={receipts.get(p.id) ?? []} canAdd={canItems} canEdit={canItems} />,
+      },
+    ]),
+  );
+  const meters = electricityOn && canElectricity ? electricityMeters.map((meter) => {
     const latest = electricityBills.reduce<(typeof electricityBills)[number] | undefined>((latest, bill) =>
       bill.meterId === meter.id && (!latest || bill.readingDate > latest.readingDate) ? bill : latest, undefined);
-    return {
-      id: meter.id,
-      label: meter.accountNumber ? `${meter.name} · ${meterBillLabel(meter)}` : meter.name,
-      previousReading: latest?.currentReading,
-      previousDate: latest?.readingDate,
-    };
+    return { id: meter.id, label: meter.name, previousReading: latest?.currentReading, previousDate: latest?.readingDate };
   }) : null;
+  const partialBillAccess = (isModuleEnabled("bills") && !seeItems) || (isModuleEnabled("electricity") && !seeElectricity);
 
   return (
-    <>
-      <PageHeader title={showArchived ? "Archived bills" : "Bills & subscriptions"}
-        actions={!showArchived && (canAddItems || canAddElectricity) ? (
-          <AddBillItemSheet defaultDate={today} canAddItems={canAddItems} electricityMeters={electricityOptions} />
-        ) : undefined} />
-      {!showArchived ? (
-        <>
-          <section aria-labelledby="pay-now-title" className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border pb-4">
-            <h2 id="pay-now-title" className="text-sm font-medium text-muted-foreground">To pay now</h2>
-            <p className="text-2xl font-semibold tracking-tight tabular-nums">{formatMoney(due.cents / 100)}</p>
-            <dl aria-label="To pay now breakdown" className="grid basis-full gap-x-8 gap-y-2 border-t border-border pt-3 text-sm sm:grid-cols-2">
-              {electricityOn ? <div className="flex items-center justify-between gap-3">
-                <dt>
-                  <span className="block font-medium">Electricity bills</span>
-                  <span className="block text-xs text-muted-foreground">All unpaid statements</span>
-                </dt>
-                <dd className="shrink-0 font-medium tabular-nums">{formatMoney(electricityTotal.cents / 100)}</dd>
-              </div> : null}
-              {seeItems ? <div className="flex items-center justify-between gap-3">
-                <dt>
-                  <span className="block font-medium">Bills & subscriptions</span>
-                  <span className="block text-xs text-muted-foreground">Overdue and due this period</span>
-                </dt>
-                <dd className="shrink-0 font-medium tabular-nums">{formatMoney(scheduledTotal.cents / 100)}</dd>
-              </div> : null}
-            </dl>
-            {due.withoutAmount > 0 ? <p className="basis-full text-xs text-muted-foreground">Bills without an amount are not included in the total.</p> : null}
-            {partialBillAccess ? <p className="basis-full text-xs text-muted-foreground">Total covers the bill sections you can access.</p> : null}
-          </section>
-          {electricityOn ? (
-            <ElectricityBills
-              meters={metersWithBills}
-              bills={electricityBills}
-              today={today}
-              can={{ add: allows(access, "electricity_bills", "edit"), edit: allows(access, "electricity_bills", "edit") }}
-            />
-          ) : null}
-          {seeItems ? <h2 id="bill-items" className="scroll-mt-24 text-lg font-semibold">Bills and subscriptions</h2> : null}
-        </>
-      ) : null}
-
-      {!seeItems ? null : items.length === 0 ? (
-        <EmptyState
-          title={showArchived ? "Nothing archived" : "Nothing here yet"}
-          hint={showArchived ? "Items you archive show up here." : allows(access, "bills", "edit") ? "Add a bill or subscription with its next due date to start tracking it." : "No bills or subscriptions have been shared here yet."}
-        />
-      ) : (
-        <ul className="divide-y divide-border border-y border-border">
-          {items.map((item) => (
-            <BillItemCard key={item.id} item={item} files={files.get(item.id) ?? []} payments={payments.filter((p) => p.itemId === item.id)} receipts={receipts} today={today} can={{ add: allows(access, "bills", "edit"), edit: allows(access, "bills", "edit") }} />
-          ))}
-        </ul>
-      )}
-
-      {!showArchived ? <details id="bill-calendar" open={params.month ? true : undefined} className="scroll-mt-24 rounded-xl border bg-card">
-        <summary className="cursor-pointer px-4 py-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Calendar and totals</summary>
-        <div className="grid gap-4 border-t p-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <BillsCalendar month={month} today={today} occurrences={inMonth} paid={paidMarks}
-            prevMonth={month > thisMonth ? addMonths(month, -1) : null}
-            nextMonth={month < lastMonth ? addMonths(month, 1) : null} />
-          {seeItems ? <CommitmentsCard data={commitments(bills)} /> : null}
-        </div>
-      </details> : null}
-
-      {showArchived ? (
-        <Link href="/bills" className="text-sm underline-offset-2 hover:underline">
-          ← Back to active items
-        </Link>
-      ) : archivedItems.length > 0 ? (
-        <Link href="/bills?archived=1" className="text-sm text-muted-foreground underline-offset-2 hover:underline">
-          Show archived ({archivedItems.length})
-        </Link>
-      ) : null}
-    </>
+    <BillSlipProvider>
+      <PageHeader title="Bills" stamp={dayStamp(today)} actions={canItems || meters ? <AddBillButton /> : undefined} />
+      <BillsPapers
+        paper={paper}
+        details={details}
+        payments={slipPayments}
+        today={today}
+        can={{ items: canItems, electricity: canElectricity }}
+        see={{ items: seeItems, electricity: electricityOn }}
+        meters={meters}
+        notes={[
+          ...(paper.withoutAmount > 0 ? ["Bills without an amount are not in the total."] : []),
+          ...(partialBillAccess ? ["Total covers the bill sections you can access."] : []),
+        ]}
+      />
+    </BillSlipProvider>
   );
 }
 
-export default function BillsPage(props: PageProps<"/bills">) {
+export default function BillsPage() {
   if (!isModuleEnabled("bills")) notFound();
 
   return (
     <>
       <Suspense fallback={<div role="status" aria-label="Loading bills" className="flex flex-col gap-4"><Skeleton className="h-36 w-full rounded-3xl" /><div className="grid gap-4 lg:grid-cols-2"><Skeleton className="h-56 w-full rounded-2xl" /><Skeleton className="h-56 w-full rounded-2xl" /></div></div>}>
-        <BillsContent searchParams={props.searchParams as Promise<{ archived?: string; month?: string }>} />
+        <BillsContent />
       </Suspense>
     </>
   );

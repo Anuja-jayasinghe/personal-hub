@@ -40,7 +40,7 @@ renewals, and one list of everything that is due. Built for one household in Sri
 <div align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hub-map-dark.svg">
-  <img alt="hub at the centre of electricity, bills, vehicles, reminders, tasks and notes" src="docs/readme/hub-map-light.svg" width="760">
+  <img alt="hub at the centre of electricity, bills, vehicles and reminders" src="docs/readme/hub-map-light.svg" width="760">
 </picture>
 </div>
 
@@ -102,8 +102,7 @@ and how much room is left?* The limits are editable in Settings, because tariffs
 | **Bills & subscriptions** | Everything paid again and again: what is due, what is late, a calendar, and what it costs per month. A monthly bill follows its **bill day**: it is processed on that day, so it is listed and reminded only once it can be paid (autopay items and subscriptions are shown ahead), and the screens speak in bill dates ("Bill of 6 Nov, pay by 6 Dec") |
 | **Cheques (staging)** | The current draft records dated cheques, their deposit and result, with up to two private photos and owner-only reminders. The [lifecycle spec](docs/cheques-lifecycle.md) also covers undated and signed blank cheques, unresolved returns and settlement; those paths are not built yet |
 | **Reminders** | One list of everything due soon across every part, with lead times you choose |
-| **Tasks** | To-dos, on their own or attached to a vehicle, a meter or a bill, with files |
-| **Notifications** | A daily run each morning (Colombo time) sends a plan-ahead email and an iPhone push when something is due, a meter nears its limit or someone is waiting for approval. Both are off until switched on in Settings, and the email goes to the owner only |
+| **Notifications** | A daily run each morning (Colombo time) sends a plan-ahead email and an iPhone push when something is due, a meter nears its limit or someone is waiting for approval. Both are off until switched on on the Notifications page, and the email goes to the owner only |
 | **Sharing** | The owner gives each person a level per part (Hidden, See, Add or Edit), by inviting them with an emailed sign-up link or approving them after they sign in by themselves. They get pushes only for what they may see |
 | **Phone and installed app** | Added to a phone's Home Screen it opens full screen, with edge swipes for back and forward and pull to refresh (an ordinary browser keeps its own). On any touch screen a sheet closes with a swipe down and a vehicle's two tabs swap with a sideways swipe |
 | **Demo** | Anyone not approved sees the whole hub with sample data, so the app explains itself |

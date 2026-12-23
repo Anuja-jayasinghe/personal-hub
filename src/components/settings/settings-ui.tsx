@@ -5,37 +5,41 @@ import Link from "next/link";
  * label, a card of rows, a row that links on, and a read-only value in Geist.
  */
 
+/** The sections of Settings (board Sm, C315): a list that opens them. `key` names the summary under each row. */
 export const SETTINGS_PAGES = [
-  { href: "/settings", label: "Settings", hint: "look, parts of the hub, the slab rule" },
-  { href: "/settings/meters", label: "Meters and rules", hint: "your meters, 120 / 180, read every few days" },
-  { href: "/settings/notifications", label: "Notifications", hint: "what the hub would tell you, and when" },
-  { href: "/settings/backup", label: "Data and backup", hint: "backups, exports, files stored" },
-  { href: "/settings/people", label: "People and roles", hint: "who can see and do what" },
+  { key: "home", href: "/settings/home", label: "What Home shows" },
+  { key: "reminders", href: "/settings/reminders", label: "Reminders" },
+  { key: "meters", href: "/settings/meters", label: "Meters and rules" },
+  { key: "backup", href: "/settings/backup", label: "Data and backup" },
+  { key: "people", href: "/settings/people", label: "People and roles" },
 ] as const;
 
-export function SettingsSection({ label, note, children }: { label: string; note?: React.ReactNode; children: React.ReactNode }) {
+export type SettingsSummaries = Partial<Record<(typeof SETTINGS_PAGES)[number]["key"], string>>;
+
+/** `titled`: on a phone the page title already says `label`, so the heading shows only on a computer. */
+export function SettingsSection({ label, note, titled = false, children }: { label: string; note?: React.ReactNode; titled?: boolean; children: React.ReactNode }) {
   return (
-    <section aria-label={label} className="flex flex-col gap-3">
-      <h2 className="text-base font-semibold tracking-tight">{label}</h2>
+    <section aria-label={label} className="flex flex-col gap-2.5">
+      <h2 className={`text-[15px] font-semibold ${titled ? "max-md:hidden" : ""}`}>{label}</h2>
+      {note ? <p className="text-[12.5px] leading-snug text-muted-foreground">{note}</p> : null}
       {children}
-      {note ? <p className="text-xs text-muted-foreground">{note}</p> : null}
     </section>
   );
 }
 
-/** Settings pages use the window width (issue #156): two columns from 1280px, one column below. */
+/** A section's page is one column beside the list (board Sm). */
 export function SettingsColumns({ children }: { children: React.ReactNode }) {
-  return <div className="grid min-w-0 gap-6 xl:grid-cols-2 xl:items-start xl:gap-x-9">{children}</div>;
+  return <div className="flex min-w-0 flex-col gap-6">{children}</div>;
 }
 
-/** One column of SettingsColumns. */
+/** A group of sections inside SettingsColumns. */
 export function SettingsColumn({ children }: { children: React.ReactNode }) {
   return <div className="flex min-w-0 flex-col gap-6">{children}</div>;
 }
 
 /** A card holding rows, each separated by a thin line. */
 export function RowCard({ children }: { children: React.ReactNode }) {
-  return <div className="flex flex-col divide-y divide-raised rounded-xl border bg-card px-4">{children}</div>;
+  return <div className="flex flex-col divide-y divide-raised rounded-2xl border bg-card px-4">{children}</div>;
 }
 
 /** One row: a label with a hint underneath, and something on the right (a value, a state, an arrow). */
@@ -56,8 +60,8 @@ export function Row({
     <>
       {icon}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 py-3">
-        <span className="text-[15px] font-semibold">{label}</span>
-        {hint ? <span className="text-[12.5px] text-muted-foreground">{hint}</span> : null}
+        <span className="text-sm">{label}</span>
+        {hint ? <span className="text-xs text-muted-foreground">{hint}</span> : null}
       </span>
       {end}
       {href ? (

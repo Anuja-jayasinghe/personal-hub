@@ -1,0 +1,136 @@
+"use client";
+
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { meterStage, wheelPositions, type MeterStage } from "@/features/electricity/wheels";
+
+export type DrawnMeterProps = {
+  name: string;
+  /** Used since the last bill and units left to the limit, in hundredths; null until known. */
+  used: number | null;
+  left: number | null;
+  /** The newest reading, in hundredths; null when there is none. */
+  reading: number | null;
+  /** True for the live meter, false for an idle one, null while none is marked. */
+  live: boolean | null;
+  nearUnits: number;
+  /** A control laid over the supply wire of an idle meter (C218). */
+  wireControl?: ReactNode;
+};
+
+const HEAT: Record<MeterStage, string> = { cool: "var(--foreground)", near: "var(--status-soon)", over: "var(--destructive)" };
+const TINT: Record<MeterStage, string> = { cool: "#101010", near: "#241205", over: "#2A0A0D" };
+const WORD: Record<MeterStage, string> = { cool: "room to go", near: "near the limit", over: "over the limit" };
+
+/** One digit wheel: the window, the strip of digits that rolls to `position`, and its two shadows. */
+function Wheel({ x, y, width, height, step, size, position, fill, ink }: { x: number; y: number; width: number; height: number; step: number; size: number; position: number; fill: string; ink: string }) {
+  const clip = useId();
+  const centre = x + width / 2;
+  const baseline = y + height / 2 + size * 0.36;
+  return (
+    <>
+      <clipPath id={clip}>
+        <rect x={x} y={y} width={width} height={height} rx={4} />
+      </clipPath>
+      <rect x={x} y={y} width={width} height={height} rx={4} fill={fill} stroke="var(--input)" />
+      <g clipPath={`url(#${clip})`}>
+        <g className="motion-safe:transition-transform motion-safe:duration-1000 motion-safe:ease-[cubic-bezier(.2,.8,.2,1)]" style={{ transform: `translateY(${-position * step}px)` }}>
+          {/* 9 sits above 0 and 0, 1 below 9, so a wheel between digits never shows a gap. */}
+          {[-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => (
+            <text key={i} x={centre} y={baseline + i * step} fontSize={size} fontWeight={500} textAnchor="middle" fill={ink} className="font-mono">
+              {(i + 10) % 10}
+            </text>
+          ))}
+        </g>
+        <rect x={x} y={y} width={width} height={height * 0.13} fill="#000" opacity={0.55} />
+        <rect x={x} y={y + height * 0.87} width={width} height={height * 0.13} fill="#000" opacity={0.55} />
+      </g>
+    </>
+  );
+}
+
+/**
+ * The decorative decimal wheel (C213, C225): a random digit from 1 to 9, remembered on this device and
+ * changed only now and then, when the live meter's page is opened again after an hour or two. It is never
+ * stored, added up or read aloud.
+ */
+function useDecimalDigit(key: string, live: boolean) {
+  const [digit, setDigit] = useState(1);
+  useEffect(() => {
+    let held: { d: number; next: number } | null = null;
+    try {
+      held = JSON.parse(window.localStorage.getItem(key) ?? "null");
+    } catch {}
+    const good = held !== null && held.d >= 1 && held.d <= 9;
+    if (!good || (live && Date.now() >= held!.next)) {
+      let d = 1 + Math.floor(Math.random() * 9);
+      if (good && d === held!.d) d = (d % 9) + 1;
+      held = { d, next: Date.now() + (60 + Math.random() * 60) * 60_000 };
+      try {
+        window.localStorage.setItem(key, JSON.stringify(held));
+      } catch {}
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the remembered digit only exists in the browser
+    setDigit(held!.d);
+  }, [key, live]);
+  return digit;
+}
+
+/**
+ * The hub's meter (the redesign's M5a): units used this cycle on the large wheels, a disc that turns on the
+ * live meter with a rim that fills towards the limit, and the reading on the register below.
+ */
+export function DrawnMeter({ name, used, left, reading, live, nearUnits, wireControl }: DrawnMeterProps) {
+  const stage = meterStage(left, nearUnits);
+  const heat = HEAT[stage];
+  const units = used === null ? 0 : Math.floor(used / 100);
+  const limit = used === null || left === null ? null : Math.round((used + left) / 100);
+  const share = used === null || left === null || used + left <= 0 ? 0 : Math.min(1, used / (used + left));
+  const decimal = useDecimalDigit(`hub-meter-decimal:${name}`, live === true);
+  const usedWheels = wheelPositions(units, 3);
+  const readingWheels = wheelPositions(reading === null ? 0 : Math.floor(reading / 100), 5);
+  const tag = [live === null ? null : live ? "LIVE" : "IDLE", limit === null ? null : `limit ${limit}`].filter(Boolean).join(" · ");
+  const words = `${name}: ${used === null ? "not counting until there is a bill" : `${units} units used this cycle${left === null ? "" : left >= 0 ? `, ${Math.floor(left / 100)} left` : `, ${Math.ceil(-left / 100)} over`}, ${WORD[stage]}`}${reading === null ? "" : `. Latest reading ${Math.floor(reading / 100)}`}${live === true ? ". Live" : live === false ? ". Idle" : ""}.`;
+
+  return (
+    <div className="relative mx-auto w-full max-w-[350px]">
+      <svg viewBox="0 0 330 330" role="img" aria-label={words} className="w-full">
+        <path d="M165 0V36" fill="none" stroke="#2E2E2E" strokeWidth={3} />
+        {live ? <path d="M165 0V36" fill="none" stroke={heat} strokeWidth={3} strokeDasharray="5 7" className="motion-safe:animate-[hub-feed_0.9s_linear_infinite]" /> : null}
+        <rect x={12} y={36} width={306} height={268} rx={24} fill="var(--card)" stroke="var(--input)" strokeWidth={1.2} />
+        <circle cx={165} cy={36} r={4.5} fill={live ? heat : "var(--quiet)"} />
+        <text x={30} y={56} fontSize={14} fontWeight={600} fill="var(--foreground)">
+          {name.length > 16 ? `${name.slice(0, 15)}…` : name}
+        </text>
+        <text x={300} y={56} fontSize={11} textAnchor="end" className="font-mono" fill="var(--muted-foreground)">
+          {tag}
+        </text>
+
+        {[2, 1, 0].map((k, i) => (
+          <Wheel key={k} x={95 + i * 48} y={68} width={44} height={56} step={44} size={40} position={usedWheels[k]} fill={TINT[stage]} ink={heat} />
+        ))}
+        <text x={165} y={140} fontSize={11} textAnchor="middle" className="font-mono" fill="var(--muted-foreground)">
+          {used === null ? "waiting for a bill" : "kWh used this cycle"}
+        </text>
+
+        <path d="M55 180V192A110 26 0 0 0 275 192V180" fill="#141414" stroke={heat} strokeWidth={1.6} />
+        <ellipse cx={165} cy={180} rx={110} ry={26} fill="#1B1B1B" stroke={heat} strokeWidth={1.6} />
+        <ellipse cx={165} cy={180} rx={98} ry={20} fill="none" stroke="#2A2A2A" strokeWidth={6} />
+        {share > 0 ? <ellipse cx={165} cy={180} rx={98} ry={20} fill="none" stroke={heat} strokeWidth={6} pathLength={100} strokeDasharray={`${share * 100} 100`} /> : null}
+        {/* The mark on the disc's edge: it travels on the live meter. */}
+        <path d="M55 187A110 26 0 0 0 275 187" fill="none" stroke="var(--foreground)" strokeWidth={9} strokeDasharray="26 700" strokeDashoffset={-150} className={live ? "motion-safe:animate-[hub-disc_2.4s_linear_infinite]" : undefined} />
+        <ellipse cx={165} cy={180} rx={11} ry={3.6} fill="#000" stroke="var(--input)" />
+
+        <rect x={64.5} y={237} width={201} height={50} rx={8} fill="#000" stroke="var(--input)" strokeWidth={1.2} />
+        {[4, 3, 2, 1, 0].map((k, i) => (
+          <Wheel key={k} x={70.5 + i * 31} y={242} width={28} height={40} step={29} size={22} position={readingWheels[k]} fill="#161616" ink="var(--foreground)" />
+        ))}
+        <Wheel x={231.5} y={242} width={28} height={40} step={29} size={22} position={decimal} fill="#D9D9D9" ink="#000" />
+        <circle cx={227} cy={276} r={1.8} fill="var(--foreground)" />
+        <text x={165} y={324} fontSize={12} textAnchor="middle" className="font-mono" fill={used === null ? "var(--muted-foreground)" : heat}>
+          {used === null ? "no cycle yet" : WORD[stage]}
+        </text>
+      </svg>
+      {wireControl ? <span className="absolute top-0 left-1/2 flex h-12 w-28 -translate-x-1/2 items-start justify-center">{wireControl}</span> : null}
+    </div>
+  );
+}

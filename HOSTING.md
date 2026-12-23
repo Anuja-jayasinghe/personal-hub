@@ -105,7 +105,7 @@ only** (not on Preview, unlike most settings: a preview must never send email):
 - `RESEND_API_KEY`: a Resend key with sending access only, restricted to `mail.hub.anujajay.com`;
 - `NOTIFY_EMAIL_TO`: the owner's delivery address (a tagged Gmail address). Never in the repo.
 
-Without both, or until the owner switches email on in *Settings › Notifications*, email stays a dry run. Previews do
+Without both, or until the owner switches email on in *Notifications*, email stays a dry run. Previews do
 not have them, so there Settings shows email as "Not set up" and the test button is not offered.
 
 The Gmail filter matches the **sender** (From `notify@mail.hub.anujajay.com`), never only the delivery address: the
@@ -117,6 +117,10 @@ A message Resend refuses (400, 401, 403, 404, 422 or 429) is logged `failed` and
 while it is still timely, **but at most 3 times**; after that it is never planned again. So a wrong `NOTIFY_EMAIL_TO`
 (Resend answers 422) loses a notice after three mornings: fix the configuration promptly. **Email is the owners'
 only** (N.5, C144): shared people are never emailed, whatever their grants; they get pushes.
+
+Every email has the same frame (`src/lib/email-frame.ts`, C353) with one picture, the band
+`public/brand/email-band.png`, loaded from `siteUrl`. It shows only once that file is on the live site; until then, and
+with pictures blocked, a black band with the name shows instead.
 
 ## Invitations (issue #236, C154)
 

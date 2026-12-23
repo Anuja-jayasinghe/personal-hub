@@ -4,6 +4,7 @@ import { clerkAppearance } from "@/components/brand/clerk-appearance";
 import { Providers } from "@/components/providers";
 import { appConfig } from "@/config/app.config";
 import { fontVariables } from "@/theme/fonts";
+import { startupImages } from "@/theme/startup-images";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,25 +13,25 @@ export const metadata: Metadata = {
     template: `%s · ${appConfig.name}`,
   },
   description: appConfig.description,
+  // Installed on an iPhone: the opening picture is the loader's first frame, still (C352).
+  appleWebApp: { capable: true, title: appConfig.shortName, statusBarStyle: "black", startupImage: startupImages },
+  // Next writes only the newer name; iOS shows the opening picture for this one.
+  other: { "apple-mobile-web-app-capable": "yes" },
 };
 
 /**
- * The browser bar colour starts as the dark one (the app opens dark, C92); `ThemeColorSync` (providers) switches
- * it to the light one when the hub is in light mode. A `prefers-color-scheme` pair would follow the phone instead
- * of the hub's own Dark / Light / Follow phone choice, so a dark hub on a light phone got a white bar.
- * `viewportFit: "cover"` lets the page use the whole screen; the shell pads for the notch and the home
- * indicator with `env(safe-area-inset-*)` (issue #42).
+ * The app is dark only (C357). `viewportFit: "cover"` lets the page use the whole screen; the shell pads for the
+ * notch and the home indicator with `env(safe-area-inset-*)` (issue #42).
  */
 export const viewport: Viewport = {
-  themeColor: appConfig.themeColors.dark,
-  colorScheme: "dark light",
+  themeColor: appConfig.themeColor,
+  colorScheme: "dark",
   viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // suppressHydrationWarning: next-themes sets the "dark" class on <html> before hydration.
-    <html lang="en" className={`${fontVariables} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`dark ${fontVariables} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         {/* Keep the provider in the static root. Auth-dependent content has its own Suspense boundaries. */}
         <ClerkProvider appearance={clerkAppearance}>

@@ -45,9 +45,17 @@ export async function updateBillItem(_prev: ActionState, fd: FormData): Promise<
   try {
     await requireUser({ area: "bills", level: "edit" });
     const id = idFrom(fd);
-    const f = fieldsFrom(fd);
     const [existing] = await db.select().from(billItems).where(eq(billItems.id, id));
     if (!existing) throw new ValidationError("That item could not be found.");
+    // A paid one-off has no due date: saving its other details must not make it owed again.
+    const finished = existing.frequency === "one_off" && existing.nextDueDate === null && !String(fd.get("nextDueDate") ?? "").trim();
+    if (finished) fd.set("nextDueDate", todayInAppTz()); // only to pass the check; not stored
+    const f = fieldsFrom(fd);
+    if (finished && f.frequency === "one_off") {
+      await db.update(billItems).set({ ...f, nextDueDate: null }).where(eq(billItems.id, id));
+      refresh();
+      return { ok: true };
+    }
     // Saving other details must not move the anchor: a bill due on the 31st that is showing Feb 28
     // keeps coming back to the 31st. Only an edited due date sets a new anchor day.
     if (f.anchorDay !== undefined) {
@@ -116,7 +124,7 @@ export async function markBillItemPaid(_prev: ActionState, fd: FormData): Promis
     await requireUser({ area: "bills", level: "edit" });
     const itemId = idFrom(fd, "itemId");
     const f = paymentFields(fd);
-    await db.transaction(async (tx) => {
+    const paymentId = await db.transaction(async (tx) => {
       const [item] = await tx.select().from(billItems).where(eq(billItems.id, itemId)).for("update");
       if (!item) throw new ValidationError("That item could not be found.");
       if (item.archivedAt) throw new ValidationError("Unarchive this item before recording a payment.");
@@ -125,11 +133,13 @@ export async function markBillItemPaid(_prev: ActionState, fd: FormData): Promis
       // A monthly bill is processed on its bill day and can only be paid after it (C153).
       const tooEarly = payRefusal(item, todayInAppTz());
       if (tooEarly) throw new ValidationError(tooEarly);
-      await tx.insert(billPayments).values({ itemId, dueDate: paid.settles, ...f });
+      const [payment] = await tx.insert(billPayments).values({ itemId, dueDate: paid.settles, ...f }).returning({ id: billPayments.id });
       await tx.update(billItems).set({ nextDueDate: paid.nextDueDate }).where(eq(billItems.id, itemId));
+      return payment.id;
     });
     refresh();
-    return { ok: true };
+    // The new payment's id, so the Undo message can take it back.
+    return { ok: true, id: paymentId };
   } catch (err) {
     return toActionState(err);
   }

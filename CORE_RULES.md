@@ -26,6 +26,7 @@ Rule status: **Current** means supported by current owner-approved product inten
 | HUB-007 | Current | Access is checked at the page, action, and private-file boundary. A visible control is not authorization; the server decides access. |
 | HUB-008 | Current | Forms and screens must handle incomplete data and empty collections as normal states, with a clear next action and no fabricated values. |
 | HUB-009 | Current | Keep the app usable on phones and keyboards. Provide visible focus, readable contrast, labelled controls, adequate touch targets, and respect reduced-motion preferences. |
+| HUB-010 | Current | Deleting one record is held, then offers Undo for six seconds; what cannot be undone is held longer and says what goes (C350, C351). Older screens move to this as they are rebuilt. |
 
 ## Access and sharing
 
@@ -35,7 +36,7 @@ Rule status: **Current** means supported by current owner-approved product inten
 | --- | --- | --- |
 | ACCESS-001 | Current | A shared section is Hidden (no grant), Read only, or Edit. Edit includes every owner action within that section; there is no Add-only level. |
 | ACCESS-002 | Current | Existing Add-only grants convert to Edit with a protected rollback record. Cheques and cheque return documents remain owner-only. |
-| ACCESS-003 | Current | Electricity readings, electricity bills, and other bills can be granted independently; the standard invite preset groups them as Edit. Vehicles and vehicle documents remain separate. |
+| ACCESS-003 | Current | Electricity readings are everyone's at Edit, including the live meter (C188, C219). Electricity bills and other bills are granted independently; the standard invite preset groups the three as Edit. Vehicles and vehicle documents remain separate. |
 | ACCESS-004 | Current | Enforce access on the server for pages, mutations, notifications, and private files. Attached records and files also obey the access of their parent section. |
 
 ## Domain rules
@@ -46,24 +47,20 @@ Rule status: **Current** means supported by current owner-approved product inten
 
 | ID | Status | Rule |
 | --- | --- | --- |
-| ELEC-001 | Current | Meter readings are entered by a person; the system does not read meters automatically. Each meter is cumulative kWh, and a reading cannot be lower than its previous valid reading unless the record explicitly models a meter replacement. |
+| ELEC-001 | Current | Meter readings are entered by a person; the system does not read meters automatically. Each meter is cumulative kWh, a reading is the whole units on its five digits (an older one with a decimal counts as its whole part), and a reading cannot be lower than its previous valid reading unless the record explicitly models a meter replacement. |
 | ELEC-002 | Current | The household has two meters and only one is live at a time. The configured slab rule keeps one meter at or below 120 units and permits the other up to 180; the first meter to pass 120 becomes the 180-unit meter for that cycle. |
-| ELEC-003 | Current | Lead with units remaining to the meter’s current limit, the combined headroom, the live-meter role, and when each meter was last checked. Calculations must be explainable from recorded readings and the configured rule. |
+| ELEC-003 | Current | Each meter shows the units used since its last bill, its limit, how far it is from it (a filling rim, warming colour and words), whether it is live, and its latest reading (C220, C242, C377). A line under the meters gives slab advice and says when a meter check is due. Calculations must be explainable from recorded readings and the configured rule. |
 | ELEC-004 | Current | In the paired-reading form, if one meter is left blank and has a valid latest reading on or before the chosen reading date, suggest that value for the same day. Highlight the suggestion and require the user to review it before saving; allow editing it. Never silently save a carried-forward value. If there is no valid prior reading, ask the user to enter it. |
 | ELEC-005 | Current | Do not add tariff or cost estimates until the tariff rule is explicitly decided. |
 
-### Tasks and Reminders
+### Reminders
 
-**Spec sources:** `DECISIONS.md` C35–C39 and C139–C144; `src/features/reminders/` and shared task implementation.
+**Spec sources:** `DECISIONS.md` C139–C144, C303–C312 and C367; `src/features/reminders/`. Tasks and Notes are gone from the app (C303–C305, C367); their tables stay until the database cleanup.
 
 | ID | Status | Rule |
 | --- | --- | --- |
-| TASK-001 | Current | A task may stand alone or belong to a supported record. A standalone task has no owner; attached tasks inherit the relevant record’s access rules. |
-| TASK-002 | Current | Tasks have `todo`, `doing`, or `done` status; `low`, `normal`, or `high` priority; an optional due date; and optional estimated and actual costs. |
-| TASK-003 | Current | Open standalone tasks with a due date feed the task reminder source. Done tasks stop reminding. A module owns its own reminder rules for its records; do not duplicate the same due item in the shared task source. |
 | REM-001 | Current | Reminder dates use the configured app time zone and are derived from active source records. A source supplies a destination link and meaningful item identity. |
 | REM-002 | Current | Notifications are event-driven by the current notification rules: send nothing when there is nothing new, avoid repeats beyond the approved per-item limits, and honor each recipient’s current access and channel settings. C139–C144 supersede the early in-app-only notification decisions. This governs notification delivery, not a navigation shortcut to the Reminders page. |
-| TASK-004 | Review | The task page, cross-record visibility, and navigation placement have changed since early Phase 0 notes. Reconcile current task and notes page behavior with C35 and `DESIGN.md` before using old sidebar/page descriptions. |
 
 ### Vehicles
 
@@ -84,7 +81,7 @@ Rule status: **Current** means supported by current owner-approved product inten
 | --- | --- | --- |
 | BILL-001 | Current | Track recurring and one-off items in LKR, including the due date, frequency, autopay state, and payment method label. Never store payment-card numbers. |
 | BILL-002 | Current | Marking an item paid records a dated payment and advances recurring items according to their frequency; one-off items become complete. Keep payment history. |
-| BILL-003 | Current | Electricity bills remain managed from Electricity and may be shown read-only in Bills. They are not double-counted in recurring commitments. Bill statement PDFs are not stored. |
+| BILL-003 | Current | Electricity bills are listed, paid and changed on the Bills page, in the one list with the other bills (C106, C245). They are not counted in recurring commitments. Bill statement PDFs are not stored. |
 | BILL-004 | Current | An electricity bill is due 30 calendar days after its issue date. The reminder starts 10 days after issue (20 days before due), with normal due/overdue handling continuing until paid. Legacy rows without a stored due date derive it from the issue date. The payable total includes every unpaid bill with a known amount regardless of date or schedule horizon. |
 
 ### Received cheques
@@ -98,6 +95,7 @@ Rule status: **Current** means supported by current owner-approved product inten
 | CHEQ-003 | Current | Realised cheques and settled bounced/unrealised cheques are complete. Bounced/unrealised cheques remain unresolved and retained until settled. Keep return CRN documents separate from front/back photos. |
 | CHEQ-004 | Current | Blank cheques can be written and deposited, returned to issuer, or marked discarded/lost. These outcomes remain distinct and reversible through the documented lifecycle. |
 | CHEQ-005 | Current | No automatic retention or deletion is approved. Follow the open retention decision in issue #300 and the lifecycle spec. |
+| CHEQ-006 | Current | Status history is only ever added to. Undoing a move adds an entry and restores what the cheque was before that move (C386). |
 
 ### Files, images, and storage
 
@@ -107,16 +105,16 @@ Rule status: **Current** means supported by current owner-approved product inten
 | --- | --- | --- |
 | FILE-001 | Current | User files live in private storage. The database stores file metadata and an object path; viewers get access-checked, short-lived or private responses. |
 | FILE-002 | Current | Validate file type and size on the server before granting an upload path, then validate the stored object before recording it. |
-| FILE-003 | Review | Optimize new image uploads for storage and display while preserving legibility and orientation. Agree on HEIC fallback, output dimensions/quality, legacy-file conversion, and original-file retention before calling the policy complete. |
+| FILE-003 | Current | A new photo the browser can open is shrunk to at most 1920 pixels on its longest side and stored as WebP; the full-size original is not kept. When that saves little, or the browser cannot open the photo (HEIC in some browsers), it is stored unchanged. PDFs and photos already stored are left alone (C368). |
 
 ### Warranties
 
-**Spec source:** [`docs/warranties-spec.md`](docs/warranties-spec.md), DECISIONS C171.
+**Spec source:** [`docs/warranties-spec.md`](docs/warranties-spec.md), DECISIONS C171, C277 to C290, C385.
 
 | ID | Status | Rule |
 | --- | --- | --- |
 | WARR-001 | Review | Record only the warranty the seller or maker gave; never work out a legal or assumed period. |
-| WARR-003 | Current | Each item is private (owners only) or shared (follows the Warranties grant). The server enforces it on pages, actions, private files, reminders and notifications. |
+| WARR-003 | Current | Each item is private (owners only) or shared (follows the Warranties grant). The server enforces it on pages, actions and private files. Warranties send no reminders or notifications (C282). |
 
 ## Feature-spec minimum
 
@@ -136,6 +134,4 @@ Every feature spec should state:
 
 These are not decisions. Track and resolve them through the plan in [`docs/RULES_GOVERNANCE.md`](docs/RULES_GOVERNANCE.md):
 
-- Current Tasks & Notes page behavior and old navigation descriptions (TASK-004).
-- Image compression, HEIC handling, legacy files, and original retention (FILE-003).
 - Conflicts between historical decision entries, current product intent, and implementation.

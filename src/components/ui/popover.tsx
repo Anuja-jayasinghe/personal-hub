@@ -19,8 +19,11 @@ function PopoverContent({
   align = "start",
   alignOffset = 0,
   children,
+  arrow = true,
   ...props
-}: PopoverPrimitive.Popup.Props &
+}: PopoverPrimitive.Popup.Props & {
+  arrow?: boolean
+} &
   Pick<
     PopoverPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset"
@@ -43,7 +46,9 @@ function PopoverContent({
           )}
           {...props}
         >
-          <PopoverPrimitive.Arrow className="size-2.5 rotate-45 rounded-[2px] border-popover bg-popover data-[side=bottom]:-top-[5px] data-[side=bottom]:border-t data-[side=bottom]:border-l data-[side=bottom]:border-foreground/25 data-[side=top]:-bottom-[5px] data-[side=top]:border-r data-[side=top]:border-b data-[side=top]:border-foreground/25" />
+          {arrow ? (
+            <PopoverPrimitive.Arrow className="size-2.5 rotate-45 rounded-[2px] border-popover bg-popover data-[side=bottom]:-top-[5px] data-[side=bottom]:border-t data-[side=bottom]:border-l data-[side=bottom]:border-foreground/25 data-[side=top]:-bottom-[5px] data-[side=top]:border-r data-[side=top]:border-b data-[side=top]:border-foreground/25" />
+          ) : null}
           {/* The card scrolls inside; the arrow sits outside the scrolling part so it is not cut off. */}
           <div className="max-h-(--available-height) overflow-y-auto rounded-xl p-2">{children}</div>
         </PopoverPrimitive.Popup>

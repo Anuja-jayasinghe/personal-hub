@@ -18,6 +18,14 @@ export function summariseAccess(grants: Partial<Record<Area, Level>>): string[] 
   return lines;
 }
 
+/** The same access one section at a time (the invitation email's table, C353). */
+export function accessRows(grants: Partial<Record<Area, Level>>): { section: string; level: string }[] {
+  return AREAS.flatMap((a) => {
+    const level = grants[a.key];
+    return level ? [{ section: a.label, level: WORDS[level] }] : [];
+  });
+}
+
 /** Grants from loose input, ignoring anything that is not a real section or level. */
 export function cleanGrants(input: Record<string, unknown>): Partial<Record<Area, Level>> {
   const grants: Partial<Record<Area, Level>> = {};

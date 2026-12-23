@@ -1,4 +1,4 @@
-import { allows, sharedVisible, type Access } from "@/features/people/access";
+import { allows, type Access } from "@/features/people/access";
 
 /**
  * What the vehicle page's one Add button offers (V.1a, C147; the owner-approved design). Each choice shows only
@@ -17,8 +17,6 @@ export type AddChoices = {
   service: boolean;
   /** An odometer reading: needs Edit in Vehicles. */
   reading: boolean;
-  /** A note: Edit in Tasks & notes plus Read-only-or-better access to the vehicle it is attached to. */
-  note: boolean;
 };
 
 export function addChoices(access: Access): AddChoices {
@@ -26,11 +24,10 @@ export function addChoices(access: Access): AddChoices {
     paper: allows(access, "vehicle_documents", "edit") || allows(access, "vehicles", "edit"),
     service: allows(access, "vehicles", "edit"),
     reading: allows(access, "vehicles", "edit"),
-    note: sharedVisible(access, "vehicle", "edit"),
   };
 }
 
 /** True when there is nothing to add, so the page shows no Add button at all. */
 export function hasAddChoice(choices: AddChoices): boolean {
-  return choices.paper || choices.service || choices.reading || choices.note;
+  return choices.paper || choices.service || choices.reading;
 }

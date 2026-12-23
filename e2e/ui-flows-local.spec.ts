@@ -4,8 +4,6 @@ import postgres from "postgres";
 /** A local signed-in walkthrough using only short-lived TEST records in the configured database. */
 const LOCAL = process.env.E2E_BASE_URL?.startsWith("http://localhost:") ?? false;
 const EMAIL = "hub-ui-flow-test@anujajay.com";
-const TASK = "TEST UI flow task";
-const EDITED_TASK = "TEST UI flow task updated";
 const BILL = "TEST UI flow bill";
 const secret = process.env.CLERK_SECRET_KEY;
 
@@ -31,14 +29,13 @@ async function signIn(page: Page, userId: string) {
   await page.waitForURL((url) => !url.pathname.startsWith("/sign-in"), { timeout: 45_000 });
 }
 
-test.describe("local signed-in task and bill flows", () => {
+test.describe("local signed-in reading and bill flows", () => {
   test.skip(!LOCAL || !secret || !process.env.DATABASE_URL, "run only against the local app with its development Clerk key");
 
   let sql: postgres.Sql;
   let userId: string;
 
   async function cleanRecords() {
-    await sql`delete from tasks where title in (${TASK}, ${EDITED_TASK})`;
     const bills = await sql<{ id: string }[]>`select id from bill_items where name = ${BILL}`;
     for (const bill of bills) {
       await sql`delete from bill_payments where item_id = ${bill.id}`;
@@ -57,7 +54,7 @@ test.describe("local signed-in task and bill flows", () => {
     await cleanRecords();
     await cleanAccount();
     const [person] = await sql<{ id: string }[]>`insert into people (email, status) values (${EMAIL}, 'active') returning id`;
-    await sql`insert into access_grants (person_id, area, level) values (${person.id}, 'tasks_notes', 'edit'), (${person.id}, 'bills', 'edit'), (${person.id}, 'electricity_readings', 'edit'), (${person.id}, 'electricity_bills', 'edit'), (${person.id}, 'reminders', 'see')`;
+    await sql`insert into access_grants (person_id, area, level) values (${person.id}, 'bills', 'edit'), (${person.id}, 'electricity_readings', 'edit'), (${person.id}, 'electricity_bills', 'edit'), (${person.id}, 'reminders', 'see')`;
     const user = await clerk<{ id: string }>("POST", "/users", { email_address: [EMAIL], first_name: "TEST", last_name: "Flow", skip_password_requirement: true });
     userId = user.id;
   });
@@ -79,18 +76,19 @@ test.describe("local signed-in task and bill flows", () => {
     try {
       await signIn(page, userId);
       await page.goto("/bills");
-      await page.getByRole("button", { name: "Add to Bills" }).click();
-      const sheet = page.getByRole("dialog", { name: "What are you adding?" });
-      await sheet.getByRole("button", { name: /^Electricity bill/ }).click();
-      await sheet.getByLabel("Meter on the bill").selectOption(meterId);
+      await page.getByRole("button", { name: "Add a bill" }).click();
+      const slip = page.getByRole("region", { name: "New bill" });
+      await slip.getByRole("button", { name: "electricity" }).click();
+      await slip.getByRole("button", { name: meterName }).click();
       const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Colombo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
       const issueDate = shiftDate(today, -14);
-      await sheet.getByLabel("Issue date").fill(issueDate);
-      await sheet.getByLabel("Previous reading (kWh)", { exact: false }).fill("300");
-      await sheet.getByLabel("Current reading (kWh)").fill("350");
-      await sheet.getByLabel("Amount (optional)").fill("125.00");
-      await sheet.getByRole("button", { name: "Save the bill" }).click();
-      await expect(sheet).toBeHidden();
+      await slip.getByLabel("Last bill reading").fill("300");
+      await slip.getByLabel("This reading").fill("350");
+      await slip.getByLabel("Amount, LKR").fill("125.00");
+      await slip.getByRole("button", { name: "+ More" }).click();
+      await slip.getByLabel("Issued").fill(issueDate);
+      await slip.getByRole("button", { name: "Add to the bill" }).click();
+      await expect(slip).toBeHidden();
 
       const [bill] = await sql<{ id: string; currentReading: string; billDate: string; dueDate: string }[]>`
         select id, current_reading as "currentReading", bill_date as "billDate", due_date as "dueDate" from electricity_bills where meter_id = ${meterId}`;
@@ -98,20 +96,14 @@ test.describe("local signed-in task and bill flows", () => {
       expect(bill.billDate).toBe(issueDate);
       expect(bill.dueDate).toBe(shiftDate(issueDate, 30));
       const billRow = page.locator(`#electricity-bill-${bill.id}`);
-      await expect(billRow).toContainText("50 kWh");
-      await expect(billRow).toContainText("due ");
-      await expect(billRow).not.toContainText("Due date not set");
-      const total = page.getByRole("region", { name: "To pay now" });
-      await expect(total).not.toContainText(/scheduled payment|unpaid electricity bill/);
-      await expect(total.getByText("Electricity bills")).toBeVisible();
-      await expect(total.getByText("Bills & subscriptions")).toBeVisible();
-      await expect(total).toContainText("All unpaid statements");
-      await expect(total).toContainText("Overdue and due this period");
+      await billRow.getByRole("button").first().click();
+      const opened = page.getByRole("complementary", { name: "Opened bill" });
+      await expect(opened).toContainText("50 kWh");
+      await expect(opened).toContainText("Due");
+      await expect(page.getByRole("region", { name: "TO PAY" })).toContainText("LKR");
       await page.goto("/reminders");
       await expect(page.getByText(new RegExp(`Electricity bill.*${meterName}`))).toBeVisible();
-      await page.goto(`/electricity?meter=${meterId}`);
-      await expect(page.locator(`a[href="/bills#electricity-bill-${bill.id}"]`).first()).toBeVisible();
-
+      await page.goto("/electricity");
       await page.getByRole("button", { name: "Read the meters" }).click();
       const readings = page.getByRole("dialog", { name: "Read the meters" });
       const typedReading = readings.locator(`input[name="value:${meterId}"]`);
@@ -122,7 +114,7 @@ test.describe("local signed-in task and bill flows", () => {
       await expect(suggestion).toBeVisible();
       const suggestedField = readings.locator(`input[aria-describedby="${await suggestion.locator("..").getAttribute("id")}"]`);
       await expect(suggestedField).toBeEditable();
-      await expect(suggestedField).toHaveValue(/^[0-9]+\.[0-9]{2}$/);
+      await expect(suggestedField).toHaveValue(/^[0-9]+$/);
       await expect(typedReading).toHaveValue("351");
       const saved = await sql`select id from electricity_readings where meter_id = ${meterId}`;
       expect(saved).toHaveLength(0);
@@ -132,7 +124,7 @@ test.describe("local signed-in task and bill flows", () => {
     }
   });
 
-  test("validates a reading, saves and edits a task, and records a payment", async ({ page }) => {
+  test("validates a reading and records a payment", async ({ page }) => {
     test.setTimeout(180_000);
     await signIn(page, userId);
     await page.goto("/electricity");
@@ -143,39 +135,19 @@ test.describe("local signed-in task and bill flows", () => {
     await readingSheet.getByRole("button", { name: "Close" }).click();
     await expect(page.getByRole("button", { name: "Read the meters" })).toBeFocused();
 
-    await page.goto("/tasks");
-    await page.getByRole("button", { name: "Add a task" }).click();
-    const taskSheet = page.getByRole("dialog", { name: "Add a task" });
-    await taskSheet.getByLabel("Title").fill(TASK);
-    await taskSheet.getByLabel("Estimated cost").fill("not-a-number");
-    await taskSheet.getByRole("button", { name: "Save task" }).click();
-    await expect(taskSheet.getByRole("alert")).toBeVisible();
-    await expect(taskSheet.getByLabel("Title")).toHaveValue(TASK);
-    await taskSheet.getByLabel("Estimated cost").fill("125.00");
-    await taskSheet.getByRole("button", { name: "Save task" }).click();
-    await expect(taskSheet).toBeHidden();
-    const task = page.locator("li").filter({ hasText: TASK });
-    await expect(task).toBeVisible();
-    await task.getByRole("button", { name: "Start" }).click();
-    await expect(task.getByText("In progress")).toBeVisible();
-    await task.locator("summary").filter({ hasText: "Edit" }).click();
-    await task.getByLabel("Title").fill(EDITED_TASK);
-    await task.getByRole("button", { name: "Save changes" }).click();
-    await expect(page.locator("li").filter({ hasText: EDITED_TASK })).toBeVisible();
-
     await page.goto("/bills");
-    await page.getByRole("button", { name: "Add to Bills" }).click();
-    const billSheet = page.getByRole("dialog", { name: "What are you adding?" });
-    await billSheet.getByRole("button", { name: "A one-time bill" }).click();
-    await billSheet.getByLabel("Name").fill(BILL);
-    await billSheet.getByLabel("Amount (optional, LKR)").fill("125.00");
-    await billSheet.getByRole("button", { name: "Save the bill" }).click();
-    await expect(billSheet).toBeHidden();
+    await page.getByRole("button", { name: "Add a bill" }).click();
+    const newSlip = page.getByRole("region", { name: "New bill" });
+    await newSlip.getByRole("button", { name: "once" }).click();
+    await newSlip.getByLabel("Name").fill(BILL);
+    await newSlip.getByLabel("Amount, LKR").fill("125.00");
+    await newSlip.getByRole("button", { name: "Add to the bill" }).click();
+    await expect(newSlip).toBeHidden();
     const bill = page.locator("li[id^=item-]").filter({ hasText: BILL });
     await expect(bill).toBeVisible();
-    await bill.locator("summary").filter({ hasText: "Mark paid" }).click();
-    await bill.getByRole("button", { name: "Mark paid" }).click();
-    await expect(bill.getByText(/Last paid/)).toBeVisible();
+    await bill.getByRole("button").first().click();
+    await page.getByRole("complementary", { name: "Opened bill" }).getByRole("button", { name: "Mark paid" }).click();
+    await expect(page.getByRole("region", { name: "Paid this month" })).toContainText(BILL);
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.evaluate(() => { document.documentElement.style.zoom = "2"; });

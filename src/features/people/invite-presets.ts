@@ -10,8 +10,8 @@ export const INVITE_PRESETS: readonly InvitePreset[] = [
   {
     id: "see-only",
     label: "See only",
-    hint: "Look at electricity, bills, vehicles and reminders. Change nothing.",
-    grants: { electricity_readings: "see", electricity_bills: "see", bills: "see", vehicles: "see", reminders: "see" },
+    hint: "Look at bills, vehicles and reminders. Take meter readings. Change nothing else.",
+    grants: { electricity_readings: "edit", electricity_bills: "see", bills: "see", vehicles: "see", reminders: "see" },
   },
   {
     id: "electricity-and-bills",
@@ -23,7 +23,7 @@ export const INVITE_PRESETS: readonly InvitePreset[] = [
     id: "no-money",
     label: "Everything except money",
     hint: "Full access to every section, but no bills and no electricity bills.",
-    grants: { electricity_readings: "edit", vehicles: "edit", vehicle_documents: "edit", reminders: "edit", tasks_notes: "edit", warranties: "edit" },
+    grants: { electricity_readings: "edit", vehicles: "edit", vehicle_documents: "edit", reminders: "edit", warranties: "edit" },
   },
 ];
 

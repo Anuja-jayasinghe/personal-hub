@@ -14,6 +14,8 @@ export const warrantyItems = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     name: text("name").notNull(),
     category: text("category"),
+    /** Which drawing stands for it (C285). Null on items saved before: shown as "other". */
+    kind: text("kind"),
     room: text("room"),
     brand: text("brand"),
     model: text("model"),
@@ -31,6 +33,7 @@ export const warrantyItems = pgTable(
   },
   (t) => [
     index("warranty_items_visibility_idx").on(t.visibility),
+    check("warranty_items_kind_check", sql`${t.kind} in ('fridge', 'washer', 'tv', 'laptop', 'phone', 'pump', 'other')`),
     check("warranty_items_name_check", sql`char_length(${t.name}) between 1 and 120`),
     check("warranty_items_visibility_check", sql`${t.visibility} in ('private', 'shared')`),
     check("warranty_items_status_check", sql`${t.status} in ('active', 'replaced', 'sold', 'discarded')`),

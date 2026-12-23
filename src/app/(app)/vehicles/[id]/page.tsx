@@ -74,40 +74,50 @@ async function VehicleContent({
 
   return (
     // The page keeps a readable width on a very wide screen (about 2000 px): the content is centred in a 1400 px column.
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-6">
-      <PageTopBar parent={{ href: "/vehicles", label: "Vehicles" }} />
-      <VehicleHero vehicle={vehicle} subtitle={subtitle} typeLabel={type?.label}>
-        {hasAddChoice(choices) ? (
-          <VehicleAddMenu
-            vehicleId={vehicle.id}
-            vehicleName={vehicle.nickname}
-            paper={paper}
-            choices={choices}
-            serviceTypes={appConfig.vehicles.serviceTypes}
-            defaultDate={today}
-            oil={{ oilChangeMonths: rules.oilChangeMonths, oilChangeKm: rules.oilChangeKm, oilChangeTypes: rules.oilChangeTypes }}
-          />
-        ) : null}
-        {allows(access, "vehicles", "edit") ? <VehicleManageMenu vehicle={vehicle} /> : null}
-      </VehicleHero>
-
-      {/* Two tabs, a segmented control as wide as the phone; a person who may not see Documents has only the Overview, so no bar. */}
-      {tabs.length > 1 ? (
-        <nav aria-label="Vehicle sections" className="grid w-full grid-cols-2 gap-1 rounded-xl bg-deepest p-1 ring-1 ring-border sm:w-fit sm:min-w-64">
-          {tabs.map((t) => (
-            <Link
-              key={t.key}
-              href={hrefOf(t.key)}
-              aria-current={t.key === current.key ? "page" : undefined}
-              className={`flex min-h-11 items-center justify-center rounded-[10px] px-4 text-sm transition-colors ${
-                t.key === current.key ? "bg-accent font-semibold text-foreground ring-1 ring-primary/45" : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {t.label}
-            </Link>
-          ))}
-        </nav>
-      ) : null}
+    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 md:gap-5">
+      <PageTopBar
+        parent={{ href: "/vehicles", label: "Vehicles" }}
+        actions={
+          <>
+            {allows(access, "vehicles", "edit") ? <VehicleManageMenu vehicle={vehicle} /> : null}
+            {hasAddChoice(choices) ? (
+              <VehicleAddMenu
+                vehicleId={vehicle.id}
+                vehicleName={vehicle.nickname}
+                paper={paper}
+                choices={choices}
+                serviceTypes={appConfig.vehicles.serviceTypes}
+                defaultDate={today}
+                oil={{ oilChangeMonths: rules.oilChangeMonths, oilChangeKm: rules.oilChangeKm, oilChangeTypes: rules.oilChangeTypes }}
+              />
+            ) : null}
+          </>
+        }
+      />
+      <VehicleHero
+        vehicle={vehicle}
+        subtitle={subtitle}
+        typeLabel={type?.label}
+        tabs={
+          // A person who may not see Documents has only the Overview, so no control.
+          tabs.length > 1 ? (
+            <nav aria-label="Vehicle sections" className="grid w-full grid-cols-2 gap-1 rounded-[15px] border bg-[#0e0e10] p-1 md:w-fit md:min-w-64">
+              {tabs.map((t) => (
+                <Link
+                  key={t.key}
+                  href={hrefOf(t.key)}
+                  aria-current={t.key === current.key ? "page" : undefined}
+                  className={`flex min-h-11 items-center justify-center rounded-[11px] px-5 text-sm font-semibold transition-colors ${
+                    t.key === current.key ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {t.label}
+                </Link>
+              ))}
+            </nav>
+          ) : null
+        }
+      />
 
       {/* The tab's content swipes to the neighbouring tab on a touch screen: GestureLayer reads these two attributes (the hero and the tab bar are outside it). */}
       <div className="flex flex-col gap-6" data-tab-prev={prevTab ? hrefOf(prevTab) : undefined} data-tab-next={nextTab ? hrefOf(nextTab) : undefined} data-tab-prev-label={tabLabel(prevTab) ?? undefined} data-tab-next-label={tabLabel(nextTab) ?? undefined}>

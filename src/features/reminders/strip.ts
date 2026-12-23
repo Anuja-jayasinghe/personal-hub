@@ -9,30 +9,26 @@ export type StripDay = {
   n: number;
   /** One-letter weekday. */
   weekday: string;
-  /** Things due that day (overdue ones are counted on today). */
+  /** Things due that day. Late ones are counted apart, never on a day. */
   due: number;
-  /** How many of those are overdue (only ever on today). */
-  late: number;
 };
 
 /**
- * The three-week strip at the top of Reminders (R.5b, board HReminders): one cell per day from today,
- * with how many things are due on it. Overdue items are gathered on today. Pure.
+ * The three-week strip at the top of Reminders (board Rm-n, C312): one cell per day from today, with how
+ * many things are due on it, and how many are late (the "LATE" pill beside the strip). Pure.
  */
-export function reminderStrip(results: readonly ReminderResult[], today: string, days = 21): StripDay[] {
-  return Array.from({ length: days }, (_, i) => {
-    const date = addDays(today, i);
-    const [y, m, d] = date.split("-").map(Number);
-    const onDay = results.filter((r) => {
-      const until = daysBetween(today, r.item.dueDate);
-      return i === 0 ? until <= 0 : until === i;
-    });
-    return {
-      date,
-      n: d,
-      weekday: LETTERS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()],
-      due: onDay.length,
-      late: onDay.filter((r) => r.daysUntil < 0).length,
-    };
-  });
+export function reminderStrip(results: readonly ReminderResult[], today: string, days = 21): { days: StripDay[]; late: number } {
+  return {
+    late: results.filter((r) => r.daysUntil < 0).length,
+    days: Array.from({ length: days }, (_, i) => {
+      const date = addDays(today, i);
+      const [y, m, d] = date.split("-").map(Number);
+      return {
+        date,
+        n: d,
+        weekday: LETTERS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()],
+        due: results.filter((r) => daysBetween(today, r.item.dueDate) === i).length,
+      };
+    }),
+  };
 }

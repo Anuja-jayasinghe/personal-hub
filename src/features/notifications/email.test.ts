@@ -130,20 +130,33 @@ describe("renderEmail", () => {
     }
   });
 
-  it("has the footer linking to Settings › Notifications", () => {
-    const { text, html } = renderEmail(emailOf([renewal(30)]));
-    expect(text).toContain(`Change these in Settings › Notifications: ${appConfig.siteUrl}/settings/notifications`);
-    expect(html).toMatch(new RegExp(`<a href="${appConfig.siteUrl}/settings/notifications"[^>]*>Change these in Settings › Notifications</a>`));
+  it("shows a date tile, and one button to the vehicle for one item or to the hub for several", () => {
+    const one = renderEmail(emailOf([renewal(30)])).html;
+    expect(one).toMatch(/>Dec<\/div><div[^>]*>23<\/div>/);
+    expect(one).toContain(">Insurance ends in 30 days</h1>");
+    expect(one).toContain(">Open Silver car</a>");
+    expect(renderEmail(emailOf([electricity(7)])).html).toContain(">Open Bills</a>");
+    const many = renderEmail(emailOf([renewal(30), service(14)])).html;
+    expect(many).toContain(`<a href="${appConfig.siteUrl}/reminders" class="hm-btntext"`);
+    expect(many).toContain(">Open the hub</a>");
   });
 
-  it("carries no amount, no account or plate, no images and no tracking", () => {
+  it("has the footer linking to Notifications", () => {
+    const { text, html } = renderEmail(emailOf([renewal(30)]));
+    expect(text).toContain(`Only sent when something is new.\nChange this: ${appConfig.siteUrl}/notifications`);
+    expect(html).toMatch(new RegExp(`<a href="${appConfig.siteUrl}/notifications"[^>]*>Change this</a>`));
+  });
+
+  it("carries no amount, no account or plate, and no picture but the band", () => {
     const { subject, text, html } = renderEmail(emailOf([electricity(7), renewal(30)]));
     for (const part of [subject, text, html]) {
       expect(part).not.toContain("LKR");
       expect(part).not.toContain("4,250");
       expect(part).not.toContain("DEMO-0001");
     }
-    expect(html).not.toMatch(/<img|background-image|url\(/i);
+    expect(html.match(/<img [^>]*>/g)).toHaveLength(1);
+    expect(html).toContain(`<img src="${appConfig.siteUrl}/brand/email-band.png" width="600" alt="hub"`);
+    expect(html).not.toMatch(/background-image|url\(/i);
   });
 
   it("escapes names the owner typed", () => {
@@ -178,7 +191,7 @@ describe("renderEmail", () => {
   });
 
   it("a system notice (iPhone stopped accepting pushes) has its own heading and body, not 'Coming up'", () => {
-    const body = "iPhone stopped accepting pushes from hub, so it was removed. Turn pushes on again in Settings › Notifications.";
+    const body = "iPhone stopped accepting pushes from hub, so it was removed. Turn pushes on again in Notifications.";
     const message = systemMessage({
       recipient: OWNER,
       channel: "email",
@@ -186,29 +199,35 @@ describe("renderEmail", () => {
       dedupeKey: "push-gone:d1",
       title: "iPhone stopped accepting pushes",
       body,
-      href: "/settings/notifications",
+      href: "/notifications",
       today: TODAY,
     });
     const { subject, text, html } = renderEmail(message);
     expect(subject).toBe("hub · iPhone stopped accepting pushes");
-    expect(html).toContain(">iPhone stopped accepting pushes</h1>");
-    expect(html).toContain(escapeHtml(defuseLinks(body)));
+    expect(html).toContain(">Your iPhone stopped getting notifications</h1>");
+    expect(html).toContain(">Open Settings</a>");
     expect(html).not.toContain("Coming up");
     expect(html).not.toContain("Today");
-    expect(text.startsWith("iPhone stopped accepting pushes\n\n")).toBe(true);
+    expect(text.startsWith("Your iPhone stopped getting notifications\n\n")).toBe(true);
     expect(text).not.toMatch(/\(today\)/i);
 
     // Batched with a plan-ahead notice: the planner line says when, the system line says its body.
     const mixed = renderEmail({ ...message, notices: [...emailOf([renewal(30)]).notices, ...message.notices] });
     expect(mixed.html).toContain("2 things coming up");
-    expect(mixed.html).toContain("In 30 days");
+    expect(mixed.html).toContain("Silver car · in 30 days");
     expect(mixed.html).toContain(escapeHtml(defuseLinks(body)));
+  });
+
+  it("words a device label that does not read well after Your", () => {
+    const notice = { recipient: OWNER, channel: "email" as const, kind: "push-gone" as const, dedupeKey: "push-gone:d2", body: "x", href: "/notifications", today: TODAY };
+    const { html } = renderEmail(systemMessage({ ...notice, title: "Browser stopped accepting pushes" }));
+    expect(html).toContain(">Your browser stopped getting notifications</h1>");
   });
 
   it("the test email has the fixed subject", () => {
     const { subject, text, html } = renderTestEmail();
     expect(subject).toBe("hub · Test");
-    expect(text).toContain(`${appConfig.siteUrl}/settings/notifications`);
+    expect(text).toContain(`${appConfig.siteUrl}/notifications`);
     expect(html).toContain("<title>hub · Test</title>");
   });
 });
@@ -376,7 +395,7 @@ describe("the live switch", () => {
   });
 });
 
-describe("Settings › Notifications › Email", () => {
+describe("Notifications › Email", () => {
   it("the status query checks the owner before reading the database", () => {
     const source = readFileSync(path.join("src", "features", "notifications", "email-settings.ts"), "utf8");
     const body = source.split("export async function getEmailStatus(")[1] ?? "";

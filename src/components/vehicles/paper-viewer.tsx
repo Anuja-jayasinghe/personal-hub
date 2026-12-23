@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import { ChevronLeft, ExternalLink, Minus, Plus } from "lucide-react";
+import { Minus, Plus, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PopoverButton } from "@/components/electricity/popover-button";
 import { SubmitButton } from "@/components/shared/submit-button";
@@ -11,7 +11,7 @@ import { PaperArt } from "@/components/vehicles/paper-art";
 import { RenewSheet } from "@/components/vehicles/vehicle-sheets";
 import type { VehicleRenewal } from "@/db/schema";
 import { deleteAttachment } from "@/features/shared/actions";
-import { isDatedKind, kindLabel, toneOfDays, type Paper, type PaperFile } from "@/features/vehicles/papers";
+import { yearLabel, kindLabel, toneOfDays, type Paper, type PaperFile } from "@/features/vehicles/papers";
 import { daysBetween } from "@/lib/dates";
 import { formatBytes, formatDate, formatMoney } from "@/lib/format";
 
@@ -27,28 +27,24 @@ import { formatBytes, formatDate, formatMoney } from "@/lib/format";
 
 export type RenewProps = { renewal: VehicleRenewal; vehicleName: string; types: readonly string[]; askOdometer: boolean };
 
-const TONE_TEXT = { ok: "text-status-ok", soon: "text-status-soon", overdue: "text-status-overdue" } as const;
-const TONE_BOX = {
-  ok: "border-status-ok/40 bg-status-ok-soft",
-  soon: "border-status-soon-mark/45 bg-status-soon-soft",
-  overdue: "border-status-overdue/45 bg-status-overdue-soft",
-} as const;
-
 const isImage = (f: PaperFile) => f.mimeType.startsWith("image/");
 const isPdf = (f: PaperFile) => f.mimeType === "application/pdf";
 
 export function PaperViewer({
-  paper,
-  isCurrent,
+  paper: opened,
+  siblings,
+  isCurrent: openedIsCurrent,
   today,
   sample,
   canEdit,
-  renew,
+  renew: openedRenew,
   className,
   ariaLabel,
   children,
 }: {
   paper: Paper;
+  /** The papers of the same kind, newest first: the viewer moves between them. */
+  siblings?: Paper[];
   isCurrent: boolean;
   today: string;
   /** The demo: there are no real files behind the sample papers. */
@@ -62,6 +58,11 @@ export function PaperViewer({
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [chosen, setChosen] = useState<string | null>(null);
+  const paper = siblings?.find((p) => p.key === chosen) ?? opened;
+  // Current and Renew belong to the paper that was opened from its row.
+  const isCurrent = paper.key === opened.key && openedIsCurrent;
+  const renew = paper.key === opened.key ? openedRenew : null;
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(1);
   const [failed, setFailed] = useState<string | null>(null);
@@ -69,6 +70,9 @@ export function PaperViewer({
   const triggerRef = useRef<HTMLButtonElement>(null);
   /** Set when the paper is going away (deleted or replaced): focus then returns to the Documents tab, not the old button. */
   const leaving = useRef(false);
+  /** Where the paper was opened from: it grows out of there and goes back into it. */
+  const [origin, setOrigin] = useState("50% 50%");
+  const swipe = useRef<number | null>(null);
   const file = paper.files[Math.min(index, paper.files.length - 1)];
   const fileId = file?.id;
   const pdf = file ? isPdf(file) : false;
@@ -96,6 +100,16 @@ export function PaperViewer({
   const title = paper.name ?? label;
   const days = isCurrent && paper.until ? daysBetween(today, paper.until) : null;
   const tone = days === null ? null : toneOfDays(days);
+  const when = paper.until
+    ? days !== null
+      ? days < 0
+        ? `${-days} ${days === -1 ? "day" : "days"} late`
+        : `Until ${formatDate(paper.until)}`
+      : `Until ${formatDate(paper.until)}`
+    : paper.dated
+      ? `${paper.kind === "book" ? "Printed" : "Dated"} ${formatDate(paper.dated)}`
+      : "On file";
+  const facts = [paper.start ? `From ${formatDate(paper.start)}` : null, paper.amount !== null ? formatMoney(Number(paper.amount)) : null, file.fileName, formatBytes(file.sizeBytes)].filter(Boolean).join(" · ");
   const goAway = () => {
     leaving.current = true;
     setOpen(false);
@@ -120,8 +134,15 @@ export function PaperViewer({
     <Dialog.Root
       open={open}
       onOpenChange={(next) => {
+        // Start fresh on opening, never on closing: the paper must not change while it fades away.
+        if (next) {
+          setProblem(null);
+          setChosen(null);
+          choose(0);
+          const from = triggerRef.current?.getBoundingClientRect();
+          if (from) setOrigin(`${from.left + from.width / 2}px ${from.top + from.height / 2}px`);
+        }
         setOpen(next);
-        if (!next) setProblem(null);
       }}
     >
       <Dialog.Trigger ref={triggerRef} className={className} aria-label={ariaLabel}>
@@ -130,43 +151,50 @@ export function PaperViewer({
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-50 bg-[rgb(5_7_11/0.66)] transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <Dialog.Popup
+          style={{ transformOrigin: origin }}
           finalFocus={() => {
             const back = leaving.current || !triggerRef.current?.isConnected ? document.getElementById("vehicle-documents") : triggerRef.current;
             leaving.current = false;
             return back ?? true;
           }}
-          className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-background text-foreground shadow-[0_24px_40px_-16px_rgb(0_0_0/0.7)] transition duration-200 outline-none data-ending-style:opacity-0 data-starting-style:opacity-0 md:inset-6 md:flex-row md:overflow-hidden md:rounded-3xl md:border lg:inset-10">
-          <div className="flex min-w-0 shrink-0 flex-col md:min-h-0 md:flex-1 md:shrink">
-            <div className="sticky top-0 z-10 flex items-center gap-2 border-b bg-background px-3 py-2.5 md:static md:px-4">
-              <Dialog.Close className={buttonVariants({ variant: "ghost", size: "icon" })} aria-label="Back to documents">
-                <ChevronLeft aria-hidden className="size-5" />
-              </Dialog.Close>
-              <span className="font-mono text-[11px] tracking-[0.12em] text-label uppercase">
-                {paper.files.length > 1 ? `File ${index + 1} of ${paper.files.length} · ` : ""}
-                {isPdf(file) ? "PDF" : "Photo"}
+          className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-black text-foreground transition duration-300 outline-none data-ending-style:scale-[0.15] data-ending-style:opacity-0 data-starting-style:scale-[0.15] data-starting-style:opacity-0 motion-reduce:scale-100 motion-reduce:transition-opacity">
+          <div className="flex items-center gap-2 px-3 py-2.5 md:px-5">
+            <Dialog.Close className={buttonVariants({ variant: "outline", size: "icon" })} aria-label="Back to documents">
+              <X aria-hidden />
+            </Dialog.Close>
+            <span className="flex min-w-0 flex-1 flex-col items-center text-center">
+              <Dialog.Title className="max-w-full truncate text-[15px] font-semibold">{title}</Dialog.Title>
+              <span className={`max-w-full truncate font-mono text-[11px] ${tone === "overdue" ? "text-status-overdue" : "text-muted-foreground"}`}>{when}</span>
+            </span>
+            {!sample && isImage(file) && !failed ? (
+              <span className="flex items-center gap-1">
+                <button type="button" onClick={() => setZoom((z) => Math.max(1, z - 0.5))} disabled={zoom <= 1} aria-label="Zoom out" className={buttonVariants({ variant: "outline", size: "icon" })}>
+                  <Minus aria-hidden />
+                </button>
+                <button type="button" onClick={() => setZoom((z) => Math.min(4, z + 0.5))} disabled={zoom >= 4} aria-label="Zoom in" className={buttonVariants({ variant: "outline", size: "icon" })}>
+                  <Plus aria-hidden />
+                </button>
               </span>
-              <span className="flex-1" />
-              {!sample && isImage(file) && !failed ? (
-                <>
-                  <button type="button" onClick={() => setZoom((z) => Math.max(1, z - 0.5))} disabled={zoom <= 1} aria-label="Zoom out" className={buttonVariants({ variant: "outline", size: "icon" })}>
-                    <Minus aria-hidden />
-                  </button>
-                  <span className="w-12 text-center font-mono text-xs text-muted-foreground" aria-live="polite">
-                    {Math.round(zoom * 100)}%
-                  </span>
-                  <button type="button" onClick={() => setZoom((z) => Math.min(4, z + 0.5))} disabled={zoom >= 4} aria-label="Zoom in" className={buttonVariants({ variant: "outline", size: "icon" })}>
-                    <Plus aria-hidden />
-                  </button>
-                </>
-              ) : null}
-              {!sample && isPdf(file) ? (
-                <a href={`/files/${file.id}`} target="_blank" rel="noreferrer" aria-label="Open in a new tab" className={buttonVariants({ variant: "ghost", size: "icon" })}>
-                  <ExternalLink aria-hidden />
-                </a>
-              ) : null}
-            </div>
+            ) : null}
+            {sample ? <span className="size-9" /> : <FileMenu file={file} label={label} canEdit={canEdit} pdf={pdf} onGone={goAway} onDelete={remove} />}
+          </div>
 
-            <div className="relative flex min-h-[52svh] flex-1 items-center justify-center overflow-auto bg-[radial-gradient(80%_70%_at_50%_50%,var(--card)_0%,var(--deepest)_75%)] md:min-h-0">
+            <div
+            className={`relative flex min-h-0 flex-1 overflow-auto ${zoom > 1 ? "items-start justify-start" : "items-center justify-center"}`}
+            onDoubleClick={() => (!sample && isImage(file) ? setZoom((z) => (z > 1 ? 1 : 2.5)) : undefined)}
+            // A sideways swipe moves to the paper before or after.
+            onPointerDown={(e) => (swipe.current = zoom === 1 && e.pointerType === "touch" ? e.clientX : null)}
+            onPointerUp={(e) => {
+              const from = swipe.current;
+              swipe.current = null;
+              if (from === null || !siblings || Math.abs(e.clientX - from) < 60) return;
+              const next = siblings[siblings.findIndex((p) => p.key === paper.key) + (e.clientX < from ? 1 : -1)];
+              if (next) {
+                setChosen(next.key);
+                choose(0);
+              }
+            }}
+          >
               {sample ? (
                 <figure className="flex flex-col items-center gap-4 p-6">
                   <div className="origin-center scale-125 md:scale-150">
@@ -183,15 +211,15 @@ export function PaperViewer({
                   </a>
                 </div>
               ) : isImage(file) ? (
-                <div className="flex h-full w-full items-center justify-center p-4 md:p-8">
+                <div className={zoom > 1 ? "p-2" : "flex h-full w-full items-center justify-center p-4 md:p-8"}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- a private file behind a signed redirect, not a static asset */}
                   <img
                     key={file.id}
                     src={`/files/${file.id}`}
                     alt={`${label}: ${file.fileName}`}
                     onError={() => setFailed(file.id)}
-                    style={{ transform: `scale(${zoom})` }}
-                    className="max-h-full max-w-full origin-center rounded-lg object-contain shadow-[0_24px_60px_rgb(0_0_0/0.55)] transition-transform"
+                    style={zoom > 1 ? { width: `${zoom * 100}%`, maxWidth: "none" } : undefined}
+                    className={`rounded-lg object-contain shadow-[0_24px_60px_rgb(0_0_0/0.55)] ${zoom > 1 ? "" : "max-h-full max-w-full"}`}
                   />
                 </div>
               ) : isPdf(file) ? (
@@ -202,7 +230,7 @@ export function PaperViewer({
             </div>
 
             {paper.files.length > 1 ? (
-              <div className="flex gap-3 overflow-x-auto border-t bg-deepest px-3 py-3 md:px-4">
+              <div className="flex justify-center gap-3 overflow-x-auto px-3 pt-2">
                 {paper.files.map((f, i) => (
                   <button
                     key={f.id}
@@ -222,120 +250,125 @@ export function PaperViewer({
                 ))}
               </div>
             ) : null}
-          </div>
 
-          <aside className="flex shrink-0 flex-col gap-5 border-t bg-card px-5 py-5 md:overflow-y-auto md:w-[340px] md:border-t-0 md:border-l md:px-6 md:py-6">
-            <div className="flex flex-col gap-1">
-              <span className="font-mono text-[11px] tracking-[0.12em] text-label uppercase">
-                {paper.name ? `${label} · ` : ""}
-                {isCurrent ? "Current" : paper.kind === "other" || (isDatedKind(paper.kind) && !paper.renewalId) ? "On file" : "Earlier"}
-              </span>
-              <Dialog.Title className="font-display text-2xl leading-tight font-semibold tracking-tight">{title}</Dialog.Title>
-            </div>
-
-            {days !== null && tone ? (
-              <div className={`flex items-center gap-3.5 rounded-2xl border p-3.5 ${TONE_BOX[tone]}`}>
-                <span className={`font-display text-[34px] leading-none font-semibold ${TONE_TEXT[tone]}`}>{Math.abs(days)}</span>
-                <span className="flex flex-col gap-0.5">
-                  <span className="text-sm font-semibold">{days < 0 ? (days === -1 ? "day late" : "days late") : days === 1 ? "day left" : "days left"}</span>
-                  <span className="text-[13px] text-muted-foreground">
-                    {days === 0 ? "Ends today" : days < 0 ? `Ended ${formatDate(paper.until!)}` : `Ends ${formatDate(paper.until!)}`}
-                  </span>
-                </span>
+          <div className="flex flex-col items-center gap-3 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            {problem ? (
+              <p role="alert" className="text-sm text-destructive">
+                {problem}
+              </p>
+            ) : null}
+            {facts ? <p className="text-center font-mono text-[11px] break-all text-muted-foreground">{facts}</p> : null}
+            {siblings && siblings.length > 1 ? (
+              <div role="group" aria-label="Other years" className="flex max-w-full gap-1 overflow-x-auto rounded-[15px] border bg-deepest p-1">
+                {siblings.map((p) => (
+                  <button
+                    key={p.key}
+                    type="button"
+                    aria-pressed={p.key === paper.key}
+                    onClick={() => {
+                      setChosen(p.key);
+                      choose(0);
+                    }}
+                    className="min-h-11 shrink-0 rounded-[11px] px-4 text-sm font-semibold text-muted-foreground aria-pressed:bg-foreground aria-pressed:text-background"
+                  >
+                    {yearLabel(p, siblings)}
+                  </button>
+                ))}
               </div>
             ) : null}
-
-            <dl className="grid grid-cols-2 gap-x-3 gap-y-3.5">
-              {paper.start ? <Fact term="From" value={formatDate(paper.start)} /> : null}
-              {paper.until && days === null ? <Fact term="Until" value={formatDate(paper.until)} /> : null}
-              {paper.dated ? <Fact term={paper.kind === "book" ? "Printed" : "Dated"} value={formatDate(paper.dated)} /> : null}
-              {paper.amount !== null ? <Fact term="Paid" value={formatMoney(Number(paper.amount))} /> : null}
-            </dl>
-
-            <div className="flex flex-col gap-1 border-t pt-4">
-              <span className="font-mono text-[11.5px] break-all text-muted-foreground">{file.fileName}</span>
-              <span className="text-[12.5px] text-label">
-                {formatBytes(file.sizeBytes)} · added {formatDate(file.createdAt)}
-              </span>
-            </div>
-
-            <span className="flex-1" />
-
-            <div className="flex flex-col gap-2.5">
-              {problem ? (
-                <p role="alert" className="text-sm text-destructive">
-                  {problem}
-                </p>
-              ) : null}
-              {renew ? (
-                <div className="[&>button]:w-full">
-                  <RenewSheet {...renew} variant="default" size="lg" onDone={goAway} />
-                </div>
-              ) : null}
-              <div className="flex gap-2.5">
-                {sample ? null : (
-                  <a href={`/files/${file.id}?download=1`} className={`${buttonVariants({ variant: "outline" })} flex-1`}>
-                    Download
-                  </a>
-                )}
-                {canEdit && !sample ? <FileMenu file={file} label={label} onGone={goAway} onDelete={remove} /> : null}
-              </div>
-            </div>
-          </aside>
+            {renew ? <RenewSheet {...renew} variant="default" size="lg" onDone={goAway} /> : null}
+          </div>
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
   );
 }
 
-function Fact({ term, value }: { term: string; value: string }) {
+/** The file actions, behind ⋯: open, download, share; for people who may edit: replace, rename, delete. */
+function FileMenu({ file, label, canEdit, pdf, onGone, onDelete }: { file: PaperFile; label: string; canEdit: boolean; pdf: boolean; onGone: () => void; onDelete: (fd: FormData) => Promise<void> }) {
+  // Replace and Title are for vehicle papers. A warranty's receipt is changed in its Edit page.
+  const owner = file.ownerType === "vehicle" || file.ownerType === "vehicle_renewal" || file.ownerType === "vehicle_service" ? file.ownerType : null;
+  const [problem, setProblem] = useState<string | null>(null);
+  /** Downloaded but not yet shared: a slow download outlives the tap that browsers require. */
+  const [ready, setReady] = useState<File | null>(null);
+  // Sharing hands the file itself to the phone's share sheet, never the private address.
+  const share = async () => {
+    setProblem(null);
+    let shared = ready?.name === file.fileName ? ready : null;
+    try {
+      if (!shared) {
+        const res = await fetch(`/files/${file.id}?download=1`, { cache: "no-store" });
+        if (!res.ok) throw new Error();
+        const blob = await res.blob();
+        shared = new File([blob], file.fileName, { type: blob.type });
+      }
+      if (!navigator.canShare?.({ files: [shared] })) return setProblem("This device cannot share files. Use Download.");
+      await navigator.share({ files: [shared] });
+      setReady(null);
+    } catch (err) {
+      const name = (err as Error).name;
+      if (name === "NotAllowedError" && shared) setReady(shared);
+      else if (name !== "AbortError") setProblem("That file could not be shared. Use Download.");
+    }
+  };
+  const item = `${buttonVariants({ variant: "outline", size: "sm" })} w-full`;
   return (
-    <div className="flex flex-col gap-0.5">
-      <dt className="font-mono text-[10.5px] tracking-[0.1em] text-label uppercase">{term}</dt>
-      <dd className="text-sm">{value}</dd>
-    </div>
-  );
-}
-
-/** The rare file actions, tucked behind ⋯: replace the file, rename a Documents upload, delete. */
-function FileMenu({ file, label, onGone, onDelete }: { file: PaperFile; label: string; onGone: () => void; onDelete: (fd: FormData) => Promise<void> }) {
-  const owner = file.ownerType === "vehicle_renewal" || file.ownerType === "vehicle_service" ? file.ownerType : ("vehicle" as const);
-  return (
-    <PopoverButton icon="more" ariaLabel="More: replace, rename or delete" align="end">
+    <PopoverButton icon="more" ariaLabel="More: download, share, replace or delete" align="end">
       {(close) => (
-        <div className="flex w-72 flex-col gap-3 p-1.5">
-          <div className="flex flex-col gap-2">
-            <span className="font-mono text-[10px] tracking-[0.14em] text-label uppercase">Replace the file</span>
-            <ReplaceFileForm
-              id={file.id}
-              owner={{ ownerType: owner, ownerId: file.ownerId }}
-              onDone={() => {
-                close();
-                onGone();
-              }}
-            />
-          </div>
-          {owner === "vehicle" ? (
-            <div className="flex flex-col gap-2 border-t pt-3">
-              <span className="font-mono text-[10px] tracking-[0.14em] text-label uppercase">Title</span>
-              <DocumentRenameForm id={file.id} title={file.title ?? ""} />
-            </div>
+        <div className="flex w-72 flex-col gap-2 p-1.5">
+          {pdf ? (
+            <a href={`/files/${file.id}`} target="_blank" rel="noreferrer" className={item}>
+              Open in a new tab
+            </a>
           ) : null}
-          <form
-            action={async (fd) => {
-              close();
-              await onDelete(fd);
-            }}
-            className="border-t pt-3"
-          >
-            <input type="hidden" name="id" value={file.id} />
-            <SubmitButton variant="ghost" size="sm" className="w-full text-status-overdue" confirm={`Delete this ${label.toLowerCase()} file? This cannot be undone.`}>
-              Delete this file…
-            </SubmitButton>
-          </form>
+          <a href={`/files/${file.id}?download=1`} className={item}>
+            Download
+          </a>
+          <button type="button" onClick={share} className={item}>
+            {ready?.name === file.fileName ? "Tap again to share" : "Share"}
+          </button>
+          {problem ? (
+            <p role="alert" className="text-sm text-destructive">
+              {problem}
+            </p>
+          ) : null}
+          {canEdit ? (
+            <>
+              {owner ? (
+                <div className="flex flex-col gap-2 border-t pt-3">
+                  <span className="font-mono text-[10px] tracking-[0.14em] text-label uppercase">Replace the file</span>
+                  <ReplaceFileForm
+                    id={file.id}
+                    owner={{ ownerType: owner, ownerId: file.ownerId }}
+                    onDone={() => {
+                      close();
+                      onGone();
+                    }}
+                  />
+                </div>
+              ) : null}
+              {owner === "vehicle" ? (
+                <div className="flex flex-col gap-2 border-t pt-3">
+                  <span className="font-mono text-[10px] tracking-[0.14em] text-label uppercase">Title</span>
+                  <DocumentRenameForm id={file.id} title={file.title ?? ""} />
+                </div>
+              ) : null}
+              <form
+                action={async (fd) => {
+                  close();
+                  await onDelete(fd);
+                }}
+                className="border-t pt-3"
+              >
+                <input type="hidden" name="id" value={file.id} />
+                <SubmitButton variant="ghost" size="sm" className="w-full text-status-overdue" confirm={`Delete this ${label.toLowerCase()} file? This cannot be undone.`}>
+                  Delete this file…
+                </SubmitButton>
+              </form>
+            </>
+          ) : null}
         </div>
       )}
     </PopoverButton>
   );
 }
-

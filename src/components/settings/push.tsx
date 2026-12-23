@@ -1,8 +1,9 @@
 "use client";
 
-import { Share, SquarePlus, X } from "lucide-react";
+import { Share, SquarePlus } from "lucide-react";
 import { useEffect, useOptimistic, useState, useTransition } from "react";
 import { SettingsSection } from "@/components/settings/settings-ui";
+import { SwitchTrack } from "@/components/settings/switch-track";
 import { Button } from "@/components/ui/button";
 import { appConfig } from "@/config/app.config";
 import { removePushDevice, sendTestPush, setPushLive, subscribePush, unsubscribePush } from "@/features/notifications/actions";
@@ -20,44 +21,6 @@ import { isInstalledApp } from "@/lib/installed-app";
 
 const name = appConfig.name;
 
-/** The hub and this device as two nodes on a line (DESIGN.md: node-and-line): solid blue when pushes reach it. */
-function Link({ state, device }: { state: DeviceState; device: string }) {
-  const on = state === "on";
-  const broken = state === "blocked";
-  const words: Record<DeviceState, string> = {
-    on: `Pushes reach this ${device}`,
-    off: `Pushes are off on this ${device}`,
-    blocked: `Pushes are blocked on this ${device}`,
-    "install-first": `This ${device} needs ${name} on its Home Screen first`,
-    unsupported: "This browser cannot receive pushes",
-    "not-set-up": "Push is not set up on the server yet",
-  };
-  const node = (filled: boolean) => (
-    <span aria-hidden className={`size-3 shrink-0 rounded-full border-2 ${filled ? "border-primary bg-primary" : "border-quiet bg-transparent"}`} />
-  );
-  return (
-    <div role="img" aria-label={words[state]} className="flex flex-col gap-1.5">
-      <div className="flex items-center gap-1.5">
-        {node(true)}
-        {broken ? (
-          <span aria-hidden className="flex flex-1 items-center gap-2">
-            <span className="h-0.5 flex-1 bg-quiet" />
-            <X className="size-3.5 text-quiet" strokeWidth={2.2} />
-            <span className="h-0.5 flex-1 bg-quiet" />
-          </span>
-        ) : (
-          <span aria-hidden className={`flex-1 border-t-2 ${on ? "border-primary" : "border-dashed border-quiet"}`} />
-        )}
-        {node(on)}
-      </div>
-      <div aria-hidden className="flex justify-between font-mono text-[10px] tracking-[0.14em] text-label uppercase">
-        <span>{name}</span>
-        <span className={on ? "text-primary" : undefined}>{device}</span>
-      </div>
-    </div>
-  );
-}
-
 export type DeviceViewProps = {
   state: DeviceState;
   device: string;
@@ -69,36 +32,42 @@ export type DeviceViewProps = {
   onTest?: () => void;
 };
 
-/** What this device can do now, under the link: one sentence at most and the one action. */
+/**
+ * What this device can do now (boards Sm): a row with the switch and, when pushes are on, a row with the
+ * test. The states a switch cannot change say what to do instead.
+ */
 export function DeviceView({ state, device, busy, message, onTurnOn, onTurnOff, onTest }: DeviceViewProps) {
+  const on = state === "on";
+  const switchable = state === "on" || state === "off";
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border bg-card px-4 py-4">
-      <Link state={state} device={device} />
+    <div className="flex flex-col divide-y divide-raised rounded-2xl border bg-card px-4">
+      <div className="flex min-h-16 items-center gap-3">
+        <span className="min-w-0 flex-1 text-sm">Pushes on this {device}</span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={on}
+          aria-label={`Pushes on this ${device}`}
+          disabled={busy || !switchable}
+          // Permission is only ever asked from this tap; the switch moves once the browser and server agree.
+          onClick={on ? onTurnOff : onTurnOn}
+          className="hit-44 shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
+        >
+          <SwitchTrack on={on} />
+        </button>
+      </div>
 
-      {state === "on" ? (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Button variant="outline" size="lg" disabled={busy} onClick={onTest} className="flex-1 sm:flex-none">
+      {on ? (
+        <div className="flex min-h-16 items-center gap-3 py-3">
+          <span className="min-w-0 flex-1 text-[13px] text-muted-foreground">Send yourself a test to see it works.</span>
+          <Button variant="outline" size="lg" disabled={busy} onClick={onTest}>
             Send a test
           </Button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onTurnOff}
-            className="min-h-11 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-          >
-            Turn off here
-          </button>
         </div>
       ) : null}
 
-      {state === "off" ? (
-        <Button size="lg" disabled={busy} onClick={onTurnOn} className="w-full sm:w-auto sm:self-start">
-          Turn on pushes
-        </Button>
-      ) : null}
-
       {state === "install-first" ? (
-        <ol className="flex flex-col gap-2.5 text-sm" aria-label={`Add ${name} to the Home Screen`}>
+        <ol className="flex flex-col gap-2.5 py-3.5 text-sm" aria-label={`Add ${name} to the Home Screen`}>
           <li className="flex items-center gap-3">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-raised ring-1 ring-border">
               <Share className="size-4 text-primary" aria-hidden />
@@ -127,18 +96,18 @@ export function DeviceView({ state, device, busy, message, onTurnOn, onTurnOff, 
       ) : null}
 
       {state === "blocked" ? (
-        <p className="text-sm text-muted-foreground">
-          To allow them again, open the {device}&rsquo;s <strong className="font-semibold text-foreground">Settings › Notifications › {name}</strong> and turn on
+        <p className="py-3.5 text-sm text-muted-foreground">
+          Pushes are blocked. To allow them again, open the {device}&rsquo;s <strong className="font-semibold text-foreground">Settings › Notifications › {name}</strong> and turn on
           Allow Notifications.
         </p>
       ) : null}
 
-      {state === "unsupported" ? <p className="text-sm text-muted-foreground">Open {name} from an iPhone&rsquo;s Home Screen (iOS 16.4 or later).</p> : null}
+      {state === "unsupported" ? <p className="py-3.5 text-sm text-muted-foreground">This browser cannot receive pushes. Open {name} from an iPhone&rsquo;s Home Screen (iOS 16.4 or later).</p> : null}
 
-      {state === "not-set-up" ? <p className="text-sm text-muted-foreground">The server needs its VAPID keys (see HOSTING.md).</p> : null}
+      {state === "not-set-up" ? <p className="py-3.5 text-sm text-muted-foreground">Pushes are not set up on the server yet.</p> : null}
 
       {message ? (
-        <p role={message.tone === "error" ? "alert" : "status"} className={`text-sm ${message.tone === "error" ? "text-status-overdue" : "text-status-ok"}`}>
+        <p role={message.tone === "error" ? "alert" : "status"} className={`py-3 text-sm ${message.tone === "error" ? "text-status-overdue" : "text-status-ok"}`}>
           {message.text}
         </p>
       ) : null}
@@ -148,31 +117,25 @@ export function DeviceView({ state, device, busy, message, onTurnOn, onTurnOff, 
 
 const shortDay = (d: Date) => dayMonth(todayIn(appConfig.timeZone, d));
 
-/** The owner's devices with pushes on; removing one is rare, so it is a small icon button. */
+/** The person's devices with pushes on (boards Sm), each with Remove. */
 export function DeviceList({ devices, thisHash, busy, onRemove }: { devices: PushDevice[]; thisHash: string | null; busy?: boolean; onRemove?: (id: string) => void }) {
-  if (devices.length === 0) return null;
+  if (devices.length === 0) return <p className="rounded-2xl border bg-card px-4 py-3.5 text-sm text-muted-foreground">No devices yet.</p>;
   return (
     <ul className="flex flex-col divide-y divide-raised rounded-2xl border bg-card px-4">
       {devices.map((d) => (
-        <li key={d.id} className="flex min-h-14 items-center gap-3">
+        <li key={d.id} className="flex min-h-16 items-center gap-3">
           <span className="flex min-w-0 flex-1 flex-col gap-0.5 py-3">
-            <span className="flex items-baseline gap-2 text-[15px] font-semibold">
+            <span className="flex items-baseline gap-2 text-sm">
               {d.label}
-              {d.endpointHash === thisHash ? <span className="font-mono text-[10px] font-normal tracking-[0.12em] text-primary uppercase">This one</span> : null}
+              {d.endpointHash === thisHash ? <span className="font-mono text-[10px] tracking-[0.12em] text-primary uppercase">This one</span> : null}
             </span>
-            <span className="text-[12.5px] text-muted-foreground">
+            <span className="font-mono text-[11px] text-muted-foreground">
               {d.gone ? "Stopped accepting pushes" : d.lastOkAt ? `Last reached ${shortDay(d.lastOkAt)}` : `Added ${shortDay(d.createdAt)} · nothing sent yet`}
             </span>
           </span>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => onRemove?.(d.id)}
-            aria-label={`Remove ${d.label}`}
-            className="flex size-11 items-center justify-center rounded-lg text-quiet outline-none hover:bg-raised hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-          >
-            <X className="size-4" aria-hidden />
-          </button>
+          <Button variant="outline" disabled={busy} onClick={() => onRemove?.(d.id)} aria-label={`Remove ${d.label}`} className="hit-44">
+            Remove
+          </Button>
         </li>
       ))}
     </ul>
@@ -304,16 +267,20 @@ export function ThisDevice({ setup }: { setup: PushSetup }) {
 
   const label = detected?.device === "iPhone" || detected?.device === "iPad" ? `This ${detected.device}` : "This device";
   return (
-    <SettingsSection label={label}>
-      {detected ? (
-        <>
+    <>
+      <SettingsSection label={label}>
+        {detected ? (
           <DeviceView state={detected.state} device={detected.device} busy={busy} message={message} onTurnOn={turnOn} onTurnOff={turnOff} onTest={test} />
+        ) : (
+          <div aria-busy className="h-36 animate-pulse rounded-2xl border bg-card" />
+        )}
+      </SettingsSection>
+      {detected ? (
+        <SettingsSection label="Your devices">
           <DeviceList devices={setup.devices} thisHash={detected.thisHash} busy={busy} onRemove={remove} />
-        </>
-      ) : (
-        <div aria-busy className="h-36 animate-pulse rounded-2xl border bg-card" />
-      )}
-    </SettingsSection>
+        </SettingsSection>
+      ) : null}
+    </>
   );
 }
 
@@ -343,9 +310,9 @@ export function PushLiveSwitch({ on, configured }: { on: boolean; configured: bo
         // Without the keys it can still be turned OFF (a switch left on from before), never on.
         disabled={busy || (!configured && !checked)}
         onClick={toggle}
-        className={`relative h-[26px] w-11 shrink-0 rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 ${checked ? "bg-primary" : "bg-raised ring-1 ring-border"}`}
+        className="hit-44 shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
       >
-        <span aria-hidden className={`absolute top-[3px] size-5 rounded-full transition-[left] ${checked ? "left-[21px] bg-primary-foreground" : "left-[3px] bg-quiet"}`} />
+        <SwitchTrack on={checked} />
       </button>
       {error ? (
         <span role="alert" className="max-w-48 text-right text-xs text-status-overdue">

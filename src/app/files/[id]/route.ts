@@ -1,4 +1,4 @@
-import { allows, isOwnerOnlyOwner } from "@/features/people/access";
+import { allowsSourceArea, isOwnerOnlyOwner } from "@/features/people/access";
 import { fileArea } from "@/features/people/file-area";
 import { getAttachment } from "@/features/shared/queries";
 import { getAuthState } from "@/lib/auth";
@@ -34,7 +34,7 @@ export async function GET(request: Request, ctx: RouteContext<"/files/[id]">) {
     return new Response("Not found", { status: 404, headers: noStore });
   }
   const area = await fileArea(attachment);
-  if (!allows(state.access, area, "see")) return new Response("Not found", { status: 404, headers: noStore });
+  if (!allowsSourceArea(state.access, area)) return new Response("Not found", { status: 404, headers: noStore });
 
   // `?download=1` asks the browser to save the file under its hub name instead of showing it (issue #187).
   const params = new URL(request.url).searchParams;

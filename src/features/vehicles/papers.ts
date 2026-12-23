@@ -421,3 +421,10 @@ export function searchPapers(papers: readonly Paper[], query: string, shownDates
     })
     .sort(newestFirst);
 }
+
+/** A paper's button in the year switcher: its year, or its name where years would not tell papers apart. */
+export function yearLabel(p: Paper, all: readonly Paper[]): string {
+  const year = (x: Paper) => (x.until ?? x.dated ?? "").slice(0, 4);
+  const clash = p.kind === "other" || !year(p) || all.filter((x) => year(x) === year(p)).length > 1;
+  return clash ? (p.name ?? p.files[0]?.fileName ?? "Paper") : year(p);
+}

@@ -7,7 +7,7 @@ import { allows, AREAS, type Access, type Area, type Level } from "@/features/pe
  * get pushes only, never email.
  *
  * The rule, exactly: what the Reminders page would show them.
- *  - Due dates (vehicles, electricity bills, bills, tasks) need the Reminders section AND the item's own
+ *  - Due dates (vehicles, electricity bills, bills) need the Reminders section AND the item's own
  *    section, both at See. Without Reminders nothing about due dates is sent, because the page a batch
  *    opens would be "not found" for them.
  *  - Electricity events depend only on Electricity readings: slab limits at Read only, "reading due" at Edit.
@@ -30,8 +30,6 @@ export const TOPICS: readonly Topic[] = [
   { key: "electricity-bills", area: "electricity_bills", level: "see", needsReminders: true, label: "Electricity bills", detail: "A bill due tomorrow, or just overdue" },
   { key: "bills", area: "bills", level: "see", needsReminders: true, label: "Bills and subscriptions", detail: "One due tomorrow, or just overdue" },
   { key: "vehicles", area: "vehicles", level: "see", needsReminders: true, label: "Vehicles", detail: "A renewal ending tomorrow or just ended, a service due today" },
-  { key: "tasks", area: "tasks_notes", level: "see", needsReminders: true, label: "Tasks", detail: "A task due today" },
-  { key: "warranties", area: "warranties", level: "see", needsReminders: true, label: "Warranties", detail: "A warranty on a shared item ending tomorrow" },
 ];
 
 /** The topics this access reaches, in the order above. Owners reach all of them. */
@@ -53,4 +51,26 @@ export function topicNeeds(t: Topic): string {
   const label = AREAS.find((a) => a.key === t.area)?.label ?? t.area;
   const own = t.level === "see" ? label : `${label} at Edit`;
   return t.needsReminders ? `${own} + Reminders` : own;
+}
+
+/** The boards' words for each topic on the Notifications page; both kinds of bill read as one row. */
+const PAGE_WORDS: Record<string, string> = {
+  "readings-due": "A meter reading is missed",
+  slab: "A meter is near its slab limit",
+  "electricity-bills": "Bills due",
+  bills: "Bills due",
+  vehicles: "Vehicle papers and services",
+};
+
+/**
+ * The rows of "You will be told about", in the boards' order (Sm). Owners also hear about cheques and
+ * sign-up requests (the `cheque` steps in steps.ts and `OWNER_ONLY_EVENTS` in recipients.ts), which no
+ * grant opens, so they are not in TOPICS.
+ */
+export function topicRows(topics: readonly Topic[], owner: boolean): string[] {
+  const words = new Set(topics.map((t) => PAGE_WORDS[t.key] ?? t.label));
+  if (owner) words.add("Cheques to deposit").add("Someone is waiting for approval");
+  const order = ["Bills due", "Vehicle papers and services", "Cheques to deposit", PAGE_WORDS["readings-due"], PAGE_WORDS.slab, "Someone is waiting for approval"];
+  const rank = (w: string) => order.indexOf(w) + 1 || order.length + 1;
+  return [...words].sort((a, b) => rank(a) - rank(b));
 }

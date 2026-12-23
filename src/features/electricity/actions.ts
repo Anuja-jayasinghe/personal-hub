@@ -7,13 +7,14 @@ import { electricityBills, electricityLiveSwitches, electricityMeters, electrici
 import { toActionState } from "@/features/shared/errors";
 import type { ActionState } from "@/features/shared/types";
 import { idFrom, ValidationError } from "@/features/shared/validation";
+import { parsePayment } from "@/features/bills/validate";
 import { toCents } from "@/lib/decimal";
 import { isValidDate } from "@/lib/dates";
 import { todayInAppTz } from "@/lib/format";
 import { parseBill } from "./bill-validate";
 import { currentLive, switchProblem } from "./live";
-import { parseBatch } from "./readings-batch";
-import { checkReadingFits, toReading } from "./usage";
+import { cleanKwh, parseBatch } from "./readings-batch";
+import { checkReadingFits, toReading, wholeUnits } from "./usage";
 import { parseMeter, parseReading } from "./validate";
 import { requireUser } from "@/lib/auth";
 
@@ -137,11 +138,16 @@ export async function addReadings(_prev: ActionState, fd: FormData): Promise<Act
       .from(electricityReadings)
       .where(inArray(electricityReadings.meterId, parsed.rows.map((r) => r.meterId)));
     const problems: string[] = [];
+    const replacedFinal = new Map<string, string>();
     for (const row of parsed.rows) {
+      // A swapped meter: its old final reading comes with the new meter's first one.
+      const old = text(`replaced:${row.meterId}`) === "on" ? cleanKwh(text(`replacedFinal:${row.meterId}`)) : null;
+      if (text(`replaced:${row.meterId}`) === "on" && old === null) problems.push(`${row.name}: enter the old meter's final reading.`);
+      if (old !== null) replacedFinal.set(row.meterId, old);
       const fit = checkReadingFits(existing.filter((r) => r.meterId === row.meterId).map(toReading), {
         date: parsed.date,
         value: toCents(row.value),
-        replacedFinal: null,
+        replacedFinal: old === null ? null : toCents(old),
         createdAt: new Date(),
       });
       if (!fit.ok) problems.push(`${row.name}: ${fit.error}`);
@@ -151,7 +157,7 @@ export async function addReadings(_prev: ActionState, fd: FormData): Promise<Act
     // One statement, so either every reading is saved or none is.
     await db
       .insert(electricityReadings)
-      .values(parsed.rows.map((row) => ({ meterId: row.meterId, readingDate: parsed.date, value: row.value, source: "manual" as const })));
+      .values(parsed.rows.map((row) => ({ meterId: row.meterId, readingDate: parsed.date, value: row.value, source: "manual" as const, replacedFinalValue: replacedFinal.get(row.meterId) ?? null })));
     refresh();
     return { ok: true };
   } catch (err) {
@@ -159,14 +165,42 @@ export async function addReadings(_prev: ActionState, fd: FormData): Promise<Act
   }
 }
 
-export async function updateReading(_prev: ActionState, fd: FormData): Promise<ActionState> {
+/** One row of the Readings list, both meters at once: saved together or not at all (C350). */
+export async function updateReadingRow(_prev: ActionState, fd: FormData): Promise<ActionState> {
   try {
     await requireUser({ area: "electricity_readings", level: "edit" });
-    const id = idFrom(fd);
-    const [existing] = await db.select().from(electricityReadings).where(eq(electricityReadings.id, id));
-    if (!existing) throw new ValidationError("That reading could not be found.");
-    const f = await readingToSave(fd, existing.meterId, id);
-    await db.update(electricityReadings).set(f).where(eq(electricityReadings.id, id));
+    const ids = fd.getAll("id").filter((v): v is string => typeof v === "string");
+    const rows = ids.length ? await db.select().from(electricityReadings).where(inArray(electricityReadings.id, ids)) : [];
+    if (rows.length === 0 || rows.length !== ids.length) throw new ValidationError("That reading could not be found.");
+    const text = (key: string) => {
+      const v = fd.get(key);
+      return typeof v === "string" ? v : undefined;
+    };
+    const others = await db.select().from(electricityReadings).where(inArray(electricityReadings.meterId, rows.map((r) => r.meterId)));
+    const changes: { id: string; values: ReturnType<typeof keptIfSame> }[] = [];
+    for (const row of rows) {
+      const parsed = parseReading({
+        readingDate: text("readingDate"),
+        value: text(`value:${row.id}`),
+        note: row.note ?? "",
+        replaced: text(`replaced:${row.id}`),
+        replacedFinalValue: text(`replacedFinal:${row.id}`),
+      });
+      if (!parsed.ok) throw new ValidationError(parsed.error);
+      if (parsed.value.readingDate > todayInAppTz()) throw new ValidationError("Reading date cannot be in the future.");
+      const values = keptIfSame(row, parsed.value);
+      const fit = checkReadingFits(others.filter((r) => r.meterId === row.meterId && !ids.includes(r.id)).map(toReading), {
+        date: values.readingDate,
+        value: toReading({ ...row, ...values }).value,
+        replacedFinal: toReading({ ...row, ...values }).replacedFinal,
+        createdAt: row.createdAt,
+      });
+      if (!fit.ok) throw new ValidationError(fit.error);
+      changes.push({ id: row.id, values });
+    }
+    await db.transaction(async (tx) => {
+      for (const c of changes) await tx.update(electricityReadings).set(c.values).where(eq(electricityReadings.id, c.id));
+    });
     refresh();
     return { ok: true };
   } catch (err) {
@@ -174,10 +208,74 @@ export async function updateReading(_prev: ActionState, fd: FormData): Promise<A
   }
 }
 
-export async function deleteReading(fd: FormData): Promise<void> {
-  await requireUser({ area: "electricity_readings", level: "edit" });
-  await db.delete(electricityReadings).where(eq(electricityReadings.id, idFrom(fd)));
-  refresh();
+/** A stored decimal is not rewritten by saving the same whole number (C359). */
+function keptIfSame<T extends { value: string; replacedFinalValue: string | null }>(stored: { value: string; replacedFinalValue: string | null }, next: T): T {
+  const same = (a: string | null, b: string | null) => a !== null && b !== null && wholeUnits(toCents(a)) === toCents(b);
+  return {
+    ...next,
+    value: same(stored.value, next.value) ? stored.value : next.value,
+    replacedFinalValue: same(stored.replacedFinalValue, next.replacedFinalValue) ? stored.replacedFinalValue : next.replacedFinalValue,
+  };
+}
+
+/** A deleted reading as it was stored, so Undo can put exactly it back. */
+export type DeletedReading = {
+  id: string;
+  meterId: string;
+  readingDate: string;
+  value: string;
+  source: "manual" | "auto";
+  note: string | null;
+  replacedFinalValue: string | null;
+  createdAt: string;
+};
+
+/** Deletes one row of the Readings list at once and hands it back for Undo. */
+export async function deleteReadingRow(fd: FormData): Promise<{ ok: boolean; error?: string; deleted?: DeletedReading[] }> {
+  try {
+    await requireUser({ area: "electricity_readings", level: "edit" });
+    const ids = fd.getAll("id").filter((v): v is string => typeof v === "string");
+    const rows = ids.length ? await db.delete(electricityReadings).where(inArray(electricityReadings.id, ids)).returning() : [];
+    if (rows.length === 0) throw new ValidationError("That reading could not be found.");
+    refresh();
+    return {
+      ok: true,
+      deleted: rows.map((r) => ({ id: r.id, meterId: r.meterId, readingDate: r.readingDate, value: r.value, source: r.source, note: r.note, replacedFinalValue: r.replacedFinalValue, createdAt: r.createdAt.toISOString() })),
+    };
+  } catch (err) {
+    return toActionState(err);
+  }
+}
+
+/** Undo of a delete. What comes back from the browser is checked like any other input. */
+export async function restoreReadings(deleted: DeletedReading[]): Promise<ActionState> {
+  try {
+    await requireUser({ area: "electricity_readings", level: "edit" });
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const kwh = /^\d{1,10}(\.\d{1,2})?$/;
+    if (!Array.isArray(deleted) || deleted.length === 0 || deleted.length > 10) throw new ValidationError("There is nothing to bring back.");
+    const rows = deleted.map((r) => {
+      const createdAt = new Date(r.createdAt);
+      const good =
+        uuid.test(r.id) && uuid.test(r.meterId) && isValidDate(r.readingDate) && r.readingDate <= todayInAppTz() && kwh.test(r.value) &&
+        (r.replacedFinalValue === null || kwh.test(r.replacedFinalValue)) && (r.source === "manual" || r.source === "auto") &&
+        (r.note === null || (typeof r.note === "string" && r.note.length <= 500)) && !Number.isNaN(createdAt.getTime());
+      if (!good) throw new ValidationError("That reading could not be brought back.");
+      return { id: r.id, meterId: r.meterId, readingDate: r.readingDate, value: r.value, source: r.source, note: r.note, replacedFinalValue: r.replacedFinalValue, createdAt };
+    });
+    const others = await db.select().from(electricityReadings).where(inArray(electricityReadings.meterId, rows.map((r) => r.meterId)));
+    for (const row of rows) {
+      if (others.some((r) => r.id === row.id)) continue;
+      const candidate = toReading(row);
+      const fit = checkReadingFits(others.filter((r) => r.meterId === row.meterId).map(toReading), { date: candidate.date, value: candidate.value, replacedFinal: candidate.replacedFinal, createdAt: row.createdAt });
+      if (!fit.ok) throw new ValidationError(fit.error);
+    }
+    await db.insert(electricityReadings).values(rows).onConflictDoNothing();
+    refresh();
+    return { ok: true };
+  } catch (err) {
+    return toActionState(err);
+  }
 }
 
 // ---- Bills ----
@@ -196,6 +294,7 @@ export async function createBill(_prev: ActionState, fd: FormData): Promise<Acti
     const meterId = idFrom(fd, "meterId");
     const [meter] = await db.select({ id: electricityMeters.id }).from(electricityMeters).where(eq(electricityMeters.id, meterId));
     if (!meter) throw new ValidationError("That meter could not be found.");
+    if (!cleanKwh(String(fd.get("currentReading") ?? ""))) throw new ValidationError("The reading must be a whole number of up to five digits.");
     await db.insert(electricityBills).values({ meterId, ...billFields(fd) });
     refresh();
     return { ok: true };
@@ -204,10 +303,45 @@ export async function createBill(_prev: ActionState, fd: FormData): Promise<Acti
   }
 }
 
-export async function updateBill(_prev: ActionState, fd: FormData): Promise<ActionState> {
+/** The slip's change to a bill (C355): this reading and the amount; the units follow the reading. */
+export async function updateBillReading(_prev: ActionState, fd: FormData): Promise<ActionState> {
   try {
     await requireUser({ area: "electricity_bills", level: "edit" });
-    await db.update(electricityBills).set(billFields(fd)).where(eq(electricityBills.id, idFrom(fd)));
+    const id = idFrom(fd);
+    const [bill] = await db.select().from(electricityBills).where(eq(electricityBills.id, id));
+    if (!bill) throw new ValidationError("That bill could not be found.");
+    const typed = String(fd.get("currentReading") ?? "").trim();
+    if (!cleanKwh(typed)) throw new ValidationError("The reading must be a whole number of up to five digits.");
+    // The slip shows whole units, so an older decimal reading left as shown is not a change.
+    const same = Math.floor(Number(bill.currentReading)) === Number(cleanKwh(typed));
+    const r = parseBill({
+      billDate: bill.billDate,
+      readingDate: bill.readingDate,
+      previousReading: bill.previousReading,
+      currentReading: same ? bill.currentReading : cleanKwh(typed)!,
+      amount: String(fd.get("amount") ?? ""),
+    });
+    if (!r.ok) throw new ValidationError(r.error);
+    // An unchanged reading keeps the units on the paper bill (a replaced meter's were typed by hand).
+    await db
+      .update(electricityBills)
+      .set({ currentReading: r.value.currentReading, units: same ? bill.units : r.value.units, amount: r.value.amount })
+      .where(eq(electricityBills.id, id));
+    refresh();
+    return { ok: true };
+  } catch (err) {
+    return toActionState(err);
+  }
+}
+
+/** The slip's change to a paid bill (C355): the amount and the day it was paid. */
+export async function updateBillPaid(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    await requireUser({ area: "electricity_bills", level: "edit" });
+    const id = idFrom(fd);
+    const r = parsePayment({ paidDate: String(fd.get("paidDate") ?? ""), amount: String(fd.get("amount") ?? "") });
+    if (!r.ok) throw new ValidationError(r.error);
+    await db.update(electricityBills).set({ paidDate: r.value.paidDate, amount: r.value.amount }).where(eq(electricityBills.id, id));
     refresh();
     return { ok: true };
   } catch (err) {
@@ -245,7 +379,7 @@ export async function markBillUnpaid(fd: FormData): Promise<void> {
  */
 export async function switchLiveMeter(fd: FormData): Promise<ActionState & { switchId?: string }> {
   try {
-    await requireUser("owner");
+    await requireUser({ area: "electricity_readings", level: "edit" });
     const meterId = idFrom(fd, "meterId");
     const given = fd.get("switchedOn");
     const today = todayInAppTz();
@@ -267,7 +401,7 @@ export async function switchLiveMeter(fd: FormData): Promise<ActionState & { swi
 
 /** Takes a switch back (the Undo message after switching). Only removes that one row. */
 export async function undoLiveSwitch(fd: FormData): Promise<void> {
-  await requireUser("owner");
+  await requireUser({ area: "electricity_readings", level: "edit" });
   await db.delete(electricityLiveSwitches).where(eq(electricityLiveSwitches.id, idFrom(fd)));
   refresh();
 }

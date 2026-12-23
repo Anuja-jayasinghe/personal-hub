@@ -6,6 +6,7 @@ import { OdometerTimeline, SOURCE_NAMES, SourceMarker } from "@/components/vehic
 import { latestPoint, pointKey, toPoints, unfitKeys, withDistances } from "@/features/vehicles/odometer";
 import type { VehicleOdometerReading, VehicleRenewal, VehicleService } from "@/db/schema";
 import { carriesOdometer } from "@/features/vehicles/renewal-validate";
+import { dayMonthIn } from "@/lib/dates";
 import { formatDate, todayInAppTz } from "@/lib/format";
 
 const km = (n: number) => `${n.toLocaleString("en-LK")} km`;
@@ -52,9 +53,9 @@ export function OdometerSection({
   const rowOf = new Map(readings.map((r) => [r.id, r]));
 
   return (
-    <section aria-labelledby="odometer" className="flex flex-col gap-4 rounded-[18px] border bg-card p-4 md:rounded-[20px] md:p-5">
+    <section aria-labelledby="odometer" className="flex flex-col gap-4 rounded-[20px] border bg-card p-5 md:p-6">
       <div className="flex items-center gap-3">
-        <h2 id="odometer" className="font-mono text-[10.5px] font-normal tracking-[0.14em] text-label uppercase md:text-[11px]">
+        <h2 id="odometer" className="text-base font-semibold">
           Odometer
         </h2>
         {canAdd ? (
@@ -64,7 +65,7 @@ export function OdometerSection({
         ) : null}
       </div>
       {latest ? (
-        <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <span role="img" aria-label={`${km(latest.km)}`} className="flex gap-1">
             {String(latest.km)
               .padStart(6, "0")
@@ -72,15 +73,17 @@ export function OdometerSection({
               .map((d, i, all) => (
                 <span
                   key={i}
-                  className={`flex h-10 w-7 items-center justify-center rounded-lg font-mono text-xl font-semibold md:h-11 md:w-8 ${i === all.length - 1 ? "bg-primary text-primary-foreground" : "bg-raised"}`}
+                  className={`flex h-10 w-[29px] items-center justify-center overflow-hidden rounded-[7px] border font-mono text-[22px] font-medium md:h-14 md:w-10 md:text-3xl ${i === all.length - 1 ? "bg-[#9aa6b8] text-black" : "bg-raised"}`}
                 >
-                  {d}
+                  <span className="motion-safe:animate-[hub-digit-roll_0.9s_cubic-bezier(.2,.8,.2,1)_both]" style={{ animationDelay: `${i * 60}ms` }}>
+                    {d}
+                  </span>
                 </span>
               ))}
           </span>
-          <span className="flex items-center gap-1.5 font-mono text-[11px] text-label uppercase">
-            km · as of {formatDate(latest.date)} · <SourceMarker source={latest.source} />
-            <span className="sr-only">{SOURCE_NAMES[latest.source]}</span>
+          <span className="font-mono text-xs text-label">
+            km · {dayMonthIn(latest.date, today)}
+            <span className="sr-only"> · {SOURCE_NAMES[latest.source]}</span>
           </span>
         </p>
       ) : (
@@ -92,7 +95,7 @@ export function OdometerSection({
       <OdometerTimeline points={points} unfit={unfit} />
 
       {history.length > 0 ? (
-        <details className="group rounded-xl border" open={history.length <= 6}>
+        <details className="group rounded-xl border" >
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-[inherit] px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring md:px-4 [&::-webkit-details-marker]:hidden">
             <ChevronRight aria-hidden className="size-4 text-label transition-transform group-open:rotate-90 motion-reduce:transition-none" />
             History ({history.length})

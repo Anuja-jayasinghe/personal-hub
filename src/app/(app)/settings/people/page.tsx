@@ -4,9 +4,10 @@ import { OwnerOnly } from "@/components/settings/owner-only";
 import { AccessGrid, AddPersonForm, InviteActions, InviteForm } from "@/components/settings/people";
 import { SettingsColumn, SettingsColumns, SettingsSection } from "@/components/settings/settings-ui";
 import { SubmitButton } from "@/components/shared/submit-button";
-import { PageHeader } from "@/components/shell/page-header";
+import { SettingsPageHeader } from "@/components/settings/settings-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { removePerson, setPersonNotifications, setPersonStatus } from "@/features/people/actions";
+import { AREAS } from "@/features/people/access";
 import { summariseAccess } from "@/features/people/access-summary";
 import { listPeople, type PersonWithAccess } from "@/features/people/queries";
 import { formatDate } from "@/lib/format";
@@ -80,8 +81,8 @@ function InvitedCard({ person }: { person: PersonWithAccess }) {
     <div className={`flex flex-col gap-2 rounded-2xl border bg-card px-4 py-3 ${invite.ended ? "border-status-soon-mark/40" : ""}`}>
       <div className="flex items-center gap-3">
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="line-clamp-2 text-[15px] font-semibold break-all">{person.name ?? person.email}</span>
-          {person.name ? <span className="line-clamp-2 text-xs break-all text-muted-foreground">{person.email}</span> : null}
+          <span className="text-[15px] font-semibold break-all">{person.name ?? person.email}</span>
+          {person.name ? <span className="text-xs break-all text-muted-foreground">{person.email}</span> : null}
         </span>
         <span className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.14em] ${invite.ended ? "bg-status-soon-soft text-status-soon" : "bg-accent text-foreground"}`}>
           {invite.ended ? "EXPIRED" : "INVITED"}
@@ -115,6 +116,20 @@ async function PeopleLists() {
   return (
     <SettingsColumns>
       <SettingsColumn>
+        {waiting.length > 0 ? (
+          <SettingsSection label={`Waiting for you · ${waiting.length}`} note="They signed in by themselves. Approve to give them a place here, then choose what they see.">
+            <div className="flex flex-col divide-y divide-raised rounded-2xl border bg-card px-4">
+              {waiting.map((p) => (
+                <div key={p.id} className="flex flex-wrap items-center gap-3 py-3">
+                  <Who person={p} />
+                  <StatusForm id={p.id} status="active" label="Approve" variant="default" />
+                  <StatusForm id={p.id} status="blocked" label="Block" />
+                </div>
+              ))}
+            </div>
+          </SettingsSection>
+        ) : null}
+
         <SettingsSection label="Invite someone" note="They get an email from hub with a sign-up link. You choose what they can do before it is sent.">
           <InviteForm />
         </SettingsSection>
@@ -131,20 +146,6 @@ async function PeopleLists() {
       </SettingsColumn>
 
       <SettingsColumn>
-          {waiting.length > 0 ? (
-            <SettingsSection label={`Waiting for you · ${waiting.length}`} note="They signed in by themselves. Approve to give them a place here, then choose what they see.">
-              <div className="flex flex-col divide-y divide-raised rounded-2xl border border-status-soon-mark/40 bg-card px-4">
-                {waiting.map((p) => (
-                  <div key={p.id} className="flex flex-wrap items-center gap-3 py-3">
-                    <Who person={p} />
-                    <StatusForm id={p.id} status="active" label="Approve" variant="default" />
-                    <StatusForm id={p.id} status="blocked" label="Block" />
-                  </div>
-                ))}
-              </div>
-            </SettingsSection>
-          ) : null}
-
           {invited.length > 0 ? (
             <SettingsSection
               label={`Invited · ${invited.length}`}
@@ -158,7 +159,7 @@ async function PeopleLists() {
             </SettingsSection>
           ) : null}
 
-          <SettingsSection label="People with access">
+          <SettingsSection label="People">
             <div className="flex flex-col gap-3">
               <div className="flex items-center gap-3 rounded-2xl border bg-card px-4 py-3">
                 <span className="flex min-w-0 flex-1 flex-col">
@@ -173,7 +174,7 @@ async function PeopleLists() {
                   <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
                     <Who person={p} note={notificationsNote(p)} />
                     <span className="font-mono text-[10.5px] tracking-[0.12em] text-label uppercase">
-                      {Object.keys(p.access.grants).length === 0 ? "sees nothing yet" : `${Object.keys(p.access.grants).length} of 7 sections`}
+                      {Object.keys(p.access.grants).length === 0 ? "sees nothing yet" : `${Object.keys(p.access.grants).length} of ${AREAS.length} sections`}
                     </span>
                     <span className="text-sm font-medium text-primary group-open:hidden">Access</span>
                     <span className="hidden text-sm font-medium text-muted-foreground group-open:inline">Close</span>
@@ -222,7 +223,7 @@ export default function PeoplePage() {
   return (
     <OwnerOnly>
       <>
-        <PageHeader title="People and roles" parent={{ href: "/settings", label: "Settings" }} />
+        <SettingsPageHeader title="People and roles" />
         <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
           <PeopleLists />
         </Suspense>

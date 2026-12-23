@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { appConfig } from "@/config/app.config";
 import { NotSentError } from "@/features/notifications/channels";
+import { buttonRow, defuseLinks, emailFrame, escapeHtml, headingRow, linkColor, noteRowHtml, tableRow } from "@/lib/email-frame";
 
 /**
  * The invitation email (issue #236, DECISIONS C154): a one-off transactional message, not a notice, so it
@@ -11,7 +12,7 @@ import { NotSentError } from "@/features/notifications/channels";
  *  - anything else (409, a 5xx, a timeout, a network error): an unknown outcome, never repeated here.
  *
  * Rules for what is sent: from `appConfig.emailFrom`, NO reply-to (the owner's own address is never used
- * or shown), no tracking pixel, no images (mail apps block them), nothing private (no amounts, plates or
+ * or shown), no tracking pixel, no picture but the shared frame's band (C353), nothing private (no amounts, plates or
  * document numbers: only the inviter's first name and section names). Names are escaped in the HTML and
  * defused against auto-linking in both parts.
  *
@@ -40,9 +41,6 @@ export function invitationsAreLive(env: { VERCEL_ENV?: string; [name: string]: s
   return env.VERCEL_ENV === "production";
 }
 
-const escapeHtml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-/** Names people typed, made safe from auto-linking: a zero-width space after every ".", ":" and "/". */
-const defuseLinks = (value: string) => value.replace(/([.:/])/g, "$1​");
 const oneLine = (value: string) => value.replace(/[\u0000-\u001f\u007f-\u009f]+/g, " ").replace(/\s+/g, " ").trim();
 
 /** The inviter's first name for the email and the sign-up page: one word, no control characters, at most 30 characters. */
@@ -54,8 +52,8 @@ export function inviterFirstName(raw: string | null | undefined): string | null 
 export type InvitationEmailInput = {
   /** A first name, never an address. Null: the email says "You have been invited". */
   inviterFirstName: string | null;
-  /** From `summariseAccess`, using the current Read only / Edit levels. */
-  accessLines: readonly string[];
+  /** From `accessRows`: each section they get, with Read only or Edit. */
+  access: readonly { section: string; level: string }[];
   /** The sign-up link with the invitation code. */
   link: string;
   expiresAt: Date;
@@ -70,67 +68,35 @@ export const FOOTER_LINE = "If you did not expect this, ignore this email.";
 /** Builds the subject, plain text and HTML. Pure. */
 export function buildInvitationEmail(input: InvitationEmailInput): RenderedInvitation {
   const name = input.inviterFirstName ? oneLine(input.inviterFirstName) : null;
-  const heading = name ? `${name} invited you to ${appConfig.name}` : `You have been invited to ${appConfig.name}`;
-  const subject = oneLine(heading);
-  const about = `${appConfig.name} is a private place for a household's bills, vehicles and more.`;
+  const heading = name ? `${name} invited you to the ${appConfig.name}` : `You have been invited to the ${appConfig.name}`;
+  const subject = oneLine(name ? `${name} invited you to ${appConfig.name}` : `You have been invited to ${appConfig.name}`);
+  const about = "A private place for a household’s bills, vehicles and more.";
   const ends = dateFormatter.format(input.expiresAt);
-  const signUp = `Sign up with this email address (the one this message was sent to). The invitation ends on ${ends}.`;
-  const lines = input.accessLines.length > 0 ? input.accessLines : ["Look around once you are in"];
-  const lead = "With this invitation you will be able to:";
+  const signUp = `Sign up with the email address this was sent to. The invitation ends on ${ends}.`;
+  const rows = input.access.length > 0 ? input.access : [{ section: "Look around once you are in", level: "" }];
+  const button = `Join the ${appConfig.name}`;
 
   const text = [
     defuseLinks(heading),
     "",
     about,
     "",
-    lead,
-    ...lines.map((l) => `- ${l}`),
+    ...rows.map((r) => (r.level ? `- ${r.section}: ${r.level}` : `- ${r.section}`)),
     "",
-    `Sign up here: ${input.link}`,
+    `${button}: ${input.link}`,
     "",
     signUp,
     "",
     FOOTER_LINE,
   ].join("\n");
 
-  const e = escapeHtml;
-  const font = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
-  const html = `<!doctype html>
-<html lang="en" dir="ltr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<meta name="supported-color-schemes" content="dark">
-<title>${e(defuseLinks(subject))}</title>
-</head>
-<body style="margin:0;padding:0;background:#0d1118;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0d1118" style="background:#0d1118;">
-<tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1a2230" style="max-width:520px;background:#1a2230;border:1px solid #303b4b;border-radius:18px;">
-<tr><td style="padding:24px 24px 6px;">
-<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-<td width="36" height="36" align="center" valign="middle" bgcolor="#4388f5" style="width:36px;height:36px;background:#4388f5;border-radius:10px;color:#0d1118;font:700 20px/36px ${font};">J</td>
-<td style="padding-left:10px;color:#f2f5fa;font:600 22px/1 ${font};letter-spacing:-0.04em;">${e(appConfig.name)}</td>
-</tr></table>
-</td></tr>
-<tr><td style="padding:14px 24px 0;"><h1 style="margin:0;color:#f2f5fa;font:600 22px/1.3 ${font};">${e(defuseLinks(heading))}</h1></td></tr>
-<tr><td style="padding:10px 24px 0;color:#b7c0cd;font:400 15px/1.5 ${font};">${e(about)}</td></tr>
-<tr><td style="padding:16px 24px 0;color:#b7c0cd;font:400 15px/1.5 ${font};">${e(lead)}
-<ul style="margin:6px 0 0;padding-left:20px;color:#f2f5fa;">${lines.map((l) => `<li style="margin:3px 0;">${e(l)}</li>`).join("")}</ul></td></tr>
-<tr><td style="padding:22px 24px 0;">
-<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-<td bgcolor="#4388f5" style="background:#4388f5;border-radius:12px;"><a href="${e(input.link)}" style="display:inline-block;padding:14px 26px;color:#0d1118;text-decoration:none;font:600 16px/1.2 ${font};">Sign up to ${e(appConfig.name)}</a></td>
-</tr></table>
-</td></tr>
-<tr><td style="padding:14px 24px 0;color:#929eaf;font:400 12px/1.5 ${font};">Or paste this link into your browser:<br><a href="${e(input.link)}" style="color:#7aaaf8;word-break:break-all;">${e(input.link)}</a></td></tr>
-<tr><td style="padding:18px 24px 0;color:#f2f5fa;font:400 14px/1.5 ${font};">${e(signUp)}</td></tr>
-<tr><td style="padding:18px 24px 24px;"><div style="border-top:1px solid #303b4b;padding-top:14px;color:#929eaf;font:400 12px/1.5 ${font};">${e(FOOTER_LINE)}</div></td></tr>
-</table>
-</td></tr>
-</table>
-</body>
-</html>`;
+  const link = escapeHtml(input.link);
+  const paste = `${escapeHtml(signUp)}<br><br>Button not working? Paste this into your browser:<br><a href="${link}" class="hm-text" style="color:${linkColor};word-break:break-all;">${link}</a>`;
+  const html = emailFrame({
+    subject,
+    bodyHtml: headingRow(defuseLinks(heading), about) + tableRow(rows.map((r) => ({ label: r.section, value: r.level }))) + buttonRow(button, input.link) + noteRowHtml(paste),
+    footer: FOOTER_LINE,
+  });
   return { subject, text, html };
 }
 

@@ -14,9 +14,13 @@ There is no Add-only level. Existing Add grants are converted to Edit, as explic
 
 ## Sections and relationships
 
-- Electricity readings, electricity bills, and other bills/subscriptions can be granted independently. The standard invite preset grants Edit to those three sections together because electricity and bills are the common household share.
+- **Electricity readings are everyone's** (2026-12-21, C188, C210, C219): every person who has been let in can view meters and usage, add, change and delete readings, and set the live meter, whatever else they were given. It cannot be hidden or set to Read only, and they hear its notices. Meters, slab rules and everything owner-only stay with the owners.
+- Electricity bills and other bills/subscriptions are granted independently (C247). The standard invite preset grants Edit to those three sections together because electricity and bills are the common household share.
 - Vehicles and vehicle documents remain separately grantable. A vehicle cover photo follows Vehicles; other vehicle papers follow Vehicle documents.
-- Reminders reflect the sections a person can see. Tasks and notes are separately grantable; attached tasks, notes, and files also obey the access of the record they belong to.
+- Reminders reflect the sections a person can see. Attached files obey the access of the record they belong to; a file with no section (left from the removed Tasks and notes) is for owners only.
+- There is no Tasks and notes permission (C367). Stored `tasks_notes` grants are ignored and not rewritten.
+- Notifications is one page for everyone (C317): each person's own devices, and for owners the hub's switches, forecast and send log, rendered and queried only for owners. Settings, reached from More or the profile bubble, is the owners', except What Home shows (below).
+- **What Home shows** (C196, C199, C200): everyone who has been let in chooses which Home tiles they see (Bills, Vehicles, Cheques), listing only what they may see; the meters always show. A shared person reaches it from More, on a Settings page that holds only this; every other Settings page and the CSV export refuse them. The demo and people waiting for approval have no Settings. What is stored is each person's hidden tiles, so a newly shared section starts shown, and it is removed with the person. It changes only the phone's tiles, never a list of dates (C202), and grants nothing.
 - Cheques, including cheque photos and return CRN files, are owner-only.
 
 ## Enforcement
@@ -41,9 +45,35 @@ WHERE grant_row.person_id = old_grant.person_id
 
 ## Acceptance checks
 
+- A person with no grants can take a reading and switch the live meter, and cannot see electricity bills.
 - Settings only offers Hidden, Read only, and Edit.
+- A shared person opening Settings sees only What Home shows with a switch per section they may see; Meters and rules, Reminders, Data and backup, People and roles and the CSV export are refused.
+- A person with only electricity bills can switch the Bills tile; no one but an owner can save a Cheques choice; one person's choice never changes another's.
 - Read only can view a section but server actions reject every write or file mutation for it.
 - Edit can use all section actions, including deletion and file management.
 - An old Add grant resolves as Edit, and migration preserves a rollback record before conversion.
 - Cheques remain inaccessible to every non-owner regardless of submitted form data.
 - Standard invite grants Edit to electricity readings, electricity bills, and bills/subscriptions; presets do not grant Cheques.
+
+## Invitation email (C353)
+
+The invitation email lists each section the person gets, one row each, with Read only or Edit. Its only picture is the fixed band at the top, the same address in every email.
+
+| Example | Result |
+|---|---|
+| An invite with Vehicles at Edit and Bills & subscriptions at Read only | Two rows: "Vehicles, Edit" and "Bills & subscriptions, Read only". |
+| The mail app blocks pictures | The name still shows on the black band; nothing else is missing. |
+
+## Signing in and invitation links
+
+The methods are a code by email and Google (C66). Signing in grants nothing by itself; the checks above are unchanged.
+
+- A sign-up link with a code that works welcomes the person by the inviter's first name and shows no address (C154).
+- A link with a code that ended (14 days), was used, was withdrawn or never existed shows "This invite has burned out." with **Ask to join** (sign-up without the code, which waits for approval) and **Sign in**. It never says which of these it was and shows no name or address (C361 to C364, replacing C154's "a bad code looks exactly like no code").
+
+Acceptance checks:
+
+- A working code shows "invited you" and never the invited address.
+- An unknown, ended or used code shows the burned-out page, the same words for each.
+- No code shows the plain form.
+- If the code cannot be looked up (a database fault), the plain form is shown, never the burned-out page.

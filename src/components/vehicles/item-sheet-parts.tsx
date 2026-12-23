@@ -7,8 +7,6 @@ import { useCloseItemSheet } from "@/components/vehicles/item-sheet-shell";
 import { RenewSheet } from "@/components/vehicles/vehicle-sheets";
 import type { VehicleRenewal } from "@/db/schema";
 import { deleteAttachment } from "@/features/shared/actions";
-import { deleteRenewal } from "@/features/vehicles/renewal-actions";
-import { deleteService } from "@/features/vehicles/service-actions";
 
 /**
  * The client pieces inside a detail sheet (V.2, C149): the Renew button and the ⋯ menus. They sit apart from the
@@ -28,87 +26,37 @@ export function RenewFromSheet({ renewal, vehicleName, types, askOdometer }: { r
 
 const rare = "font-mono text-[10px] tracking-[0.14em] text-label uppercase";
 
-/** The rare things on a renewal behind ⋯: replace its file, delete the record (and its files). */
-export function RenewalMenu({
-  renewalId,
-  type,
-  replaceFileId,
-  canDelete,
-}: {
-  renewalId: string;
-  type: string;
-  /** The file Replace changes; null when this person may not replace files (or there is none). */
-  replaceFileId: string | null;
-  canDelete: boolean;
-}) {
-  const closeSheet = useCloseItemSheet();
+/** The rare thing on a renewal behind ⋯: replace its file. Deleting is in Edit, held (C350). */
+export function RenewalMenu({ renewalId, replaceFileId }: { renewalId: string; replaceFileId: string }) {
   return (
-    <PopoverButton icon="more" ariaLabel="More: replace file, delete" align="end" variant="outline" className="size-12 rounded-xl">
+    <PopoverButton icon="more" ariaLabel="More: replace file" align="end" variant="outline" className="size-12 rounded-xl">
       {(close) => (
-        <div className="flex w-72 flex-col gap-3 p-1.5">
-          {replaceFileId ? (
-            <div className="flex flex-col gap-2">
-              <span className={rare}>Replace the file</span>
-              <ReplaceFileForm id={replaceFileId} owner={{ ownerType: "vehicle_renewal", ownerId: renewalId }} onDone={close} />
-            </div>
-          ) : null}
-          {canDelete ? (
-            <form
-              action={async (fd) => {
-                close();
-                await deleteRenewal(fd);
-                closeSheet();
-              }}
-              className={replaceFileId ? "border-t pt-3" : undefined}
-            >
-              <input type="hidden" name="id" value={renewalId} />
-              <SubmitButton variant="ghost" size="sm" className="w-full text-status-overdue" confirm={`Delete this ${type.toLowerCase()} and its files? This cannot be undone.`}>
-                Delete this record…
-              </SubmitButton>
-            </form>
-          ) : null}
+        <div className="flex w-72 flex-col gap-2 p-1.5">
+          <span className={rare}>Replace the file</span>
+          <ReplaceFileForm id={replaceFileId} owner={{ ownerType: "vehicle_renewal", ownerId: renewalId }} onDone={close} />
         </div>
       )}
     </PopoverButton>
   );
 }
 
-/** The rare things on a service behind ⋯: delete its invoice, delete the record (and its files). */
-export function ServiceMenu({ serviceId, serviceType, deleteFileId, canDelete }: { serviceId: string; serviceType: string; deleteFileId: string | null; canDelete: boolean }) {
-  const closeSheet = useCloseItemSheet();
+/** The rare thing on a service behind ⋯: delete its invoice. Deleting the record is in Edit, held (C350). */
+export function ServiceMenu({ deleteFileId }: { deleteFileId: string }) {
   return (
-    <PopoverButton icon="more" ariaLabel="More: delete" align="end" variant="outline" className="size-12 rounded-xl">
+    <PopoverButton icon="more" ariaLabel="More: delete the invoice" align="end" variant="outline" className="size-12 rounded-xl">
       {(close) => (
-        <div className="flex w-72 flex-col gap-2 p-1.5">
-          {deleteFileId ? (
-            <form
-              action={async (fd) => {
-                close();
-                await deleteAttachment(fd);
-              }}
-            >
-              <input type="hidden" name="id" value={deleteFileId} />
-              <SubmitButton variant="ghost" size="sm" className="w-full text-status-overdue" confirm="Delete this file? This cannot be undone.">
-                Delete the invoice file…
-              </SubmitButton>
-            </form>
-          ) : null}
-          {canDelete ? (
-            <form
-              action={async (fd) => {
-                close();
-                await deleteService(fd);
-                closeSheet();
-              }}
-              className={deleteFileId ? "border-t pt-2" : undefined}
-            >
-              <input type="hidden" name="id" value={serviceId} />
-              <SubmitButton variant="ghost" size="sm" className="w-full text-status-overdue" confirm={`Delete this ${serviceType.toLowerCase()} record and its files? This cannot be undone.`}>
-                Delete this service…
-              </SubmitButton>
-            </form>
-          ) : null}
-        </div>
+        <form
+          action={async (fd) => {
+            close();
+            await deleteAttachment(fd);
+          }}
+          className="w-72 p-1.5"
+        >
+          <input type="hidden" name="id" value={deleteFileId} />
+          <SubmitButton variant="ghost" size="sm" className="w-full text-status-overdue" confirm="Delete this file? This cannot be undone.">
+            Delete the invoice file…
+          </SubmitButton>
+        </form>
       )}
     </PopoverButton>
   );

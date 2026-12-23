@@ -1,16 +1,16 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { LiveQuestion } from "@/components/electricity/live-question";
 import { MeterBadge } from "@/components/electricity/meter-tone";
-import { labelTextClass } from "@/components/shared/form-styles";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { Input } from "@/components/ui/input";
 import { addReadings } from "@/features/electricity/actions";
-import { previewReading } from "@/features/electricity/readings-batch";
+import { cleanKwh, previewReading, unusualRise, wholeUnits } from "@/features/electricity/readings-batch";
 import { formatKwh } from "@/features/electricity/usage";
 import { initialActionState } from "@/features/shared/types";
 import { dayMonthIn } from "@/lib/dates";
-import { fromCents } from "@/lib/decimal";
+import { fromCents, toCents } from "@/lib/decimal";
 
 export type MeterForEntry = {
   id: string;
@@ -23,18 +23,33 @@ export type MeterForEntry = {
 };
 
 /** Collect a complete batch and pause for review before saving any suggested reading. */
-export function BothReadingsForm({ meters, defaultDate, onDone }: { meters: MeterForEntry[]; defaultDate: string; onDone?: () => void }) {
+export function BothReadingsForm({ meters, liveId = null, askLive = false, defaultDate, onDone }: { meters: MeterForEntry[]; liveId?: string | null; askLive?: boolean; defaultDate: string; onDone?: () => void }) {
   const [state, formAction] = useActionState(addReadings, initialActionState);
   const [typed, setTyped] = useState<Record<string, string>>({});
   const [date, setDate] = useState(defaultDate);
   const [suggested, setSuggested] = useState<Record<string, string>>({});
   const [review, setReview] = useState<string[]>([]);
   const [message, setMessage] = useState("");
+  // The values already queried as unusual: sending the same ones again saves them (C215).
+  const [queried, setQueried] = useState("");
+  const dateRef = useRef<HTMLInputElement>(null);
+  const [replaced, setReplaced] = useState<Record<string, boolean>>({});
+  const [oldFinal, setOldFinal] = useState<Record<string, string>>({});
   const reviewRef = useRef<HTMLParagraphElement>(null);
 
+  // With two meters, saving is followed by "which meter is live?" (C217).
+  // A back-dated reading says nothing about which meter is live now.
+  const ask = askLive && meters.length > 1 && date === defaultDate;
   useEffect(() => {
-    if (state.ok) onDone?.();
-  }, [state, onDone]);
+    if (state.ok && !ask) onDone?.();
+  }, [state, ask, onDone]);
+
+  const rise = (m: MeterForEntry) => {
+    const value = cleanKwh(typed[m.id]);
+    return !replaced[m.id] && value !== null && m.lastValue !== null && !!m.lastDate && date >= m.lastDate && unusualRise(m.lastValue, m.lastDate, toCents(value), date);
+  };
+  const unusual = meters.filter(rise);
+  const signature = JSON.stringify([date, unusual.map((m) => typed[m.id])]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     const missing = meters.filter((m) => !typed[m.id]?.trim());
@@ -45,7 +60,7 @@ export function BothReadingsForm({ meters, defaultDate, onDone }: { meters: Mete
     }
     const invalid = meters.find((m) => {
       const preview = previewReading(m.lastDate && date >= m.lastDate ? m.lastValue : null, typed[m.id] ?? "");
-      return preview.state === "lower" || preview.state === "invalid";
+      return (preview.state === "lower" && !replaced[m.id]) || preview.state === "invalid";
     });
     if (invalid) {
       event.preventDefault();
@@ -53,17 +68,27 @@ export function BothReadingsForm({ meters, defaultDate, onDone }: { meters: Mete
       event.currentTarget.querySelector<HTMLInputElement>(`[name="value:${invalid.id}"]`)?.focus();
       return;
     }
-    if (missing.length === 0) return;
+    if (missing.length === 0) {
+      if (unusual.length > 0 && queried !== signature) {
+        event.preventDefault();
+        setQueried(signature);
+      }
+      return;
+    }
 
     event.preventDefault();
     const suggestions = Object.fromEntries(missing.flatMap((m) =>
-      m.lastValue !== null && m.lastDate && date >= m.lastDate ? [[m.id, fromCents(m.lastValue)]] : [],
+      m.lastValue !== null && m.lastDate && date >= m.lastDate ? [[m.id, fromCents(wholeUnits(m.lastValue)).replace(/\.00$/, "")]] : [],
     ));
     setTyped((values) => ({ ...values, ...suggestions }));
     setSuggested((values) => ({ ...values, ...suggestions }));
     setReview(missing.map((m) => m.id));
     setMessage("");
     requestAnimationFrame(() => reviewRef.current?.focus());
+  }
+
+  if (state.ok && ask) {
+    return <LiveQuestion meters={meters.map((m) => ({ id: m.id, name: m.name, reading: typed[m.id] ?? "" }))} liveId={liveId} date={date} onDone={() => onDone?.()} />;
   }
 
   return (
@@ -83,23 +108,18 @@ export function BothReadingsForm({ meters, defaultDate, onDone }: { meters: Mete
             <label htmlFor={`reading-${m.id}`} className="flex items-center gap-2 text-sm font-medium">
               <MeterBadge name={m.name} />
               {m.name}
-              {m.lastValue !== null && m.lastDate ? (
-                <span className="ml-auto font-mono text-[11px] font-normal text-label">
-                  last {formatKwh(m.lastValue)} · {dayMonthIn(m.lastDate, defaultDate)}
-                </span>
-              ) : null}
             </label>
             <Input
               id={`reading-${m.id}`}
               name={`value:${m.id}`}
-              inputMode="decimal"
+              inputMode="numeric"
               enterKeyHint="next"
               autoComplete="off"
-              maxLength={16}
+              maxLength={6}
               value={typed[m.id] ?? ""}
-              placeholder={m.lastValue !== null ? formatKwh(m.lastValue).replace(" kWh", "") : "Reading"}
+              placeholder="Reading"
               aria-describedby={hintId}
-              aria-invalid={preview.state === "lower" || preview.state === "invalid" ? true : undefined}
+              aria-invalid={(preview.state === "lower" && !replaced[m.id]) || preview.state === "invalid" ? true : undefined}
               onChange={(e) => {
                 setMessage("");
                 setTyped((t) => ({ ...t, [m.id]: e.target.value }));
@@ -111,26 +131,55 @@ export function BothReadingsForm({ meters, defaultDate, onDone }: { meters: Mete
               {!isSuggested && preview.state === "ok" && preview.delta !== null ? (
                 <span className="text-status-ok">+{formatKwh(preview.delta)} since the last reading</span>
               ) : null}
-              {preview.state === "lower" ? (
+              {preview.state === "lower" && !replaced[m.id] ? (
                 <span className="text-destructive">Lower than the last reading ({formatKwh(preview.last)}). Check the number.</span>
               ) : null}
-              {preview.state === "invalid" ? <span className="text-destructive">Enter a number like 17489 or 17489.5.</span> : null}
+              {preview.state === "invalid" ? <span className="text-destructive">Enter a whole number like 17489.</span> : null}
+              {rise(m) && queried ? <span className="block text-status-soon">This much is unusual usage. Check it.</span> : null}
               {preview.state === "empty" ? <span className="font-normal text-muted-foreground">Enter this meter’s reading.</span> : null}
             </p>
+            {/* A lower figure is only right when the meter was swapped. */}
+            {preview.state === "lower" || replaced[m.id] ? (
+              <>
+                <label className="flex min-h-11 items-center gap-2 text-sm">
+                  <input type="checkbox" name={`replaced:${m.id}`} checked={replaced[m.id] ?? false} onChange={(e) => setReplaced((v) => ({ ...v, [m.id]: e.target.checked }))} className="size-4" />
+                  Meter replaced
+                </label>
+                {replaced[m.id] ? (
+                  <label className="flex flex-col gap-1 text-sm">
+                    <span className="text-muted-foreground">Old meter&apos;s final reading</span>
+                    <Input name={`replacedFinal:${m.id}`} value={oldFinal[m.id] ?? ""} onChange={(e) => setOldFinal((v) => ({ ...v, [m.id]: e.target.value }))} inputMode="numeric" autoComplete="off" maxLength={6} required className="h-11 max-w-40 font-mono tabular-nums" />
+                  </label>
+                ) : null}
+              </>
+            ) : null}
           </div>
         );
       })}
 
-      <label className="flex flex-col gap-1 text-sm">
-        <span className={labelTextClass}>Reading date (today unless you change it)</span>
-        <Input type="date" name="readingDate" required max={defaultDate} value={date} onChange={(e) => {
+      {/* The word is the control: it opens the device's own date picker (C227). */}
+      <div className="flex justify-center">
+        <button
+          type="button"
+          aria-label={`Reading date: ${date === defaultDate ? "today" : dayMonthIn(date, defaultDate)}. Change`}
+          onClick={() => {
+            const input = dateRef.current;
+            if (input?.showPicker) input.showPicker();
+            else input?.focus();
+          }}
+          className="min-h-11 rounded-full px-4 text-sm font-medium underline decoration-input underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {date === defaultDate ? "Today" : dayMonthIn(date, defaultDate)}
+        </button>
+        <input ref={dateRef} type="date" name="readingDate" required max={defaultDate} value={date} tabIndex={-1} aria-hidden onChange={(e) => {
+          if (!e.target.value) return;
           setTyped((values) => Object.fromEntries(Object.entries(values).filter(([id, value]) => suggested[id] !== value)));
           setSuggested({});
           setReview([]);
           setDate(e.target.value);
           setMessage("");
-        }} className="h-11 max-w-48" />
-      </label>
+        }} className="sr-only" />
+      </div>
 
       {message || state.error ? (
         <p role="alert" className="whitespace-pre-line text-sm text-destructive">
@@ -139,7 +188,7 @@ export function BothReadingsForm({ meters, defaultDate, onDone }: { meters: Mete
       ) : null}
 
       <SubmitButton pendingLabel="Saving…" size="lg" className="w-full">
-        {review.length ? "Confirm and save readings" : "Save readings"}
+        {queried === signature && unusual.length > 0 ? "Save anyway" : review.length ? "Confirm and save readings" : "Save readings"}
       </SubmitButton>
     </form>
   );

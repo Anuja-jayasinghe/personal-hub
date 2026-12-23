@@ -1,30 +1,38 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SETTINGS_PAGES } from "./settings-ui";
+import { SETTINGS_PAGES, type SettingsSummaries } from "./settings-ui";
 
-/** The 224px sub-menu beside the Settings pages on desktop (DESIGN.md, Layout). Phones use the list on /settings. */
-export function SettingsMenu() {
+/**
+ * The list of Settings sections, each with what it holds now (board Sm, C315). Beside the section on a
+ * computer, where `/settings` itself shows the first section; the whole of `/settings` on a phone.
+ */
+export function SettingsMenu({ summaries }: { summaries?: SettingsSummaries }) {
   const pathname = usePathname();
-  return <SettingsMenuLinks pathname={pathname} />;
+  return <SettingsMenuLinks pathname={pathname} summaries={summaries} />;
 }
 
-export function SettingsMenuLinks({ pathname }: { pathname: string | null }) {
+export function SettingsMenuLinks({ pathname, summaries }: { pathname: string | null; summaries?: SettingsSummaries }) {
   return (
-    <ul className="flex flex-col gap-1">
+    <ul className="divide-y overflow-hidden rounded-[20px] border bg-card">
       {SETTINGS_PAGES.map((p) => {
         const current = pathname === p.href;
+        // `/settings` shows the first section on a computer, so that row is marked there, and only there.
+        const shown = pathname === "/settings" && p.key === SETTINGS_PAGES[0].key;
         return (
           <li key={p.href}>
             <Link
               href={p.href}
               aria-current={current ? "page" : undefined}
-              className={`flex min-h-11 items-center rounded-lg border px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                current ? "border-primary/50 bg-accent text-primary" : "border-transparent text-muted-foreground hover:text-foreground"
-              }`}
+              className={`flex min-h-[58px] items-center gap-3.5 px-4 py-2 outline-none hover:bg-raised focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${current ? "bg-raised" : shown ? "md:bg-raised" : ""}`}
             >
-              {p.label}
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="text-[15px] font-medium">{p.label}</span>
+                <span className="min-h-4 font-mono text-[11px] text-muted-foreground">{summaries?.[p.key]}</span>
+              </span>
+              <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
             </Link>
           </li>
         );

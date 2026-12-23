@@ -5,7 +5,7 @@ import postgres from "postgres";
 /**
  * Signing in from an invitation, end to end (issue #236, DECISIONS C154; same setup as sharing.spec.ts):
  *   1. the sign-up page with `?invite=<code>` welcomes the invited person ("invited you") and never shows the
- *      invited address; an unknown code and no code show no banner at all;
+ *      invited address; an unknown code shows the burned-out page and no code the plain form;
  *   2. a TEST account that signs in with the invited address (verified by Clerk's API, like a magic link)
  *      turns the `invited` placeholder into `active` with no approval, sees the real hub (not the demo) with
  *      only what was granted (Vehicles, see), and gets "not found" for an area it was not given and for
@@ -23,7 +23,7 @@ const EMAIL = "hub-test-invitee@anujajay.com";
 const INVITED_BY = "e2e@test.invalid";
 const SAMPLE_PLATE = "DEM-1234"; // only ever in the demo's sample data
 const samplePlate = (page: Page) => page.getByRole("img", { name: `Plate ${SAMPLE_PLATE}` });
-const banner = (page: Page) => page.getByRole("status").filter({ hasText: "invited you" });
+const banner = (page: Page) => page.getByRole("heading", { name: /invited you/ });
 const newCode = () => randomBytes(16).toString("base64url"); // 22 characters, like the hub's own invite codes
 
 const secret = process.env.E2E_CLERK_SECRET_KEY;
@@ -87,7 +87,7 @@ test.describe("signing in from an invitation", () => {
   });
 
   test("the sign-up link welcomes them, and signing in activates exactly what was granted", async ({ page }) => {
-    // 1. The sign-up page, signed out: a valid code shows the welcome, never the address; others show nothing.
+    // 1. The sign-up page, signed out: a valid code shows the welcome, never the address; others the burned-out page.
     await page.goto(`/sign-up?invite=${code}`);
     await expect(banner(page)).toBeVisible();
     await expect(page.getByText(EMAIL)).toHaveCount(0);
@@ -97,10 +97,10 @@ test.describe("signing in from an invitation", () => {
       .toBe(true);
 
     await page.goto(`/sign-up?invite=${newCode()}`);
-    await expect(page.getByRole("heading", { name: /join the hub/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "This invite has burned out." })).toBeVisible();
     await expect(banner(page)).toHaveCount(0);
     await page.goto("/sign-up");
-    await expect(page.getByRole("heading", { name: /join the hub/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Ask to join." })).toBeVisible();
     await expect(banner(page)).toHaveCount(0);
 
     // Looking at the link changes nothing about the placeholder: it still has no power.
@@ -124,9 +124,7 @@ test.describe("signing in from an invitation", () => {
     await expect(sections.getByRole("link", { name: /vehicles/i })).toBeVisible();
 
     // What was not granted answers "not found", as if it were not there.
-    await page.goto("/tasks");
-    await expect(page.getByText("This page isn’t connected to anything.")).toBeVisible();
     await page.goto("/settings/people");
-    await expect(page.getByText("This page isn’t connected to anything.")).toBeVisible();
+    await expect(page.getByText("This page fell in.")).toBeVisible();
   });
 });

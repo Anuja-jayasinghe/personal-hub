@@ -152,7 +152,7 @@ describe("a real send", () => {
       kind: TEST_KIND,
       title: "Test",
       body: "Test",
-      href: "/settings/notifications",
+      href: "/notifications",
       dueDate: TODAY,
       status: "sent",
       sentAt: new Date(),

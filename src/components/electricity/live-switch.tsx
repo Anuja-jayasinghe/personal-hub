@@ -6,7 +6,6 @@ import { useUndoToast } from "@/components/shared/undo-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { switchLiveMeter, undoLiveSwitch } from "@/features/electricity/actions";
-import { liveForText } from "@/features/electricity/live";
 import { addDays } from "@/lib/dates";
 
 type Meter = { id: string; name: string };
@@ -25,6 +24,7 @@ export function SwitchLiveButton({
   variant = "outline",
   size = "default",
   quiet = false,
+  wire = false,
 }: {
   target: Meter;
   /** The meter the house is on now; null when nothing is set yet. */
@@ -40,6 +40,8 @@ export function SwitchLiveButton({
    * "MAKE LIVE" on hover or focus, instead of a labelled button.
    */
   quiet?: boolean;
+  /** The trigger is the supply wire of a drawn meter (C218): an unmarked button over it. */
+  wire?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [day, setDay] = useState(today);
@@ -90,7 +92,18 @@ export function SwitchLiveButton({
         }
       }}
     >
-      {quiet ? (
+      {wire ? (
+        <AlertDialog.Trigger
+          render={
+            <button
+              type="button"
+              aria-label={`Move the house to ${target.name}`}
+              title={`Move the house to ${target.name}`}
+              className="h-full w-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+          }
+        />
+      ) : quiet ? (
         <AlertDialog.Trigger
           render={
             <button
@@ -122,7 +135,7 @@ export function SwitchLiveButton({
             <circle cx="86" cy="20" r="6" fill="none" stroke="var(--quiet)" strokeWidth={3} />
           </svg>
           <AlertDialog.Title className="font-display text-2xl leading-tight font-semibold tracking-tight">
-            {current ? `Switch the house to ${target.name}?` : `Is ${target.name} live?`}
+            Is {target.name} active now?
           </AlertDialog.Title>
           <AlertDialog.Description className="text-sm leading-relaxed text-muted-foreground">
             {current
@@ -151,51 +164,5 @@ export function SwitchLiveButton({
         </AlertDialog.Popup>
       </AlertDialog.Portal>
     </AlertDialog.Root>
-  );
-}
-
-/**
- * The controls under the meter board: one "Switch to …" per idle meter once a meter is live, or
- * "Which meter is live?" with a button per meter while nothing is set.
- */
-export function LiveControls({
-  meters,
-  live,
-  today,
-  framed = true,
-  showStatus = true,
-}: {
-  meters: Meter[];
-  live: { meterId: string; since: string } | null;
-  today: string;
-  /** Draw the dashed box around the "which is live?" question (off when already inside a card). */
-  framed?: boolean;
-  /** Say "Meter B is live for 4 days" next to the switch (off where the page says it already). */
-  showStatus?: boolean;
-}) {
-  const current = live ? (meters.find((m) => m.id === live.meterId) ?? null) : null;
-  if (!current) {
-    return (
-      <div className={`flex flex-wrap items-center gap-2.5 ${framed ? "rounded-2xl border border-dashed px-4 py-3" : ""}`}>
-        <p className="mr-auto text-sm text-muted-foreground">Which meter is carrying the house now?</p>
-        {meters.map((m) => (
-          <SwitchLiveButton key={m.id} target={m} current={null} since={null} today={today} label={`${m.name} is live`} size="sm" />
-        ))}
-      </div>
-    );
-  }
-  return (
-    <div className="flex flex-wrap items-center justify-end gap-2.5">
-      {showStatus ? (
-        <p className="mr-auto text-sm text-muted-foreground">
-          <span className="font-semibold text-foreground">{current.name}</span> is live {liveForText(live!.since, today)}.
-        </p>
-      ) : null}
-      {meters
-        .filter((m) => m.id !== current.id)
-        .map((m) => (
-          <SwitchLiveButton key={m.id} target={m} current={current} since={live!.since} today={today} />
-        ))}
-    </div>
   );
 }

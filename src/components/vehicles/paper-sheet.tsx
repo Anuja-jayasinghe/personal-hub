@@ -1,6 +1,7 @@
 "use client";
 
 import { SheetButton, SheetPanel } from "@/components/shared/sheet-button";
+import { BOARD_BUTTON } from "@/components/vehicles/board-button";
 import { PaperForm } from "@/components/vehicles/paper-form";
 import { kindsFor, type PaperContext, type PaperKind } from "@/features/vehicles/paper-flow";
 
@@ -36,13 +37,14 @@ export function AddPaperButton({
   if (!canAddAny(ctx, kind)) return null;
   return (
     <SheetButton
-      label={label}
+      label={variant === "default" && plus ? `+ ${label}` : label}
       title={title}
       crumb={`/ ${ctx.vehicleName} / New paper`}
       description={DESCRIPTION}
       variant={variant}
       size={variant === "default" ? "default" : "sm"}
-      plus={plus && variant !== "ghost"}
+      plus={plus && variant !== "ghost" && variant !== "default"}
+      className={variant === "default" ? BOARD_BUTTON : undefined}
     >
       {(close) => <PaperForm ctx={ctx} kind={kind} onDone={close} />}
     </SheetButton>

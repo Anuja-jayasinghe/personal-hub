@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Db } from "@/db/read";
-import { attachments, warrantyClaims, warrantyCovers, warrantyItems } from "@/db/schema";
+import { attachments, warrantyCovers, warrantyItems } from "@/db/schema";
 import { accessFromGrants, AREAS, type Access } from "@/features/people/access";
 import { makeTestDb } from "@/test/pglite";
 
@@ -30,7 +30,7 @@ vi.mock("@/lib/storage", () => ({
   }),
 }));
 
-const { canSeeWarranty, getWarranty, listCoversForReminders, listWarranties } = await import("./queries");
+const { canSeeWarranty, getWarranty, listWarranties } = await import("./queries");
 const actions = await import("./actions");
 const { GET } = await import("@/app/files/[id]/route");
 
@@ -41,8 +41,6 @@ const none: Access = accessFromGrants([]);
 
 const SECRET = "11111111-1111-4111-8111-111111111111";
 const SHARED = "22222222-2222-4222-8222-222222222222";
-const COVER = "33333333-3333-4333-8333-333333333333";
-const CLAIM = "44444444-4444-4444-8444-444444444444";
 const FILE = "55555555-5555-4555-8555-555555555555";
 
 const form = (fields: Record<string, string>) => {
@@ -59,8 +57,7 @@ beforeAll(async () => {
     { id: SECRET, name: "TEST safe", visibility: "private" },
     { id: SHARED, name: "TEST kettle", visibility: "shared" },
   ]);
-  await h.db.insert(warrantyCovers).values({ id: COVER, itemId: SECRET, label: "Whole item", endsOn: "2027-01-01" });
-  await h.db.insert(warrantyClaims).values({ id: CLAIM, itemId: SECRET, claimedOn: "2026-12-01", problem: "TEST problem" });
+  await h.db.insert(warrantyCovers).values({ itemId: SECRET, label: "Whole item", endsOn: "2027-01-01" });
   await h.db.insert(attachments).values({ id: FILE, ownerType: "warranty", ownerId: SECRET, storagePath: `warranty/${SECRET}/x.jpg`, fileName: "x.jpg", mimeType: "image/jpeg", sizeBytes: 1 });
 }, 60_000);
 
@@ -82,10 +79,6 @@ describe("reading", () => {
     expect(await canSeeWarranty(SECRET, reader)).toBe(false);
     expect(await canSeeWarranty(SHARED, none)).toBe(false);
   });
-  it("files a private item's cover under the private reminders only", async () => {
-    expect((await listCoversForReminders("shared")).map((c) => c.itemId)).not.toContain(SECRET);
-    expect((await listCoversForReminders("private")).map((c) => c.itemId)).toContain(SECRET);
-  });
 });
 
 describe("GET /files/<id> for a private item's receipt", () => {
@@ -102,17 +95,8 @@ describe("GET /files/<id> for a private item's receipt", () => {
 });
 
 describe("actions by someone else on a private item", () => {
-  it("cannot change the item, its cover or its claims, by any id", async () => {
-    const attempts = [
-      actions.updateWarranty({ ok: false }, form({ id: SECRET, name: "changed", visibility: "shared" })),
-      actions.createCover({ ok: false }, form({ itemId: SECRET, label: "x" })),
-      actions.updateCover({ ok: false }, form({ id: COVER, label: "changed" })),
-      actions.createClaim({ ok: false }, form({ itemId: SECRET, claimedOn: "2026-12-01", problem: "x" })),
-      actions.updateClaim({ ok: false }, form({ id: CLAIM, claimedOn: "2026-12-01", problem: "changed" })),
-    ];
-    for (const result of await Promise.all(attempts)) expect(result).toEqual({ ok: false, error: "That item could not be found." });
-    await expect(actions.deleteCover(form({ id: COVER }))).rejects.toThrow("could not be found");
-    await expect(actions.deleteClaim(form({ id: CLAIM }))).rejects.toThrow("could not be found");
+  it("cannot change or delete the item, by any id", async () => {
+    expect(await actions.updateWarranty({ ok: false }, form({ id: SECRET, name: "changed", visibility: "shared" }))).toEqual({ ok: false, error: "That item could not be found." });
     await expect(actions.deleteWarranty(form({ id: SECRET }))).rejects.toThrow("could not be found");
     expect(h.cleaned).toEqual([]);
     expect(await secretRow()).toMatchObject({ name: "TEST safe", visibility: "private" });
@@ -130,5 +114,29 @@ describe("actions by someone else on a private item", () => {
     h.access = owner;
     expect(await actions.updateWarranty({ ok: false }, form({ id: SHARED, name: "TEST kettle", visibility: "private" }))).toEqual({ ok: true });
     expect(await canSeeWarranty(SHARED, other)).toBe(false);
+  });
+
+  it("keeps the details the form no longer shows, and the cover's own words", async () => {
+    h.access = owner;
+    const id = "66666666-6666-4666-8666-666666666666";
+    await h.db.insert(warrantyItems).values({ id, name: "TEST pump", brand: "TEST brand", price: "100.00", notes: "TEST note", room: "TEST room", purchasedOn: "2026-01-01" });
+    await h.db.insert(warrantyCovers).values({ itemId: id, label: "Motor", provider: "TEST maker", startsOn: "2026-01-01", months: 12, endsOn: "2027-01-01", conditions: "TEST terms" });
+    await actions.updateWarranty({ ok: false }, form({ id, name: "TEST pump 2", kind: "pump", purchasedOn: "2026-01-01", months: "24" }));
+    expect(await getWarranty(id, owner)).toMatchObject({
+      name: "TEST pump 2",
+      kind: "pump",
+      brand: "TEST brand",
+      price: "100.00",
+      notes: "TEST note",
+      room: "TEST room",
+      covers: [{ label: "Motor", provider: "TEST maker", conditions: "TEST terms", months: 24, endsOn: "2028-01-01" }],
+    });
+    await actions.updateWarranty({ ok: false }, form({ id, name: "TEST pump 2", mode: "end", endsOn: "2028-01-01" }));
+    expect(await getWarranty(id, owner)).toMatchObject({ purchasedOn: "2026-01-01", covers: [{ months: 24, endsOn: "2028-01-01" }] });
+    // The same end date counted from the purchase again: the length is kept.
+    await actions.updateWarranty({ ok: false }, form({ id, name: "TEST pump 2", mode: "end", endsOn: "2027-01-01" }));
+    await actions.updateWarranty({ ok: false }, form({ id, name: "TEST pump 2", purchasedOn: "2026-01-01", months: "12" }));
+    expect(await getWarranty(id, owner)).toMatchObject({ covers: [{ months: 12, endsOn: "2027-01-01" }] });
+    expect(await actions.updateWarranty({ ok: false }, form({ id, name: "TEST pump 2", mode: "end", endsOn: "2025-12-31" }))).toEqual({ ok: false, error: "The end date is before the day you bought it." });
   });
 });

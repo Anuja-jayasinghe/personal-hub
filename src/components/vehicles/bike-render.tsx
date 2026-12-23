@@ -22,8 +22,8 @@ type Stops = readonly [string, string, string, string];
 type Paint = { body: Stops; tank?: Stops; trim: string; stripe?: string; carbon?: boolean };
 
 const PAINTS: Record<BikePaint, Paint> = {
-  graphite: { body: ["#56667F", "#2C384B", "#1A2230", "#0E131B"], trim: "#4388F5" },
-  black: { body: ["#3A4352", "#1A1F28", "#0E1218", "#07090D"], trim: "#4388F5" },
+  graphite: { body: ["#56667F", "#2C384B", "#1A2230", "#0E131B"], trim: "#9AA6B8" },
+  black: { body: ["#3A4352", "#1A1F28", "#0E1218", "#07090D"], trim: "#9AA6B8" },
   red: { body: ["#FF8A80", "#E0392F", "#A31D16", "#5E0F0B"], trim: "#FFFFFF" },
   motorsport: { body: ["#FFFFFF", "#E3E8EF", "#B6C0CE", "#6B7686"], tank: ["#7FB0FF", "#2F6FD8", "#1D4A99", "#0E2550"], trim: "#2F6FD8", stripe: "#E5383B" },
   carbon: { body: ["#3B4350", "#222831", "#161B22", "#0B0E13"], tank: ["#F4F7FB", "#C9D1DC", "#8A95A5", "#4C5666"], trim: "#2F6FD8", carbon: true },
@@ -114,7 +114,7 @@ export function BikeRender({ idPrefix, kind, paint = "graphite", className }: { 
         ))}
         {parts({ url, p, back: false })}
         <ellipse cx={g.lamp[0] + 40} cy={g.lamp[1]} rx={150} ry={70} fill={url("lamp")} />
-        <ellipse cx={g.tail[0]} cy={g.tail[1]} rx={70} ry={40} fill="#FF6B61" opacity=".35" />
+        <ellipse cx={g.tail[0]} cy={g.tail[1]} rx={70} ry={40} fill="#7A808B" opacity=".35" />
       </g>
       <g clipPath={url("panels")}>
         <rect x="-90" y="10" width="70" height="130" fill={url("sweep")} transform="skewX(-18)" className="motion-safe:animate-[hub-sweep_6s_ease-in-out_infinite]" />
@@ -150,7 +150,7 @@ function Wheel({ url, x, r, rim, spokes, split, disc }: { url: (n: string) => st
         const end = at(a, rim - 6);
         return <line key={a} x1={x} y1={cy} x2={end.x} y2={end.y} stroke="#C9D2DE" strokeWidth={spokes > 6 ? 9 : 22} strokeLinecap="round" />;
       })}
-      <circle cx={x} cy={cy} r={Math.max(34, rim * 0.22)} fill="#4388F5" stroke="#0B0E13" strokeWidth={12} />
+      <circle cx={x} cy={cy} r={Math.max(34, rim * 0.22)} fill="#9AA6B8" stroke="#0B0E13" strokeWidth={12} />
     </g>
   );
 }
@@ -230,8 +230,8 @@ function Superbike({ url, p, back }: PartsProps): ReactNode {
       )}
       {/* Front mudguard, headlamp slit, tail lamp. */}
       <path d="M1270 -560 C1380 -640 1560 -620 1660 -500 L1630 -490 C1540 -590 1390 -600 1290 -540 Z" fill={url("body")} />
-      <path d="M1440 -975 L1528 -940 L1520 -918 L1450 -948 Z" fill="#DCE8FD" />
-      <path d="M-300 -1004 L-250 -990 L-262 -966 Z" fill="#FF6B61" />
+      <path d="M1440 -975 L1528 -940 L1520 -918 L1450 -948 Z" fill="#E8E8E8" />
+      <path d="M-300 -1004 L-250 -990 L-262 -966 Z" fill="#7A808B" />
     </>
   );
 }
@@ -278,9 +278,9 @@ function Supermoto({ url, p, back }: PartsProps): ReactNode {
       <path d="M1196 -1010 L1150 -1130 L1050 -1150" fill="none" stroke="#C9D2DE" strokeWidth={24} strokeLinecap="round" />
       <path d="M1236 -1012 L1330 -1068 L1356 -1000 L1316 -884 L1240 -900 Z" fill={url("body")} />
       <path d="M1250 -1020 L1330 -1068 L1344 -1030 L1262 -990 Z" fill={url("glass")} />
-      <path d="M1338 -980 L1360 -930 L1336 -896 L1322 -948 Z" fill="#DCE8FD" />
+      <path d="M1338 -980 L1360 -930 L1336 -896 L1322 -948 Z" fill="#E8E8E8" />
       <path d="M1360 -600 C1460 -660 1620 -640 1720 -540 L1690 -526 C1600 -610 1470 -620 1380 -572 Z" fill={url("body")} />
-      <path d="M-270 -1008 L-226 -994 L-238 -972 Z" fill="#FF6B61" />
+      <path d="M-270 -1008 L-226 -994 L-238 -972 Z" fill="#7A808B" />
     </>
   );
 }
@@ -327,9 +327,9 @@ function Commuter({ url, p, back }: PartsProps): ReactNode {
       <path d="M930 -975 L890 -1090" fill="none" stroke="#566275" strokeWidth={12} />
       <ellipse cx={884} cy={-1110} rx={44} ry={26} fill="#1A2230" stroke="#566275" strokeWidth={8} />
       <path d="M1036 -932 L1130 -952 L1172 -880 L1150 -790 L1060 -782 Z" fill={url("body")} />
-      <path d="M1150 -900 L1176 -870 L1160 -820 L1140 -860 Z" fill="#DCE8FD" />
+      <path d="M1150 -900 L1176 -870 L1160 -820 L1140 -860 Z" fill="#E8E8E8" />
       <path d="M1080 -500 C1160 -590 1340 -590 1420 -470 L1390 -460 C1320 -560 1180 -560 1100 -480 Z" fill={url("body")} />
-      <path d="M-205 -810 L-180 -800 L-182 -782 L-206 -790 Z" fill="#FF6B61" />
+      <path d="M-205 -810 L-180 -800 L-182 -782 L-206 -790 Z" fill="#7A808B" />
     </>
   );
 }
@@ -359,9 +359,9 @@ function Scooter({ url, p, back }: PartsProps): ReactNode {
       <path d="M1080 -1000 L1300 -1022 L1330 -962 L1100 -934 Z" fill={url("body")} />
       <path d="M1160 -1006 L1130 -1120" fill="none" stroke="#566275" strokeWidth={12} />
       <ellipse cx={1124} cy={-1138} rx={42} ry={24} fill="#1A2230" stroke="#566275" strokeWidth={8} />
-      <path d="M1300 -820 L1352 -744 L1340 -700 L1296 -770 Z" fill="#DCE8FD" />
+      <path d="M1300 -820 L1352 -744 L1340 -700 L1296 -770 Z" fill="#E8E8E8" />
       <path d="M1030 -300 C1090 -480 1390 -490 1450 -300 L1414 -292 C1360 -440 1124 -440 1066 -292 Z" fill={url("body")} />
-      <path d="M-236 -664 L-206 -640 L-226 -620 L-246 -640 Z" fill="#FF6B61" />
+      <path d="M-236 -664 L-206 -640 L-226 -620 L-246 -640 Z" fill="#7A808B" />
     </>
   );
 }

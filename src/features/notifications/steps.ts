@@ -33,7 +33,7 @@ export type StepRule =
   | { step: "now"; channel: "push" };
 
 /** Events that come from a due date (reminder items) and events happening now (`NoticeEvent`s, N.4). */
-export type DatedEventKey = "renewal" | "service" | "electricity-bill" | "bill" | "autopay" | "task" | "cheque" | "cheque-stale" | "warranty";
+export type DatedEventKey = "renewal" | "service" | "electricity-bill" | "bill" | "autopay" | "cheque" | "cheque-stale";
 export type NowEventKey = NoticeEvent["event"];
 export type EventKey = DatedEventKey | NowEventKey;
 
@@ -107,13 +107,6 @@ const DATED_EVENTS = {
   },
   /** The bank pays it: nothing is sent. */
   autopay: { verb: "due", past: "overdue", place: "Bills", steps: [] },
-  /** A task's title is free text and is never sent (C139): "Task due today" / "Open Tasks". */
-  task: {
-    verb: "due",
-    past: "overdue",
-    place: "Open Tasks",
-    steps: [{ step: "act", channel: "push", daysBefore: 0 }],
-  },
   /**
    * A received cheque waiting to be deposited (issue #178, C158), due on its cheque date. Owners only. The
    * words are only "Cheque" (never an amount, a name, a bank or a number). C139's three: an email a week
@@ -139,16 +132,6 @@ const DATED_EVENTS = {
       { step: "plan", channel: "email", daysBefore: 30 },
       { step: "act", channel: "push", daysBefore: 1 },
       { step: "overdue", channel: "push" },
-    ],
-  },
-  /** A warranty cover reaching its last day: an email a month ahead, a push the day before. Nothing after. */
-  warranty: {
-    verb: "ends",
-    past: "has ended",
-    place: "Warranties",
-    steps: [
-      { step: "plan", channel: "email", daysBefore: 30 },
-      { step: "act", channel: "push", daysBefore: 1 },
     ],
   },
 } satisfies Record<DatedEventKey, EventRule>;
@@ -190,14 +173,10 @@ export function eventOf(item: Pick<ReminderItem, "id" | "kind">): DatedEventKey 
       return "electricity-bill";
     case "bill-item":
       return item.kind === "autopay" ? "autopay" : "bill";
-    case "task":
-      return "task";
     case "cheque":
       return "cheque";
     case "cheque-stale":
       return "cheque-stale";
-    case "warranty":
-      return "warranty";
     default:
       return null;
   }

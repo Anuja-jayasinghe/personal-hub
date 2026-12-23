@@ -68,11 +68,8 @@ export const appConfig = {
     alt: "hub",
   },
 
-  /** Background colours for the browser bar and the installed app (match --background in theme.css). */
-  themeColors: {
-    dark: "#11151d",
-    light: "#ecf0f5",
-  },
+  /** Background colour for the browser bar and the installed app (matches --background in theme.css). */
+  themeColor: "#000000",
 
   // ---- Locale & money (DECISIONS C21) -----------------------------------------------------
   currency: {
@@ -162,7 +159,6 @@ export const appConfig = {
   // ---- Shared pages (DECISIONS C35) ------------------------------------------------------------
   sharedPages: [
     { key: "reminders", label: "Reminders", navLabel: "Reminders", href: "/reminders", icon: "bell" },
-    { key: "tasks", label: "Tasks", navLabel: "Tasks", href: "/tasks", icon: "tasks" },
   ] satisfies SharedPageConfig[],
 
   // ---- Modules (DECISIONS C1): flip `enabled` to show/hide a module in navigation ------------
@@ -171,7 +167,7 @@ export const appConfig = {
       key: "vehicles",
       label: "Vehicles",
       navLabel: "Vehicles",
-      description: "Services, licence and insurance renewals, and notes.",
+      description: "Services, licence and insurance renewals, and mileage.",
       href: "/vehicles",
       icon: "car",
       enabled: true,
@@ -200,7 +196,7 @@ export const appConfig = {
       navLabel: "Cheques",
       description: "Cheques you have received, and when to deposit them.",
       href: "/cheques",
-      icon: "documents",
+      icon: "cheque",
       enabled: true,
       ownerOnly: true,
     },

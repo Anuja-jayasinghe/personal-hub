@@ -114,3 +114,14 @@ export const listOdometerReadings = cache(async (vehicleId: string) => {
     .where(eq(vehicleOdometerReadings.vehicleId, vehicleId))
     .orderBy(desc(vehicleOdometerReadings.readingDate), desc(vehicleOdometerReadings.createdAt));
 });
+
+/** The vehicles with a date being watched (a renewal, or a service with a next-due date): only these can be "all clear". */
+export async function vehiclesWithDates(): Promise<Set<string>> {
+  await connection();
+  const db = await readDb();
+  const [renewals, services] = await Promise.all([
+    db.selectDistinct({ id: vehicleRenewals.vehicleId }).from(vehicleRenewals),
+    db.selectDistinct({ id: vehicleServices.vehicleId }).from(vehicleServices).where(isNotNull(vehicleServices.nextDueDate)),
+  ]);
+  return new Set([...renewals, ...services].map((r) => r.id));
+}

@@ -21,6 +21,9 @@ export type Reading = {
 };
 
 /** Converts a stored row (decimal strings) into a Reading. */
+/** The meter's digits only: an older reading with a decimal counts as its whole part (C359). Hundredths. */
+export const wholeUnits = (hundredths: number) => Math.floor(hundredths / 100) * 100;
+
 export function toReading(row: {
   id: string;
   readingDate: string;
@@ -31,8 +34,8 @@ export function toReading(row: {
   return {
     id: row.id,
     date: row.readingDate,
-    value: toCents(row.value),
-    replacedFinal: row.replacedFinalValue === null ? null : toCents(row.replacedFinalValue),
+    value: wholeUnits(toCents(row.value)),
+    replacedFinal: row.replacedFinalValue === null ? null : wholeUnits(toCents(row.replacedFinalValue)),
     createdAt: row.createdAt,
   };
 }
@@ -80,8 +83,10 @@ export function checkReadingFits(
   candidate: { date: string; value: number; replacedFinal: number | null; createdAt: Date },
 ): FitCheck {
   const sorted = sortReadings(existing);
-  const before = [...sorted].reverse().find((r) => r.date <= candidate.date);
-  const after = sorted.find((r) => r.date > candidate.date);
+  // On one day the order entered counts, as in `sortReadings`.
+  const precedes = (r: Reading) => r.date < candidate.date || (r.date === candidate.date && r.createdAt.getTime() <= candidate.createdAt.getTime());
+  const before = [...sorted].reverse().find(precedes);
+  const after = sorted.find((r) => !precedes(r));
 
   if (candidate.replacedFinal !== null) {
     if (before && candidate.replacedFinal < before.value) {
