@@ -34,12 +34,12 @@ export default function ChequesPage() {
       <PageHeader
         title="Cheques"
         actions={
-          <Link href="/cheques/new" className={buttonVariants({ className: "min-h-11 rounded-[14px]" })}>
+          <Link href="/cheques/new" className={buttonVariants({ className: "min-h-11 rounded-[0.875rem]" })}>
             <Plus aria-hidden className="size-4" /> Add
           </Link>
         }
       />
-      <Suspense fallback={<Skeleton className="h-64 w-full rounded-[22px]" aria-label="Loading cheques" />}>
+      <Suspense fallback={<Skeleton className="h-64 w-full rounded-[1.375rem]" aria-label="Loading cheques" />}>
         <Wall />
       </Suspense>
     </div>

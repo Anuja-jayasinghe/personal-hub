@@ -115,7 +115,7 @@ function OilMarkerCard({ marker, min }: { marker: OilMarker; min: string }) {
     <section aria-label="Next oil change" className="flex flex-col gap-2.5 rounded-2xl border border-dashed border-status-soon-mark/50 bg-status-soon-mark/10 p-4">
       <div className="flex items-center gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="font-mono text-[10.5px] tracking-[0.14em] text-status-soon uppercase">Next oil change</span>
+          <span className="font-mono text-[0.65625rem] tracking-[0.14em] text-status-soon uppercase">Next oil change</span>
           <span className="text-base font-semibold">{remind ? `By ${formatDate(date)}` : "No reminder"}</span>
         </div>
         <button
@@ -124,14 +124,14 @@ function OilMarkerCard({ marker, min }: { marker: OilMarker; min: string }) {
           aria-checked={remind}
           aria-label="Remind me"
           onClick={() => setRemind(!remind)}
-          className={`flex h-[30px] w-[52px] shrink-0 items-center rounded-full p-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+          className={`flex h-[1.875rem] w-[3.25rem] shrink-0 items-center rounded-full p-[0.1875rem] outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             remind ? "justify-end bg-status-soon-mark" : "justify-start bg-border"
           }`}
         >
           <span className="size-6 rounded-full bg-background shadow-sm" />
         </button>
       </div>
-      <p className="text-[12.5px] text-muted-foreground">
+      <p className="text-[0.78125rem] text-muted-foreground">
         {oilChangeWords(oil)}.{" "}
         {remind && !changing ? (
           <button type="button" onClick={startChanging} className="rounded-sm font-medium text-status-soon underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">

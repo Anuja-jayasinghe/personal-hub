@@ -46,7 +46,7 @@ async function ChequeContent({ params, searchParams }: { params: Promise<{ id: s
       <PageTopBar
         parent={{ href: "/cheques", label: "Cheques" }}
         actions={
-          <Link href={`/cheques/${id}?edit=1`} className={buttonVariants({ variant: "outline", className: "min-h-11 rounded-[14px]" })}>
+          <Link href={`/cheques/${id}?edit=1`} className={buttonVariants({ variant: "outline", className: "min-h-11 rounded-[0.875rem]" })}>
             <Pencil aria-hidden className="size-4" /> Edit
           </Link>
         }

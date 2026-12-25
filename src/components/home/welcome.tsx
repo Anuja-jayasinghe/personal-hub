@@ -32,11 +32,11 @@ export function Welcome({ steps }: { steps: readonly Step[] }) {
 
   return (
     <section aria-labelledby="setup-title" className="mx-auto flex w-full max-w-md flex-col gap-3">
-      <canvas ref={canvas} width={520} height={520} aria-hidden className="size-[260px] self-center" />
-      <h2 id="setup-title" className="text-[26px] leading-tight font-semibold tracking-tight">
+      <canvas ref={canvas} width={520} height={520} aria-hidden className="size-[16.25rem] self-center" />
+      <h2 id="setup-title" className="text-[1.625rem] leading-tight font-semibold tracking-tight">
         {done === 0 ? "Nothing is connected yet." : "Coming to life."}
       </h2>
-      <p className="text-[15px] text-muted-foreground">Three steps and the hub lights up.</p>
+      <p className="text-[0.9375rem] text-muted-foreground">Three steps and the hub lights up.</p>
       <ol className="flex flex-col rounded-2xl border bg-card">
         {steps.map((s, i) => {
           const current = s.key === next;
@@ -48,7 +48,7 @@ export function Welcome({ steps }: { steps: readonly Step[] }) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className={`block text-base font-semibold ${current ? "" : "text-muted-foreground"} ${s.done ? "line-through" : ""}`}>{s.title}</span>
-                  <span className="block text-[13px] text-muted-foreground">{s.hint}</span>
+                  <span className="block text-[0.8125rem] text-muted-foreground">{s.hint}</span>
                 </span>
                 {current ? <span className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Start</span> : null}
               </Link>

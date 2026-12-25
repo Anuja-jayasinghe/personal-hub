@@ -37,7 +37,7 @@ function MeterRow({ meter, meters, live, today }: House & { meter: Meter }) {
           className="flex min-h-11 min-w-24 flex-1 flex-col items-start justify-center gap-1 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="text-sm break-words">{meter.name}</span>
-          {isLive ? <span className="rounded-full border px-2 py-0.5 font-mono text-[10px] tracking-[0.12em] text-muted-foreground">LIVE</span> : null}
+          {isLive ? <span className="rounded-full border px-2 py-0.5 font-mono text-[0.625rem] tracking-[0.12em] text-muted-foreground">LIVE</span> : null}
         </button>
         {active && meters.length > 1 ? (
           isLive ? (

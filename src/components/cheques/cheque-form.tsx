@@ -92,16 +92,16 @@ export function ChequeForm({ initial }: { initial: ChequeDraft }) {
   return (
     <form onSubmit={save} className="flex flex-col gap-3.5">
       <div className="flex items-center justify-between gap-3">
-        <Link href={initial.id ? `/cheques/${initial.id}` : "/cheques"} className={buttonVariants({ variant: "outline", className: "min-h-11 rounded-[14px]" })}>
+        <Link href={initial.id ? `/cheques/${initial.id}` : "/cheques"} className={buttonVariants({ variant: "outline", className: "min-h-11 rounded-[0.875rem]" })}>
           Cancel
         </Link>
-        <h1 className="text-[17px] font-semibold">{editing ? "Edit" : "Add a cheque"}</h1>
-        <Button type="submit" disabled={pending} className="min-h-11 rounded-[14px]">
+        <h1 className="text-[1.0625rem] font-semibold">{editing ? "Edit" : "Add a cheque"}</h1>
+        <Button type="submit" disabled={pending} className="min-h-11 rounded-[0.875rem]">
           {pending ? "Saving…" : "Save"}
         </Button>
       </div>
 
-      <div className="grid items-start gap-3.5 lg:grid-cols-[minmax(0,640px)_minmax(0,1fr)] lg:gap-5">
+      <div className="grid items-start gap-3.5 lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)] lg:gap-5">
         <div className="sticky top-0 z-10 bg-background py-1 lg:top-4">
           <div className="rounded-3xl border bg-card p-3.5 md:p-6">
             <ChequeLeaf cheque={{ kind: draft.kind, fromParty: draft.fromParty, bank: draft.bank, amount: blank ? null : draft.amount, chequeDate: blank || !/^\d{4}-\d{2}-\d{2}$/.test(draft.chequeDate) ? null : draft.chequeDate, note: draft.note }} />
@@ -122,7 +122,7 @@ export function ChequeForm({ initial }: { initial: ChequeDraft }) {
                 aria-pressed={draft.kind === value}
                 disabled={editing && initial.status !== "waiting"}
                 onClick={() => set({ kind: value })}
-                className="min-h-11 flex-1 rounded-xl text-[13px] font-semibold text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 aria-pressed:bg-foreground aria-pressed:text-background"
+                className="min-h-11 flex-1 rounded-xl text-[0.8125rem] font-semibold text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 aria-pressed:bg-foreground aria-pressed:text-background"
               >
                 {label}
               </button>
@@ -150,13 +150,13 @@ export function ChequeForm({ initial }: { initial: ChequeDraft }) {
             <textarea maxLength={300} rows={2} value={draft.note} onChange={(e) => set({ note: e.target.value })} className={textareaClass} />
           </Field>
           {editing ? (
-            <p className="text-[12.5px] text-muted-foreground">Photos are added and removed on the cheque’s page.</p>
+            <p className="text-[0.78125rem] text-muted-foreground">Photos are added and removed on the cheque’s page.</p>
           ) : (
-            <div className="flex flex-col gap-2.5 rounded-[18px] border bg-card px-4 py-3.5">
-              <h2 className="text-[13px] font-semibold text-muted-foreground">Photos</h2>
+            <div className="flex flex-col gap-2.5 rounded-[1.125rem] border bg-card px-4 py-3.5">
+              <h2 className="text-[0.8125rem] font-semibold text-muted-foreground">Photos</h2>
               <div className="grid gap-2 md:grid-cols-2">
                 {(["front", "back"] as const).map((key) => (
-                  <label key={key} className={cn("flex min-h-[60px] cursor-pointer items-center justify-center rounded-[14px] border px-3 text-center text-[13px] font-semibold has-focus-visible:ring-2 has-focus-visible:ring-ring", photos[key] ? "bg-background" : "border-dashed border-input")}>
+                  <label key={key} className={cn("flex min-h-[3.75rem] cursor-pointer items-center justify-center rounded-[0.875rem] border px-3 text-center text-[0.8125rem] font-semibold has-focus-visible:ring-2 has-focus-visible:ring-ring", photos[key] ? "bg-background" : "border-dashed border-input")}>
                     {photos[key] ? `${key === "front" ? "Front" : "Back"} added · tap to change` : `+ ${key === "front" ? "Front" : "Back"} photo`}
                     <input type="file" accept="image/jpeg,image/png,image/webp,image/heic,.heic" className="sr-only" onChange={(e) => setPhotos((p) => ({ ...p, [key]: e.target.files?.[0] ?? p[key] }))} />
                   </label>
@@ -169,7 +169,7 @@ export function ChequeForm({ initial }: { initial: ChequeDraft }) {
               {error}
             </p>
           ) : null}
-          <p className="text-[12.5px] text-muted-foreground">
+          <p className="text-[0.78125rem] text-muted-foreground">
             {blank ? "A blank cheque has only a signature. The amount and date are written when it is used." : "Everything can stay empty until you know it. A cheque with no date has no deposit reminder."}
           </p>
         </div>

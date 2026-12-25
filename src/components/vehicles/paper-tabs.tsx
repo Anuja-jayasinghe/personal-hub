@@ -25,7 +25,7 @@ export function PaperTabs({ items, initial, href }: { items: readonly { kind: st
               onClick={() => choose(item.kind)}
               aria-current={item.kind === kind ? "true" : undefined}
               style={{ animationDelay: `${i * 70}ms` }}
-              className="paper-tile flex w-full min-w-0 flex-col items-center gap-2 rounded-[20px] border bg-card px-2 py-4 text-center outline-none aria-[current]:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring"
+              className="paper-tile flex w-full min-w-0 flex-col items-center gap-2 rounded-[1.25rem] border bg-card px-2 py-4 text-center outline-none aria-[current]:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring"
             >
               {item.tile}
             </button>

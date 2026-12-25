@@ -61,7 +61,7 @@ export function AddBothReadingsButton({ meters, liveId, askLive, defaultDate, pl
       variant={place === "header" ? "default" : "secondary"}
       size="lg"
       plus={false}
-      className={place === "header" ? "-my-1 hidden rounded-full px-6 md:inline-flex" : "h-[54px] w-full rounded-2xl border-foreground/40 text-base md:hidden"}
+      className={place === "header" ? "-my-1 hidden rounded-full px-6 md:inline-flex" : "h-[3.375rem] w-full rounded-2xl border-foreground/40 text-base md:hidden"}
     >
       {(close) => <BothReadingsForm meters={meters} liveId={liveId} askLive={askLive} defaultDate={defaultDate} onDone={close} />}
     </SheetButton>

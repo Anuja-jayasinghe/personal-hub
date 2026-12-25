@@ -24,7 +24,7 @@ export function RenewFromSheet({ renewal, vehicleName, types, askOdometer }: { r
   );
 }
 
-const rare = "font-mono text-[10px] tracking-[0.14em] text-label uppercase";
+const rare = "font-mono text-[0.625rem] tracking-[0.14em] text-label uppercase";
 
 /** The rare thing on a renewal behind ⋯: replace its file. Deleting is in Edit, held (C350). */
 export function RenewalMenu({ renewalId, replaceFileId }: { renewalId: string; replaceFileId: string }) {

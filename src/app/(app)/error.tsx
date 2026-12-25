@@ -108,14 +108,14 @@ export default function PageError({ error, retry }: { error: unknown; retry: () 
         type="button"
         onClick={reconnect}
         disabled={busy}
-        className="mt-2 flex min-h-12.5 w-full items-center justify-center rounded-[14px] bg-primary px-6 text-base font-semibold text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60"
+        className="mt-2 flex min-h-12.5 w-full items-center justify-center rounded-[0.875rem] bg-primary px-6 text-base font-semibold text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60"
       >
         {busy ? "Reconnecting" : "Reconnect"}
       </button>
       <p role="status" className="min-h-5.5 text-sm">
         {failed ? "Still can’t reach it. Try again in a moment." : ""}
       </p>
-      {digest ? <p className="font-mono text-[11px] tracking-[0.1em] text-muted-foreground uppercase">Ref {digest.slice(0, 8)}</p> : null}
+      {digest ? <p className="font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">Ref {digest.slice(0, 8)}</p> : null}
     </section>
   );
 }

@@ -63,7 +63,7 @@ export default function DataAndBackupPage() {
             <div className="grid gap-3 sm:grid-cols-3">
               {groups.map(([group, items]) => (
                 <div key={group} className="flex flex-col gap-1 rounded-2xl border bg-card p-3">
-                  <span className="px-1 pb-1 font-mono text-[10.5px] tracking-[0.14em] text-label uppercase">{group}</span>
+                  <span className="px-1 pb-1 font-mono text-[0.65625rem] tracking-[0.14em] text-label uppercase">{group}</span>
                   {items.map(([key, e]) => (
                     <a
                       key={key}
@@ -72,7 +72,7 @@ export default function DataAndBackupPage() {
                       className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium outline-none hover:bg-raised focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <span className="flex-1">{e.label}</span>
-                      <span className="font-mono text-[10px] tracking-[0.12em] text-primary">CSV ↓</span>
+                      <span className="font-mono text-[0.625rem] tracking-[0.12em] text-primary">CSV ↓</span>
                     </a>
                   ))}
                 </div>

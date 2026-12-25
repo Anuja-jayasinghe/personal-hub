@@ -57,7 +57,7 @@ const Bolt = () => (
 /** A row that opens what is filed with a bill: its name, how many, and our own arrow. */
 function Filed({ label, count, children }: { label: string; count: number; children: ReactNode }) {
   return (
-    <details className="group -mt-3 text-[13px]">
+    <details className="group -mt-3 text-[0.8125rem]">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 border-b border-border outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <span className="flex-1 text-muted-foreground">{label}</span>
         <span className="font-mono">{count}</span>
@@ -118,7 +118,7 @@ function dueText(line: PaperLine | LaterLine, today: string): { text: string; to
 }
 
 /** The torn edge of the receipt. */
-const torn = "h-2.5 bg-[#F5F4F0] [mask-image:linear-gradient(135deg,#000_25%,transparent_25%),linear-gradient(225deg,#000_25%,transparent_25%)] [mask-size:12px_20px] lg:bg-[#F7F6F2]";
+const torn = "h-2.5 bg-[#F5F4F0] [mask-image:linear-gradient(135deg,#000_25%,transparent_25%),linear-gradient(225deg,#000_25%,transparent_25%)] [mask-size:0.75rem_1.25rem] lg:bg-[#F7F6F2]";
 
 /**
  * The Bills page as two papers (DECISIONS C244, C245, C255–C258, C355): what is to pay comes out of a
@@ -368,9 +368,9 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
       <div className="flex flex-col gap-3 font-sans text-foreground">
         {/* On a phone the line above already says these. */}
         <div className="max-lg:sr-only">
-          <h2 className="text-[17px] leading-snug font-semibold break-words">{line.name}</h2>
+          <h2 className="text-[1.0625rem] leading-snug font-semibold break-words">{line.name}</h2>
           <p className={`mt-1 font-mono text-xs ${day.tone}`}>{day.text}</p>
-          <p className="mt-3 font-mono text-[34px] leading-none font-medium tabular-nums">{amountText(line.cents)}</p>
+          <p className="mt-3 font-mono text-[2.125rem] leading-none font-medium tabular-nums">{amountText(line.cents)}</p>
         </div>
         {may ? (
           <div className="flex flex-wrap gap-2">
@@ -410,7 +410,7 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
           </p>
         ) : null}
         {detail?.facts.length ? (
-          <dl className="text-[13px]">
+          <dl className="text-[0.8125rem]">
             {detail.facts.map(([label, value], i) => (
               <div key={i} className="flex justify-between gap-3 border-b border-border py-2">
                 <dt className="text-muted-foreground">{label}</dt>
@@ -431,7 +431,7 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
           </Filed>
         ) : null}
         {detail?.history?.length ? (
-          <div className="text-[13px]">
+          <div className="text-[0.8125rem]">
             <h3 className="text-xs text-muted-foreground">Paid before</h3>
             <ul className="max-h-56 overflow-y-auto">
               {detail.history
@@ -465,16 +465,16 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
             setWriting(null);
             setOpen(!desktop && expanded ? null : line.key);
           }}
-          className={`flex min-h-[50px] w-full items-center gap-2.5 py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-black lg:min-h-[46px] lg:px-2 ${desktop && expanded ? "shadow-[inset_3px_0_0_#2F62B8]" : ""}`}
+          className={`flex min-h-[3.125rem] w-full items-center gap-2.5 py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-black lg:min-h-[2.875rem] lg:px-2 ${desktop && expanded ? "shadow-[inset_0.1875rem_0_0_#2F62B8]" : ""}`}
         >
           <span className="min-w-0 flex-1">
-            <span className={`line-clamp-2 text-[13px] font-medium break-words uppercase lg:text-xs ${struck ? "text-[#5F5F5B] line-through" : ""}`}>
+            <span className={`line-clamp-2 text-[0.8125rem] font-medium break-words uppercase lg:text-xs ${struck ? "text-[#5F5F5B] line-through" : ""}`}>
               {line.name}
               {"kind" in line && line.kind === "electricity" ? <Bolt /> : null}
             </span>
-            <span className={`mt-0.5 block text-[11px] ${tone}`}>{sub}</span>
+            <span className={`mt-0.5 block text-[0.6875rem] ${tone}`}>{sub}</span>
           </span>
-          <span className={`text-base font-medium tabular-nums lg:text-[15px] ${struck ? "text-[#5F5F5B] line-through" : ""}`}>{amountText(line.cents)}</span>
+          <span className={`text-base font-medium tabular-nums lg:text-[0.9375rem] ${struck ? "text-[#5F5F5B] line-through" : ""}`}>{amountText(line.cents)}</span>
         </button>
         {!desktop && expanded && !slip ? <div className="mb-3 rounded-xl bg-background p-3">{panel(line)}</div> : null}
       </li>
@@ -487,12 +487,12 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
         type="button"
         aria-expanded={groups[name]}
         onClick={() => setGroups((g) => ({ ...g, [name]: !g[name] }))}
-        className="flex min-h-[50px] w-full items-center justify-between gap-3 text-left text-xs font-medium uppercase outline-none focus-visible:ring-2 focus-visible:ring-black"
+        className="flex min-h-[3.125rem] w-full items-center justify-between gap-3 text-left text-xs font-medium uppercase outline-none focus-visible:ring-2 focus-visible:ring-black"
       >
         <span>
           {label} {groups[name] ? "▴" : "▾"}
         </span>
-        <span className="text-[15px] tabular-nums">{right}</span>
+        <span className="text-[0.9375rem] tabular-nums">{right}</span>
       </button>
       {groups[name] ? <div className="border-t border-dashed border-black/25">{content}</div> : null}
     </div>
@@ -504,30 +504,30 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
   const date = dayMonthIn(today, today).toUpperCase();
   const dashed = "border-b border-dashed border-black/25";
   const rollTab = (name: "paid" | "month", label: string) => (
-    <button type="button" aria-pressed={roll === name} onClick={() => setRoll(name)} className={`-mb-px min-h-11 flex-1 border-b-2 text-[11px] uppercase outline-none focus-visible:ring-2 focus-visible:ring-black ${roll === name ? "border-[#161616] font-semibold" : "border-transparent text-[#5F5F5B]"}`}>
+    <button type="button" aria-pressed={roll === name} onClick={() => setRoll(name)} className={`-mb-px min-h-11 flex-1 border-b-2 text-[0.6875rem] uppercase outline-none focus-visible:ring-2 focus-visible:ring-black ${roll === name ? "border-[#161616] font-semibold" : "border-transparent text-[#5F5F5B]"}`}>
       {label}
     </button>
   );
 
   const toPayPaper = (
-    <section id="electricity" aria-labelledby="to-pay-title" className="relative scroll-mt-24 bg-[#F5F4F0] px-[18px] pt-4 pb-1 font-mono text-[#161616] motion-safe:animate-[hub-print-down_1.4s_cubic-bezier(.3,.6,.3,1)_both] lg:border-t-2 lg:border-dashed lg:border-black/35 lg:bg-[#EDECE6] lg:px-8 lg:pt-2 lg:pb-3.5">
+    <section id="electricity" aria-labelledby="to-pay-title" className="relative scroll-mt-24 bg-[#F5F4F0] px-[1.125rem] pt-4 pb-1 font-mono text-[#161616] motion-safe:animate-[hub-print-down_1.4s_cubic-bezier(.3,.6,.3,1)_both] lg:border-t-2 lg:border-dashed lg:border-black/35 lg:bg-[#EDECE6] lg:px-8 lg:pt-2 lg:pb-3.5">
       <TractorHoles />
-      <div className="flex justify-between text-[11px] text-[#5F5F5B]">
+      <div className="flex justify-between text-[0.6875rem] text-[#5F5F5B]">
         <h2 id="to-pay-title">
           <span className="max-lg:hidden">INVOICE · </span>TO PAY
         </h2>
         <span>{date}</span>
       </div>
       <p aria-live="polite" className="flex items-baseline justify-center gap-2 border-b-2 border-[#161616] pt-1.5 pb-2.5 lg:justify-end">
-        <span className="text-[40px] leading-none font-medium break-all tabular-nums lg:text-[34px]">{amountText(sum(toPay))}</span>
-        <span className="text-[11px] text-[#5F5F5B]">LKR</span>
+        <span className="text-[2.5rem] leading-none font-medium break-all tabular-nums lg:text-[2.125rem]">{amountText(sum(toPay))}</span>
+        <span className="text-[0.6875rem] text-[#5F5F5B]">LKR</span>
       </p>
       {notes.map((note) => (
-        <p key={note} className="py-2 text-[11px] text-[#5F5F5B]">
+        <p key={note} className="py-2 text-[0.6875rem] text-[#5F5F5B]">
           {note}
         </p>
       ))}
-      {toPay.length === 0 ? <p className={`${dashed} py-4 text-center text-[13px]`}>Nothing to pay.</p> : null}
+      {toPay.length === 0 ? <p className={`${dashed} py-4 text-center text-[0.8125rem]`}>Nothing to pay.</p> : null}
       <ul className="lg:[&>li:nth-child(odd)]:bg-[#E2E8DC]">
         {toPay.map((l) => {
           const when = whenText(l, today);
@@ -542,9 +542,9 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
 
   return (
     <div id="bill-items" className="-mt-3 lg:-mt-2">
-      <div className="grid items-start justify-items-center lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)_minmax(230px,5fr)] lg:gap-x-6 xl:grid-cols-[minmax(0,484px)_minmax(0,304px)_minmax(240px,1fr)] xl:gap-x-[30px]">
+      <div className="grid items-start justify-items-center lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)_minmax(14.375rem,5fr)] lg:gap-x-6 xl:grid-cols-[minmax(0,30.25rem)_minmax(0,19rem)_minmax(15rem,1fr)] xl:gap-x-[1.875rem]">
         {/* To pay */}
-        <div className="flex w-full max-w-[440px] flex-col items-center lg:max-w-[484px]">
+        <div className="flex w-full max-w-[27.5rem] flex-col items-center lg:max-w-[30.25rem]">
           <DotMatrixPrinter className="-mb-2 hidden lg:block" />
           <div ref={printerRef} className="-mb-1.5 w-full lg:hidden">
             <PhonePrinter />
@@ -552,7 +552,7 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
           <div className="w-[calc(100%-1.5rem)] overflow-hidden lg:w-[90.9%]">
             <div ref={paperRef} className="scroll-mt-24">
               {error && (slip || !chosen) ? (
-                <p role="alert" className="bg-[#F5F4F0] px-4 py-2 font-mono text-[13px] text-[#B01F27]">
+                <p role="alert" className="bg-[#F5F4F0] px-4 py-2 font-mono text-[0.8125rem] text-[#B01F27]">
                   {error}
                 </p>
               ) : null}
@@ -562,11 +562,11 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
         </div>
 
         {/* Paid this month: the end of the same receipt on a phone, its own till roll on a computer. */}
-        <div className={`flex w-full max-w-[440px] flex-col items-center lg:min-h-[650px] lg:max-w-[304px] lg:justify-end ${slip && !desktop ? "hidden" : ""}`}>
+        <div className={`flex w-full max-w-[27.5rem] flex-col items-center lg:min-h-[40.625rem] lg:max-w-[19rem] lg:justify-end ${slip && !desktop ? "hidden" : ""}`}>
           <div className="w-[calc(100%-1.5rem)] overflow-hidden lg:w-[88.2%]">
             <div className="lg:motion-safe:animate-[hub-print-up_1.4s_cubic-bezier(.3,.6,.3,1)_both]">
               <div aria-hidden className={`hidden rotate-180 lg:block ${torn}`} />
-              <section aria-label="Paid this month" className="bg-[#F5F4F0] px-[18px] pb-3 font-mono text-[#161616] lg:bg-[#F7F6F2] lg:px-4 lg:pt-3 lg:pb-5">
+              <section aria-label="Paid this month" className="bg-[#F5F4F0] px-[1.125rem] pb-3 font-mono text-[#161616] lg:bg-[#F7F6F2] lg:px-4 lg:pt-3 lg:pb-5">
                 {desktop ? (
                   <>
                     <div className="flex border-b border-dashed border-black/40">
@@ -577,7 +577,7 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
                       <>
                         <ul>{paid.map(paidRow)}</ul>
                         <p className="flex items-baseline justify-between pt-2.5">
-                          <span className="text-[11px]">TOTAL PAID</span>
+                          <span className="text-[0.6875rem]">TOTAL PAID</span>
                           <span className="text-lg font-medium tabular-nums">{amountText(sum(paid))}</span>
                         </p>
                       </>
@@ -600,7 +600,7 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
 
         {/* The opened line, on a computer. */}
         {desktop && chosen && !slip ? (
-          <aside aria-label="Opened bill" className="w-full self-start rounded-[18px] border border-border bg-card p-[18px]">
+          <aside aria-label="Opened bill" className="w-full self-start rounded-[1.125rem] border border-border bg-card p-[1.125rem]">
             {panel(chosen)}
           </aside>
         ) : null}

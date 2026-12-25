@@ -53,7 +53,7 @@ export function OdometerSection({
   const rowOf = new Map(readings.map((r) => [r.id, r]));
 
   return (
-    <section aria-labelledby="odometer" className="flex flex-col gap-4 rounded-[20px] border bg-card p-5">
+    <section aria-labelledby="odometer" className="flex flex-col gap-4 rounded-[1.25rem] border bg-card p-5">
       <div className="flex items-center gap-3">
         <h2 id="odometer" className="text-base font-semibold">
           Odometer
@@ -73,7 +73,7 @@ export function OdometerSection({
               .map((d, i, all) => (
                 <span
                   key={i}
-                  className={`flex h-10 w-[29px] items-center justify-center overflow-hidden rounded-[7px] border font-mono text-[22px] font-medium md:h-12 md:w-9 md:text-[26px] ${i === all.length - 1 ? "bg-[#9aa6b8] text-black" : "bg-raised"}`}
+                  className={`flex h-10 w-[1.8125rem] items-center justify-center overflow-hidden rounded-[0.4375rem] border font-mono text-[1.375rem] font-medium md:h-12 md:w-9 md:text-[1.625rem] ${i === all.length - 1 ? "bg-[#9aa6b8] text-black" : "bg-raised"}`}
                 >
                   <span className="motion-safe:animate-[hub-digit-roll_0.9s_cubic-bezier(.2,.8,.2,1)_both]" style={{ animationDelay: `${i * 60}ms` }}>
                     {d}
@@ -126,14 +126,14 @@ export function OdometerSection({
                         ) : null}
                       </span>
                       {bad ? (
-                        <span className="font-mono text-[10.5px] tracking-wide text-status-overdue uppercase">Doesn&apos;t fit</span>
+                        <span className="font-mono text-[0.65625rem] tracking-wide text-status-overdue uppercase">Doesn&apos;t fit</span>
                       ) : since && since.sinceKm !== null && since.sinceDays !== null ? (
                         <span className="text-xs text-muted-foreground">
                           +{km(since.sinceKm)} in {since.sinceDays} day{since.sinceDays === 1 ? "" : "s"}
                         </span>
                       ) : null}
                     </span>
-                    <span className={`shrink-0 font-mono text-[13px] font-semibold tabular-nums md:text-sm ${bad ? "text-status-overdue line-through decoration-1" : ""}`}>{km(p.km)}</span>
+                    <span className={`shrink-0 font-mono text-[0.8125rem] font-semibold tabular-nums md:text-sm ${bad ? "text-status-overdue line-through decoration-1" : ""}`}>{km(p.km)}</span>
                   </div>
                 </OdometerReadingRow>
               );

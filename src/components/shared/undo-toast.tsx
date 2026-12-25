@@ -64,7 +64,7 @@ export function UndoToastProvider({ children }: { children: ReactNode }) {
             <div
               key={toast.id}
               role="status"
-              className="fixed inset-x-4 bottom-[calc(6.25rem+env(safe-area-inset-bottom))] z-50 mx-auto flex min-h-[46px] w-fit items-center gap-2.5 rounded-full border border-input bg-popover py-1 pr-1 pl-4 text-sm font-medium shadow-[0_20px_40px_-20px_rgb(0_0_0/0.8)] motion-safe:animate-[hub-toast-in_0.3s_ease-out_both] md:bottom-6"
+              className="fixed inset-x-4 bottom-[calc(6.25rem+env(safe-area-inset-bottom))] z-50 mx-auto flex min-h-[2.875rem] w-fit items-center gap-2.5 rounded-full border border-input bg-popover py-1 pr-1 pl-4 text-sm font-medium shadow-[0_1.25rem_2.5rem_-1.25rem_rgb(0_0_0/0.8)] motion-safe:animate-[hub-toast-in_0.3s_ease-out_both] md:bottom-6"
             >
               <span className="pr-2">{toast.text}</span>
               {toast.undo ? (

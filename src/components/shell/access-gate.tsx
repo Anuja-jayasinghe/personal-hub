@@ -40,8 +40,8 @@ export async function AccessGate({ children }: { children: React.ReactNode }) {
     return (
       <StateScreen ring="orbit" title="Login is not set up yet">
         <p>
-          The hub stays closed until it knows who may use it. Add your email address to <code className="font-mono text-[13px]">ALLOWED_EMAILS</code> in{" "}
-          <code className="font-mono text-[13px]">.env.local</code> and restart the app (see SETUP.md).
+          The hub stays closed until it knows who may use it. Add your email address to <code className="font-mono text-[0.8125rem]">ALLOWED_EMAILS</code> in{" "}
+          <code className="font-mono text-[0.8125rem]">.env.local</code> and restart the app (see SETUP.md).
         </p>
       </StateScreen>
     );

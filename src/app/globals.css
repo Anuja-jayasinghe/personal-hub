@@ -87,6 +87,9 @@
   }
   html {
     @apply font-sans;
+    /* One picture on every screen (C400): up to 1800px (a Mac at 80%) sizes are as designed; on a wider window every
+       rem grows with it, so the big monitor shows the same page, larger. 100% keeps the text size a browser is set to. */
+    font-size: max(100%, 0.8888vw);
     /* The page colour behind everything, so a rubber-band pull at the top or bottom shows the theme and
        never a white strip; no sideways bounce or swipe-back; a tap flashes a faint blue, not the grey box. */
     background-color: var(--background);

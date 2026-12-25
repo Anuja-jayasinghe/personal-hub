@@ -40,7 +40,7 @@ const LONG = 5;
 function Checked({ check }: { check: HomeData["check"] }) {
   return (
     <Link href="/electricity" className="flex min-h-12 items-center justify-between gap-3 rounded-2xl border bg-card px-4 outline-none focus-visible:ring-2 focus-visible:ring-ring">
-      <span className="text-[13px]">{check.words}</span>
+      <span className="text-[0.8125rem]">{check.words}</span>
       <span aria-hidden className="flex gap-1.5">
         {Array.from({ length: check.of }, (_, i) => (
           <span key={i} className={`home-dot size-3.5 rounded-full border ${i < check.filled ? "border-foreground bg-foreground" : "border-quiet"}`} style={{ animationDelay: `${i * 60}ms` }} />
@@ -63,7 +63,7 @@ export function HomeView({ data: h }: { data: HomeData }) {
   const long = metered && h.hasSections && h.rows.length > LONG;
 
   return (
-    <div className="mx-auto flex w-full max-w-[1560px] flex-col gap-4 md:gap-5">
+    <div className="flex w-full flex-col gap-4 md:gap-5">
       <header className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="font-mono text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">{dayStamp(h.today)}</p>

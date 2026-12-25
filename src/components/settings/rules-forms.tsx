@@ -49,8 +49,8 @@ function Stepper({
   return (
     <div className="flex min-h-16 items-center gap-2 py-2">
       <label htmlFor={`rule-${name}`} className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-[15px] font-semibold">{label}</span>
-        <span className="text-[12.5px] text-muted-foreground">{hint}</span>
+        <span className="text-[0.9375rem] font-semibold">{label}</span>
+        <span className="text-[0.78125rem] text-muted-foreground">{hint}</span>
       </label>
       <div className="flex shrink-0 items-center gap-1.5">
         <button type="button" className={btn} onClick={() => step(-1)} disabled={n <= min} aria-label={`${label}: one less`}>
@@ -65,7 +65,7 @@ function Stepper({
           onChange={(e) => setValue(e.target.value.replace(/[^0-9]/g, ""))}
           className="h-8 w-full rounded-md bg-transparent text-center font-mono text-base font-medium tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
-          <span className="font-mono text-[10px] tracking-[0.12em] text-label uppercase">{unit}</span>
+          <span className="font-mono text-[0.625rem] tracking-[0.12em] text-label uppercase">{unit}</span>
         </span>
         <button type="button" className={btn} onClick={() => step(1)} disabled={n >= max} aria-label={`${label}: one more`}>
           <Plus className="size-4" aria-hidden />
@@ -95,7 +95,7 @@ export function SlabRulesForm({ rules }: { rules: HubRules }) {
   );
 }
 
-const chip = "min-h-11 rounded-xl border px-4 font-mono text-[13px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const chip = "min-h-11 rounded-xl border px-4 font-mono text-[0.8125rem] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
  * How often the oil is changed (C147; board Sm): the months on a stepper, saved on each tap. The km shown
@@ -140,7 +140,7 @@ export function OilChangeForm({ rules }: { rules: HubRules }) {
       ) : null}
       <details className="group/oil">
         <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-          <span className="min-w-0 flex-1 py-3 text-[13px] text-muted-foreground">
+          <span className="min-w-0 flex-1 py-3 text-[0.8125rem] text-muted-foreground">
             Or {rules.oilChangeKm.toLocaleString("en-US")} km, after {rules.oilChangeTypes.join(", ").toLowerCase()}
           </span>
           <span className="text-sm font-medium text-primary group-open/oil:hidden">Change</span>

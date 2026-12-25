@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Logo } from "@/components/brand/logo";
+import { rem } from "@/lib/rem";
 import { startLogoLight, type LogoLight } from "@/components/brand/logo-light";
 
 /**
@@ -40,7 +41,7 @@ export function LivingLogo({ size, atHome }: { size: number; atHome: boolean }) 
         width={side * 3}
         height={side * 3}
         className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-        style={{ width: side, height: side }}
+        style={{ width: rem(side), height: rem(side) }}
       />
     </span>
   );

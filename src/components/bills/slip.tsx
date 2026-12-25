@@ -44,12 +44,12 @@ const field =
   "h-11 w-full rounded-none border-0 border-b border-dashed border-black/40 bg-transparent px-0 font-mono text-base text-[#161616] placeholder:text-[#8A8A86] focus-visible:border-solid focus-visible:border-black focus-visible:ring-0 md:text-sm dark:bg-transparent";
 const select = `${field} cursor-pointer outline-none [&>option]:text-black`;
 const tab = (on: boolean) =>
-  `min-h-11 flex-1 rounded-lg border text-[11px] font-semibold uppercase outline-none focus-visible:ring-2 focus-visible:ring-black ${on ? "border-[#161616] bg-[#161616] text-white" : "border-black/40"}`;
+  `min-h-11 flex-1 rounded-lg border text-[0.6875rem] font-semibold uppercase outline-none focus-visible:ring-2 focus-visible:ring-black ${on ? "border-[#161616] bg-[#161616] text-white" : "border-black/40"}`;
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="flex min-w-0 flex-col">
-      <span className="text-[10px] text-[#5F5F5B] uppercase">{label}</span>
+      <span className="text-[0.625rem] text-[#5F5F5B] uppercase">{label}</span>
       {children}
     </label>
   );
@@ -60,7 +60,7 @@ function More({ children }: { children: ReactNode }) {
   return (
     <>
       <div className={open ? "flex flex-col gap-3" : "hidden"}>{children}</div>
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="min-h-11 self-start text-[11px] font-semibold uppercase">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="min-h-11 self-start text-[0.6875rem] font-semibold uppercase">
         {open ? "− Less" : "+ More"}
       </button>
     </>
@@ -78,7 +78,7 @@ function SlipForm({ action, save, onClose, children }: { action: Action; save: s
     <form ref={formRef} action={formAction} onSubmit={onSubmit} className="flex flex-col gap-3">
       {children}
       {state.error ? (
-        <p role="alert" className="text-[13px] text-[#B01F27]">
+        <p role="alert" className="text-[0.8125rem] text-[#B01F27]">
           {state.error}
         </p>
       ) : null}
@@ -153,7 +153,7 @@ function ItemFields({ shape, item, today }: { shape: "repeats" | "once"; item?: 
           <Input name="paymentMethod" maxLength={60} defaultValue={item?.paymentMethod ?? ""} placeholder="a label, never a card number" className={field} />
         </Field>
         {shape === "repeats" ? (
-          <label className="flex min-h-11 items-center gap-2 text-[11px] uppercase">
+          <label className="flex min-h-11 items-center gap-2 text-[0.6875rem] uppercase">
             <input type="checkbox" name="autopay" defaultChecked={item?.autopay ?? false} className="size-4 accent-black" />
             Pays itself (autopay)
           </label>
@@ -178,7 +178,7 @@ function ElectricityFields({ meters, today }: { meters: SlipMeter[]; today: stri
           </button>
         ))}
       </div>
-      {meter ? <ReadingFields key={meter.id} meter={meter} today={today} /> : <p className="text-[13px]">Add a meter in Settings first.</p>}
+      {meter ? <ReadingFields key={meter.id} meter={meter} today={today} /> : <p className="text-[0.8125rem]">Add a meter in Settings first.</p>}
     </>
   );
 }
@@ -199,7 +199,7 @@ function ReadingFields({ meter, today }: { meter: SlipMeter; today: string }) {
       {meter.previousReading === undefined ? (
         previousField
       ) : (
-        <p className="flex justify-between text-[11px] uppercase">
+        <p className="flex justify-between text-[0.6875rem] uppercase">
           <span className="text-[#5F5F5B]">Last bill{meter.previousDate ? ` · ${dayMonthIn(meter.previousDate, today)}` : ""}</span>
           <span>{previous}</span>
         </p>
@@ -210,12 +210,12 @@ function ReadingFields({ meter, today }: { meter: SlipMeter; today: string }) {
         </Field>
         <Field label="Amount, LKR">{amountField()}</Field>
       </div>
-      <p className="flex justify-between text-[11px] uppercase">
+      <p className="flex justify-between text-[0.6875rem] uppercase">
         <span className="text-[#5F5F5B]">Used</span>
         <span>{used === null || used < 0 ? "—" : `${Math.round(used * 100) / 100} units`}</span>
       </p>
       {isValidDate(billDate) ? (
-        <p className="text-[11px] text-[#5F5F5B] uppercase">
+        <p className="text-[0.6875rem] text-[#5F5F5B] uppercase">
           Issued {dayMonthIn(billDate, today)} · due {dayMonthIn(electricityDueDate(billDate), today)}
         </p>
       ) : null}
@@ -266,7 +266,7 @@ function NewSlip({ today, canAddItems, meters, onClose }: { today: string; canAd
 function Inset({ label, children }: { label: string; children: ReactNode }) {
   return (
     <details className="group mt-3">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-[11px] font-semibold uppercase outline-none focus-visible:ring-2 focus-visible:ring-black [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-[0.6875rem] font-semibold uppercase outline-none focus-visible:ring-2 focus-visible:ring-black [&::-webkit-details-marker]:hidden">
         {label}
         <span aria-hidden className="group-open:rotate-180">
           ▾
@@ -282,7 +282,7 @@ export function BillSlip({ slip, today, canAddItems, meters, onClose }: { slip: 
   return (
     <section aria-label={title} className="relative scheme-light bg-[#F5F4F0] px-4 pt-4 pb-4 font-mono text-[#161616] motion-safe:animate-[hub-print-down_0.8s_cubic-bezier(.3,.6,.3,1)_both] lg:bg-[#EDECE6] lg:px-8">
       <TractorHoles />
-      <div className="mb-3 flex justify-between text-[11px] text-[#5F5F5B] uppercase">
+      <div className="mb-3 flex justify-between text-[0.6875rem] text-[#5F5F5B] uppercase">
         <h2>{title}</h2>
         <span>{dayMonthIn(today, today)}</span>
       </div>
@@ -301,8 +301,8 @@ export function BillSlip({ slip, today, canAddItems, meters, onClose }: { slip: 
         <>
           <SlipForm action={updateBillReading} save="Save" onClose={onClose}>
             <input type="hidden" name="id" value={slip.bill.id} />
-            <p className="text-[13px] font-medium uppercase">{slip.bill.name}</p>
-            <p className="flex justify-between text-[11px] uppercase">
+            <p className="text-[0.8125rem] font-medium uppercase">{slip.bill.name}</p>
+            <p className="flex justify-between text-[0.6875rem] uppercase">
               <span className="text-[#5F5F5B]">Last bill reading</span>
               <span>{Number(slip.bill.previousReading)}</span>
             </p>
@@ -321,7 +321,7 @@ export function BillSlip({ slip, today, canAddItems, meters, onClose }: { slip: 
           <SlipForm action={slip.payment.electricity ? updateBillPaid : updateBillPayment} save="Save" onClose={onClose}>
             <input type="hidden" name="id" value={slip.payment.id} />
             <input type="hidden" name="note" value={slip.payment.note ?? ""} />
-            <p className="text-[13px] font-medium uppercase">{slip.payment.name}</p>
+            <p className="text-[0.8125rem] font-medium uppercase">{slip.payment.name}</p>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Amount, LKR">{amountField(slip.payment.amount)}</Field>
               <Field label="Paid on">

@@ -59,7 +59,7 @@ export function DeviceView({ state, device, busy, message, onTurnOn, onTurnOff, 
 
       {on ? (
         <div className="flex min-h-16 items-center gap-3 py-3">
-          <span className="min-w-0 flex-1 text-[13px] text-muted-foreground">Send yourself a test to see it works.</span>
+          <span className="min-w-0 flex-1 text-[0.8125rem] text-muted-foreground">Send yourself a test to see it works.</span>
           <Button variant="outline" size="lg" disabled={busy} onClick={onTest}>
             Send a test
           </Button>
@@ -127,9 +127,9 @@ export function DeviceList({ devices, thisHash, busy, onRemove }: { devices: Pus
           <span className="flex min-w-0 flex-1 flex-col gap-0.5 py-3">
             <span className="flex items-baseline gap-2 text-sm">
               {d.label}
-              {d.endpointHash === thisHash ? <span className="font-mono text-[10px] tracking-[0.12em] text-primary uppercase">This one</span> : null}
+              {d.endpointHash === thisHash ? <span className="font-mono text-[0.625rem] tracking-[0.12em] text-primary uppercase">This one</span> : null}
             </span>
-            <span className="font-mono text-[11px] text-muted-foreground">
+            <span className="font-mono text-[0.6875rem] text-muted-foreground">
               {d.gone ? "Stopped accepting pushes" : d.lastOkAt ? `Last reached ${shortDay(d.lastOkAt)}` : `Added ${shortDay(d.createdAt)} · nothing sent yet`}
             </span>
           </span>

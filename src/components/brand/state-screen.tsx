@@ -1,9 +1,9 @@
 import { MarkRing } from "./mark-ring";
 
 export const statePrimary =
-  "flex min-h-13 w-full items-center justify-center rounded-[14px] bg-primary px-6 text-base font-semibold text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:w-auto sm:min-w-52";
+  "flex min-h-13 w-full items-center justify-center rounded-[0.875rem] bg-primary px-6 text-base font-semibold text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:w-auto sm:min-w-52";
 export const stateSecondary =
-  "flex min-h-13 w-full items-center justify-center rounded-[14px] border border-white/30 bg-white/5 px-6 text-base font-semibold outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-ring sm:w-auto sm:min-w-52";
+  "flex min-h-13 w-full items-center justify-center rounded-[0.875rem] border border-white/30 bg-white/5 px-6 text-base font-semibold outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-ring sm:w-auto sm:min-w-52";
 
 /** A centred page round the unlit mark (boards No-*, Iv-*). */
 export function StateScreen({ ring, title, children, actions }: { ring: "orbit" | "fuse"; title: string; children: React.ReactNode; actions?: React.ReactNode }) {

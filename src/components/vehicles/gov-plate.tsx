@@ -1,4 +1,5 @@
 import { plateLayout } from "@/features/vehicles/plate";
+import { rem } from "@/lib/rem";
 
 /**
  * The government-issued Sri Lankan number plate (C130, issue #165), on the vehicle card only: the white
@@ -14,7 +15,7 @@ export function GovPlate({ registration, height = 44, className = "" }: { regist
       role="img"
       aria-label={`Plate ${registration}`}
       className={`isolate inline-flex shrink-0 rounded-[0.1em] bg-[#f7f7f2] p-[0.04em] leading-none shadow-[0_0.04em_0.14em_rgba(0,0,0,0.45)] ${className}`}
-      style={{ fontSize: height, height }}
+      style={{ fontSize: rem(height), height: rem(height) }}
     >
       <span className="flex h-full items-center rounded-[0.07em] border-[length:0.05em] border-[#111316] pr-[0.18em] pl-[0.08em] font-plate font-semibold whitespace-nowrap text-[#111316]">
         <span className={`mr-[0.12em] flex h-full flex-col items-start py-[0.05em] ${province ? "justify-between" : "justify-center"}`}>

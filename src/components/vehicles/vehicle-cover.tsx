@@ -22,7 +22,7 @@ export function VehicleCover({
   priority = false,
   eager = false,
   position,
-  renderClassName = "max-w-[500px]",
+  renderClassName = "max-w-[31.25rem]",
 }: {
   vehicle: Pick<Vehicle, "id" | "coverAttachmentId" | "vehicleType" | "make" | "model">;
   alt: string;

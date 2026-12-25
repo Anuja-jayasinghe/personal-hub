@@ -74,7 +74,7 @@ async function VehicleContent({
 
   return (
     // The page keeps a readable width on a very wide screen (about 2000 px): the content is centred in a 1400 px column.
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4">
+    <div className="flex w-full flex-col gap-4">
       <PageTopBar
         parent={{ href: "/vehicles", label: "Vehicles" }}
         actions={
@@ -101,13 +101,13 @@ async function VehicleContent({
         tabs={
           // A person who may not see Documents has only the Overview, so no control.
           tabs.length > 1 ? (
-            <nav aria-label="Vehicle sections" className="grid w-full grid-cols-2 gap-1 rounded-[15px] border bg-[#0e0e10] p-1 md:w-fit md:min-w-64">
+            <nav aria-label="Vehicle sections" className="grid w-full grid-cols-2 gap-1 rounded-[0.9375rem] border bg-[#0e0e10] p-1 md:w-fit md:min-w-64">
               {tabs.map((t) => (
                 <Link
                   key={t.key}
                   href={hrefOf(t.key)}
                   aria-current={t.key === current.key ? "page" : undefined}
-                  className={`flex min-h-11 items-center justify-center rounded-[11px] px-5 text-sm font-semibold transition-colors ${
+                  className={`flex min-h-11 items-center justify-center rounded-[0.6875rem] px-5 text-sm font-semibold transition-colors ${
                     t.key === current.key ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >

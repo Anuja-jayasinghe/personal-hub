@@ -5,7 +5,7 @@ import { formatBytes, formatDate } from "@/lib/format";
 /** The panels on Settings › Data and backup (R.6, board HSettingsMore). Display only; the page reads the data. */
 
 export function Command({ children }: { children: string }) {
-  return <code className="rounded-md border bg-background px-1.5 py-0.5 font-mono text-[12px] text-foreground">{children}</code>;
+  return <code className="rounded-md border bg-background px-1.5 py-0.5 font-mono text-[0.75rem] text-foreground">{children}</code>;
 }
 
 function Value({ children }: { children: React.ReactNode }) {
@@ -17,7 +17,7 @@ export function BackupStatus({ backup, today }: { backup: BackupStamp | null; to
     <div className="flex flex-col divide-y divide-raised rounded-2xl border bg-card px-4">
       <Row label="Last backup" end={<Value>{backup ? `${backup.date === today ? "Today" : formatDate(backup.date)} ${backup.time}` : "None on this computer yet"}</Value>} />
       {backup ? <Row label="Where" end={<Value>This computer</Value>} /> : null}
-      <p className="py-3 text-[12.5px] leading-relaxed text-muted-foreground">
+      <p className="py-3 text-[0.78125rem] leading-relaxed text-muted-foreground">
         Run <Command>pnpm backup</Command> on this computer. It writes one zip of every table and every file into the <code className="font-mono">backups/</code>{" "}
         folder, and <Command>pnpm backup:restore</Command> puts one back (see BACKUP.md). A backup holds your real data: keep it somewhere safe and never share
         it.

@@ -91,21 +91,21 @@ export function WarrantyItemView({
     : null;
 
   return (
-    <div className="grid items-start gap-3.5 lg:gap-5 lg:grid-cols-[minmax(0,min(58%,660px))_minmax(0,1fr)]">
+    <div className="grid items-start gap-3.5 lg:gap-5 lg:grid-cols-[minmax(0,min(58%,41.25rem))_minmax(0,1fr)]">
       <FilmDefs />
-      <GrowFromTile className={cn("h-[232px] rounded-3xl border bg-card p-2.5 md:h-[420px] md:p-5 lg:h-[500px]", soon && "border-status-soon/55 bg-[#120c06]")}>
+      <GrowFromTile className={cn("h-[14.5rem] rounded-3xl border bg-card p-2.5 md:h-[26.25rem] md:p-5 lg:h-[31.25rem]", soon && "border-status-soon/55 bg-[#120c06]")}>
         <FilmArt kind={kindOf(item.kind)} share={ripped ? 0 : share} soon={soon} ended={state === "ended"} film={state === "live" || soon} from={fresh ? 0 : undefined} className="size-full" />
       </GrowFromTile>
       <div className="flex min-w-0 flex-col gap-3.5 lg:gap-4">
-        <h1 className="flex items-center gap-2.5 text-2xl leading-[1.15] font-semibold lg:text-[34px]">
+        <h1 className="flex items-center gap-2.5 text-2xl leading-[1.15] font-semibold lg:text-[2.125rem]">
           <span className="min-w-0 break-words">{item.name}</span>
           {isPrivate ? <Lock role="img" aria-label="Private" className="size-3.5 shrink-0 text-muted-foreground" /> : null}
         </h1>
         <Answer endsOn={item.endsOn} today={today} />
         {facts.length > 0 ? (
-          <dl className="divide-y rounded-[18px] border bg-card px-4 py-1">
+          <dl className="divide-y rounded-[1.125rem] border bg-card px-4 py-1">
             {facts.map(([term, value]) => (
-              <div key={term} className="flex justify-between gap-3.5 py-[11px] text-[13px]">
+              <div key={term} className="flex justify-between gap-3.5 py-[0.6875rem] text-[0.8125rem]">
                 <dt className="text-muted-foreground">{term}</dt>
                 <dd className="min-w-0 text-right font-mono font-medium break-words">{value}</dd>
               </div>
@@ -121,7 +121,7 @@ export function WarrantyItemView({
             canEdit={canEdit}
             renew={null}
             ariaLabel={`Open the receipt for ${item.name}`}
-            className="flex min-h-16 w-full items-center gap-3.5 rounded-[18px] border bg-card px-4 py-2.5 text-left outline-none hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-16 w-full items-center gap-3.5 rounded-[1.125rem] border bg-card px-4 py-2.5 text-left outline-none hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ReceiptArt />
             <span className="flex flex-col">
@@ -130,7 +130,7 @@ export function WarrantyItemView({
             </span>
           </PaperViewer>
         ) : canEdit ? (
-          <Link href={`/warranties/${item.id}?edit=1`} className="flex min-h-16 w-full items-center justify-center rounded-[18px] border border-dashed border-input px-4 text-sm font-semibold outline-none hover:border-foreground/45 focus-visible:ring-2 focus-visible:ring-ring">
+          <Link href={`/warranties/${item.id}?edit=1`} className="flex min-h-16 w-full items-center justify-center rounded-[1.125rem] border border-dashed border-input px-4 text-sm font-semibold outline-none hover:border-foreground/45 focus-visible:ring-2 focus-visible:ring-ring">
             + Receipt or card photo
           </Link>
         ) : null}

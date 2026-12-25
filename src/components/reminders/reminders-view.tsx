@@ -129,8 +129,8 @@ export function RemindersView({ who, complete, empty, ...current }: Shown & { wh
     <div ref={ref} className="flex flex-col gap-5">
       <section aria-label="The next three weeks" className="flex flex-col gap-3.5 rounded-3xl border bg-card p-4">
         <p className="flex flex-wrap items-baseline gap-x-2.5">
-          <span className="font-mono text-[34px] leading-none font-medium">{total}</span>
-          <span className="text-[13px] text-muted-foreground">
+          <span className="font-mono text-[2.125rem] leading-none font-medium">{total}</span>
+          <span className="text-[0.8125rem] text-muted-foreground">
             {total === 1 ? "thing" : "things"} in the next 3 weeks
             {late > 0 ? <span className="text-status-overdue"> · {late} late</span> : null}
           </span>
@@ -141,7 +141,7 @@ export function RemindersView({ who, complete, empty, ...current }: Shown & { wh
             {...linked("late")}
             aria-pressed={pinned === "late"}
             onClick={() => toggle("late")}
-            className={`flex min-h-7 items-center gap-2 self-start rounded-full border px-3 font-mono text-[10.5px] font-medium tracking-[0.09em] text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 ${hot === "late" ? "bg-raised" : ""}`}
+            className={`flex min-h-7 items-center gap-2 self-start rounded-full border px-3 font-mono text-[0.65625rem] font-medium tracking-[0.09em] text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 ${hot === "late" ? "bg-raised" : ""}`}
           >
             <span aria-hidden className={`size-1.5 rounded-full bg-status-overdue ${styles.late}`} />
             {late} LATE
@@ -152,19 +152,19 @@ export function RemindersView({ who, complete, empty, ...current }: Shown & { wh
             const key = String(i);
             const on = hot === key;
             const colour = d.due === 0 ? (i === 0 ? "bg-label" : "bg-raised") : i === 0 ? "bg-label" : i <= 7 ? "bg-foreground" : "bg-label";
-            const size = d.due === 0 ? (i === 0 ? "size-3" : "size-1.5") : d.due === 1 ? "size-3" : "size-[15px]";
+            const size = d.due === 0 ? (i === 0 ? "size-3" : "size-1.5") : d.due === 1 ? "size-3" : "size-[0.9375rem]";
             const ink = on ? "text-foreground" : "text-label";
             const body = (
               <>
-                <span aria-hidden className={`font-mono text-[11px] ${ink}`}>{d.weekday}</span>
-                <span aria-hidden className={`font-mono text-[11px] ${ink}`}>{d.n}</span>
-                <span aria-hidden className="relative flex h-[22px] w-full items-center justify-center">
+                <span aria-hidden className={`font-mono text-[0.6875rem] ${ink}`}>{d.weekday}</span>
+                <span aria-hidden className={`font-mono text-[0.6875rem] ${ink}`}>{d.n}</span>
+                <span aria-hidden className="relative flex h-[1.375rem] w-full items-center justify-center">
                   <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-raised" />
                   <span className={`relative flex transition-transform motion-reduce:transition-none ${on ? "scale-125" : ""}`}>
                     <span style={{ "--i": i } as React.CSSProperties} className={`rounded-full ${colour} ${size} ${i === 0 ? styles.today : styles.dot}`} />
                   </span>
                 </span>
-                <span aria-hidden className="h-3 font-mono text-[10px] leading-none text-muted-foreground">{d.due > 0 ? d.due : ""}</span>
+                <span aria-hidden className="h-3 font-mono text-[0.625rem] leading-none text-muted-foreground">{d.due > 0 ? d.due : ""}</span>
               </>
             );
             const label = `${formatDate(d.date)}: ${d.due === 0 ? "nothing due" : `${d.due} due`}`;
@@ -189,27 +189,27 @@ export function RemindersView({ who, complete, empty, ...current }: Shown & { wh
           <div className="grid items-start gap-x-6 gap-y-5 @4xl:grid-cols-2">
             {groups.map((g) => (
               <section key={g.level} data-group aria-labelledby={`g-${g.level}`} className="flex min-w-0 flex-col gap-2">
-                <h2 id={`g-${g.level}`} className={`flex items-center justify-between border-b pb-2 text-[15px] font-semibold ${g.level === "overdue" ? "text-status-overdue" : ""}`}>
+                <h2 id={`g-${g.level}`} className={`flex items-center justify-between border-b pb-2 text-[0.9375rem] font-semibold ${g.level === "overdue" ? "text-status-overdue" : ""}`}>
                   <span>{g.title}</span>
                   <span className="font-mono text-xs font-normal text-muted-foreground tabular-nums">{g.rows.length}</span>
                 </h2>
-                <ul className="flex flex-col divide-y rounded-[18px] border bg-card px-4">
+                <ul className="flex flex-col divide-y rounded-[1.125rem] border bg-card px-4">
                   {g.rows.map((r) => {
                     const Icon = getIcon(r.icon);
                     const key = keyOf(r.daysUntil);
                     return (
                       <li key={rowKey(r)} data-leaving={gone?.has(rowKey(r)) ? "" : undefined}>
-                        <Link href={r.href} {...linked(key)} className={`-mx-2 flex min-h-14 items-center gap-3 rounded-[10px] px-2 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring ${hot === key ? "bg-raised/60" : ""}`}>
+                        <Link href={r.href} {...linked(key)} className={`-mx-2 flex min-h-14 items-center gap-3 rounded-[0.625rem] px-2 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring ${hot === key ? "bg-raised/60" : ""}`}>
                           <span aria-hidden className={`size-2.5 shrink-0 rounded-full ${lamp[r.level]} ${r.level === "overdue" ? styles.late : ""}`} />
-                          <Icon aria-hidden className="size-[18px] shrink-0 text-muted-foreground" />
+                          <Icon aria-hidden className="size-[1.125rem] shrink-0 text-muted-foreground" />
                           <span className="min-w-0 flex-1">
-                            <span className="block text-[14.5px] leading-snug font-semibold break-words">{r.title}</span>
-                            <span className="line-clamp-2 font-mono text-[11px] text-muted-foreground uppercase">
+                            <span className="block text-[0.90625rem] leading-snug font-semibold break-words">{r.title}</span>
+                            <span className="line-clamp-2 font-mono text-[0.6875rem] text-muted-foreground uppercase">
                               {r.meta}
                               {r.amount ? <span className="max-md:hidden"> · {r.amount}</span> : null}
                             </span>
                           </span>
-                          <span className={`shrink-0 font-mono text-[10.5px] font-medium tracking-[0.09em] uppercase ${r.level === "overdue" ? "text-status-overdue" : r.level === "upcoming" ? "text-muted-foreground" : ""}`}>{r.when}</span>
+                          <span className={`shrink-0 font-mono text-[0.65625rem] font-medium tracking-[0.09em] uppercase ${r.level === "overdue" ? "text-status-overdue" : r.level === "upcoming" ? "text-muted-foreground" : ""}`}>{r.when}</span>
                         </Link>
                       </li>
                     );

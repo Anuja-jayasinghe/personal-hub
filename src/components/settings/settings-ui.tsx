@@ -20,8 +20,8 @@ export type SettingsSummaries = Partial<Record<(typeof SETTINGS_PAGES)[number]["
 export function SettingsSection({ label, note, titled = false, children }: { label: string; note?: React.ReactNode; titled?: boolean; children: React.ReactNode }) {
   return (
     <section aria-label={label} className="flex flex-col gap-2.5">
-      <h2 className={`text-[15px] font-semibold ${titled ? "max-md:hidden" : ""}`}>{label}</h2>
-      {note ? <p className="text-[12.5px] leading-snug text-muted-foreground">{note}</p> : null}
+      <h2 className={`text-[0.9375rem] font-semibold ${titled ? "max-md:hidden" : ""}`}>{label}</h2>
+      {note ? <p className="text-[0.78125rem] leading-snug text-muted-foreground">{note}</p> : null}
       {children}
     </section>
   );

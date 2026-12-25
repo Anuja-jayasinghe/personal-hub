@@ -126,7 +126,7 @@ export function BothReadingsForm({ meters, liveId = null, askLive = false, defau
               }}
               className="h-14 font-mono text-2xl font-semibold tracking-[0.12em] tabular-nums"
             />
-            <p id={hintId} aria-live="polite" className="min-h-5 text-[13px] font-medium">
+            <p id={hintId} aria-live="polite" className="min-h-5 text-[0.8125rem] font-medium">
               {isSuggested ? <span className="text-status-soon">Filled from the last reading. Check that it is still correct.</span> : null}
               {!isSuggested && preview.state === "ok" && preview.delta !== null ? (
                 <span className="text-status-ok">+{formatKwh(preview.delta)} since the last reading</span>

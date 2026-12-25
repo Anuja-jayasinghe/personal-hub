@@ -23,7 +23,9 @@ export function Arrive() {
     const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
     const waited = performance.now() - (navigation?.responseStart ?? 0);
     if (waited < (computer ? 600 : 300)) return;
-    flyMark({ x: window.innerWidth / 2, y: window.innerHeight / 2, height: 128 }, { arrival: true });
+    // The loader's mark is 8rem tall (opening-loader.tsx).
+    const height = 8 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    flyMark({ x: window.innerWidth / 2, y: window.innerHeight / 2, height }, { arrival: true });
   }, []);
   return null;
 }

@@ -41,7 +41,7 @@ function ChoiceList({ choices, onPick }: { choices: AddChoices; onPick: (pick: C
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="text-sm font-semibold">{o.title}</span>
-              <span className="text-[12.5px] leading-snug text-muted-foreground">{o.hint}</span>
+              <span className="text-[0.78125rem] leading-snug text-muted-foreground">{o.hint}</span>
             </span>
           </button>
         </li>

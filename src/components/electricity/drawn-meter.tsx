@@ -92,7 +92,7 @@ export function DrawnMeter({ name, used, left, reading, live, nearUnits, wireCon
   const words = `${name}: ${used === null ? "not counting until there is a bill" : `${units} units used this cycle${left === null ? "" : left >= 0 ? `, ${Math.floor(left / 100)} left` : `, ${Math.ceil(-left / 100)} over`}, ${WORD[stage]}`}${reading === null ? "" : `. Latest reading ${Math.floor(reading / 100)}`}${live === true ? ". Live" : live === false ? ". Idle" : ""}.`;
 
   return (
-    <div className="relative mx-auto w-full max-w-[350px]">
+    <div className="relative mx-auto w-full max-w-[21.875rem]">
       <svg viewBox="0 0 330 330" role="img" aria-label={words} className="w-full">
         <path d="M165 0V36" fill="none" stroke="#2E2E2E" strokeWidth={3} />
         {live ? <path d="M165 0V36" fill="none" stroke={heat} strokeWidth={3} strokeDasharray="5 7" className="motion-safe:animate-[hub-feed_0.9s_linear_infinite]" /> : null}

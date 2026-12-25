@@ -196,7 +196,7 @@ export function PaperForm({ ctx, kind: preset, onDone }: { ctx: PaperContext; ki
     >
       {withFileStep ? (
         <section aria-label="The file" className="flex flex-col gap-2.5">
-          <span className="text-[13px] text-muted-foreground">
+          <span className="text-[0.8125rem] text-muted-foreground">
             {n()} · The file (photo, scan or PDF){kind && !required ? ", optional" : ""}
           </span>
           <input
@@ -209,7 +209,7 @@ export function PaperForm({ ctx, kind: preset, onDone }: { ctx: PaperContext; ki
           />
           {file ? (
             <div className="flex items-center gap-3 rounded-2xl border bg-background p-2.5 peer-focus-visible:ring-2 peer-focus-visible:ring-ring">
-              <span aria-hidden className="flex size-[58px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted text-muted-foreground">
+              <span aria-hidden className="flex size-[3.625rem] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted text-muted-foreground">
                 {thumb ? (
                   // eslint-disable-next-line @next/next/no-img-element -- a local preview of the picked file
                   <img src={thumb} alt="" className="size-full object-cover" />
@@ -219,7 +219,7 @@ export function PaperForm({ ctx, kind: preset, onDone }: { ctx: PaperContext; ki
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="truncate text-sm font-medium">{file.name}</span>
-                <span className="font-mono text-[11px] text-muted-foreground">{formatBytes(file.size)}</span>
+                <span className="font-mono text-[0.6875rem] text-muted-foreground">{formatBytes(file.size)}</span>
               </span>
               <label htmlFor="paper-file" className="cursor-pointer rounded-md px-2 py-1.5 text-sm font-semibold text-primary hover:underline">
                 Change
@@ -241,9 +241,9 @@ export function PaperForm({ ctx, kind: preset, onDone }: { ctx: PaperContext; ki
           ) : (
             <label
               htmlFor="paper-file"
-              className="flex min-h-[88px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-border-strong px-4 py-4 text-sm text-muted-foreground hover:border-primary/60 hover:text-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring"
+              className="flex min-h-[5.5rem] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-border-strong px-4 py-4 text-sm text-muted-foreground hover:border-primary/60 hover:text-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring"
             >
-              <Camera aria-hidden className="size-[22px]" />
+              <Camera aria-hidden className="size-[1.375rem]" />
               Choose a photo, scan or PDF
             </label>
           )}
@@ -256,7 +256,7 @@ export function PaperForm({ ctx, kind: preset, onDone }: { ctx: PaperContext; ki
       ) : null}
 
       <section aria-label="What is it" className="flex flex-col gap-2.5">
-        <span className="text-[13px] text-muted-foreground">{n()} · What is it?</span>
+        <span className="text-[0.8125rem] text-muted-foreground">{n()} · What is it?</span>
         <div role="group" aria-label="What is it" className="flex flex-wrap gap-2">
           {offered.map((k) => {
             const on = k.key === kind;
@@ -266,7 +266,7 @@ export function PaperForm({ ctx, kind: preset, onDone }: { ctx: PaperContext; ki
                 type="button"
                 aria-pressed={on}
                 onClick={() => pick(k.key)}
-                className={`h-10 pointer-coarse:h-11 rounded-full border px-3.5 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                className={`h-10 pointer-coarse:h-11 rounded-full border px-3.5 text-[0.8125rem] outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   on ? "border-primary bg-accent font-semibold text-foreground" : "border-border text-muted-foreground hover:border-primary/60 hover:text-foreground"
                 }`}
               >
@@ -279,7 +279,7 @@ export function PaperForm({ ctx, kind: preset, onDone }: { ctx: PaperContext; ki
 
       {kind && mode ? (
         <section aria-label="Its details" className="flex flex-col gap-3">
-          <span className="text-[13px] text-muted-foreground">{n()} · Its details</span>
+          <span className="text-[0.8125rem] text-muted-foreground">{n()} · Its details</span>
           <Details
             key={kind}
             kind={kind}
@@ -295,16 +295,16 @@ export function PaperForm({ ctx, kind: preset, onDone }: { ctx: PaperContext; ki
       ) : null}
 
       {saved ? (
-        <p className="font-mono text-[11px] break-all text-muted-foreground">
+        <p className="font-mono text-[0.6875rem] break-all text-muted-foreground">
           Saved as <span className="text-foreground">{saved}</span>
         </p>
       ) : null}
 
       {kind ? (
         <section aria-label="What saving does" className="flex flex-col gap-2 rounded-2xl border bg-background px-4 py-3.5">
-          <span className="font-mono text-[10.5px] tracking-[0.14em] text-label uppercase">When you save</span>
+          <span className="font-mono text-[0.65625rem] tracking-[0.14em] text-label uppercase">When you save</span>
           {lines.map((line) => (
-            <span key={line} className="flex gap-2.5 text-[13px]">
+            <span key={line} className="flex gap-2.5 text-[0.8125rem]">
               <Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-status-ok" />
               {line}
             </span>
@@ -471,5 +471,5 @@ function Details({
 }
 
 function Hint({ children }: { children?: React.ReactNode }) {
-  return children ? <span className="text-[11.5px] text-muted-foreground">{children}</span> : null;
+  return children ? <span className="text-[0.71875rem] text-muted-foreground">{children}</span> : null;
 }

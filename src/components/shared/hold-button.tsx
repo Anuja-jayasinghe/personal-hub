@@ -94,7 +94,7 @@ export function HoldButton({
       onBlur={letGo}
       onContextMenu={(e) => e.preventDefault()}
       className={cn(
-        "relative min-h-[52px] w-full touch-none overflow-hidden rounded-[15px] border border-input text-base font-semibold select-none [-webkit-touch-callout:none] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
+        "relative min-h-[3.25rem] w-full touch-none overflow-hidden rounded-[0.9375rem] border border-input text-base font-semibold select-none [-webkit-touch-callout:none] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
         paper && "border-black/40",
         className,
       )}

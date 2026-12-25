@@ -21,7 +21,7 @@ async function ComingUp() {
       note={failedSources.length > 0 ? `Could not read ${failedSources.join(", ")}; what they would send is missing.` : "If nothing is paid, renewed or added in the meantime."}
     >
       <div className="rounded-2xl border bg-card px-4">
-        <p className="flex min-h-14 items-center text-[13px] text-muted-foreground">
+        <p className="flex min-h-14 items-center text-[0.8125rem] text-muted-foreground">
           {!when ? "No push in the next 30 days." : push.configured && push.switchedOn ? `Next push: ${when}.` : `Next push: ${when}, but ${silent}.`}
         </p>
         <MonthStrip days={days} today={today} />
@@ -47,7 +47,7 @@ function channelNote(live: boolean | undefined, messages: number): string {
 
 function Line({ label, value }: { label: string; value?: string }) {
   return (
-    <div className="flex min-h-11 items-center justify-between gap-3 py-1.5 text-[13.5px]">
+    <div className="flex min-h-11 items-center justify-between gap-3 py-1.5 text-[0.84375rem]">
       <span>{label}</span>
       {value ? <span className="text-right font-mono text-xs">{value}</span> : null}
     </div>

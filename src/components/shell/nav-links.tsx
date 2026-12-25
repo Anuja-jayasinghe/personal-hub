@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LivingLogo } from "@/components/brand/living-logo";
 import { getIcon } from "@/components/shell/icons";
 import { isCurrent, type NavItem } from "@/components/shell/nav";
+import { NavGlass } from "@/components/shell/nav-glass";
 import { cn } from "@/lib/utils";
 
 /**
@@ -10,11 +11,13 @@ import { cn } from "@/lib/utils";
  * current) while the real path is read on the client.
  */
 export function NavLinks({ items, pathname, variant }: { items: NavItem[]; pathname: string | null; variant: "bar" | "rail" }) {
-  return items.map((item) => {
+  const at = pathname === null ? -1 : items.findIndex((item) => isCurrent(item, pathname));
+  const quiet = items[at]?.key === "home";
+  const links = items.map((item) => {
     const Icon = getIcon(item.icon);
     const current = pathname !== null && isCurrent(item, pathname);
-    // At Home the living mark alone says so (C399): no tile, no hover tile, and on the rail no focus ring, where the
-    // name tag still answers the keyboard. With reduced motion the mark is still, so there the tile stays.
+    // At Home the living mark alone says so (C399): no hover tile, and on the rail no focus ring, where the name tag
+    // still answers the keyboard.
     const markOnly = current && item.key === "home";
     return (
       <Link
@@ -24,10 +27,10 @@ export function NavLinks({ items, pathname, variant }: { items: NavItem[]; pathn
         aria-current={current ? "page" : undefined}
         title={variant === "bar" ? item.label : undefined}
         className={cn(
-          "group relative flex size-[52px] shrink-0 items-center justify-center text-foreground outline-none transition-colors",
+          "group relative flex size-[3.25rem] shrink-0 items-center justify-center text-foreground outline-none transition-colors",
           !(markOnly && variant === "rail") && "focus-visible:ring-2 focus-visible:ring-ring",
           variant === "rail" ? "rounded-2xl" : "h-12 rounded-full",
-          markOnly ? "motion-reduce:bg-foreground/12" : current ? "bg-foreground/12" : "hover:bg-foreground/6",
+          !current && "hover:bg-foreground/6",
         )}
       >
         {item.key === "home" ? <LivingLogo size={variant === "rail" ? 34 : 26} atHome={pathname === "/"} /> : <Icon aria-hidden className="size-6 shrink-0" />}
@@ -39,4 +42,11 @@ export function NavLinks({ items, pathname, variant }: { items: NavItem[]; pathn
       </Link>
     );
   });
+  return (
+    <>
+      {/* A new key at Home, or after a page with no icon here, so the glass appears in place instead of sliding in. */}
+      {at >= 0 ? <NavGlass key={quiet ? "home" : "section"} index={at} variant={variant} quiet={quiet} /> : null}
+      {links}
+    </>
+  );
 }

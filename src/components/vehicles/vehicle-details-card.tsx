@@ -9,7 +9,7 @@ import type { Vehicle } from "@/db/schema";
 function Detail({ term, value }: { term: string; value: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="font-mono text-[10px] tracking-[0.14em] text-label uppercase">{term}</dt>
+      <dt className="font-mono text-[0.625rem] tracking-[0.14em] text-label uppercase">{term}</dt>
       <dd className="text-sm">{value ?? "—"}</dd>
     </div>
   );
@@ -17,7 +17,7 @@ function Detail({ term, value }: { term: string; value: React.ReactNode }) {
 
 export function VehicleDetailsCard({ vehicle, typeLabel }: { vehicle: Vehicle; typeLabel: string | undefined }) {
   return (
-    <details className="group rounded-[20px] border bg-card">
+    <details className="group rounded-[1.25rem] border bg-card">
       <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-[inherit] px-5 text-base md:px-6 outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <span className="font-semibold">Vehicle details</span>
         <span className="ml-auto truncate text-muted-foreground">{[typeLabel, vehicle.fuelType].filter(Boolean).join(" · ")}</span>

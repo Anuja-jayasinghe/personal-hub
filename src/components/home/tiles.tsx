@@ -3,7 +3,7 @@ import { InView } from "@/components/home/in-view";
 import type { TileKey } from "@/features/home/choices";
 import type { HomeTile } from "@/features/home/load";
 
-const frame = { viewBox: "0 0 92 52", width: 92, height: 52, fill: "none", stroke: "var(--foreground)", strokeWidth: 1.4, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
+const frame = { viewBox: "0 0 92 52", width: "5.75rem", height: "3.25rem", fill: "none", stroke: "var(--foreground)", strokeWidth: 1.4, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 
 /** Two bills: the front one feeds up over the one behind, and its lines print (tiles 2, C392). */
 function Bills() {

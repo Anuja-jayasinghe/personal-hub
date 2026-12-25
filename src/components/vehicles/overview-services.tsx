@@ -32,7 +32,7 @@ export function OverviewServices({ rows, firstShown }: { rows: readonly ServiceR
   const more = rows.length > firstShown;
 
   return (
-    <section id={SERVICES_ANCHOR} aria-label="Services" className="flex scroll-mt-4 flex-col rounded-[20px] border bg-card px-5 pt-5 pb-2 md:px-6">
+    <section id={SERVICES_ANCHOR} aria-label="Services" className="flex scroll-mt-4 flex-col rounded-[1.25rem] border bg-card px-5 pt-5 pb-2 md:px-6">
       <div className="flex items-center justify-between pb-2.5">
         <h2 className={label}>Services</h2>
         {more ? (
@@ -62,7 +62,7 @@ export function OverviewServices({ rows, firstShown }: { rows: readonly ServiceR
                     {s.garage ? <span className="max-md:hidden"> · {s.garage}</span> : null}
                   </span>
                 </span>
-                {s.cost ? <span className="shrink-0 font-mono text-[13px] text-muted-foreground">{s.cost}</span> : null}
+                {s.cost ? <span className="shrink-0 font-mono text-[0.8125rem] text-muted-foreground">{s.cost}</span> : null}
               </Link>
             </li>
           </UnlessDeleted>

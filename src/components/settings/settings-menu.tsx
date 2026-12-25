@@ -16,7 +16,7 @@ export function SettingsMenu({ summaries }: { summaries?: SettingsSummaries }) {
 
 export function SettingsMenuLinks({ pathname, summaries }: { pathname: string | null; summaries?: SettingsSummaries }) {
   return (
-    <ul className="divide-y overflow-hidden rounded-[20px] border bg-card">
+    <ul className="divide-y overflow-hidden rounded-[1.25rem] border bg-card">
       {SETTINGS_PAGES.map((p) => {
         const current = pathname === p.href;
         // `/settings` shows the first section on a computer, so that row is marked there, and only there.
@@ -26,11 +26,11 @@ export function SettingsMenuLinks({ pathname, summaries }: { pathname: string | 
             <Link
               href={p.href}
               aria-current={current ? "page" : undefined}
-              className={`flex min-h-[58px] items-center gap-3.5 px-4 py-2 outline-none hover:bg-raised focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${current ? "bg-raised" : shown ? "md:bg-raised" : ""}`}
+              className={`flex min-h-[3.625rem] items-center gap-3.5 px-4 py-2 outline-none hover:bg-raised focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${current ? "bg-raised" : shown ? "md:bg-raised" : ""}`}
             >
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="text-[15px] font-medium">{p.label}</span>
-                <span className="min-h-4 font-mono text-[11px] text-muted-foreground">{summaries?.[p.key]}</span>
+                <span className="text-[0.9375rem] font-medium">{p.label}</span>
+                <span className="min-h-4 font-mono text-[0.6875rem] text-muted-foreground">{summaries?.[p.key]}</span>
               </span>
               <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
             </Link>

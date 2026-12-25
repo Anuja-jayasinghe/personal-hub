@@ -163,8 +163,8 @@ export function PaperViewer({
               <X aria-hidden />
             </Dialog.Close>
             <span className="flex min-w-0 flex-1 flex-col items-center text-center">
-              <Dialog.Title className="max-w-full truncate text-[15px] font-semibold">{title}</Dialog.Title>
-              <span className={`max-w-full truncate font-mono text-[11px] ${tone === "overdue" ? "text-status-overdue" : "text-muted-foreground"}`}>{when}</span>
+              <Dialog.Title className="max-w-full truncate text-[0.9375rem] font-semibold">{title}</Dialog.Title>
+              <span className={`max-w-full truncate font-mono text-[0.6875rem] ${tone === "overdue" ? "text-status-overdue" : "text-muted-foreground"}`}>{when}</span>
             </span>
             {!sample && isImage(file) && !failed ? (
               <span className="flex items-center gap-1">
@@ -200,7 +200,7 @@ export function PaperViewer({
                   <div className="origin-center scale-125 md:scale-150">
                     <PaperArt kind={paper.kind} size="lg" month={paper.until?.slice(0, 7)} />
                   </div>
-                  <figcaption className="mt-8 font-mono text-[11px] tracking-[0.12em] text-label uppercase">Sample · the demo has no real files</figcaption>
+                  <figcaption className="mt-8 font-mono text-[0.6875rem] tracking-[0.12em] text-label uppercase">Sample · the demo has no real files</figcaption>
                 </figure>
               ) : failed === file.id ? (
                 <div className="flex flex-col items-center gap-3 p-6 text-center">
@@ -219,7 +219,7 @@ export function PaperViewer({
                     alt={`${label}: ${file.fileName}`}
                     onError={() => setFailed(file.id)}
                     style={zoom > 1 ? { width: `${zoom * 100}%`, maxWidth: "none" } : undefined}
-                    className={`rounded-lg object-contain shadow-[0_24px_60px_rgb(0_0_0/0.55)] ${zoom > 1 ? "" : "max-h-full max-w-full"}`}
+                    className={`rounded-lg object-contain shadow-[0_1.5rem_3.75rem_rgb(0_0_0/0.55)] ${zoom > 1 ? "" : "max-h-full max-w-full"}`}
                   />
                 </div>
               ) : isPdf(file) ? (
@@ -238,7 +238,7 @@ export function PaperViewer({
                     onClick={() => choose(i)}
                     aria-label={`File ${i + 1}: ${f.fileName}`}
                     aria-current={i === index ? "true" : undefined}
-                    className={`flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border-2 bg-card ${i === index ? "border-primary" : "border-transparent opacity-70 hover:opacity-100"}`}
+                    className={`flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[0.625rem] border-2 bg-card ${i === index ? "border-primary" : "border-transparent opacity-70 hover:opacity-100"}`}
                   >
                     {!sample && isImage(f) ? (
                       // eslint-disable-next-line @next/next/no-img-element -- a private file behind a signed redirect
@@ -257,9 +257,9 @@ export function PaperViewer({
                 {problem}
               </p>
             ) : null}
-            {facts ? <p className="text-center font-mono text-[11px] break-all text-muted-foreground">{facts}</p> : null}
+            {facts ? <p className="text-center font-mono text-[0.6875rem] break-all text-muted-foreground">{facts}</p> : null}
             {siblings && siblings.length > 1 ? (
-              <div role="group" aria-label="Other years" className="flex max-w-full gap-1 overflow-x-auto rounded-[15px] border bg-deepest p-1">
+              <div role="group" aria-label="Other years" className="flex max-w-full gap-1 overflow-x-auto rounded-[0.9375rem] border bg-deepest p-1">
                 {siblings.map((p) => (
                   <button
                     key={p.key}
@@ -269,7 +269,7 @@ export function PaperViewer({
                       setChosen(p.key);
                       choose(0);
                     }}
-                    className="min-h-11 shrink-0 rounded-[11px] px-4 text-sm font-semibold text-muted-foreground aria-pressed:bg-foreground aria-pressed:text-background"
+                    className="min-h-11 shrink-0 rounded-[0.6875rem] px-4 text-sm font-semibold text-muted-foreground aria-pressed:bg-foreground aria-pressed:text-background"
                   >
                     {yearLabel(p, siblings)}
                   </button>
@@ -336,7 +336,7 @@ function FileMenu({ file, label, canEdit, pdf, onGone, onDelete }: { file: Paper
             <>
               {owner ? (
                 <div className="flex flex-col gap-2 border-t pt-3">
-                  <span className="font-mono text-[10px] tracking-[0.14em] text-label uppercase">Replace the file</span>
+                  <span className="font-mono text-[0.625rem] tracking-[0.14em] text-label uppercase">Replace the file</span>
                   <ReplaceFileForm
                     id={file.id}
                     owner={{ ownerType: owner, ownerId: file.ownerId }}
@@ -349,7 +349,7 @@ function FileMenu({ file, label, canEdit, pdf, onGone, onDelete }: { file: Paper
               ) : null}
               {owner === "vehicle" ? (
                 <div className="flex flex-col gap-2 border-t pt-3">
-                  <span className="font-mono text-[10px] tracking-[0.14em] text-label uppercase">Title</span>
+                  <span className="font-mono text-[0.625rem] tracking-[0.14em] text-label uppercase">Title</span>
                   <DocumentRenameForm id={file.id} title={file.title ?? ""} />
                 </div>
               ) : null}

@@ -84,7 +84,7 @@ export function MeterInstrument({
         {showName ? (
           <>
             <MeterBadge name={meter.name} className="h-6 min-w-7 text-xs" />
-            <span className="line-clamp-2 min-w-0 flex-1 text-sm leading-tight font-semibold md:text-[15px]">{meter.name}</span>
+            <span className="line-clamp-2 min-w-0 flex-1 text-sm leading-tight font-semibold md:text-[0.9375rem]">{meter.name}</span>
           </>
         ) : (
           <span className="flex-1" />
@@ -92,7 +92,7 @@ export function MeterInstrument({
         {meter.liveControl ? (
           <span aria-hidden className="invisible h-6 w-24" />
         ) : meter.live !== null ? (
-          <span className={`flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.1em] md:tracking-[0.16em] ${meter.live ? "text-primary" : "text-label"}`}>
+          <span className={`flex items-center gap-1.5 font-mono text-[0.625rem] font-semibold tracking-[0.1em] md:tracking-[0.16em] ${meter.live ? "text-primary" : "text-label"}`}>
             <span aria-hidden className={`size-1.5 rounded-full ${meter.live ? "bg-primary" : "bg-quiet"}`} />
             {meter.live ? "LIVE" : "IDLE"}
           </span>

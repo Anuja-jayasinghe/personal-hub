@@ -19,7 +19,7 @@ function ClerkForm({ page }: { page: "sign-in" | "sign-up" }) {
   return (
     <main className="flex min-h-svh flex-1 flex-col items-center justify-center gap-6 px-4 py-10">
       <HubMark size={64} title="hub" className="text-brand" />
-      <div className="w-full max-w-[380px]">{page === "sign-in" ? <SignIn /> : <SignUp />}</div>
+      <div className="w-full max-w-[23.75rem]">{page === "sign-in" ? <SignIn /> : <SignUp />}</div>
     </main>
   );
 }

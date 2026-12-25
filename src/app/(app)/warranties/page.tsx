@@ -38,7 +38,7 @@ async function WarrantiesContent() {
           items={items.map((i) => ({ id: i.id, name: i.name, kind: i.kind, purchasedOn: i.purchasedOn, endsOn: leadCover(i.covers, today)?.endsOn ?? null, isPrivate: access.owner && i.visibility === "private" }))}
         />
       ) : (
-        <p className="rounded-[20px] border border-dashed p-7 text-sm text-muted-foreground">
+        <p className="rounded-[1.25rem] border border-dashed p-7 text-sm text-muted-foreground">
           {canEdit ? "Nothing here yet. Add something you bought with a warranty, then photograph its receipt before it fades." : "Nothing has been shared with you yet."}
         </p>
       )}
@@ -54,8 +54,8 @@ export default function WarrantiesPage() {
         <div role="status" aria-label="Loading warranties" className="flex flex-col gap-4">
           <Skeleton className="h-11 w-48" />
           <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3.5">
-            <Skeleton className="h-[180px] rounded-[20px] md:h-[272px]" />
-            <Skeleton className="h-[180px] rounded-[20px] md:h-[272px]" />
+            <Skeleton className="h-[11.25rem] rounded-[1.25rem] md:h-[17rem]" />
+            <Skeleton className="h-[11.25rem] rounded-[1.25rem] md:h-[17rem]" />
           </div>
         </div>
       }

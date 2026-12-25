@@ -30,7 +30,7 @@ const TAIL = [
 export function OpeningLoader() {
   return (
     <div role="status" aria-label="Loading" className="hub-loader">
-      <svg viewBox="8 8 472 604" width={100} height={128} fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="hub-loader-mark">
+      <svg viewBox="8 8 472 604" width="6.25rem" height="8rem" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="hub-loader-mark">
         {/* A blur inside the SVG, in the mark's own units: Safari does not take a CSS one on a path. */}
         <filter id="hub-loader-blur" filterUnits="userSpaceOnUse" x={-150} y={-150} width={790} height={920}>
           <feGaussianBlur stdDeviation={38} />

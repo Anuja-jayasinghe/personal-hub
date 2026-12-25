@@ -16,7 +16,7 @@ export default function Home() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto flex w-full max-w-[1560px] flex-col gap-4 md:gap-5" aria-label="Loading Home">
+        <div className="flex w-full flex-col gap-4 md:gap-5" aria-label="Loading Home">
           {/* Home's own shapes: the date and greeting, the meters, Next up, then the tiles or the cycle. */}
           <Skeleton className="h-11 w-44 rounded-xl" />
           <div className="grid gap-4 md:gap-5 lg:grid-cols-[minmax(0,2.6fr)_minmax(17rem,1fr)]">

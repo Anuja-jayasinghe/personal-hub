@@ -110,7 +110,7 @@ export async function DocumentsTab({
           {papers.length > 2 ? (
             <form method="get" action={basePath} className="flex w-full min-w-0 flex-1 items-center gap-2">
               <input type="hidden" name="tab" value="documents" />
-              <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-[14px] border bg-card px-4 text-label focus-within:border-primary">
+              <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-[0.875rem] border bg-card px-4 text-label focus-within:border-primary">
                 <Search aria-hidden className="size-4 shrink-0" />
                 <input
                   type="search"
@@ -194,7 +194,7 @@ function AllPapers({ ctx, groups, selected }: { ctx: Ctx; groups: PaperGroup[]; 
               <>
                 <PaperDrawing kind={g.kind} until={(g.current ?? g.onFile[0])?.until} />
                 <span className="text-sm font-semibold">{g.label}</span>
-                <span className={`font-mono text-[11px] ${"days" in g.status && g.status.days < 0 ? "text-status-overdue" : "text-muted-foreground"}`}>{tileWords(g, ctx.today)}</span>
+                <span className={`font-mono text-[0.6875rem] ${"days" in g.status && g.status.days < 0 ? "text-status-overdue" : "text-muted-foreground"}`}>{tileWords(g, ctx.today)}</span>
               </>
             ),
             panel: <KindPanel ctx={ctx} group={g} />,
@@ -235,15 +235,15 @@ function KindPanel({ ctx, group: g }: { ctx: Ctx; group: PaperGroup }) {
     </UnlessDeleted>
   );
   return (
-    <section id={`doc-${g.kind}`} aria-labelledby={`doc-${g.kind}-title`} className="rounded-[20px] border bg-card px-4 py-2 md:px-5">
+    <section id={`doc-${g.kind}`} aria-labelledby={`doc-${g.kind}-title`} className="rounded-[1.25rem] border bg-card px-4 py-2 md:px-5">
       <div className="flex min-h-12 items-center gap-3">
-        <h2 id={`doc-${g.kind}-title`} className="flex-1 text-[15px] font-semibold">
+        <h2 id={`doc-${g.kind}-title`} className="flex-1 text-[0.9375rem] font-semibold">
           {g.label}
         </h2>
         <AddForKind ctx={ctx} group={g} />
       </div>
       {!g.current && isDatedKind(g.kind) ? (
-        <p className="border-t py-3 text-[13px] text-muted-foreground">
+        <p className="border-t py-3 text-[0.8125rem] text-muted-foreground">
           {noCurrentWords(g)} {g.earlier.length ? null : <TrackIt ctx={ctx} kind={g.kind} />}
         </p>
       ) : null}
@@ -251,7 +251,7 @@ function KindPanel({ ctx, group: g }: { ctx: Ctx; group: PaperGroup }) {
         {g.current ? row(g.current, "Current", 0, true) : null}
         {g.timeline.map((e, i) =>
           e.type === "gap" ? (
-            <li key={`gap-${e.from}`} className="border-t py-3 text-[13px] text-label">
+            <li key={`gap-${e.from}`} className="border-t py-3 text-[0.8125rem] text-label">
               No {g.label.toLowerCase()} on file, {formatMonth(monthOf(e.from))} – {formatMonth(monthOf(e.to))}
             </li>
           ) : (
@@ -274,9 +274,9 @@ function PaperRow({ ctx, paper: p, word, siblings, isCurrent = false, index = 0 
     <li className="paper-row flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 border-t py-2" style={{ animationDelay: `${index * 50}ms` }}>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-sm font-semibold">{word}</span>
-        {detail ? <span className="truncate text-[12.5px] text-muted-foreground">{detail}</span> : null}
+        {detail ? <span className="truncate text-[0.78125rem] text-muted-foreground">{detail}</span> : null}
       </span>
-      <span className={`font-mono text-[11px] ${late ? "text-status-overdue" : "text-muted-foreground"}`}>{when}</span>
+      <span className={`font-mono text-[0.6875rem] ${late ? "text-status-overdue" : "text-muted-foreground"}`}>{when}</span>
       {renew ? <RenewSheet {...renew} /> : null}
       <OpenOrAdd ctx={ctx} paper={p} isCurrent={isCurrent} siblings={siblings} />
     </li>
@@ -325,8 +325,8 @@ function TrackIt({ ctx, kind }: { ctx: Ctx; kind: DocKind }) {
 /** Categories with nothing in them, in one quiet row: the book and other papers are added here; a kind that runs out is tracked with "Track it". */
 function EmptyRow({ ctx, groups }: { ctx: Ctx; groups: PaperGroup[] }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-[18px] border border-dashed px-4 py-3.5 md:px-5">
-      <span className="font-mono text-[11px] tracking-[0.08em] text-label uppercase">Nothing yet</span>
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-[1.125rem] border border-dashed px-4 py-3.5 md:px-5">
+      <span className="font-mono text-[0.6875rem] tracking-[0.08em] text-label uppercase">Nothing yet</span>
       {groups.map((g) => (
         <span key={g.kind} className="flex items-center gap-2">
           <span className="text-sm">{g.label}</span>
@@ -349,8 +349,8 @@ function SearchResults({ ctx, query, found, groups }: { ctx: Ctx; query: string;
   const currentKeys = new Set(groups.map((g) => g.current?.key).filter(Boolean));
   if (found.length === 0) return <p className="text-sm text-muted-foreground">No paper matches “{query}”.</p>;
   return (
-    <section aria-label="Search results" className="rounded-[20px] border bg-card px-4 py-2 md:px-5">
-      <p className="flex min-h-12 items-center text-[15px] font-semibold">{found.length === 1 ? "1 paper matches" : `${found.length} papers match`}</p>
+    <section aria-label="Search results" className="rounded-[1.25rem] border bg-card px-4 py-2 md:px-5">
+      <p className="flex min-h-12 items-center text-[0.9375rem] font-semibold">{found.length === 1 ? "1 paper matches" : `${found.length} papers match`}</p>
       <ul className="flex flex-col">
         {found.map((p) => (
           <UnlessDeleted key={p.key} id={p.renewalId ?? p.key}>

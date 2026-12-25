@@ -125,7 +125,7 @@ function SheetHandle({ className, ...props }: React.ComponentProps<"span">) {
       aria-hidden
       data-slot="sheet-handle"
       className={cn(
-        "relative mx-auto mb-3 block h-[5px] w-10 touch-none rounded-full bg-border after:absolute after:-inset-x-10 after:-inset-y-3 after:content-[''] md:hidden",
+        "relative mx-auto mb-3 block h-[0.3125rem] w-10 touch-none rounded-full bg-border after:absolute after:-inset-x-10 after:-inset-y-3 after:content-[''] md:hidden",
         className
       )}
       {...props}

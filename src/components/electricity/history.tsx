@@ -36,7 +36,7 @@ function Stepper({ pick, last, move, children }: { pick: number; last: number; m
     </button>
   );
   return (
-    <span className="-ml-[7px] flex items-center gap-0.5 self-start">
+    <span className="-ml-[0.4375rem] flex items-center gap-0.5 self-start">
       {arrow(-1, "Older bill month", pick === 0, <ChevronLeft aria-hidden className="size-4" strokeWidth={2.4} />)}
       {children}
       {arrow(1, "Newer bill month", pick === last, <ChevronRight aria-hidden className="size-4" strokeWidth={2.4} />)}
@@ -49,10 +49,10 @@ type Line = HistoryMeter & { dash?: string; heat: string; points: { date: string
 /** The key to the chart's lines, drawn as the lines are. */
 function Legend({ lines }: { lines: Line[] }) {
   return (
-    <span className="flex min-w-0 flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+    <span className="flex min-w-0 flex-wrap gap-x-3 gap-y-1 text-[0.6875rem] text-muted-foreground">
       {lines.map((l) => (
-        <span key={l.id} className="flex items-center gap-[5px]">
-          <svg width="20" height="6" aria-hidden>
+        <span key={l.id} className="flex items-center gap-[0.3125rem]">
+          <svg width="1.25rem" height="0.375rem" viewBox="0 0 20 6" aria-hidden>
             <path d="M1 3H19" stroke={l.heat} strokeWidth={2} strokeLinecap="round" strokeDasharray={l.dash} />
           </svg>
           {l.name}
@@ -68,7 +68,7 @@ function Legend({ lines }: { lines: Line[] }) {
  */
 function Chart({ period, lines, liveId, low, high, cycleDays, today }: { period: Period; lines: Line[]; liveId: string | null; low: number; high: number; cycleDays: number; today: string }) {
   const drawn = lines.filter((l) => l.points.length > 1);
-  if (!period.open || drawn.length === 0) return <p className="flex h-40 items-center justify-center text-sm text-muted-foreground md:h-[250px]">Nothing to draw for this month yet.</p>;
+  if (!period.open || drawn.length === 0) return <p className="flex h-40 items-center justify-center text-sm text-muted-foreground md:h-[15.625rem]">Nothing to draw for this month yet.</p>;
   const open = period.open;
   const end = period.close ?? (daysBetween(open, today) > cycleDays ? today : addDays(open, cycleDays));
   const span = Math.max(1, daysBetween(open, end));
@@ -86,8 +86,8 @@ function Chart({ period, lines, liveId, low, high, cycleDays, today }: { period:
   const reach = last && days > 0 && last.used > 0 ? Math.min(span, (top / last.used) * days) : 0;
 
   return (
-    <div role="img" aria-label={`Units used since ${dayMonthIn(open, today)}: ${label}. Limits ${low / 100} and ${high / 100}. Up to ${dayMonthIn(end, today)}.`} className="relative h-40 md:h-[250px]">
-      <div className="absolute inset-y-0 right-[26px] left-0">
+    <div role="img" aria-label={`Units used since ${dayMonthIn(open, today)}: ${label}. Limits ${low / 100} and ${high / 100}. Up to ${dayMonthIn(end, today)}.`} className="relative h-40 md:h-[15.625rem]">
+      <div className="absolute inset-y-0 right-[1.625rem] left-0">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="size-full overflow-visible">
           {[low, high].map((limit) => (
             <line key={limit} x1={0} x2={100} y1={y(limit)} y2={y(limit)} stroke="var(--input)" strokeDasharray="3 5" vectorEffect="non-scaling-stroke" />
@@ -109,7 +109,7 @@ function Chart({ period, lines, liveId, low, high, cycleDays, today }: { period:
         )}
       </div>
       {[low, high].map((limit) => (
-        <span key={limit} aria-hidden className="absolute right-0 -translate-y-1/2 font-mono text-[11px] leading-none text-muted-foreground" style={{ top: `${y(limit)}%` }}>
+        <span key={limit} aria-hidden className="absolute right-0 -translate-y-1/2 font-mono text-[0.6875rem] leading-none text-muted-foreground" style={{ top: `${y(limit)}%` }}>
           {limit / 100}
         </span>
       ))}
@@ -268,7 +268,7 @@ export function ElectricityHistory({
       >
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <Stepper pick={pick} last={last} move={move}>
-            <span aria-live="polite" className="min-w-[114px] text-center text-sm font-semibold whitespace-nowrap">
+            <span aria-live="polite" className="min-w-[7.125rem] text-center text-sm font-semibold whitespace-nowrap">
               {range}
             </span>
           </Stepper>
@@ -295,14 +295,14 @@ export function ElectricityHistory({
               aria-label={`${short(p.month)} ${p.month.slice(0, 4)} bill`}
               aria-pressed={from + i === pick}
               onClick={() => setBack(last - from - i)}
-              className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1.5 rounded-xl pt-1.5 pb-1 font-mono text-[11px] text-foreground/45 outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-secondary aria-pressed:text-foreground"
+              className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1.5 rounded-xl pt-1.5 pb-1 font-mono text-[0.6875rem] text-foreground/45 outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-secondary aria-pressed:text-foreground"
             >
-              <span aria-hidden className={`flex h-24 items-end gap-[3px] md:h-[220px] ${from + i === pick ? "" : "opacity-45"}`}>
+              <span aria-hidden className={`flex h-24 items-end gap-[0.1875rem] md:h-[13.75rem] ${from + i === pick ? "" : "opacity-45"}`}>
                 {meters.map((m, k) => (
                   // The month still running is an outline: it is not a bill yet.
                   <span
                     key={m.id}
-                    className={`w-[11px] rounded-t-[4px] ${p.running ? "border-[1.5px] border-b-0 border-dashed" : "rounded-b-[1px]"}`}
+                    className={`w-[0.6875rem] rounded-t-[0.25rem] ${p.running ? "border-[1.5px] border-b-0 border-dashed" : "rounded-b-[1px]"}`}
                     style={{ height: `${((p.used[m.id] ?? 0) / max) * 100}%`, ...(p.running ? { borderColor: OUTLINES[k % OUTLINES.length] } : { background: SHADES[k % SHADES.length] }) }}
                   />
                 ))}
@@ -315,24 +315,24 @@ export function ElectricityHistory({
 
       <section aria-label="Readings" className="flex min-w-0 flex-col rounded-2xl border bg-card px-4 pt-3.5 pb-1 xl:col-span-2 xl:col-start-5 xl:row-start-1">
         <Stepper pick={pick} last={last} move={move}>
-          <h2 className="min-w-[108px] text-center text-sm font-semibold whitespace-nowrap">Readings · {short(period.month)}</h2>
+          <h2 className="min-w-[6.75rem] text-center text-sm font-semibold whitespace-nowrap">Readings · {short(period.month)}</h2>
         </Stepper>
         <div className="grid gap-2.5 pt-2.5 pb-1.5 text-xs text-muted-foreground" style={columns}>
           <span />
           {meters.map((m) => (
-            <span key={m.id} className="truncate pr-[42px] text-right">
+            <span key={m.id} className="truncate pr-[2.625rem] text-right">
               {m.name}
             </span>
           ))}
         </div>
         {billDay ? (
-          <div role="group" aria-label={`Bill on ${dayMonthIn(billDay, today)}`} className="grid min-h-[52px] items-center gap-2.5 border-t font-mono md:pointer-fine:min-h-[37px] font-medium text-[#8AB8FF]" style={columns}>
+          <div role="group" aria-label={`Bill on ${dayMonthIn(billDay, today)}`} className="grid min-h-[3.25rem] items-center gap-2.5 border-t font-mono md:pointer-fine:min-h-[2.3125rem] font-medium text-[#8AB8FF]" style={columns}>
             <span className="text-sm leading-[1.1]">
               {dayMonthIn(billDay, today)}
-              <span className="block text-[11px]">BILL</span>
+              <span className="block text-[0.6875rem]">BILL</span>
             </span>
             {meters.map((m) => (
-              <span key={m.id} className="pr-[42px] text-right text-[17px] tabular-nums">
+              <span key={m.id} className="pr-[2.625rem] text-right text-[1.0625rem] tabular-nums">
                 {period.bill[m.id] === null || period.bill[m.id] === undefined ? "–" : whole(period.bill[m.id]!)}
               </span>
             ))}
@@ -344,13 +344,13 @@ export function ElectricityHistory({
             const editable = canEdit && meters.some((m) => row.cells[m.id]?.id);
             const cells = (
               <>
-                <span className="text-left text-[13px] text-muted-foreground">{row.date === today ? "Today" : dayMonthIn(row.date, today)}</span>
+                <span className="text-left text-[0.8125rem] text-muted-foreground">{row.date === today ? "Today" : dayMonthIn(row.date, today)}</span>
                 {meters.map((m) => {
                   const c = row.cells[m.id];
                   return (
                     <span key={m.id} className="flex items-baseline justify-end gap-2 font-mono tabular-nums">
-                      <span className="text-[15px]">{c ? whole(c.value) : ""}</span>
-                      <span className="w-[34px] shrink-0 text-right text-[11px] text-muted-foreground">{c && c.delta !== null ? `+${whole(c.delta)}` : ""}</span>
+                      <span className="text-[0.9375rem]">{c ? whole(c.value) : ""}</span>
+                      <span className="w-[2.125rem] shrink-0 text-right text-[0.6875rem] text-muted-foreground">{c && c.delta !== null ? `+${whole(c.delta)}` : ""}</span>
                     </span>
                   );
                 })}

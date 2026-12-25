@@ -24,7 +24,7 @@ export function initialsOf(name: string | null, email: string): string {
 const BellIcon = getIcon("bell");
 const SettingsIcon = getIcon("settings");
 const SignOutIcon = getIcon("signout");
-const row = "flex min-h-[46px] w-full items-center gap-3 rounded-xl px-2.5 text-left text-sm outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring";
+const row = "flex min-h-[2.875rem] w-full items-center gap-3 rounded-xl px-2.5 text-left text-sm outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
  * Your profile bubble, top right on every page (C316, C319): who you are (opening your account), then
@@ -41,7 +41,7 @@ export function ProfileBubble({ profile }: { profile: Profile }) {
       <PopoverTrigger aria-label="Your account" className="flex size-10 shrink-0 items-center justify-center rounded-full border border-input bg-raised font-mono text-xs font-medium tracking-wide outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11">
         {initials}
       </PopoverTrigger>
-      <PopoverContent align="end" arrow={false} className="w-[min(calc(100vw-1.5rem),18.75rem)] rounded-[20px]">
+      <PopoverContent align="end" arrow={false} className="w-[min(calc(100vw-1.5rem),18.75rem)] rounded-[1.25rem]">
         <button
           type="button"
           onClick={() => {
@@ -51,14 +51,14 @@ export function ProfileBubble({ profile }: { profile: Profile }) {
           aria-label="Manage your account"
           className="mb-1.5 flex w-full items-center gap-3 rounded-t-xl border-b p-2 pb-3 text-left outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <span aria-hidden className="flex size-[42px] shrink-0 items-center justify-center rounded-full border border-input bg-raised font-mono text-xs font-medium">
+          <span aria-hidden className="flex size-[2.625rem] shrink-0 items-center justify-center rounded-full border border-input bg-raised font-mono text-xs font-medium">
             {initials}
           </span>
           <span className="flex min-w-0 flex-col">
             {profile.name ? <span className="truncate text-sm font-semibold">{profile.name}</span> : null}
             <span className="truncate text-xs text-muted-foreground">{profile.email}</span>
           </span>
-          <span className="ml-auto rounded-full border px-2 py-0.5 font-mono text-[10px] tracking-widest text-muted-foreground">{profile.role}</span>
+          <span className="ml-auto rounded-full border px-2 py-0.5 font-mono text-[0.625rem] tracking-widest text-muted-foreground">{profile.role}</span>
         </button>
         {profile.notifications ? (
           <Link href="/notifications" onClick={close} className={row}>

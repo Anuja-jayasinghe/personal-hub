@@ -29,7 +29,7 @@ export function AddBillButton() {
       type="button"
       aria-label="Add a bill"
       onClick={() => setWriting({ type: "new" })}
-      className="flex size-11 shrink-0 items-center justify-center rounded-full border border-input bg-raised text-[15px] font-semibold outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring md:-my-1 md:h-12 md:w-auto md:border-primary md:bg-primary md:px-6 md:text-primary-foreground md:hover:bg-primary/80"
+      className="flex size-11 shrink-0 items-center justify-center rounded-full border border-input bg-raised text-[0.9375rem] font-semibold outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring md:-my-1 md:h-12 md:w-auto md:border-primary md:bg-primary md:px-6 md:text-primary-foreground md:hover:bg-primary/80"
     >
       <Plus aria-hidden className="size-5 md:hidden" />
       <span className="max-md:hidden">Add a bill</span>

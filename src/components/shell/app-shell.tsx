@@ -32,7 +32,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
         aria-label="Main"
         className="fixed inset-y-3.5 left-3.5 z-30 hidden w-20 flex-col items-center gap-1.5 rounded-3xl border border-sidebar-border bg-sidebar py-3.5 md:flex"
       >
-        <nav aria-label="Sections" className="flex w-full flex-col items-center gap-1.5">
+        <nav aria-label="Sections" className="relative flex w-full flex-col items-center gap-1.5">
           <Suspense fallback={<NavLinks items={rail} pathname={null} variant="rail" />}>
             <CurrentNavLinks items={rail} variant="rail" />
           </Suspense>
@@ -41,7 +41,8 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Desktop: the content starts right after the rail, padded 20 × 36 px so the titles sit where the boards have them, and uses the
           whole width (issue #159: a 1600 px cap left the pages in the middle at 80% zoom, about 2400 px). Lists
-          and cards add columns as the room grows, mostly through container queries (@container). */}
+          and cards add columns as the room grows, mostly through container queries (@container). Past 1800px everything
+          grows instead (C400, globals.css), so the big monitor shows the same page. */}
       <main id="main-content" tabIndex={-1} className="flex w-full flex-1 flex-col pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pt-5 md:pr-9 md:pb-10 md:pl-[calc(0.875rem+5rem+1.25rem)]">
         <div className="flex w-full flex-1 flex-col gap-3.5">
           {children}
@@ -57,7 +58,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Phone: a floating glass pill, clear of the home indicator. */}
       <nav aria-label="Main" className="pointer-events-none fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 flex justify-center md:hidden">
-        <div className="pointer-events-auto flex gap-1 rounded-full border border-foreground/15 bg-popover/65 p-1.5 backdrop-blur-xl backdrop-saturate-150">
+        <div className="pointer-events-auto relative flex gap-1 rounded-full border border-foreground/15 bg-popover/65 p-1.5 backdrop-blur-xl backdrop-saturate-150">
           <Suspense fallback={<NavLinks items={bar} pathname={null} variant="bar" />}>
             <CurrentNavLinks items={bar} variant="bar" />
           </Suspense>

@@ -55,9 +55,9 @@ function Path({ cheque }: { cheque: WallCheque }) {
           key={step}
           aria-current={i === at ? "step" : undefined}
           className={cn(
-            "relative flex flex-1 flex-col items-center gap-1.5 font-mono text-[11px]",
+            "relative flex flex-1 flex-col items-center gap-1.5 font-mono text-[0.6875rem]",
             i === at ? "text-foreground" : "text-muted-foreground",
-            i > 0 && "before:absolute before:top-[6px] before:right-1/2 before:h-0.5 before:w-full",
+            i > 0 && "before:absolute before:top-[0.375rem] before:right-1/2 before:h-0.5 before:w-full",
             i > 0 && (i <= at ? "before:bg-brand" : "before:bg-input"),
           )}
         >
@@ -65,7 +65,7 @@ function Path({ cheque }: { cheque: WallCheque }) {
             className={cn(
               "relative z-10 size-3.5 rounded-full border-2 transition-colors duration-500",
               i > at ? "border-input bg-background" : step === "Returned" ? "border-status-overdue bg-status-overdue" : "border-brand bg-brand",
-              i === at && (step === "Returned" ? "shadow-[0_0_12px_var(--status-overdue)]" : "shadow-[0_0_12px_var(--brand)]"),
+              i === at && (step === "Returned" ? "shadow-[0_0_0.75rem_var(--status-overdue)]" : "shadow-[0_0_0.75rem_var(--brand)]"),
             )}
           />
           {step}
@@ -84,7 +84,7 @@ const Field = ({ label, children }: { label: string; children: React.ReactNode }
 
 function Act({ label, onClick, disabled, primary = false }: { label: string; onClick: () => void; disabled: boolean; primary?: boolean }) {
   return (
-    <Button type="button" variant={primary ? "default" : "outline"} disabled={disabled} onClick={onClick} className="min-h-11 flex-auto rounded-[14px]">
+    <Button type="button" variant={primary ? "default" : "outline"} disabled={disabled} onClick={onClick} className="min-h-11 flex-auto rounded-[0.875rem]">
       {label}
     </Button>
   );
@@ -218,9 +218,9 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
   );
 
   return (
-    <div className="grid items-start gap-3.5 lg:grid-cols-[minmax(0,640px)_minmax(0,1fr)] lg:gap-5">
+    <div className="grid items-start gap-3.5 lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)] lg:gap-5">
       <GrowFromTile className="min-w-0 rounded-3xl border bg-card p-3.5 md:p-6">
-        <div ref={stage} className={cn("relative", held && "overflow-hidden pb-1 after:absolute after:inset-x-[6%] after:bottom-0 after:h-2.5 after:rounded-full after:bg-black after:shadow-[0_0_0_1px_var(--input),0_0_20px_color-mix(in_oklab,var(--bank)_55%,transparent)]")}>
+        <div ref={stage} className={cn("relative", held && "overflow-hidden pb-1 after:absolute after:inset-x-[6%] after:bottom-0 after:h-2.5 after:rounded-full after:bg-black after:shadow-[0_0_0_1px_var(--input),0_0_1.25rem_color-mix(in_oklab,var(--bank)_55%,transparent)]")}>
           <ChequeLeaf cheque={shown} look={held ? undefined : look} seed={cheque.id.charCodeAt(0)} stamp={motion.to === cheque.status ? (motion.to === "bounced" ? "late" : "fresh") : undefined} ink={motion.ink} sign={fresh} />
         </div>
       </GrowFromTile>
@@ -228,7 +228,7 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
       <div className="flex min-w-0 flex-col gap-3.5">
         <div>
           <h1 className="text-2xl leading-tight font-semibold break-words md:text-[2rem]">{cheque.fromParty || "Cheque"}</h1>
-          <ChequeCaption text={look.text} tone={look.tone} className="mt-2 text-[11.5px]" />
+          <ChequeCaption text={look.text} tone={look.tone} className="mt-2 text-[0.71875rem]" />
         </div>
         <Path cheque={cheque} />
         <div className="flex flex-wrap gap-2">
@@ -245,7 +245,7 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
               {cheque.chequeDate ? (
                 <Act label="Mark deposited" primary disabled={pending} onClick={open("deposit")} />
               ) : (
-                <Link href={`/cheques/${cheque.id}?edit=1`} className={buttonVariants({ className: "min-h-11 flex-auto rounded-[14px]" })}>
+                <Link href={`/cheques/${cheque.id}?edit=1`} className={buttonVariants({ className: "min-h-11 flex-auto rounded-[0.875rem]" })}>
                   Add the written date first
                 </Link>
               )}
@@ -268,16 +268,16 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
           </p>
         ) : null}
         {reminder ? (
-          <p className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
+          <p className="flex items-center gap-2 text-[0.78125rem] text-muted-foreground">
             <Bell aria-hidden className="size-3.5" />
             {reminder}
           </p>
         ) : null}
         <PhotoPanel chequeId={cheque.id} photos={photos} document={document} returned={returned} />
         {history.length ? (
-          <div className="rounded-[18px] border bg-card px-4 py-3.5">
-            <h2 className="mb-1 text-[13px] font-semibold text-muted-foreground">History</h2>
-            <ul className="divide-y text-[13px]">
+          <div className="rounded-[1.125rem] border bg-card px-4 py-3.5">
+            <h2 className="mb-1 text-[0.8125rem] font-semibold text-muted-foreground">History</h2>
+            <ul className="divide-y text-[0.8125rem]">
               {history.map((h, i) => (
                 <li key={`${h.at}-${i}`} className="flex justify-between gap-3 py-2 text-muted-foreground">
                   <span className="min-w-0 break-words">
@@ -292,7 +292,7 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
         ) : null}
         <div className="flex flex-col gap-2.5">
           {move ? (
-            <Button type="button" variant="ghost" disabled={pending} className="min-h-11 self-start px-0 text-[13px] text-muted-foreground underline" onClick={() => run(() => undoChequeMove(fields({})), () => setMotion({}))}>
+            <Button type="button" variant="ghost" disabled={pending} className="min-h-11 self-start px-0 text-[0.8125rem] text-muted-foreground underline" onClick={() => run(() => undoChequeMove(fields({})), () => setMotion({}))}>
               Undo the last move
             </Button>
           ) : null}
@@ -313,7 +313,7 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
             <input type="hidden" name="id" value={cheque.id} />
             {sheet === "deposit" ? (
               <>
-                <p className="text-[13px] text-muted-foreground">The day you took it to the bank. It stops the reminders and waits for the bank’s answer.</p>
+                <p className="text-[0.8125rem] text-muted-foreground">The day you took it to the bank. It stops the reminders and waits for the bank’s answer.</p>
                 {day("depositedOn", "Deposited on", cheque.chequeDate ?? undefined)}
               </>
             ) : null}
@@ -327,7 +327,7 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
             ) : null}
             {sheet === "write" ? (
               <>
-                <p className="text-[13px] text-muted-foreground">What was written on the cheque, and the day it went to the bank.</p>
+                <p className="text-[0.8125rem] text-muted-foreground">What was written on the cheque, and the day it went to the bank.</p>
                 <Field label="Amount (LKR)">
                   <Input name="amount" inputMode="decimal" autoComplete="off" required />
                 </Field>
@@ -343,7 +343,7 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
               <fieldset className="grid grid-cols-2 gap-1 rounded-2xl border bg-background p-1">
                 <legend className="sr-only">What happened</legend>
                 {(["lost", "damaged"] as const).map((reason, i) => (
-                  <label key={reason} className="flex min-h-11 cursor-pointer items-center justify-center rounded-xl text-[13px] font-semibold text-muted-foreground capitalize has-checked:bg-foreground has-checked:text-background has-focus-visible:ring-2 has-focus-visible:ring-ring">
+                  <label key={reason} className="flex min-h-11 cursor-pointer items-center justify-center rounded-xl text-[0.8125rem] font-semibold text-muted-foreground capitalize has-checked:bg-foreground has-checked:text-background has-focus-visible:ring-2 has-focus-visible:ring-ring">
                     <input type="radio" name="discardReason" value={reason} defaultChecked={i === 0} className="sr-only" />
                     {reason}
                   </label>

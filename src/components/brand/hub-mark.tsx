@@ -1,3 +1,4 @@
+import { rem } from "@/lib/rem";
 import { HUB_MARK_PATH, HUB_MARK_VIEWBOX } from "./hub-mark-path";
 
 /** Width-to-height ratio of the mark's box. */
@@ -14,7 +15,7 @@ export function HubMark({
   title = "hub",
   className,
 }: {
-  /** Height in pixels; the width follows the mark's proportions. */
+  /** Height in pixels on a normal screen (C400); the width follows the mark's proportions. */
   size?: number;
   /** Accessible name. Pass an empty string when text next to the mark already says "hub". */
   title?: string;
@@ -24,8 +25,8 @@ export function HubMark({
   return (
     <svg
       viewBox={HUB_MARK_VIEWBOX}
-      width={Math.round(size * RATIO * 10) / 10}
-      height={size}
+      width={rem(Math.round(size * RATIO * 10) / 10)}
+      height={rem(size)}
       className={className}
       fill="currentColor"
       role={decorative ? undefined : "img"}

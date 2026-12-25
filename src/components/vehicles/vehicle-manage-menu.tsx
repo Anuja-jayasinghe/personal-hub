@@ -98,7 +98,7 @@ function ManageBody({ vehicle, done }: { vehicle: Vehicle; done: () => void }) {
         <p className="text-sm text-muted-foreground">Its papers, services and readings go with it. This can&apos;t be undone.{vehicle.archivedAt ? "" : " If you sold it, archive it instead."}</p>
         <HoldButton label="Hold to delete for good" seconds={HOLD_SECONDS.forGood} disabled={busy} onDone={() => startTransition(() => deleteVehicle(data()))} />
         {vehicle.archivedAt ? null : (
-          <Button type="button" variant="outline" className="h-[52px] w-full rounded-[15px] text-base" onClick={archive}>
+          <Button type="button" variant="outline" className="h-[3.25rem] w-full rounded-[0.9375rem] text-base" onClick={archive}>
             Archive instead
           </Button>
         )}

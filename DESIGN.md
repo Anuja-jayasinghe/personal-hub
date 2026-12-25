@@ -42,6 +42,7 @@ State colours communicate recorded state only and always appear with text or an 
 - Establish hierarchy with readable size and weight changes. Avoid oversized display numbers for decorative effect and avoid all-caps micro-labels as a substitute for headings.
 - Base corner radius is 10px. Most controls use 8–10px; cards and dialogs use 12–16px. Reserve pill shapes for chips and compact status marks.
 - Use one clear border or one soft shadow to define a surface, not both. Keep ordinary content flat and let spacing separate sections.
+- **One picture on every screen (C400).** Up to 1800px of page the sizes are as designed; on a wider window the root text size grows and everything grows with it. So write sizes in rem (`text-[0.6875rem]`, or `rem(11)` from `src/lib/rem.ts` for a drawing), never px, except hairlines and text inside a `viewBox` drawing. Check every visible change at 1800x950 (Mac, 80%), 3200x1640 (32-inch monitor, 80%), 1366x650 and 1708x812 (laptop, 100% and 80%), 440x850 and 430x826 (iPhone 16 and 14 Pro Max).
 - Minimum 44px touch targets on coarse pointers. Body text and controls must remain readable at mobile widths and browser zoom.
 
 ## Vehicle drawings
@@ -50,7 +51,7 @@ A vehicle without a photo is drawn as a car, bike or scooter in slate grey, whol
 
 ## Layout and navigation
 
-- Desktop: a floating, rounded, icon-only rail; the mark on top is Home, then Electricity, Bills, Vehicles, Cheques, Warranties. Settings is in the profile bubble (C319). Phone: a floating glass pill with Home, Electricity, Bills, Vehicles, More. The mark carries a moving light only at Home, and on hover on a computer; it is still with reduced motion (C344, C345). At Home the moving mark alone shows where you are, with no tile behind it; with reduced motion the tile stays (C399).
+- Desktop: a floating, rounded, icon-only rail; the mark on top is Home, then Electricity, Bills, Vehicles, Cheques, Warranties. Settings is in the profile bubble (C319). Phone: a floating glass pill with Home, Electricity, Bills, Vehicles, More. The mark carries a moving light only at Home, and on hover on a computer; it is still with reduced motion (C344, C345). The selected section sits in one clear piece of glass whose rim catches the light; it slides from icon to icon (C401). At Home the moving mark alone shows where you are, with no glass; with reduced motion the glass stays (C399).
 - Phone: retain a five-item bottom bar; put the most frequently used pages first and keep the current destination visibly selected.
 - Page headers use one title, optional short explanation, relevant page actions, reminders, and the profile bubble (account, Notifications, Settings on computer, Sign out). Do not repeat the page name in decorative label rows.
 - Start with the task’s essential value and action, then supporting records and history. Use responsive columns only where they improve comparison or save scrolling.

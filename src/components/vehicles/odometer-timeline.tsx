@@ -85,7 +85,7 @@ export function OdometerTimeline({ points, unfit }: { points: readonly OdometerP
           );
         })}
       </svg>
-      <figcaption className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-label">
+      <figcaption className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[0.6875rem] text-label">
         {sources.map((s) => (
           <span key={s} className="flex items-center gap-1.5">
             <SourceMarker source={s} />

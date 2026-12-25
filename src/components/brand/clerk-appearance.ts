@@ -38,7 +38,7 @@ export const clerkAppearance = {
     header: "hidden",
     footer: "bg-none bg-transparent [&>*]:bg-transparent",
     // Clerk draws button edges with box-shadow, so leave its shadows on buttons alone.
-    formButtonPrimary: "min-h-12 text-[15px] font-semibold",
+    formButtonPrimary: "min-h-12 text-[0.9375rem] font-semibold",
     socialButtonsBlockButton: "min-h-12 shadow-[inset_0_0_0_1px_var(--hub-edge)] hover:bg-raised",
     dividerLine: "bg-border",
     // 16 px text in the boxes: iOS Safari zooms the page in on focus when an input's text is smaller (issue #42).
@@ -46,10 +46,10 @@ export const clerkAppearance = {
     otpCodeFieldInput: "text-base",
     // "Already have an account? Sign in": keep the link on one line and give it a finger-sized tap area.
     footerActionLink: "inline-flex min-h-11 items-center whitespace-nowrap",
-    dividerText: "font-mono text-[10.5px] tracking-[0.14em] uppercase text-label",
+    dividerText: "font-mono text-[0.65625rem] tracking-[0.14em] uppercase text-label",
     // The profile circle at the top right of each page (S.1): 36px, like the other header buttons.
     userButtonAvatarBox: "size-9",
     userButtonTrigger: "min-h-11 min-w-11 justify-center",
-    formFieldLabel: "text-[13px] font-medium text-muted-foreground",
+    formFieldLabel: "text-[0.8125rem] font-medium text-muted-foreground",
   },
 } as const;

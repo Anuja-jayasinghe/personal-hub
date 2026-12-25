@@ -57,15 +57,15 @@ export function ComingUpLine({ days, today }: { days: PreviewDay[]; today: strin
         <li key={day.date} className="relative flex gap-3.5">
           <span aria-hidden className={`relative mt-1 size-3 shrink-0 rounded-full border-2 border-card ${day.date === today ? "bg-primary" : "bg-quiet"}`} />
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <span className="font-mono text-[10.5px] tracking-[0.14em] text-label uppercase">{dayLabel(day.date, today)}</span>
+            <span className="font-mono text-[0.65625rem] tracking-[0.14em] text-label uppercase">{dayLabel(day.date, today)}</span>
             {day.messages.map((m) => (
               <div key={m.channel} className="flex min-w-0 flex-col gap-0.5">
                 <span className="flex min-w-0 items-baseline gap-2">
-                  <span className="shrink-0 font-mono text-[10px] tracking-[0.12em] text-primary uppercase">{CHANNEL_TAG[m.channel]}</span>
-                  <span className="line-clamp-2 min-w-0 text-[15px] font-semibold">{m.notices.length === 1 ? m.notices[0].title : `${m.notices.length} things`}</span>
+                  <span className="shrink-0 font-mono text-[0.625rem] tracking-[0.12em] text-primary uppercase">{CHANNEL_TAG[m.channel]}</span>
+                  <span className="line-clamp-2 min-w-0 text-[0.9375rem] font-semibold">{m.notices.length === 1 ? m.notices[0].title : `${m.notices.length} things`}</span>
                 </span>
                 {m.notices.length > 1 ? (
-                  <ul className="flex flex-col pl-[3.4rem] text-[12.5px] text-muted-foreground">
+                  <ul className="flex flex-col pl-[3.4rem] text-[0.78125rem] text-muted-foreground">
                     {m.notices.map((n) => (
                       <li key={n.dedupeKey} className="line-clamp-2">
                         {n.title}
@@ -73,7 +73,7 @@ export function ComingUpLine({ days, today }: { days: PreviewDay[]; today: strin
                     ))}
                   </ul>
                 ) : m.channel === "push" ? (
-                  <span className="line-clamp-2 pl-[3.4rem] text-[12.5px] text-muted-foreground">{m.notices[0].body}</span>
+                  <span className="line-clamp-2 pl-[3.4rem] text-[0.78125rem] text-muted-foreground">{m.notices[0].body}</span>
                 ) : null}
               </div>
             ))}
@@ -105,11 +105,11 @@ function StatusTag({ row }: { row: RecentNotification }) {
       return <RowMeta tone="blue">Sending</RowMeta>;
     case "unknown":
       // Started more than 10 minutes ago and never finished: it may or may not have arrived.
-      return <span className="shrink-0 font-mono text-[10.5px] tracking-[0.12em] text-status-soon uppercase">Unknown</span>;
+      return <span className="shrink-0 font-mono text-[0.65625rem] tracking-[0.12em] text-status-soon uppercase">Unknown</span>;
     case "sent":
       return <RowMeta tone="ok">{row.channel === "push" ? "Accepted by push service" : "Sent"}</RowMeta>;
     case "failed":
-      return <span className="shrink-0 font-mono text-[10.5px] tracking-[0.12em] text-status-overdue uppercase">Failed</span>;
+      return <span className="shrink-0 font-mono text-[0.65625rem] tracking-[0.12em] text-status-overdue uppercase">Failed</span>;
   }
 }
 

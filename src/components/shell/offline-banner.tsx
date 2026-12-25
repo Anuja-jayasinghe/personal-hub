@@ -72,10 +72,10 @@ export function OfflineBanner({ raised = false }: { raised?: boolean }) {
           type="button"
           aria-expanded={!small}
           onClick={() => setSmall(!small)}
-          className={`pointer-events-auto flex h-11 max-w-full items-center overflow-hidden rounded-full border border-white/30 bg-popover/95 text-[13px] font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-brand ${small ? "px-[7px]" : "gap-2.5 pr-4 pl-2.5"}`}
+          className={`pointer-events-auto flex h-11 max-w-full items-center overflow-hidden rounded-full border border-white/30 bg-popover/95 text-[0.8125rem] font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-brand ${small ? "px-[0.4375rem]" : "gap-2.5 pr-4 pl-2.5"}`}
         >
           <Wire online={online} />
-          <span className={`overflow-hidden text-ellipsis motion-safe:transition-[max-width,opacity] motion-safe:duration-300 ${small ? "max-w-0 opacity-0" : "max-w-[300px] opacity-100"}`}>
+          <span className={`overflow-hidden text-ellipsis motion-safe:transition-[max-width,opacity] motion-safe:duration-300 ${small ? "max-w-0 opacity-0" : "max-w-[18.75rem] opacity-100"}`}>
             {online ? "Back online" : offlineSince ? `Offline. As of ${offlineSince}. Can’t save yet` : "Offline. Can’t save yet"}
           </span>
         </button>

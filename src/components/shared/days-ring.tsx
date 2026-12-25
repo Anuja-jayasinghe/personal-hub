@@ -1,3 +1,5 @@
+import { rem } from "@/lib/rem";
+
 /**
  * A countdown ring (DESIGN.md, Other number pictures; board HVehicleForms): a circle filled for the
  * days left out of `ofDays`, with the number of days in the middle. Grey, white inside 30 days, red
@@ -30,7 +32,7 @@ export function DaysRing({
   const shown = days < 0 ? -days : days;
 
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label} className={`shrink-0 ${className}`}>
+    <svg width={rem(size)} height={rem(size)} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label} className={`shrink-0 ${className}`}>
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--raised)" strokeWidth={stroke} />
       <circle
         cx={size / 2}

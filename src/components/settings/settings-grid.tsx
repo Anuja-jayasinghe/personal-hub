@@ -10,7 +10,7 @@ export function SettingsGrid({ menu, children }: { menu: React.ReactNode; childr
       <div className="hidden md:block">
         <PageHeader title="Settings" />
       </div>
-      <div className="flex flex-col gap-6 md:grid md:grid-cols-[280px_minmax(0,1fr)] md:items-start">
+      <div className="flex flex-col gap-6 md:grid md:grid-cols-[17.5rem_minmax(0,1fr)] md:items-start">
         <nav aria-label="Settings" className="hidden md:sticky md:top-7 md:block">
           {menu}
         </nav>

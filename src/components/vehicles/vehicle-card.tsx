@@ -20,7 +20,7 @@ export function VehicleCard({ vehicle, due, watched = false, eager = false, dens
     <li>
       <Link
         href={vehiclePath(vehicle)}
-        className="flex h-full flex-col overflow-hidden rounded-[20px] border bg-card text-card-foreground outline-none transition-colors hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex h-full flex-col overflow-hidden rounded-[1.25rem] border bg-card text-card-foreground outline-none transition-colors hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring"
       >
         <div className="relative">
           <VehicleCover
@@ -28,14 +28,14 @@ export function VehicleCard({ vehicle, due, watched = false, eager = false, dens
             alt=""
             eager={eager}
             className="aspect-[16/10] w-full"
-            renderClassName="max-w-[680px]"
+            renderClassName="max-w-[42.5rem]"
           />
           {vehicle.registrationNumber ? <GovPlate registration={vehicle.registrationNumber} height={density === "dense" ? 30 : density === "balanced" ? 34 : 42} className="absolute bottom-4 left-4 origin-bottom-left max-md:bottom-3 max-md:left-3 max-md:scale-[0.72]" /> : null}
         </div>
         <span className={`flex items-center gap-3 ${density === "dense" ? "px-2.5 pt-2.5 pb-3" : density === "balanced" ? "px-3 pt-3 pb-3.5" : "min-h-20 px-5 py-4"}`}>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className={`truncate font-display font-semibold ${density === "dense" ? "text-[15px]" : density === "balanced" ? "text-[17px]" : "text-xl"}`}>{vehicle.nickname}</span>
-            <span className={`truncate font-mono text-label uppercase ${density === "dense" ? "text-[10px]" : density === "balanced" ? "text-[11px]" : "text-xs"}`}>
+            <span className={`truncate font-display font-semibold ${density === "dense" ? "text-[0.9375rem]" : density === "balanced" ? "text-[1.0625rem]" : "text-xl"}`}>{vehicle.nickname}</span>
+            <span className={`truncate font-mono text-label uppercase ${density === "dense" ? "text-[0.625rem]" : density === "balanced" ? "text-[0.6875rem]" : "text-xs"}`}>
               {subtitle || type?.label}
               {vehicle.archivedAt ? " · archived" : ""}
             </span>
@@ -43,12 +43,12 @@ export function VehicleCard({ vehicle, due, watched = false, eager = false, dens
           {due && due.total > 0 ? (
             <span className="flex shrink-0 items-center gap-2">
               <DaysRing days={due.soonest} ofDays={60} size={density === "few" ? 48 : 40} bare label={due.soonest < 0 ? `${-due.soonest} days late` : `${due.soonest} days left`} />
-              <span className={`font-mono text-[11px] ${due.overdue > 0 ? "text-status-overdue" : "text-foreground"}`}>
+              <span className={`font-mono text-[0.6875rem] ${due.overdue > 0 ? "text-status-overdue" : "text-foreground"}`}>
                 {due.overdue > 0 ? `${due.overdue} late` : `${due.total} due`}
               </span>
             </span>
           ) : watched && !vehicle.archivedAt ? (
-            <span className="shrink-0 font-mono text-[11px] text-muted-foreground">all clear</span>
+            <span className="shrink-0 font-mono text-[0.6875rem] text-muted-foreground">all clear</span>
           ) : null}
         </span>
       </Link>

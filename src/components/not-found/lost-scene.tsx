@@ -16,11 +16,11 @@ const jumpModules = [...publicModules].sort((a, b) => rank(a.key) - rank(b.key))
 
 const CLUE = "HOLD ON. DON’T LET GO.";
 const button =
-  "pointer-events-auto flex min-h-13 flex-1 items-center justify-center rounded-[14px] border border-white/30 bg-black/45 px-3 text-base font-semibold outline-none hover:bg-black/70 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-black motion-safe:active:scale-[0.97] md:flex-none md:px-6.5";
+  "pointer-events-auto flex min-h-13 flex-1 items-center justify-center rounded-[0.875rem] border border-white/30 bg-black/45 px-3 text-base font-semibold outline-none hover:bg-black/70 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-black motion-safe:active:scale-[0.97] md:flex-none md:px-6.5";
 const primary = `${button} !border-transparent !bg-primary text-primary-foreground hover:!bg-primary/90`;
 const column =
-  "pointer-events-none absolute inset-x-5 bottom-[max(2.125rem,env(safe-area-inset-bottom))] flex flex-col items-start gap-3.5 md:inset-y-0 md:right-auto md:bottom-0 md:left-28 md:w-[500px] md:justify-center md:gap-5";
-const eyebrow = "font-mono text-[11px] font-medium tracking-[0.16em] text-muted-foreground md:text-xs";
+  "pointer-events-none absolute inset-x-5 bottom-[max(2.125rem,env(safe-area-inset-bottom))] flex flex-col items-start gap-3.5 md:inset-y-0 md:right-auto md:bottom-0 md:left-28 md:w-[31.25rem] md:justify-center md:gap-5";
+const eyebrow = "font-mono text-[0.6875rem] font-medium tracking-[0.16em] text-muted-foreground md:text-xs";
 const heading = "text-[2.5rem] leading-[1.03] font-semibold tracking-tight md:text-6xl";
 const words = "max-w-[36ch] text-base leading-normal text-muted-foreground md:text-lg";
 
@@ -135,7 +135,7 @@ export function LostScene() {
       <div
         ref={clue}
         aria-hidden
-        className="pointer-events-none absolute left-1/2 -translate-x-1/2 font-mono text-[11px] font-medium tracking-[0.16em] whitespace-pre text-[#6E7276] max-md:top-[55%] md:top-[88%] md:left-[69%]"
+        className="pointer-events-none absolute left-1/2 -translate-x-1/2 font-mono text-[0.6875rem] font-medium tracking-[0.16em] whitespace-pre text-[#6E7276] max-md:top-[55%] md:top-[88%] md:left-[69%]"
       >
         {[...CLUE].map((letter, i) => (
           <i key={i} className="not-italic">

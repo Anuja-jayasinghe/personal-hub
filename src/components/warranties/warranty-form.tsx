@@ -34,10 +34,10 @@ export type FormValues = {
 
 const YEARS = [1, 2, 3, 5, 10];
 const isYears = (months: string) => YEARS.some((y) => String(y * 12) === months);
-const field = "h-11 rounded-[14px] px-3.5 dark:bg-card";
+const field = "h-11 rounded-[0.875rem] px-3.5 dark:bg-card";
 const caption = "text-xs text-muted-foreground";
 const kindGroup = "-mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0";
-const chip = "min-h-11 rounded-[14px] border bg-card px-1 font-mono text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background";
+const chip = "min-h-11 rounded-[0.875rem] border bg-card px-1 font-mono text-[0.8125rem] outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background";
 
 /**
  * Add and edit happen on the item's page (C284): the fields sit beside the drawing, and the film follows the
@@ -121,7 +121,7 @@ export function WarrantyForm({ initial, today, files, chooseVisibility }: { init
         <Link href={itemId ? `/warranties/${itemId}` : "/warranties"} className={buttonVariants({ variant: "outline", className: BOARD_BUTTON_GREY })}>
           Cancel
         </Link>
-        <h1 className="text-[17px] font-semibold">{editing ? "Edit" : "Add"}</h1>
+        <h1 className="text-[1.0625rem] font-semibold">{editing ? "Edit" : "Add"}</h1>
         <SubmitButton className={BOARD_BUTTON} pendingLabel="Saving…" disabled={busy}>
           {busy ? "Saving…" : "Save"}
         </SubmitButton>
@@ -133,20 +133,20 @@ export function WarrantyForm({ initial, today, files, chooseVisibility }: { init
         </p>
       ) : null}
 
-      <div className="grid items-start gap-3.5 lg:grid-cols-[minmax(0,min(58%,660px))_minmax(0,1fr)] lg:gap-5">
+      <div className="grid items-start gap-3.5 lg:grid-cols-[minmax(0,min(58%,41.25rem))_minmax(0,1fr)] lg:gap-5">
         {/* The film follows the dates, so the drawing stays in sight while they are typed (not on a short screen). */}
         <div className="sticky top-[env(safe-area-inset-top)] z-10 -mx-4 flex flex-col gap-3 bg-background px-4 pt-1 pb-2.5 md:mx-0 md:px-0 [@media(max-height:600px)]:static lg:top-4 lg:pt-0">
-          <div className={cn("h-[170px] rounded-3xl border bg-card p-2.5 md:h-[260px] md:p-5 lg:h-[420px]", shown.state === "soon" && "border-status-soon/55 bg-[#120c06]")}>
+          <div className={cn("h-[10.625rem] rounded-3xl border bg-card p-2.5 md:h-[16.25rem] md:p-5 lg:h-[26.25rem]", shown.state === "soon" && "border-status-soon/55 bg-[#120c06]")}>
             <FilmArt kind={v.kind} share={covered ? shown.share : 0} soon={shown.state === "soon"} ended={shown.state === "ended"} film from={editing ? undefined : 0} className="size-full" />
           </div>
           <Answer endsOn={endsOn} today={today} />
         </div>
 
         {/* A field reached with the keyboard stops below the drawing, not under it. */}
-        <div className="flex min-w-0 flex-col gap-3 [&_button]:scroll-mt-[270px] [&_input]:scroll-mt-[270px]">
+        <div className="flex min-w-0 flex-col gap-3 [&_button]:scroll-mt-[16.875rem] [&_input]:scroll-mt-[16.875rem]">
           <div role="group" aria-label="Kind" data-no-gesture className={kindGroup}>
             {KINDS.map((k) => (
-              <button key={k} type="button" aria-pressed={v.kind === k} onClick={() => set("kind", k)} className="flex w-[68px] shrink-0 flex-col items-center rounded-[14px] border bg-card px-1 py-1.5 text-[11px] outline-none md:w-[74px] focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-foreground">
+              <button key={k} type="button" aria-pressed={v.kind === k} onClick={() => set("kind", k)} className="flex w-[4.25rem] shrink-0 flex-col items-center rounded-[0.875rem] border bg-card px-1 py-1.5 text-[0.6875rem] outline-none md:w-[4.625rem] focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-foreground">
                 <svg viewBox="0 0 200 150" aria-hidden className="h-10 w-full md:h-11" dangerouslySetInnerHTML={{ __html: ART[k].draw }} />
                 {KIND_LABEL[k]}
               </button>
@@ -165,7 +165,7 @@ export function WarrantyForm({ initial, today, files, chooseVisibility }: { init
                 ["end", "End date"],
               ] as const
             ).map(([mode, label]) => (
-              <button key={mode} type="button" aria-pressed={v.mode === mode} onClick={() => set("mode", mode)} className="min-h-10 rounded-xl text-[13px] font-semibold text-muted-foreground outline-none pointer-coarse:min-h-11 focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-foreground aria-pressed:text-background">
+              <button key={mode} type="button" aria-pressed={v.mode === mode} onClick={() => set("mode", mode)} className="min-h-10 rounded-xl text-[0.8125rem] font-semibold text-muted-foreground outline-none pointer-coarse:min-h-11 focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-foreground aria-pressed:text-background">
                 {label}
               </button>
             ))}
@@ -212,7 +212,7 @@ export function WarrantyForm({ initial, today, files, chooseVisibility }: { init
           </div>
 
           {kept.map((f) => (
-            <button key={f.id} type="button" onClick={() => setRemoved((r) => [...r, f.id])} className="flex min-h-16 flex-col justify-center rounded-[18px] border bg-card px-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <button key={f.id} type="button" onClick={() => setRemoved((r) => [...r, f.id])} className="flex min-h-16 flex-col justify-center rounded-[1.125rem] border bg-card px-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <span className="text-sm font-semibold break-all">{f.fileName}</span>
               <span className="text-xs text-muted-foreground">Tap to remove. It goes when you save.</span>
             </button>
@@ -225,7 +225,7 @@ export function WarrantyForm({ initial, today, files, chooseVisibility }: { init
               setChosen(null);
               if (fileRef.current) fileRef.current.value = "";
             }}
-            className={cn("flex min-h-16 flex-col items-center justify-center rounded-[18px] border border-input px-4 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring", chosen ? "bg-card" : "border-dashed")}
+            className={cn("flex min-h-16 flex-col items-center justify-center rounded-[1.125rem] border border-input px-4 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring", chosen ? "bg-card" : "border-dashed")}
           >
             <span className="text-sm font-semibold break-all">{chosen ? chosen.name : "+ Receipt or card photo"}</span>
             {chosen ? <span className="text-xs text-muted-foreground">Tap to remove</span> : null}
@@ -240,7 +240,7 @@ export function WarrantyForm({ initial, today, files, chooseVisibility }: { init
                   ["shared", "Shared"],
                 ] as const
               ).map(([value, label]) => (
-                <button key={value} type="button" aria-pressed={v.visibility === value} onClick={() => set("visibility", value)} className="min-h-10 rounded-xl text-[13px] font-semibold text-muted-foreground outline-none pointer-coarse:min-h-11 focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-foreground aria-pressed:text-background">
+                <button key={value} type="button" aria-pressed={v.visibility === value} onClick={() => set("visibility", value)} className="min-h-10 rounded-xl text-[0.8125rem] font-semibold text-muted-foreground outline-none pointer-coarse:min-h-11 focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-foreground aria-pressed:text-background">
                   {label}
                 </button>
               ))}
