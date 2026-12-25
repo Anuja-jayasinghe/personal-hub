@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useLayoutEffect, useState, type ReactNode } from "react";
-import { freshLoadPlayed, isFreshLoad } from "@/components/shell/fresh-load";
+import { freshLoad, freshLoadPlayed } from "@/components/shell/fresh-load";
 import { meterStage, rollWheels, wheelPositions, type MeterStage } from "@/features/electricity/wheels";
 import { pickTenths, type HeldTenths } from "./tenths";
 
@@ -31,7 +31,7 @@ const WORD: Record<MeterStage, string> = { cool: "room to go", near: "near the l
 const TENTHS_FRAME = "#7A2226";
 
 /** One digit wheel: the window, the strip of digits that rolls to `position`, and its two shadows. */
-function Wheel({ x, y, width, height, step, size, position, fill, ink, edge = "var(--input)", moves = true, tint = false }: { x: number; y: number; width: number; height: number; step: number; size: number; position: number | null; fill: string; ink: string; edge?: string; moves?: boolean; tint?: boolean }) {
+function Wheel({ x, y, width, height, step, size, position, fill, ink, edge = "var(--input)", moves = true, tint = false, late = "hub-meter-figure" }: { x: number; y: number; width: number; height: number; step: number; size: number; position: number | null; fill: string; ink: string; edge?: string; moves?: boolean; tint?: boolean; late?: string }) {
   const clip = useId();
   const centre = x + width / 2;
   const baseline = y + height / 2 + size * 0.36;
@@ -42,7 +42,7 @@ function Wheel({ x, y, width, height, step, size, position, fill, ink, edge = "v
       </clipPath>
       <rect x={x} y={y} width={width} height={height} rx={4} fill={fill} stroke={edge} className={tint ? "hub-meter-tint" : undefined} />
       <g clipPath={`url(#${clip})`}>
-        <g className={`hub-meter-figure ${moves ? "motion-safe:transition-transform motion-safe:duration-1000 motion-safe:ease-[cubic-bezier(.2,.8,.2,1)]" : ""}`} style={{ transform: `translateY(${-(position ?? 0) * step}px)`, visibility: position === null ? "hidden" : undefined }}>
+        <g className={`${late} ${moves ? "motion-safe:transition-transform motion-safe:duration-1000 motion-safe:ease-[cubic-bezier(.2,.8,.2,1)]" : ""}`} style={{ transform: `translateY(${-(position ?? 0) * step}px)`, visibility: position === null ? "hidden" : undefined }}>
           {/* 9 sits above 0 and 0, 1 below 9, so a wheel between digits never shows a gap. */}
           {[-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => (
             <text key={i} x={centre} y={baseline + i * step} fontSize={size} fontWeight={500} textAnchor="middle" fill={ink} className="font-mono">
@@ -86,11 +86,12 @@ function tenthsFor(name: string, live: boolean, beside: string[]): number {
 
 /** One picture of the wheels on their way. `used` is in hundredths; the register's first wheel is the tenths. */
 type Rolling = { used: number; usedWheels: number[]; readingWheels: number[] };
-const ROLL_MS = 1500;
+const ROLL_MS = { full: 1500, quick: 600 };
 
 /**
  * What the wheels show (C186, C407): on a fresh load they count from the last bill to now, the units used from 0,
- * and the tenths turn with them. Any other time they simply stand at their figures. `tenths` is null until this
+ * and the tenths turn with them. On an ordinary refresh only the units used and the tenths spin, quickly, and the
+ * register stands still (C408). Any other time they simply stand at their figures. `tenths` is null until this
  * device's digit is known.
  */
 function useWheels({ name, live, beside, used, reading }: { name: string; live: boolean | null; beside: string[]; used: number | null; reading: number | null }) {
@@ -100,11 +101,17 @@ function useWheels({ name, live, beside, used, reading }: { name: string; live: 
   useLayoutEffect(() => {
     const digit = tenthsFor(name, live === true, JSON.parse(others) as string[]);
     setTenths(digit);
-    if (!isFreshLoad() || reading === null) return;
+    const load = freshLoad();
+    if (!load || reading === null) return;
     const units = Math.floor((used ?? 0) / 100);
     const now = Math.floor(reading / 100);
     const rollUsed = rollWheels(0, units, 3);
-    const rollReading = rollWheels(Math.max(0, now - units) * 10, now * 10 + digit, 6);
+    const register = wheelPositions(now, 5);
+    const rollReading =
+      load === "full"
+        ? rollWheels(Math.max(0, now - units) * 10, now * 10 + digit, 6)
+        : // Once round and on to the digit.
+          (along: number) => [((10 + digit) * along) % 10, ...register];
     const at = (along: number): Rolling => ({ used: units * 100 * along, usedWheels: rollUsed(along), readingWheels: rollReading(along) });
     setRolling(at(0));
     let start: number | null = null;
@@ -112,8 +119,8 @@ function useWheels({ name, live, beside, used, reading }: { name: string; live: 
       // Both meters have seen the mark by the first frame.
       freshLoadPlayed();
       // The idle meter follows a moment later, as on the board.
-      start ??= time + (live === false ? 140 : 0);
-      const t = Math.min(1, Math.max(0, (time - start) / ROLL_MS));
+      start ??= time + (load === "full" && live === false ? 140 : 0);
+      const t = Math.min(1, Math.max(0, (time - start) / ROLL_MS[load]));
       setRolling(t < 1 ? at(1 - (1 - t) ** 3) : null);
       if (t < 1) frame = requestAnimationFrame(step);
     });
@@ -185,7 +192,7 @@ export function DrawnMeter({ name, used, left, reading, live, nearUnits, wireCon
 
         <rect x={61} y={237} width={208} height={50} rx={8} fill="#000" stroke="var(--input)" strokeWidth={1.2} />
         {[4, 3, 2, 1, 0].map((k, i) => (
-          <Wheel key={k} x={67 + i * 31} y={242} width={28} height={40} step={29} size={22} position={readingWheels[k]} fill="#161616" ink="var(--foreground)" moves={rolling === null} />
+          <Wheel key={k} x={67 + i * 31} y={242} width={28} height={40} step={29} size={22} position={readingWheels[k]} fill="#161616" ink="var(--foreground)" moves={rolling === null} late="hub-meter-register" />
         ))}
         {/* The tenths sit in a deep red frame, as on a real meter, instead of after a dot (C404). */}
         <rect x={226.5} y={239} width={38} height={46} rx={6} fill={TENTHS_FRAME} />

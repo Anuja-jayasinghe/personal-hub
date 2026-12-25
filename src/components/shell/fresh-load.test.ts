@@ -17,13 +17,14 @@ describe("the script that marks a fresh load", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: reduced }));
     vi.stubGlobal("document", { documentElement: { setAttribute } });
     new Function(freshLoadScript)();
-    return setAttribute.mock.calls.length === 1;
+    return setAttribute.mock.calls[0]?.[1] ?? null;
   };
-  it("marks opening the hub and a full refresh, and nothing else", () => {
-    expect(marked("navigate")).toBe(true);
-    expect(marked("reload", [FULL_REFRESH])).toBe(true);
-    expect(marked("reload")).toBe(false);
-    expect(marked("back_forward")).toBe(false);
-    expect(marked("navigate", [], true)).toBe(false);
+  it("tells opening and a full refresh from an ordinary one, and marks nothing else", () => {
+    expect(marked("navigate")).toBe("full");
+    expect(marked("reload", [FULL_REFRESH])).toBe("full");
+    expect(marked("reload")).toBe("quick");
+    expect(marked("back_forward")).toBe(null);
+    expect(marked("navigate", [], true)).toBe(null);
+    expect(marked("reload", [], true)).toBe(null);
   });
 });
