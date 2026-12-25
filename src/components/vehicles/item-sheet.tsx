@@ -244,7 +244,7 @@ function ServiceContent({ s, model, vehicle, namePrefix, rules }: { s: VehicleSe
     <div className="flex flex-col gap-5">
       {oil ? (
         <div className={`flex flex-col gap-2 rounded-2xl border p-3.5 ${oilTone}`}>
-          <span className={`${eyebrow} ${oil.tone === "overdue" ? "text-status-overdue" : "text-status-soon"}`}>Next oil change</span>
+          <span className={`${eyebrow} ${oil.tone === "overdue" ? "text-status-overdue" : "text-status-soon"}`}>Next engine oil change</span>
           {oil.current && oil.days !== null && oil.markerDate ? (
             <span className="flex items-baseline gap-2.5">
               <span className="font-display text-3xl leading-none font-semibold">{Math.abs(oil.days)}</span>
@@ -255,7 +255,7 @@ function ServiceContent({ s, model, vehicle, namePrefix, rules }: { s: VehicleSe
           ) : oil.current ? (
             <span className="text-sm font-semibold">No reminder set for this one.</span>
           ) : (
-            <span className="text-sm font-semibold">Replaced by a newer oil change.</span>
+            <span className="text-sm font-semibold">Replaced by a newer engine oil change.</span>
           )}
           <span className="text-[0.78125rem] text-muted-foreground">
             {oilChangeWords(rules)}

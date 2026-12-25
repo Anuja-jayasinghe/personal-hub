@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { cleanLeadDays, cleanOilTypes, DEFAULT_RULES, mergeRules, OIL_LIMITS, parseOilRules, parseSlabRules } from "./rules";
 
 describe("the oil-change rule (V.1a, C147)", () => {
-  it("defaults to 6 months, 2,500 km and Oil change and Full service", () => {
-    expect(DEFAULT_RULES).toMatchObject({ oilChangeMonths: 6, oilChangeKm: 2500, oilChangeTypes: ["Oil change", "Full service"] });
+  it("defaults to 6 months, 2,500 km and Engine oil change and Full service", () => {
+    expect(DEFAULT_RULES).toMatchObject({ oilChangeMonths: 6, oilChangeKm: 2500, oilChangeTypes: ["Engine oil change", "Full service"] });
     expect(OIL_LIMITS).toEqual({ oilChangeMonths: { min: 1, max: 24 }, oilChangeKm: { min: 500, max: 20000 } });
   });
 
-  const good = { oilChangeMonths: "6", oilChangeKm: "2500", oilChangeTypes: "Oil change, Full service" };
+  const good = { oilChangeMonths: "6", oilChangeKm: "2500", oilChangeTypes: "Engine oil change, Full service" };
 
   it("accepts the numbers at both ends of their ranges", () => {
     expect(parseOilRules({ ...good, oilChangeMonths: "1", oilChangeKm: "500" })).toMatchObject({ ok: true, value: { oilChangeMonths: 1, oilChangeKm: 500 } });
@@ -30,17 +30,17 @@ describe("the oil-change rule (V.1a, C147)", () => {
   });
 
   it("cleans the types: trimmed, spaces squeezed, no repeats ignoring case, at most ten, none too long", () => {
-    expect(cleanOilTypes(["  Oil   change ", "oil change", "Full service", "", 5, "x".repeat(61)])).toEqual(["Oil change", "Full service"]);
+    expect(cleanOilTypes(["  Oil   change ", "oil change", "Full service", "", 5, "x".repeat(61)])).toEqual(["Engine oil change", "Full service"]);
     expect(cleanOilTypes(Array.from({ length: 15 }, (_, i) => `Type ${i}`))).toHaveLength(10);
-    expect(parseOilRules({ ...good, oilChangeTypes: ["Engine oil", "Oil Change"] })).toMatchObject({ ok: true, value: { oilChangeTypes: ["Engine oil", "Oil Change"] } });
+    expect(parseOilRules({ ...good, oilChangeTypes: ["Engine oil", "Oil Change"] })).toMatchObject({ ok: true, value: { oilChangeTypes: ["Engine oil", "Engine oil change"] } });
   });
 
   it("is saved with the other rules and read back; bad saved values fall back one by one", () => {
-    expect(mergeRules({ oilChangeMonths: 4, oilChangeKm: 3000, oilChangeTypes: ["Oil change"] })).toMatchObject({ oilChangeMonths: 4, oilChangeKm: 3000, oilChangeTypes: ["Oil change"] });
+    expect(mergeRules({ oilChangeMonths: 4, oilChangeKm: 3000, oilChangeTypes: ["Engine oil change"] })).toMatchObject({ oilChangeMonths: 4, oilChangeKm: 3000, oilChangeTypes: ["Engine oil change"] });
     // a bad month count does not reset the km, a bad slab does not reset the oil numbers
     expect(mergeRules({ oilChangeMonths: 99, oilChangeKm: 3000 })).toMatchObject({ oilChangeMonths: 6, oilChangeKm: 3000 });
     expect(mergeRules({ lowUnits: 300, highUnits: 200, oilChangeMonths: 4 })).toMatchObject({ lowUnits: 120, oilChangeMonths: 4 });
-    expect(mergeRules({ oilChangeTypes: [] }).oilChangeTypes).toEqual(["Oil change", "Full service"]);
+    expect(mergeRules({ oilChangeTypes: [] }).oilChangeTypes).toEqual(["Engine oil change", "Full service"]);
     expect(mergeRules({}).oilChangeTypes).not.toBe(DEFAULT_RULES.oilChangeTypes);
   });
 });

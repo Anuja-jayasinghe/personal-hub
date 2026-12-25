@@ -28,7 +28,7 @@ const OPTS: ParseOptions = {
   today: "2026-11-24",
   renewalTypes: ["Revenue licence", "Insurance", "Emission test"],
   ignoreEmissionOdometer: false,
-  oil: { oilChangeMonths: 6, oilChangeTypes: ["Oil change", "Full service"] },
+  oil: { oilChangeMonths: 6, oilChangeTypes: ["Engine oil change", "Full service"] },
 };
 
 describe("what each person can do with each kind", () => {
@@ -188,12 +188,12 @@ describe("reading each kind", () => {
   });
 
   it("reads a service with the oil-change marker, from the same logic as Add a service", () => {
-    const v = ok("service", BOTH, { serviceDate: "2026-06-14", serviceType: "Oil change", garage: "Test Garage", odometerKm: "31,200", cost: "6,500.00", nextDueDate: "", markerRemind: "on" });
-    expect(v).toMatchObject({ mode: "service", nameKind: "service", nameDate: "2026-06-14", service: { serviceType: "Oil change", odometerKm: 31200, cost: "6500.00", nextDueDate: "2026-12-14" } });
+    const v = ok("service", BOTH, { serviceDate: "2026-06-14", serviceType: "Engine oil change", garage: "Test Garage", odometerKm: "31,200", cost: "6,500.00", nextDueDate: "", markerRemind: "on" });
+    expect(v).toMatchObject({ mode: "service", nameKind: "service", nameDate: "2026-06-14", service: { serviceType: "Engine oil change", odometerKm: 31200, cost: "6500.00", nextDueDate: "2026-12-14" } });
   });
 
   it("leaves the marker out when the switch is off, and keeps a typed date for other types", () => {
-    expect(ok("service", BOTH, { serviceDate: "2026-06-14", serviceType: "Oil change", markerRemind: "off" })).toMatchObject({ service: { nextDueDate: null } });
+    expect(ok("service", BOTH, { serviceDate: "2026-06-14", serviceType: "Engine oil change", markerRemind: "off" })).toMatchObject({ service: { nextDueDate: null } });
     expect(ok("service", BOTH, { serviceDate: "2026-06-14", serviceType: "Tyres", nextDueDate: "2027-06-14" })).toMatchObject({ service: { nextDueDate: "2027-06-14" } });
   });
 
@@ -259,7 +259,7 @@ describe("the words", () => {
     expect(savingLines("service", BOTH, { hasFile: true, hasOdometer: true, markerDateText: "14 Dec" })).toEqual([
       "The service is recorded, with the invoice on it",
       "The odometer reading joins the timeline",
-      "The oil-change reminder is set for 14 Dec",
+      "The engine oil change reminder is set for 14 Dec",
     ]);
   });
 });

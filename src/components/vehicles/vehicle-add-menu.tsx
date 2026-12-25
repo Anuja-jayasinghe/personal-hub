@@ -20,7 +20,7 @@ type Choice = "paper" | "service" | "reading";
 
 /** The choices in the board's order (C350). */
 const OPTIONS: { key: Choice; title: string; hint: string; icon: ReactNode }[] = [
-  { key: "service", title: "A service", hint: "Oil change, repairs", icon: <Wrench aria-hidden className="size-5" /> },
+  { key: "service", title: "A service", hint: "Engine oil change, repairs", icon: <Wrench aria-hidden className="size-5" /> },
   { key: "reading", title: "An odometer reading", hint: "Today's km, with its date", icon: <Gauge aria-hidden className="size-5" /> },
   { key: "paper", title: "A paper", hint: "Licence, insurance, emission test, invoice", icon: <FileText aria-hidden className="size-5" /> },
 ];

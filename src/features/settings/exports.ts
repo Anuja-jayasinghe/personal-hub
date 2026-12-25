@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { db } from "@/db";
 import { billItems, billPayments, electricityBills, electricityMeters, electricityReadings, vehicleRenewals, vehicleServices, vehicles } from "@/db/schema";
 import { toCsv } from "./csv";
+import { serviceTypeName } from "@/features/vehicles/service-types";
 
 /**
  * The spreadsheet downloads on Settings › Data and backup (S.7, C113): one CSV per kind of record,
@@ -109,7 +110,7 @@ export const EXPORTS = {
         .orderBy(asc(vehicles.nickname), asc(vehicleServices.serviceDate));
       return toCsv(
         ["vehicle", "date", "service", "garage", "odometer_km", "cost", "work_done", "next_due"],
-        rows.map(({ vehicle, s }) => [vehicle, s.serviceDate, s.serviceType, s.garage, s.odometerKm, s.cost, s.itemsDone, s.nextDueDate]),
+        rows.map(({ vehicle, s }) => [vehicle, s.serviceDate, serviceTypeName(s.serviceType), s.garage, s.odometerKm, s.cost, s.itemsDone, s.nextDueDate]),
       );
     },
   },

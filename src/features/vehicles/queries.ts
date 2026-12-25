@@ -6,6 +6,7 @@ import { readDb, type Db } from "@/db/read";
 import { attachments, vehicleOdometerReadings, vehicleRenewals, vehicleServices, vehicles } from "@/db/schema";
 import { plateKey } from "./plate";
 import { UUID_RE } from "@/features/shared/validation";
+import { withTypeName } from "./service-types";
 
 /** Active vehicles, or archived ones (sold; hidden, no reminders, history kept: DECISIONS C48). */
 export async function listVehicles(archived: boolean) {
@@ -60,18 +61,19 @@ export async function getVehicle(idOrPlate: string) {
 export const listServices = cache(async (vehicleId: string) => {
   await connection();
   const db = await readDb();
-  return db
+  const rows = await db
     .select()
     .from(vehicleServices)
     .where(eq(vehicleServices.vehicleId, vehicleId))
     .orderBy(desc(vehicleServices.serviceDate), desc(vehicleServices.createdAt));
+  return rows.map(withTypeName);
 });
 
 /** Every service record of every ACTIVE (not archived) vehicle, with the vehicle's nickname. For reminders. */
 export async function listServicesOfActiveVehicles(from?: Db) {
   await connection();
   const db = from ?? (await readDb());
-  return db
+  const rows = await db
     .select({
       id: vehicleServices.id,
       vehicleId: vehicleServices.vehicleId,
@@ -84,6 +86,7 @@ export async function listServicesOfActiveVehicles(from?: Db) {
     .from(vehicleServices)
     .innerJoin(vehicles, eq(vehicles.id, vehicleServices.vehicleId))
     .where(isNull(vehicles.archivedAt));
+  return rows.map(withTypeName);
 }
 
 /** A vehicle's renewals, latest expiry first (current and past; split with renewal-logic). */
@@ -145,5 +148,5 @@ export async function listAllRecords() {
       .orderBy(desc(s.serviceDate), desc(s.createdAt)),
     db.select({ id: o.id, vehicleId: o.vehicleId, readingDate: o.readingDate, km: o.km, note: o.note, createdAt: o.createdAt }).from(o),
   ]);
-  return { renewals, services, readings };
+  return { renewals, services: services.map(withTypeName), readings };
 }

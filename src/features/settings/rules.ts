@@ -1,4 +1,5 @@
 import { appConfig } from "@/config/app.config";
+import { serviceTypeName } from "@/features/vehicles/service-types";
 
 /**
  * The numbers you can change in Settings (S.2b, C107): the slab rule, how often the meters are read, the
@@ -110,7 +111,7 @@ export function cleanOilTypes(values: readonly unknown[]): string[] {
   const out: string[] = [];
   for (const v of values) {
     if (typeof v !== "string") continue;
-    const t = v.trim().replace(/\s+/g, " ");
+    const t = serviceTypeName(v.trim().replace(/\s+/g, " "));
     const key = t.toLowerCase();
     if (!t || t.length > OIL_TYPE_LENGTH || seen.has(key)) continue;
     seen.add(key);
@@ -140,7 +141,7 @@ export function parseOilRules(raw: Record<string, unknown>): { ok: true; value: 
   const km = oilNumber(raw.oilChangeKm, "oilChangeKm");
   if (km === null) return { ok: false, error: `The km must be a whole number from ${OIL_LIMITS.oilChangeKm.min} to ${OIL_LIMITS.oilChangeKm.max}.` };
   const types = cleanOilTypes(oilTypeList(raw.oilChangeTypes));
-  if (types.length === 0) return { ok: false, error: "Name at least one service type that sets the oil-change date." };
+  if (types.length === 0) return { ok: false, error: "Name at least one service type that sets the engine oil change date." };
   return { ok: true, value: { oilChangeMonths: months, oilChangeKm: km, oilChangeTypes: types } };
 }
 

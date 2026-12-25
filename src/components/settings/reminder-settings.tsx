@@ -11,7 +11,7 @@ async function Forms({ titled }: { titled?: boolean }) {
       <SettingsSection label="Reminders" titled={titled} note="How many days before a due date something is flagged. It is always flagged on the day, and stays until done.">
         <ReminderDaysForm rules={rules} />
       </SettingsSection>
-      <SettingsSection label="Oil change" note="Dates only: the odometer never sets a reminder.">
+      <SettingsSection label="Engine oil change" note="Dates only: the odometer never sets a reminder.">
         <OilChangeForm rules={rules} />
       </SettingsSection>
     </SettingsColumns>

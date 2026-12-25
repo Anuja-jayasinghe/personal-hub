@@ -34,7 +34,6 @@ type Props = {
 /** Create / edit form for a service record. Works with createService and updateService. */
 export function ServiceForm({ action, serviceTypes, vehicleId, service, defaultDate, oil, canAttach = false, onDone }: Props & { onDone?: () => void }) {
   const { formRef, formProps, state, phase, error, ready, finish } = useSaveForm(action, { editing: Boolean(service), onSaved: onDone });
-  const listId = `service-types-${service?.id ?? "new"}`;
 
   const [serviceDate, setServiceDate] = useState(service?.serviceDate ?? defaultDate ?? "");
   const [serviceType, setServiceType] = useState(service?.serviceType ?? "");
@@ -94,7 +93,6 @@ export function ServiceForm({ action, serviceTypes, vehicleId, service, defaultD
 
       <ServiceFields
         serviceTypes={serviceTypes}
-        listId={listId}
         serviceDate={serviceDate}
         onServiceDate={setServiceDate}
         serviceType={serviceType}

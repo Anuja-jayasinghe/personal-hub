@@ -160,7 +160,7 @@ export function OilChangeForm({ rules }: { rules: HubRules }) {
             <span className="text-xs text-muted-foreground">Service types, separated by commas. Capital letters and spaces do not matter.</span>
           </label>
           <div className="flex flex-wrap items-center gap-3">
-            <SubmitButton pendingLabel="Saving…">Save the oil-change rule</SubmitButton>
+            <SubmitButton pendingLabel="Saving…">Save the engine oil rule</SubmitButton>
             <Saved state={state} />
           </div>
         </form>

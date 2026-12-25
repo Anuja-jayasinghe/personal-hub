@@ -439,7 +439,6 @@ function Details({
     return (
       <ServiceFields
         serviceTypes={ctx.serviceTypes}
-        listId="paper-service-types"
         serviceDate={values.serviceDate}
         onServiceDate={(d) => set("serviceDate", d)}
         serviceType={values.serviceType}

@@ -68,7 +68,7 @@ describe("a vehicle with nothing at all", () => {
     expect(m.cards).toEqual([]);
   });
   it("says what can come any time from Add, with the oil-change months in force", () => {
-    expect(m.footnote).toBe("A service or an odometer reading can come any time from Add. The first oil change sets the 6-month marker.");
+    expect(m.footnote).toBe("A service or an odometer reading can come any time from Add. The first engine oil change sets the 6-month marker.");
     expect(model({ rules: { ...DEFAULT_RULES, oilChangeMonths: 4 } }).footnote).toContain("4-month marker");
   });
   it("a see-only person gets no checklist, and still no bar or empty section", () => {
@@ -105,19 +105,19 @@ describe("a vehicle with only a service", () => {
     expect(m.blank).toBe(false);
     expect(m.bar).toBeNull(); // "All clear" would claim a check nothing was making
     expect(m.show).toEqual({ cards: true, services: true, odometer: true, timeline: true });
-    expect(m.cards.map((c) => c.title)).toEqual(["Oil change"]); // the one card says the marker comes from an oil change
-    expect(m.cards[0]).toMatchObject({ item: null, sub: "No oil change recorded yet" });
+    expect(m.cards.map((c) => c.title)).toEqual(["Engine oil change"]); // the one card says the marker comes from an oil change
+    expect(m.cards[0]).toMatchObject({ item: null, sub: "None recorded yet" });
     expect(m.checklist).toMatchObject({ done: 0, total: 4 }); // still missing the basics
   });
 
   it("an oil change with a marker far off: All clear with what is next", () => {
-    const m = model({ services: [service({ serviceType: "Oil change", nextDueDate: "2027-05-24" })] });
+    const m = model({ services: [service({ serviceType: "Engine oil change", nextDueDate: "2027-05-24" })] });
     expect(m.bar).toBe("clear");
-    expect(m.attention.next).toMatchObject({ words: "the next oil change", days: 181 });
+    expect(m.attention.next).toMatchObject({ words: "the next engine oil change", days: 181 });
   });
 
   it("an oil change with its marker inside the window: Needs you, in the soon tone", () => {
-    const m = model({ services: [service({ serviceType: "Oil change", nextDueDate: "2026-12-14" })] });
+    const m = model({ services: [service({ serviceType: "Engine oil change", nextDueDate: "2026-12-14" })] });
     expect(m.bar).toBe("needs");
     expect(m.attention.needs[0]).toMatchObject({ what: "oil", tone: "soon", days: 20 });
   });

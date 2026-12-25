@@ -248,7 +248,7 @@ export function savingLines(
   if (kind === "service") {
     const lines = [withFile ? "The service is recorded, with the invoice on it" : "The service is recorded, with no invoice yet"];
     if (ctx.hasOdometer) lines.push("The odometer reading joins the timeline");
-    if (ctx.markerDateText) lines.push(`The oil-change reminder is set for ${ctx.markerDateText}`);
+    if (ctx.markerDateText) lines.push(`The engine oil change reminder is set for ${ctx.markerDateText}`);
     return lines;
   }
   const noun = kind === "license" ? "licence" : kind === "insurance" ? "insurance" : "emission test";

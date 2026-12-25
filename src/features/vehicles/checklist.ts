@@ -87,6 +87,6 @@ export function newVehicleChecklist(input: {
 export function checklistFootnote(can: { service: boolean; reading: boolean }, oilMonths: number): string | null {
   const what = can.service && can.reading ? "A service or an odometer reading" : can.service ? "A service" : can.reading ? "An odometer reading" : null;
   if (!what) return null;
-  const marker = can.service ? ` The first oil change sets the ${oilMonths}-month marker.` : "";
+  const marker = can.service ? ` The first engine oil change sets the ${oilMonths}-month marker.` : "";
   return `${what} can come any time from Add.${marker}`;
 }

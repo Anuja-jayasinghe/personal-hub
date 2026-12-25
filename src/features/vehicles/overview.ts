@@ -270,8 +270,8 @@ export function needsYou(input: {
       reminder: { id: `service:${s.id}`, title: s.serviceType, dueDate: s.nextDueDate, href: "", kind: "service" },
       item: { kind: "service", id: s.id },
       what: isOil ? "oil" : "service",
-      upNext: isOil ? "the next oil change" : `the next ${s.serviceType.toLowerCase()}`,
-      title: (days, due) => (isOil ? (days < 0 ? `Oil change was due ${dayMonth(due)}` : days === 0 ? "Oil change is due today" : `Oil change by ${dayMonth(due)}`) : days < 0 ? `${s.serviceType} was due ${dayMonth(due)}` : `${s.serviceType} due ${dayMonth(due)}`),
+      upNext: isOil ? "the next engine oil change" : `the next ${s.serviceType.toLowerCase()}`,
+      title: (days, due) => (isOil ? (days < 0 ? `Engine oil change was due ${dayMonth(due)}` : days === 0 ? "Engine oil change is due today" : `Engine oil change by ${dayMonth(due)}`) : days < 0 ? `${s.serviceType} was due ${dayMonth(due)}` : `${s.serviceType} due ${dayMonth(due)}`),
       detail: (days) => `${dueWords(days)}${kmPart}`,
     });
   }
@@ -372,17 +372,17 @@ export function glanceCards(input: { today: string; renewals: readonly OverviewR
     cards.push({
       key: `service:${oil.serviceId}`,
       item: { kind: "service", id: oil.serviceId },
-      title: "Oil change",
+      title: "Engine oil change",
       dateLine: oil.markerDate ? `${days !== null && days < 0 ? "Was due " : ""}${formatDate(oil.markerDate)}` : `Last ${formatDate(oil.serviceDate)}`,
       sub: oil.markerDate ? null : "No reminder set",
       days,
       span: oil.span,
       tone: days === null ? null : toneOfDays(days),
       km: k,
-      label: days === null ? "Oil change, no reminder set" : `Oil change, ${ringWords(days)}`,
+      label: days === null ? "Engine oil change, no reminder set" : `Engine oil change, ${ringWords(days)}`,
     });
   } else if (input.hasAnyRecord) {
-    cards.push({ key: "oil:none", item: null, title: "Oil change", dateLine: null, sub: "No oil change recorded yet", days: null, span: DEFAULT_OIL_SPAN, tone: null, km: null, label: "Oil change, none recorded yet" });
+    cards.push({ key: "oil:none", item: null, title: "Engine oil change", dateLine: null, sub: "None recorded yet", days: null, span: DEFAULT_OIL_SPAN, tone: null, km: null, label: "Engine oil change, none recorded yet" });
   }
 
   // Soonest first; the ones with no date (nothing to count down) last, in the order they were made.
