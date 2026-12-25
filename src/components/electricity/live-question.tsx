@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { SaveButton } from "@/components/shared/save-button";
 import { Button } from "@/components/ui/button";
 import { switchLiveMeter } from "@/features/electricity/actions";
@@ -14,6 +14,8 @@ export function LiveQuestion({ meters, liveId, date, onDone }: { meters: { id: s
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [pending, startTransition] = useTransition();
+  const question = useRef<HTMLLegendElement>(null);
+  useEffect(() => question.current?.focus(), []);
 
   const save = () =>
     startTransition(async () => {
@@ -34,7 +36,10 @@ export function LiveQuestion({ meters, liveId, date, onDone }: { meters: { id: s
   return (
     <div className="flex flex-col gap-4">
       <fieldset className="grid gap-3 @sm:grid-cols-2">
-        <legend className="mb-3 text-base font-semibold">Readings saved. Which meter is live?</legend>
+        {/* The Save button that had the focus is gone: it goes to the question, not to the whole window with a ring around it. */}
+        <legend ref={question} tabIndex={-1} className="mb-3 text-base font-semibold outline-none">
+          Which meter is live?
+        </legend>
         {meters.map((m) => (
           <label key={m.id} className="flex cursor-pointer flex-col gap-1 rounded-2xl border p-4 has-checked:border-foreground has-checked:bg-secondary has-focus-visible:ring-2 has-focus-visible:ring-ring">
             <input type="radio" name="live-meter" value={m.id} checked={picked === m.id} onChange={() => setPicked(m.id)} className="sr-only" />
