@@ -22,7 +22,7 @@ export function OdometerReadingRow({ reading, dateLabel, spare = false, children
   const deleteSoon = useDeleteSoon();
   const line = useRef<HTMLDivElement>(null);
   const row = (
-    <li className="px-2.5 py-2 md:px-4">
+    <li className="px-2.5 py-2 md:px-4 xl:px-0">
       <div ref={line} className="flex items-center gap-2">
         <div className="min-w-0 flex-1">{children}</div>
         {reading ? (

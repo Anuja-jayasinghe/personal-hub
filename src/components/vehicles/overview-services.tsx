@@ -1,8 +1,9 @@
 "use client";
 
+import { AddServiceSheet } from "@/components/vehicles/vehicle-sheets";
 import { UnlessDeleted } from "@/components/shared/undo-toast";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { SERVICES_ANCHOR } from "@/features/vehicles/tabs";
 
 /**
@@ -26,14 +27,35 @@ export type ServiceRow = {
 
 const label = "text-base font-semibold";
 
-export function OverviewServices({ rows, firstShown }: { rows: readonly ServiceRow[]; firstShown: number }) {
+export function OverviewServices({
+  rows,
+  firstShown,
+  add,
+}: {
+  rows: readonly ServiceRow[];
+  firstShown: number;
+  /** What the form needs, for a person who may add a service; the button shows only while there is none (C442). */
+  add: ComponentProps<typeof AddServiceSheet> | null;
+}) {
   const [all, setAll] = useState(false);
   const visible = all ? rows : rows.slice(0, firstShown);
   const more = rows.length > firstShown;
 
+  if (rows.length === 0) {
+    return (
+      <section id={SERVICES_ANCHOR} aria-label="Services" className="flex scroll-mt-4 flex-col rounded-[1.25rem] border bg-card px-5 pt-5 pb-5 xl:pt-4">
+        <h2 className={`${label} xl:flex xl:min-h-9 xl:items-center`}>Services</h2>
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 py-6 xl:py-2">
+          <p className="text-sm text-muted-foreground">No services yet</p>
+          {add ? <AddServiceSheet {...add} /> : null}
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <section id={SERVICES_ANCHOR} aria-label="Services" className="flex scroll-mt-4 flex-col rounded-[1.25rem] border bg-card px-5 pt-5 pb-2 md:px-6">
-      <div className="flex items-center justify-between pb-2.5">
+    <section id={SERVICES_ANCHOR} aria-label="Services" className="flex scroll-mt-4 flex-col rounded-[1.25rem] border bg-card px-5 pt-5 pb-2 xl:pt-4">
+      <div className="flex items-center justify-between pb-2.5 xl:min-h-9 xl:pb-1">
         <h2 className={label}>Services</h2>
         {more ? (
           <button
@@ -46,7 +68,9 @@ export function OverviewServices({ rows, firstShown }: { rows: readonly ServiceR
           </button>
         ) : null}
       </div>
-      <ul className="flex flex-col">
+      {/* In its tile on a computer the whole list scrolls instead of making the row taller (C442). */}
+      <div className="xl:relative xl:flex-1">
+      <ul className={`flex flex-col ${all ? "hub-scroll-fade max-xl:[mask-image:none] xl:absolute xl:inset-0 xl:overflow-y-auto xl:[scrollbar-width:none]" : ""}`}>
         {visible.map((s) => (
           <UnlessDeleted key={s.id} id={s.id}>
             <li className="border-t">
@@ -57,7 +81,7 @@ export function OverviewServices({ rows, firstShown }: { rows: readonly ServiceR
               >
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="text-sm font-semibold">{s.title}</span>
-                  <span className="font-mono text-xs text-muted-foreground">
+                  <span className="font-mono text-xs text-muted-foreground xl:truncate">
                     {s.detail}
                     {s.garage ? <span className="max-md:hidden"> · {s.garage}</span> : null}
                   </span>
@@ -68,6 +92,7 @@ export function OverviewServices({ rows, firstShown }: { rows: readonly ServiceR
           </UnlessDeleted>
         ))}
       </ul>
+      </div>
     </section>
   );
 }

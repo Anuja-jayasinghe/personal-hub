@@ -12,10 +12,13 @@ const Drawing = lazy(() => import("./vehicle-drawing"));
 
 const ratioOf = (image: HTMLImageElement) => image.naturalWidth / image.naturalHeight;
 
-/** The photo's left edge, squeezed into a tiny column of colours that the style sheet stretches sideways. */
+/** The photo's left edge, squeezed into a few soft colours that the style sheet stretches sideways; more of them would show as streaks (C442). */
 function carryOn(canvas: HTMLCanvasElement | null, image: HTMLImageElement) {
   const { naturalWidth: width, naturalHeight: height } = image;
-  if (canvas && width > 0) canvas.getContext("2d")?.drawImage(image, 0, 0, Math.max(1, width * 0.03), height, 0, 0, canvas.width, canvas.height);
+  const pen = canvas?.getContext("2d");
+  if (!canvas || !pen || width === 0) return;
+  pen.imageSmoothingQuality = "high";
+  pen.drawImage(image, 0, 0, Math.max(1, width * 0.12), height, 0, 0, canvas.width, canvas.height);
 }
 
 /**
@@ -33,7 +36,7 @@ export function HeroStage({ kept, preview, ratio, edge, children }: { kept: HTML
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {!kept && preview ? <img src={preview.tiny} alt="" aria-hidden className={backdrop} /> : null}
       <div className={styles.box}>
-        <canvas ref={strip} className={styles.edge} width={2} height={48} aria-hidden />
+        <canvas ref={strip} className={styles.edge} width={2} height={5} aria-hidden />
         {kept ? (
           <KeptPhoto image={kept} className={styles.picture} onDrawn={drawn} />
         ) : preview ? (

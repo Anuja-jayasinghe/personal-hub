@@ -15,9 +15,35 @@ function Detail({ term, value }: { term: string; value: React.ReactNode }) {
   );
 }
 
-export function VehicleDetailsCard({ vehicle, typeLabel }: { vehicle: Vehicle; typeLabel: string | undefined }) {
+function Line({ term, value }: { term: string; value: React.ReactNode }) {
   return (
-    <details className="group rounded-[1.25rem] border bg-card">
+    <div className="flex min-h-9 flex-1 items-center justify-between gap-3 border-t">
+      <dt className="text-sm text-muted-foreground">{term}</dt>
+      <dd className="min-w-0 truncate text-right text-sm font-medium">{value ?? "—"}</dd>
+    </div>
+  );
+}
+
+/** The same details, always open: a tile of the Overview on a computer (C442). */
+export function VehicleDetailsTile({ vehicle, typeLabel }: { vehicle: Vehicle; typeLabel: string | undefined }) {
+  return (
+    <section aria-label="Vehicle details" className="hidden flex-col rounded-[1.25rem] border bg-card px-5 pt-4 pb-2 lg:flex">
+      <h2 className="flex min-h-9 items-center pb-1 text-base font-semibold">Vehicle details</h2>
+      <dl className="flex flex-1 flex-col">
+        <Line term="Type" value={typeLabel} />
+        <Line term="Registration" value={vehicle.registrationNumber} />
+        <Line term="Make" value={vehicle.make} />
+        <Line term="Model" value={vehicle.model} />
+        <Line term="Year" value={vehicle.year} />
+        <Line term="Fuel" value={vehicle.fuelType} />
+      </dl>
+    </section>
+  );
+}
+
+export function VehicleDetailsCard({ vehicle, typeLabel, className = "" }: { vehicle: Vehicle; typeLabel: string | undefined; className?: string }) {
+  return (
+    <details className={`group rounded-[1.25rem] border bg-card ${className}`}>
       <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-[inherit] px-5 text-base md:px-6 outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <span className="font-semibold">Vehicle details</span>
         <span className="ml-auto truncate text-muted-foreground">{[typeLabel, vehicle.fuelType].filter(Boolean).join(" · ")}</span>

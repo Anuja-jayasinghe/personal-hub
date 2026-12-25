@@ -124,11 +124,11 @@ describe("a vehicle with only a service", () => {
 });
 
 describe("a vehicle with only odometer readings", () => {
-  it("has the odometer and the timeline, one card about the oil change, no bar and no Services card", () => {
+  it("has the odometer, the timeline, one card about the oil change, no bar, and Services to invite the first one (C442)", () => {
     const m = model({ readings: [reading()] });
     expect(m.blank).toBe(false);
     expect(m.bar).toBeNull();
-    expect(m.show).toEqual({ cards: true, services: false, odometer: true, timeline: true });
+    expect(m.show).toEqual({ cards: true, services: true, odometer: true, timeline: true });
     expect(m.timeline.map((t) => t.marker)).toEqual(["reading"]);
   });
 });

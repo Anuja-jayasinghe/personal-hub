@@ -53,8 +53,8 @@ export function OdometerSection({
   const rowOf = new Map(readings.map((r) => [r.id, r]));
 
   return (
-    <section aria-labelledby="odometer" className="flex flex-col gap-4 rounded-[1.25rem] border bg-card p-5">
-      <div className="flex items-center gap-3">
+    <section aria-labelledby="odometer" className="group/odometer flex flex-col gap-4 rounded-[1.25rem] border bg-card p-5 relative xl:h-full xl:gap-2.5 xl:py-4">
+      <div className="flex items-center gap-3 xl:h-9">
         <h2 id="odometer" className="text-base font-semibold">
           Odometer
         </h2>
@@ -65,7 +65,7 @@ export function OdometerSection({
         ) : null}
       </div>
       {latest ? (
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-2 xl:group-has-[details[open]]/odometer:hidden">
           <span role="img" aria-label={`${km(latest.km)}`} className="flex gap-1">
             {String(latest.km)
               .padStart(6, "0")
@@ -73,7 +73,7 @@ export function OdometerSection({
               .map((d, i, all) => (
                 <span
                   key={i}
-                  className={`flex h-10 w-[1.8125rem] items-center justify-center overflow-hidden rounded-[0.4375rem] border font-mono text-[1.375rem] font-medium md:h-12 md:w-9 md:text-[1.625rem] ${i === all.length - 1 ? "bg-[#9aa6b8] text-black" : "bg-raised"}`}
+                  className={`flex h-10 w-[1.8125rem] items-center justify-center overflow-hidden rounded-[0.4375rem] border font-mono text-[1.375rem] font-medium md:h-12 md:w-9 md:text-[1.625rem] xl:h-10 xl:w-[1.8125rem] xl:text-[1.375rem] ${i === all.length - 1 ? "bg-[#9aa6b8] text-black" : "bg-raised"}`}
                 >
                   <span className="motion-safe:animate-[hub-digit-roll_0.9s_cubic-bezier(.2,.8,.2,1)_both]" style={{ animationDelay: `${i * 60}ms` }}>
                     {d}
@@ -95,12 +95,13 @@ export function OdometerSection({
       <OdometerTimeline points={points} unfit={unfit} />
 
       {history.length > 0 ? (
-        <details className="group rounded-xl border" >
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-[inherit] px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring md:px-4 [&::-webkit-details-marker]:hidden">
+        // In its tile on a computer the history takes the place of the reading and the chart, and scrolls there; shut, it stands beside the chart's key (C442).
+        <details className="group relative rounded-xl border xl:rounded-none xl:border-0 xl:open:flex-1 xl:not-open:absolute xl:not-open:right-5 xl:not-open:bottom-1.5">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-[inherit] px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring md:px-4 xl:min-h-9 xl:rounded-md xl:px-0 xl:text-[0.8125rem] xl:text-muted-foreground xl:hover:text-foreground [&::-webkit-details-marker]:hidden">
             <ChevronRight aria-hidden className="size-4 text-label transition-transform group-open:rotate-90 motion-reduce:transition-none" />
             History ({history.length})
           </summary>
-          <ul className="flex flex-col divide-y border-t">
+          <ul tabIndex={0} aria-label="Odometer history, newest first" className="hub-scroll-fade flex flex-col divide-y border-t outline-none focus-visible:ring-2 focus-visible:ring-ring max-xl:[mask-image:none] xl:absolute xl:inset-x-0 xl:top-9 xl:bottom-0 xl:overflow-y-auto xl:[scrollbar-width:none]">
             {history.map((p) => {
               const row = p.source === "reading" && canEdit ? rowOf.get(p.id) : undefined;
               const bad = unfit.has(pointKey(p));

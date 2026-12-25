@@ -6,12 +6,14 @@ import Link from "next/link";
 import { PageTopBar } from "@/components/shell/page-header";
 import { VehicleAddMenu } from "@/components/vehicles/vehicle-add-menu";
 import { VehicleManageMenu } from "@/components/vehicles/vehicle-manage-menu";
+import { heroSubtitle } from "@/features/vehicles/hero-words";
 import { vehiclePath } from "@/features/vehicles/plate";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ItemSheet } from "@/components/vehicles/item-sheet";
 import { VehicleOverview } from "@/components/vehicles/overview";
 import { DocumentsTab } from "@/components/vehicles/documents-tab";
+import { PAGE_ZOOM } from "@/components/vehicles/hero-shape";
 import { VehicleHero } from "@/components/vehicles/vehicle-hero";
 import { appConfig, isModuleEnabled } from "@/config/app.config";
 import { getRules } from "@/features/settings/queries";
@@ -50,7 +52,7 @@ async function VehicleContent({
   const wrongId = decodeURIComponent(id) !== canonical.slice("/vehicles/".length);
   const moveTo = redirectAddress({ canonical, wrongId, query: { tab, q, kind, item }, landing });
   if (moveTo) redirect(moveTo);
-  const subtitle = [vehicle.make, vehicle.model, vehicle.year].filter(Boolean).join(" ");
+  const subtitle = heroSubtitle(vehicle);
   const type = findVehicleType(appConfig.vehicles.types, vehicle.vehicleType);
   // The one Add button (V.1a, C147): each choice only for a person who may do it, worked out here on the server.
   const choices = addChoices(access);
@@ -95,7 +97,7 @@ async function VehicleContent({
         }
       />
       {/* The same picture, larger, where there is room for it, as on Bills (C426, C432). The drawing is 1140 wide. */}
-      <div className="flex flex-col gap-4 min-[92rem]:[zoom:1.1] min-[100rem]:[zoom:1.15] min-[108rem]:[zoom:1.2]">
+      <div className={`flex flex-col gap-4 ${PAGE_ZOOM}`}>
         <VehicleHero
           vehicle={vehicle}
           preview={vehicle.coverAttachmentId ? previews.get(vehicle.coverAttachmentId) : undefined}

@@ -48,17 +48,17 @@
     translate: none;
   }
   .picture {
-    mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.55) 7%, #000 18%);
+    mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.12) 8%, rgb(0 0 0 / 0.5) 20%, rgb(0 0 0 / 0.88) 32%, #000 42%);
   }
   .edge {
     display: block;
     position: absolute;
-    top: -2rem;
-    right: 70%;
+    top: -4rem;
+    right: 45%;
     width: 120rem;
-    height: calc(100% + 4rem);
+    height: calc(100% + 8rem);
     max-width: none;
-    filter: blur(1.25rem);
+    filter: blur(3rem);
   }
   .shade {
     background: linear-gradient(to right, #050505 22%, rgb(5 5 5 / 0.9) 36%, rgb(5 5 5 / 0.62) 50%, rgb(5 5 5 / 0.25) 62%, transparent 74%);

@@ -13,7 +13,8 @@ import { ServiceForm } from "@/components/vehicles/service-form";
 import type { VehicleRenewal, VehicleService } from "@/db/schema";
 import { addOdometerReading } from "@/features/vehicles/odometer-actions";
 import { deleteRenewal, renewRenewal, updateRenewal } from "@/features/vehicles/renewal-actions";
-import { deleteService, updateService } from "@/features/vehicles/service-actions";
+import { createService, deleteService, updateService } from "@/features/vehicles/service-actions";
+import type { OilRules } from "@/features/vehicles/service-logic";
 
 /**
  * The vehicle "add" forms as bottom sheets (R.5a; board HVehicleForms). Client wrappers, because a
@@ -122,6 +123,15 @@ export function AddScanSheet({ renewalId, renewalType, vehicleName, nameHint }: 
   return (
     <SheetButton label="Add the scan" title={`Add the ${renewalType.toLowerCase()} scan`} crumb={`/ ${vehicleName} / ${renewalType}`} bare grow size="sm">
       {(close) => <UploadForm owner={{ ownerType: "vehicle_renewal", ownerId: renewalId }} nameHint={nameHint} onDone={close} />}
+    </SheetButton>
+  );
+}
+
+/** The first service, from the empty Services tile (C442): the same form as "+ Add". */
+export function AddServiceSheet({ vehicleId, vehicleName, serviceTypes, defaultDate, oil, canAttach }: { vehicleId: string; vehicleName: string; serviceTypes: readonly string[]; defaultDate: string; oil: OilRules; canAttach: boolean }) {
+  return (
+    <SheetButton label="+ Add a service" plus={false} className={BOARD_BUTTON_GREY} title="Add a service" crumb={`/ ${vehicleName} / New service`} bare grow>
+      {(close) => <ServiceForm action={createService} serviceTypes={serviceTypes} vehicleId={vehicleId} defaultDate={defaultDate} oil={oil} canAttach={canAttach} onDone={close} />}
     </SheetButton>
   );
 }
