@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { labelClass, labelTextClass, selectClass } from "@/components/shared/form-styles";
+import { labelClass, labelTextClass } from "@/components/shared/form-styles";
 import { SaveButton } from "@/components/shared/save-button";
 import { useSaveForm } from "@/components/shared/use-save-form";
 import { Input } from "@/components/ui/input";
+import { SelectInput } from "@/components/ui/select-input";
 import type { VehicleRenewal } from "@/db/schema";
 import { carriesOdometer } from "@/features/vehicles/renewal-validate";
 import type { ActionState } from "@/features/shared/types";
@@ -44,13 +45,7 @@ export function RenewalForm({ action, types, renewal, mode, askOdometer = true, 
       {mode === "edit" ? (
         <label className={labelClass}>
           <span className={labelTextClass}>Type</span>
-          <select name="type" required defaultValue={renewal?.type} onChange={(e) => setType(e.target.value)} className={selectClass}>
-            {types.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
+          <SelectInput name="type" defaultValue={renewal?.type} onValueChange={setType} options={types.map((t) => ({ value: t, label: t }))} />
         </label>
       ) : (
         <p className="text-sm text-muted-foreground">

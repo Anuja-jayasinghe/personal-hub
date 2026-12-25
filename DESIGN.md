@@ -57,6 +57,7 @@ A vehicle without a photo is drawn as a car, bike or scooter in slate grey, whol
 - Phone: retain a five-item bottom bar; put the most frequently used pages first and keep the current destination visibly selected.
 - A date is picked in the hub's own calendar, never the browser's: `<Input type="date">` opens it (C416).
 - A text field with suggestions uses `SuggestInput`, never a `<datalist>`: one tap shows every choice in the calendar's look, the picked one white, and own words stay possible (C447).
+- A field that picks one of a fixed set uses `SelectInput`, never a `<select>`: the same list, without own words (C449).
 - Page headers use one title, optional short explanation, relevant page actions, reminders, and the profile bubble (account, Notifications, Settings on computer, Sign out). Do not repeat the page name in decorative label rows.
 - Start with the task’s essential value and action, then supporting records and history. Use responsive columns only where they improve comparison or save scrolling.
 - Lists are the default for records that users compare or manage. Cards are reserved for media, distinct instruments, or grouped actions that benefit from separation.
@@ -72,7 +73,7 @@ A vehicle without a photo is drawn as a car, bike or scooter in slate grey, whol
 
 ## Forms, states, and accessibility
 
-- A wrong field turns red, nudges once and says why in one short sentence under it (C436). This is automatic for every form (`components/shell/field-errors.tsx`): use `required`, `min`, `max` and `type`, wrap the field in its `<label>`, and never use the browser's bubbles or `window.confirm`. Saving uses `SaveButton`; deleting uses `HoldButton`.
+- A wrong field turns red, nudges once and says why in one short sentence under it (C436). This is automatic for every form (`components/shell/field-errors.tsx`): use `required`, `min`, `max` and `type`, wrap the field in its `<label>`, and never use the browser's bubbles or `window.confirm`. Saving uses `SaveButton`, in every form: it is grey by itself while a `required` field is empty (never for a wrong one, which must be able to say so), and `useSaveForm` keeps it grey until something changed (C450); deleting uses `HoldButton`.
 - A loading screen shows at once what is already known (frames, headings, and what the list knew), and a `Slot` for each value still to come. The page uses the same `Slot`, in the same text style, around the value and sits in `Arrival`, so nothing is swapped and nothing jumps (`components/shared/slot.tsx`, `arrival.tsx`, C444).
 - A form opened from a button grows out of it (`grow` on `SheetButton`, `growFrom` on `SheetPanel`).
 - Preserve the existing workflows and server-side authorization. Visual controls must never imply access a person does not have.

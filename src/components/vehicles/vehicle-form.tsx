@@ -1,13 +1,17 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { labelClass, labelTextClass, selectClass } from "@/components/shared/form-styles";
+import { labelClass, labelTextClass } from "@/components/shared/form-styles";
 import { SaveButton } from "@/components/shared/save-button";
 import { useSaveForm } from "@/components/shared/use-save-form";
 import { Input } from "@/components/ui/input";
+import { SelectInput } from "@/components/ui/select-input";
 import { appConfig } from "@/config/app.config";
 import type { Vehicle } from "@/db/schema";
 import { createVehicle, updateVehicle } from "@/features/vehicles/actions";
+
+const TYPES = appConfig.vehicles.types.map((t) => ({ value: t.key, label: t.label }));
+const FUELS = appConfig.vehicles.fuelTypes.map((f) => ({ value: f, label: f }));
 
 /** Add / edit form for a vehicle, in a sheet. A new vehicle's page opens once "Saved" has been read. */
 export function VehicleForm({ vehicle, onDone }: { /** Pass an existing vehicle to edit it. */ vehicle?: Vehicle; onDone: () => void }) {
@@ -43,25 +47,11 @@ export function VehicleForm({ vehicle, onDone }: { /** Pass an existing vehicle 
       <div className="grid grid-cols-2 gap-3">
         <label className={labelClass}>
           <span className={labelTextClass}>Type</span>
-          <select name="vehicleType" defaultValue={vehicle?.vehicleType ?? ""} className={selectClass}>
-            <option value="">—</option>
-            {appConfig.vehicles.types.map((t) => (
-              <option key={t.key} value={t.key}>
-                {t.label}
-              </option>
-            ))}
-          </select>
+          <SelectInput name="vehicleType" optional defaultValue={vehicle?.vehicleType ?? ""} options={TYPES} />
         </label>
         <label className={labelClass}>
           <span className={labelTextClass}>Fuel</span>
-          <select name="fuelType" defaultValue={vehicle?.fuelType ?? ""} className={selectClass}>
-            <option value="">—</option>
-            {appConfig.vehicles.fuelTypes.map((f) => (
-              <option key={f} value={f}>
-                {f}
-              </option>
-            ))}
-          </select>
+          <SelectInput name="fuelType" optional defaultValue={vehicle?.fuelType ?? ""} options={FUELS} />
         </label>
         <label className={labelClass}>
           <span className={labelTextClass}>Make (optional)</span>

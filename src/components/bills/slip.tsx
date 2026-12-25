@@ -7,6 +7,7 @@ import { useKeepValuesOnError } from "@/components/shared/use-keep-values-on-err
 import { written } from "@/components/shared/use-save-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SelectInput } from "@/components/ui/select-input";
 import { createBillItem, updateBillItem, updateBillPayment } from "@/features/bills/actions";
 import { FREQUENCIES, FREQUENCY_LABELS } from "@/features/bills/schedule";
 import { createBill, updateBillPaid, updateBillReading } from "@/features/electricity/actions";
@@ -45,7 +46,11 @@ type Action = (prev: ActionState, fd: FormData) => Promise<ActionState>;
 
 const field =
   "h-11 w-full rounded-none border-0 border-b border-dashed border-black/40 bg-transparent px-0 font-mono text-[1.0625rem] text-[#161616] placeholder:text-[#8A8A86] focus-visible:border-solid focus-visible:border-black focus-visible:ring-0 md:text-[1.0625rem] dark:bg-transparent";
-const select = `${field} cursor-pointer outline-none [&>option]:text-black`;
+const REPEATS = FREQUENCIES.filter((f) => f !== "one_off").map((f) => ({ value: f, label: FREQUENCY_LABELS[f] }));
+const KINDS = [
+  { value: "bill", label: "Bill" },
+  { value: "subscription", label: "Subscription" },
+];
 const tab = (on: boolean) =>
   `min-h-11 flex-1 rounded-lg border text-[0.6875rem] font-semibold uppercase outline-none focus-visible:ring-2 focus-visible:ring-black ${on ? "border-[#161616] bg-[#161616] text-white" : "border-black/40"}`;
 
@@ -72,10 +77,10 @@ function More({ children }: { children: ReactNode }) {
 
 /**
  * A form on the slip: keeps the words after a refused save, closes after a good one. It saves as the
- * Electricity forms do (C418, C425, C428): off until something is written, then filling green. `filed` holds
+ * Electricity forms do (C418, C425, C428): off until something is written and the needed fields are filled (C450), then filling green. `filed` holds
  * forms of its own, so it stands outside this one, above the line; the buttons under the line belong to this one.
  */
-function SlipForm({ action, save, onClose, filed, complete = false, children }: { action: Action; save: string; onClose: () => void; filed?: ReactNode; /** Also wait until every needed field is filled. */ complete?: boolean; children: ReactNode }) {
+function SlipForm({ action, save, onClose, filed, children }: { action: Action; save: string; onClose: () => void; filed?: ReactNode; children: ReactNode }) {
   const id = useId();
   const [state, formAction, pending] = useActionState(action, initialActionState);
   const { formRef, onSubmit } = useKeepValuesOnError(state, true);
@@ -89,7 +94,7 @@ function SlipForm({ action, save, onClose, filed, complete = false, children }: 
   const check = () =>
     setTimeout(() => {
       const form = formRef.current;
-      if (form) setReady(written(form) !== before.current && !(complete && form.querySelector(":invalid")));
+      if (form) setReady(written(form) !== before.current);
     });
   return (
     <div className="flex flex-col gap-3">
@@ -165,19 +170,10 @@ function ItemFields({ shape, item, today }: { shape: "repeats" | "once"; item?: 
         {shape === "repeats" ? (
           <div className="grid grid-cols-2 gap-3">
             <Field label="How often">
-              <select name="frequency" value={frequency} onChange={(e) => setFrequency(e.target.value as typeof frequency)} className={select}>
-                {FREQUENCIES.filter((f) => f !== "one_off").map((f) => (
-                  <option key={f} value={f}>
-                    {FREQUENCY_LABELS[f]}
-                  </option>
-                ))}
-              </select>
+              <SelectInput name="frequency" value={frequency} onValueChange={(f) => setFrequency(f as typeof frequency)} options={REPEATS} className={field} />
             </Field>
             <Field label="Type">
-              <select name="kind" defaultValue={item?.kind ?? "bill"} className={select}>
-                <option value="bill">Bill</option>
-                <option value="subscription">Subscription</option>
-              </select>
+              <SelectInput name="kind" defaultValue={item?.kind ?? "bill"} options={KINDS} className={field} />
             </Field>
           </div>
         ) : null}
@@ -287,7 +283,7 @@ function NewSlip({ today, canAddItems, meters, onClose }: { today: string; canAd
           </button>
         ))}
       </div>
-      <SlipForm key={kind} action={kind === "electricity" ? createBill : createBillItem} save="Add to the bill" complete onClose={onClose}>
+      <SlipForm key={kind} action={kind === "electricity" ? createBill : createBillItem} save="Add to the bill" onClose={onClose}>
         {kind === "electricity" ? <ElectricityFields meters={meters ?? []} today={today} /> : <ItemFields shape={kind} today={today} />}
       </SlipForm>
     </>

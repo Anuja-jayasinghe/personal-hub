@@ -15,6 +15,10 @@ const inWords = (ymd: string) => `${Number(ymd.slice(8))} ${monthName(monthOf(ym
 /** Sent to a form after its fields were put back without typing (`useKeepValuesOnError`), so a date shows the right day. */
 export const RESTORED = "hub:restored";
 
+/** A field that is a button opening something: the calendar, or a list (`SelectInput`). */
+export const fieldButton =
+  "flex h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-lg border border-input bg-transparent px-2.5 py-1 text-left text-base whitespace-nowrap tabular-nums transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-popup-open:border-foreground/60 md:text-sm dark:bg-input/30";
+
 const step = "grid size-11 place-items-center rounded-lg text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-25 md:size-9";
 const word = "h-11 rounded-lg px-3 text-[0.8125rem] font-medium text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-25 md:h-9";
 const arrives = "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200 motion-safe:ease-out";
@@ -247,8 +251,7 @@ export function DateInput({ value, defaultValue, min, max, words, id, className,
           aria-label={ariaLabel ? `${ariaLabel}: ${shown ? inWords(shown) : "no date"}` : undefined}
           aria-invalid={missing || ariaInvalid || undefined}
           className={cn(
-            words === undefined &&
-              "flex h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-lg border border-input bg-transparent px-2.5 py-1 text-left text-base whitespace-nowrap tabular-nums transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-popup-open:border-foreground/60 md:text-sm dark:bg-input/30",
+            words === undefined && fieldButton,
             className,
           )}
         >

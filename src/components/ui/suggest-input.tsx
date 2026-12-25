@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { listChoice, listExtra, listPopup } from "@/components/ui/list-popup";
 
 const COARSE = "(pointer: coarse)";
 const watchTouch = (changed: () => void) => {
@@ -12,8 +13,6 @@ const watchTouch = (changed: () => void) => {
   query.addEventListener("change", changed);
   return () => query.removeEventListener("change", changed);
 };
-
-const row = "flex min-h-11 w-full cursor-pointer items-center rounded-xl px-3 text-left text-sm outline-none select-none";
 
 type Props = {
   name: string;
@@ -81,13 +80,13 @@ export function SuggestInput({ name, value, onValueChange, options, placeholder,
       </span>
       <Autocomplete.Portal>
         <Autocomplete.Positioner sideOffset={6} align="start" collisionPadding={12} className="isolate z-50">
-          <Autocomplete.Popup className="max-h-(--available-height) w-(--anchor-width) origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-2xl border border-foreground/25 bg-popover p-1.5 text-popover-foreground shadow-lg outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
+          <Autocomplete.Popup className={listPopup}>
             <Autocomplete.List className="outline-none">
               {(option: string) => (
                 <Autocomplete.Item
                   key={option}
                   value={option}
-                  className={`${row} ${option === value ? "bg-primary font-semibold text-primary-foreground data-highlighted:opacity-90" : "data-highlighted:bg-accent"}`}
+                  className={listChoice(option === value)}
                 >
                   {option}
                 </Autocomplete.Item>
@@ -107,7 +106,7 @@ export function SuggestInput({ name, value, onValueChange, options, placeholder,
                   input.current?.blur();
                   input.current?.focus();
                 }}
-                className={`${row} mt-1 rounded-t-none border-t border-border text-muted-foreground`}
+                className={listExtra}
               >
                 Type your own…
               </button>
