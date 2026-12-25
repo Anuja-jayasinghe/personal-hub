@@ -37,8 +37,8 @@ const loadElectricity = cache(async () => {
 
 /** "Read the meters" in the header, on a computer. */
 async function HeaderRead({ searchParams }: { searchParams: Promise<Search> }) {
-  const [{ active, readings, live, can, today }, { archived }] = await Promise.all([loadElectricity(), searchParams]);
-  return archived === "1" ? null : <ReadMeters place="header" meters={active} readings={readings} live={live} can={can} today={today} />;
+  const [{ active, readings, bills, rules, live, can, today }, { archived }] = await Promise.all([loadElectricity(), searchParams]);
+  return archived === "1" ? null : <ReadMeters place="header" meters={active} readings={readings} bills={bills} rules={rules} live={live} can={can} today={today} />;
 }
 
 async function ElectricityContent({ searchParams }: { searchParams: Promise<Search> }) {

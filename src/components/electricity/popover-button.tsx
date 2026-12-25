@@ -6,6 +6,7 @@ import { SheetButton } from "@/components/shared/sheet-button";
 import { BothReadingsForm, type MeterForEntry } from "@/components/electricity/both-readings-form";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import type { LimitRules } from "@/features/electricity/limits";
 
 /**
  * A button that opens a small floating card attached to it (C78). Click to open; a click outside,
@@ -51,19 +52,19 @@ export function PopoverButton({
  * "Read the meters": every meter's reading in one bottom sheet (2b.1, R.3b), closing itself after saving. A
  * white pill in the header on a computer, a quiet full-width button in the page on a phone (C222).
  */
-export function AddBothReadingsButton({ meters, liveId, askLive, defaultDate, place }: { meters: MeterForEntry[]; liveId?: string | null; askLive?: boolean; defaultDate: string; place: "header" | "page" }) {
+export function AddBothReadingsButton({ meters, rules, liveId, askLive, defaultDate, place }: { meters: MeterForEntry[]; rules: LimitRules; liveId?: string | null; askLive?: boolean; defaultDate: string; place: "header" | "page" }) {
   return (
     <SheetButton
       label="Read the meters"
       title="Read the meters"
       crumb="/ Electricity / New reading"
-      description="Enter what each dial shows. If only one changed, you can review and confirm the previous value for the other."
+      bare
       variant={place === "header" ? "default" : "secondary"}
       size="lg"
       plus={false}
       className={place === "header" ? "-my-1 hidden rounded-full px-6 md:inline-flex" : "h-[3.375rem] w-full rounded-2xl border-foreground/40 text-base md:hidden"}
     >
-      {(close) => <BothReadingsForm meters={meters} liveId={liveId} askLive={askLive} defaultDate={defaultDate} onDone={close} />}
+      {(close) => <BothReadingsForm meters={meters} rules={rules} liveId={liveId} askLive={askLive} defaultDate={defaultDate} onDone={close} />}
     </SheetButton>
   );
 }

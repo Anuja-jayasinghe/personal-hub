@@ -107,7 +107,7 @@ test.describe("local signed-in reading and bill flows", () => {
       await page.getByRole("button", { name: "Read the meters" }).click();
       const readings = page.getByRole("dialog", { name: "Read the meters" });
       const typedReading = readings.locator(`input[name="value:${meterId}"]`);
-      await typedReading.fill("351");
+      await typedReading.fill("00351");
       await readings.getByRole("button", { name: "Save readings" }).click();
       await expect(readings.getByRole("button", { name: "Confirm and save readings" })).toBeVisible();
       const suggestion = readings.getByText("Filled from the last reading. Check that it is still correct.").first();
@@ -115,7 +115,7 @@ test.describe("local signed-in reading and bill flows", () => {
       const suggestedField = readings.locator(`input[aria-describedby="${await suggestion.locator("..").getAttribute("id")}"]`);
       await expect(suggestedField).toBeEditable();
       await expect(suggestedField).toHaveValue(/^[0-9]+$/);
-      await expect(typedReading).toHaveValue("351");
+      await expect(typedReading).toHaveValue("00351");
       const saved = await sql`select id from electricity_readings where meter_id = ${meterId}`;
       expect(saved).toHaveLength(0);
 
@@ -130,7 +130,7 @@ test.describe("local signed-in reading and bill flows", () => {
     await page.goto("/electricity");
     await page.getByRole("button", { name: "Read the meters" }).click();
     const readingSheet = page.getByRole("dialog", { name: "Read the meters" });
-    await readingSheet.locator('input[name^="value:"]').first().fill("1");
+    await readingSheet.locator('input[name^="value:"]').first().fill("00001");
     await expect(readingSheet.getByText(/Lower than the last reading/)).toBeVisible();
     await readingSheet.getByRole("button", { name: "Close" }).click();
     await expect(page.getByRole("button", { name: "Read the meters" })).toBeFocused();
