@@ -3,6 +3,8 @@ import { isDemo, requirePage } from "@/lib/auth";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { FirstAddButton, FirstAddProvider } from "@/components/shared/first-add";
+import { EmptyPage } from "@/components/shell/empty-page";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import { AddVehicleButton } from "@/components/vehicles/vehicle-form-sheet";
 import { VehicleCard } from "@/components/vehicles/vehicle-card";
@@ -60,16 +62,19 @@ async function VehicleList({ showArchived, access }: { showArchived: boolean; ac
   ];
 
   return (
-    <>
+    <FirstAddProvider empty={list.length === 0 && !showArchived}>
+      <PageHeader title="Vehicles" actions={allows(access, "vehicles", "edit") ? <AddVehicleButton /> : undefined} />
       {list.length === 0 ? (
-        <EmptyState
-          title={showArchived ? "No archived vehicles" : "No vehicles yet"}
-          hint={
-            showArchived
-              ? "Vehicles you archive (for example when sold) show up here."
-              : "Add your first vehicle to start tracking services and renewals."
-          }
-        />
+        showArchived ? (
+          <EmptyState title="No archived vehicles" hint="Vehicles you archive (for example when sold) show up here." />
+        ) : (
+          <EmptyPage
+            kind="vehicles"
+            title="No vehicles yet"
+            hint="Add your first vehicle to start tracking services and renewals."
+            action={allows(access, "vehicles", "edit") ? <FirstAddButton>Add vehicle</FirstAddButton> : undefined}
+          />
+        )
       ) : (
         <div className="@container">
           <ul className={layout.filter(Boolean).join(" ")}>
@@ -94,7 +99,7 @@ async function VehicleList({ showArchived, access }: { showArchived: boolean; ac
           Show archived ({archivedCount})
         </Link>
       ) : null}
-    </>
+    </FirstAddProvider>
   );
 }
 
@@ -105,19 +110,7 @@ async function VehiclesContent({
 }) {
   const access = await requirePage({ area: "vehicles", level: "see" });
   const { archived } = await searchParams;
-  return (
-    <>
-      <PageHeader
-        title="Vehicles"
-        actions={
-          allows(access, "vehicles", "edit") ? (
-            <AddVehicleButton />
-          ) : undefined
-        }
-      />
-      <VehicleList showArchived={archived === "1"} access={access} />
-    </>
-  );
+  return <VehicleList showArchived={archived === "1"} access={access} />;
 }
 
 export default function VehiclesPage(props: PageProps<"/vehicles">) {

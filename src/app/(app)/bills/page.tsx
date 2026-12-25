@@ -2,9 +2,10 @@ import { allows } from "@/features/people/access";
 import { requirePage } from "@/lib/auth";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { AddBillButton, BillSlipProvider } from "@/components/bills/add-bill";
+import { AddBillButton, BillSlipProvider, FirstBillButton, UntilWriting } from "@/components/bills/add-bill";
 import { BillsPapers, type LineDetail } from "@/components/bills/papers";
 import { AttachmentsPanel } from "@/components/shared/attachments-panel";
+import { EmptyPage } from "@/components/shell/empty-page";
 import { PageHeader } from "@/components/shell/page-header";
 import { isModuleEnabled } from "@/config/app.config";
 import { billsPaper } from "@/features/bills/paper";
@@ -110,23 +111,28 @@ async function BillsContent() {
   }) : null;
   const partialBillAccess = (isModuleEnabled("bills") && !seeItems) || (isModuleEnabled("electricity") && !seeElectricity);
 
+  // Someone with a meter can still write its first electricity bill, on the papers.
+  const nothing = items.length === 0 && electricityBills.length === 0 && !meters?.length;
+
   return (
     <BillSlipProvider>
-      <PageHeader title="Bills" stamp={dayStamp(today)} actions={canItems || meters ? <AddBillButton /> : undefined} />
-      <BillsPapers
-        paper={paper}
-        details={details}
-        prints={prints}
-        payments={slipPayments}
-        today={today}
-        can={{ items: canItems, electricity: canElectricity }}
-        see={{ items: seeItems, electricity: electricityOn }}
-        meters={meters}
-        notes={[
-          ...(paper.withoutAmount > 0 ? ["Bills without an amount are not in the total."] : []),
-          ...(partialBillAccess ? ["Total covers the bill sections you can access."] : []),
-        ]}
-      />
+      <PageHeader title="Bills" stamp={dayStamp(today)} actions={!nothing && (canItems || meters) ? <AddBillButton /> : undefined} />
+      <UntilWriting empty={nothing ? <EmptyPage kind="bills" title="No bills yet" hint="Add a bill or subscription with its next due date to start tracking it." action={canItems ? <FirstBillButton /> : undefined} /> : null}>
+        <BillsPapers
+          paper={paper}
+          details={details}
+          prints={prints}
+          payments={slipPayments}
+          today={today}
+          can={{ items: canItems, electricity: canElectricity }}
+          see={{ items: seeItems, electricity: electricityOn }}
+          meters={meters}
+          notes={[
+            ...(paper.withoutAmount > 0 ? ["Bills without an amount are not in the total."] : []),
+            ...(partialBillAccess ? ["Total covers the bill sections you can access."] : []),
+          ]}
+        />
+      </UntilWriting>
     </BillSlipProvider>
   );
 }

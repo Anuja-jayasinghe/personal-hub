@@ -10,8 +10,8 @@ import { flyMark } from "./fly-mark";
 import { frames, reducedMotion } from "./frames";
 import { createMark } from "./mark-draw";
 
-/** The mark's height in the light (board Si-light). */
-const MARK = 150;
+/** The mark's height inside its 280 px picture (board Si-light); a phone shows the same picture at 260. */
+const MARK = 162;
 const field =
   "h-13 w-full rounded-[0.875rem] border border-white/30 bg-white/5 px-4 text-base font-medium outline-none focus:border-foreground focus-visible:ring-1 focus-visible:ring-foreground";
 const button =
@@ -86,7 +86,7 @@ export function SignInForm({ title, lead, footer, onUnsupported }: { title: stri
 
   function arrive({ decorateUrl }: { decorateUrl: (url: string) => string }) {
     const box = canvas.current?.getBoundingClientRect();
-    if (box) flyMark({ x: box.left + box.width / 2, y: box.top + box.height / 2, height: MARK });
+    if (box) flyMark({ x: box.left + box.width / 2, y: box.top + box.height / 2, height: (box.width * MARK) / 280 });
     const url = decorateUrl("/");
     if (url.startsWith("http")) window.location.href = url;
     else router.push(url);
@@ -170,11 +170,11 @@ export function SignInForm({ title, lead, footer, onUnsupported }: { title: stri
 
   return (
     <main className="flex min-h-svh flex-1 flex-col items-center justify-end px-5 pb-[max(2.125rem,env(safe-area-inset-bottom))] md:justify-center md:pb-10">
-      <canvas ref={canvas} width={520} height={520} aria-hidden className="my-auto size-[16.25rem] shrink-0 md:my-0 md:mb-2" />
+      <canvas ref={canvas} width={560} height={560} aria-hidden className="my-auto size-[16.25rem] shrink-0 md:my-0 md:mb-2.5 md:size-70" />
       <div ref={form} className={`flex w-full max-w-[23.75rem] flex-col gap-3 motion-safe:transition-opacity motion-safe:duration-200 ${done ? "pointer-events-none opacity-0" : ""}`}>
         {step === "email" ? (
           <>
-            <h1 className="text-[2rem] leading-[1.1] font-semibold tracking-tight">{title}</h1>
+            <h1 className="text-[2rem] leading-[1.1] font-semibold tracking-tight md:text-4xl md:leading-[1.1]">{title}</h1>
             <p className="mb-2 text-[0.9375rem] leading-normal text-muted-foreground">{lead}</p>
             <button type="button" className={plain} onClick={google} disabled={busy}>
               <Google />
@@ -206,7 +206,7 @@ export function SignInForm({ title, lead, footer, onUnsupported }: { title: stri
           </>
         ) : (
           <>
-            <h1 className="text-[2rem] leading-[1.1] font-semibold tracking-tight">Check your email.</h1>
+            <h1 className="text-[2rem] leading-[1.1] font-semibold tracking-tight md:text-4xl md:leading-[1.1]">Check your email.</h1>
             <p className="mb-2 text-[0.9375rem] leading-normal break-words text-muted-foreground">
               We sent a code to <span className="text-foreground">{email.trim()}</span>.
             </p>

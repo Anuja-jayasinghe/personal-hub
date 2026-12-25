@@ -15,6 +15,7 @@ import { deleteAttachment } from "@/features/shared/actions";
 import { yearLabel, kindLabel, toneOfDays, type Paper, type PaperFile } from "@/features/vehicles/papers";
 import { daysBetween } from "@/lib/dates";
 import { formatBytes, formatDate, formatMoney } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 /**
  * The on-page viewer for one paper (issue #187, C138; design canvas "Viewing a paper"): the file itself
@@ -30,6 +31,8 @@ export type RenewProps = { renewal: VehicleRenewal; vehicleName: string; types: 
 
 const isImage = (f: PaperFile) => f.mimeType.startsWith("image/");
 const isPdf = (f: PaperFile) => f.mimeType === "application/pdf";
+const ROUND_SHAPE = "size-11 rounded-full";
+const ROUND = cn(buttonVariants({ variant: "outline", size: "icon" }), ROUND_SHAPE);
 
 export function PaperViewer({
   paper: opened,
@@ -98,7 +101,9 @@ export function PaperViewer({
   if (!file) return null;
 
   const label = kindLabel(paper.kind);
-  const title = paper.name ?? label;
+  // The board titles it with the kind of paper; who issued it stands in the line under the paper.
+  const issued = paper.renewalId !== null && paper.kind !== "other";
+  const title = issued ? label : (paper.name ?? label);
   const days = isCurrent && paper.until ? daysBetween(today, paper.until) : null;
   const tone = days === null ? null : toneOfDays(days);
   const when = paper.until
@@ -110,7 +115,7 @@ export function PaperViewer({
     : paper.dated
       ? `${paper.kind === "book" ? "Printed" : "Dated"} ${formatDate(paper.dated)}`
       : "On file";
-  const facts = [paper.start ? `From ${formatDate(paper.start)}` : null, paper.amount !== null ? formatMoney(Number(paper.amount)) : null, file.fileName, formatBytes(file.sizeBytes)].filter(Boolean).join(" · ");
+  const facts = [issued ? paper.name : null, paper.start ? `From ${formatDate(paper.start)}` : null, paper.amount !== null ? formatMoney(Number(paper.amount)) : null, file.fileName, formatBytes(file.sizeBytes)].filter(Boolean).join(" · ");
   const goAway = () => {
     leaving.current = true;
     setOpen(false);
@@ -160,24 +165,24 @@ export function PaperViewer({
           }}
           className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-black text-foreground transition duration-300 outline-none data-ending-style:scale-[0.15] data-ending-style:opacity-0 data-starting-style:scale-[0.15] data-starting-style:opacity-0 motion-reduce:scale-100 motion-reduce:transition-opacity">
           <div className="flex items-center gap-2 px-3 py-2.5 md:px-5">
-            <Dialog.Close className={buttonVariants({ variant: "outline", size: "icon" })} aria-label="Back to documents">
+            <Dialog.Close className={ROUND} aria-label="Back to documents">
               <X aria-hidden />
             </Dialog.Close>
             <span className="flex min-w-0 flex-1 flex-col items-center text-center">
-              <Dialog.Title className="max-w-full truncate text-[0.9375rem] font-semibold">{title}</Dialog.Title>
-              <span className={`max-w-full truncate font-mono text-[0.6875rem] ${tone === "overdue" ? "text-status-overdue" : "text-muted-foreground"}`}>{when}</span>
+              <Dialog.Title className="max-w-full truncate text-base font-semibold">{title}</Dialog.Title>
+              <span className={`max-w-full truncate font-mono text-xs ${tone === "overdue" ? "text-status-overdue" : "text-muted-foreground"}`}>{when}</span>
             </span>
             {!sample && isImage(file) && !failed ? (
               <span className="flex items-center gap-1">
-                <button type="button" onClick={() => setZoom((z) => Math.max(1, z - 0.5))} disabled={zoom <= 1} aria-label="Zoom out" className={buttonVariants({ variant: "outline", size: "icon" })}>
+                <button type="button" onClick={() => setZoom((z) => Math.max(1, z - 0.5))} disabled={zoom <= 1} aria-label="Zoom out" className={ROUND}>
                   <Minus aria-hidden />
                 </button>
-                <button type="button" onClick={() => setZoom((z) => Math.min(4, z + 0.5))} disabled={zoom >= 4} aria-label="Zoom in" className={buttonVariants({ variant: "outline", size: "icon" })}>
+                <button type="button" onClick={() => setZoom((z) => Math.min(4, z + 0.5))} disabled={zoom >= 4} aria-label="Zoom in" className={ROUND}>
                   <Plus aria-hidden />
                 </button>
               </span>
             ) : null}
-            {sample ? <span className="size-9" /> : <FileMenu file={file} canEdit={canEdit} pdf={pdf} onGone={goAway} onDelete={remove} />}
+            {sample ? <span className="size-11" /> : <FileMenu file={file} canEdit={canEdit} pdf={pdf} onGone={goAway} onDelete={remove} />}
           </div>
 
             <div
@@ -270,7 +275,7 @@ export function PaperViewer({
                       setChosen(p.key);
                       choose(0);
                     }}
-                    className="min-h-11 shrink-0 rounded-[0.6875rem] px-4 text-sm font-semibold text-muted-foreground aria-pressed:bg-foreground aria-pressed:text-background"
+                    className="min-h-11 shrink-0 rounded-[0.6875rem] px-4 font-mono text-sm font-medium text-muted-foreground aria-pressed:bg-foreground aria-pressed:text-background"
                   >
                     {yearLabel(p, siblings)}
                   </button>
@@ -315,7 +320,7 @@ function FileMenu({ file, canEdit, pdf, onGone, onDelete }: { file: PaperFile; c
   };
   const item = `${buttonVariants({ variant: "outline", size: "sm" })} w-full`;
   return (
-    <PopoverButton icon="more" ariaLabel="More: download, share, replace or delete" align="end">
+    <PopoverButton icon="more" className={ROUND_SHAPE} ariaLabel="More: download, share, replace or delete" align="end">
       {(close) => (
         <div className="flex w-72 flex-col gap-2 p-1.5">
           {pdf ? (

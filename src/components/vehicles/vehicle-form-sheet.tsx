@@ -21,6 +21,7 @@ export function AddVehicleButton() {
       description="Only the nickname is required."
       bare
       grow
+      first
       plus={false}
       variant="default"
       className={BOARD_BUTTON}

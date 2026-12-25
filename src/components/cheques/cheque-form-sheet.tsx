@@ -18,6 +18,7 @@ export function AddCheque() {
       crumb="/ Cheques / New cheque"
       bare
       grow
+      first
       wide
       plus={false}
       variant="default"

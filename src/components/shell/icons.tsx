@@ -53,7 +53,7 @@ function make(def: IconDef): IconComponent {
           <circle key={`ring-${x}-${y}`} cx={x} cy={y} r={r} />
         ))}
         {def.dots?.map(([x, y, r]) => (
-          <circle key={`dot-${x}-${y}`} cx={x} cy={y} r={r} fill="currentColor" stroke="none" />
+          <circle key={`dot-${x}-${y}`} cx={x} cy={y} r={r} fill="currentColor" />
         ))}
       </svg>
     );

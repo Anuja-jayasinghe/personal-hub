@@ -2,6 +2,7 @@
 
 import { Plus } from "lucide-react";
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
 
 /** What the slip is open for: a new bill, or the record it changes. */
 export type Writing = { type: "new" } | { type: "item" | "reading" | "payment"; id: string } | null;
@@ -19,6 +20,22 @@ export function useBillSlip() {
   const slip = useContext(SlipContext);
   if (!slip) throw new Error("useBillSlip needs a BillSlipProvider");
   return slip;
+}
+
+/** Nothing to show yet: `empty` stands in for the papers until the slip is opened, since a new bill is written on them. */
+export function UntilWriting({ empty, children }: { empty: ReactNode; children: ReactNode }) {
+  const { writing } = useBillSlip();
+  return empty && !writing ? empty : children;
+}
+
+/** The one button on the empty page. */
+export function FirstBillButton() {
+  const { setWriting } = useBillSlip();
+  return (
+    <Button type="button" onClick={() => setWriting({ type: "new" })} className="min-h-12.5 min-w-45 rounded-[0.875rem] px-6 text-base font-semibold">
+      Add a bill
+    </Button>
+  );
 }
 
 /** A round + on a phone, "Add a bill" on a computer. */

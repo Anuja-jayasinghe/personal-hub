@@ -35,7 +35,7 @@ function ChoiceList({ choices, onPick }: { choices: AddChoices; onPick: (pick: C
           <button
             type="button"
             onClick={() => onPick(o.key)}
-            className="flex min-h-14 w-full items-center gap-3 rounded-xl px-2 py-2 text-left outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-[3.875rem] w-full items-center gap-3.5 rounded-2xl px-3 py-2 text-left outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span aria-hidden className="flex w-6 shrink-0 justify-center">
               {o.icon}

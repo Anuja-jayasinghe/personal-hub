@@ -15,7 +15,7 @@ import { EditVehiclePanel } from "@/components/vehicles/vehicle-form-sheet";
 import type { Vehicle } from "@/db/schema";
 import { archiveVehicle, deleteVehicle, removeVehicleCover, unarchiveVehicle } from "@/features/vehicles/actions";
 
-const row = "flex min-h-14 w-full items-center gap-3 rounded-xl px-2 text-left text-sm font-semibold outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring";
+const row = "flex min-h-[3.875rem] w-full items-center gap-3.5 rounded-2xl px-3 text-left text-sm font-semibold outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
  * One menu for a vehicle's rare actions (S.6, C112; C350): the photo, the details, archive (with Undo) or bring
@@ -137,7 +137,7 @@ function ManageBody({ vehicle, done, edit }: { vehicle: Vehicle; done: () => voi
       ) : (
         // Held, like deleting, but it looks and reads like the rows above it (C446).
         <HoldButton label="Archive" doneLabel="Archived" seconds={HOLD_SECONDS.undoable} disabled={busy} onDone={archive} className={`${row} border-transparent p-0`}>
-          <span className="flex items-center gap-3 px-[calc(0.5rem-1px)]">
+          <span className="flex items-center gap-3.5 px-[calc(0.75rem-1px)]">
             <Archive aria-hidden className="size-5" />
             <span className="flex flex-col">
               Archive

@@ -22,7 +22,7 @@ const column =
   "pointer-events-none absolute inset-x-5 bottom-[max(2.125rem,env(safe-area-inset-bottom))] flex flex-col items-start gap-3.5 md:inset-y-0 md:right-auto md:bottom-0 md:left-28 md:w-[31.25rem] md:justify-center md:gap-5";
 const eyebrow = "font-mono text-[0.6875rem] font-medium tracking-[0.16em] text-muted-foreground md:text-xs";
 const heading = "text-[2.5rem] leading-[1.03] font-semibold tracking-tight md:text-6xl";
-const words = "max-w-[36ch] text-base leading-normal text-muted-foreground md:text-lg";
+const words = "max-w-[24.3rem] text-base leading-normal text-muted-foreground md:text-lg";
 
 /** 404, "This page fell in" (boards E7-flow): press and hold on the black hole to find what is inside. */
 export function LostScene() {

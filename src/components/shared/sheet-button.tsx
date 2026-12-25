@@ -3,6 +3,7 @@
 import { Plus } from "lucide-react";
 import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { useSheetDraft } from "@/components/ui/use-sheet-draft";
+import { useFirstAdd } from "@/components/shared/first-add";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHandle, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
@@ -24,6 +25,7 @@ export function SheetButton({
   size = "default",
   plus = true,
   grow = false,
+  first = false,
   className,
   children,
 }: {
@@ -41,19 +43,30 @@ export function SheetButton({
   plus?: boolean;
   /** The sheet grows out of the button and goes back into it (C419, C436), instead of sliding up. */
   grow?: boolean;
+  /** The page's own "Add": while the page is empty its form is opened by the empty page's button instead (C467). */
+  first?: boolean;
   /** Extra classes for the button itself. */
   className?: string;
   children: ReactNode | ((close: () => void) => ReactNode);
 }) {
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  const page = useFirstAdd();
+  const shared = first ? page : null;
+  const open = shared ? shared.open : ownOpen;
+  const setOpen = shared ? shared.setOpen : setOwnOpen;
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger ref={button} render={<Button type="button" variant={variant} size={size} className={className} />}>
-        {plus ? <Plus aria-hidden /> : null}
-        {label}
-      </SheetTrigger>
-      <SheetBody title={title} crumb={crumb} description={description} bare={bare} wide={wide} growFrom={grow ? button : undefined} close={() => setOpen(false)}>
+      {shared?.empty ? (
+        // Keeps the title at its height.
+        <span className="min-h-11" />
+      ) : (
+        <SheetTrigger ref={button} render={<Button type="button" variant={variant} size={size} className={className} />}>
+          {plus ? <Plus aria-hidden /> : null}
+          {label}
+        </SheetTrigger>
+      )}
+      <SheetBody title={title} crumb={crumb} description={description} bare={bare} wide={wide} growFrom={grow ? (shared?.empty ? shared.button : button) : undefined} close={() => setOpen(false)}>
         {children}
       </SheetBody>
     </Sheet>

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { FirstAddButton, FirstAddProvider } from "@/components/shared/first-add";
+import { EmptyPage } from "@/components/shell/empty-page";
 import { PageHeader } from "@/components/shell/page-header";
 import { AddWarranty } from "@/components/warranties/warranty-form-sheet";
 import { WallLoading } from "@/components/warranties/warranty-loading";
@@ -24,7 +26,7 @@ async function WarrantiesContent() {
   const add = canEdit ? <AddWarranty today={today} chooseVisibility={access.owner} /> : <span className="min-h-11" />;
 
   return (
-    <>
+    <FirstAddProvider empty={items.length === 0}>
       <PageHeader title="Warranties" actions={add} />
       {items.length > 0 ? (
         <WarrantyWall
@@ -32,11 +34,14 @@ async function WarrantiesContent() {
           items={items.map((i) => ({ id: i.id, name: i.name, kind: i.kind, purchasedOn: i.purchasedOn, endsOn: leadCover(i.covers, today)?.endsOn ?? null, isPrivate: access.owner && i.visibility === "private" }))}
         />
       ) : (
-        <p className="rounded-[1.25rem] border border-dashed p-7 text-sm text-muted-foreground">
-          {canEdit ? "Nothing here yet. Add something you bought with a warranty, then photograph its receipt before it fades." : "Nothing has been shared with you yet."}
-        </p>
+        <EmptyPage
+          kind="warranties"
+          title="No warranties yet"
+          hint="Add something you bought with a warranty, then photograph its receipt before it fades."
+          action={canEdit ? <FirstAddButton>Add an item</FirstAddButton> : undefined}
+        />
       )}
-    </>
+    </FirstAddProvider>
   );
 }
 
