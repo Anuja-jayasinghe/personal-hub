@@ -1,16 +1,30 @@
-import { connection } from "next/server";
+import { AddBillButton, BillSlipProvider } from "@/components/bills/add-bill";
+import { MonthSummaryLoading } from "@/components/bills/month-summary";
 import { DotMatrixPrinter, PhonePrinter, ReceiptPrinter } from "@/components/bills/printers";
+import { Shapes } from "@/components/shared/arrival";
+import { IfCan } from "@/components/shared/if-can";
+import { StampNow } from "@/components/shared/use-now";
 import { PageHeader } from "@/components/shell/page-header";
-import { dayStamp } from "@/features/home/home";
-import { todayInAppTz } from "@/lib/format";
 
-/** While the bills are read: the title and the printers, still without paper. */
-export default async function BillsLoading() {
-  await connection();
+/** While the bills are read: the printers, still without paper (C428), and the month's card with its figures to come (C468). */
+export default function BillsLoading() {
   return (
     <>
-      <PageHeader title="Bills" stamp={dayStamp(todayInAppTz())} />
-      <div role="status" aria-label="Loading bills" className="-mt-3 lg:-mt-2 min-[92rem]:[zoom:1.1] min-[100rem]:[zoom:1.2] min-[108rem]:[zoom:1.3]">
+      <PageHeader
+        title="Bills"
+        stamp={<StampNow />}
+        actions={
+          // As it will stand there; it works once the page has come.
+          <IfCan need={[{ area: "bills", level: "edit" }, { area: "electricity_bills", level: "edit" }]}>
+            <span inert className="contents">
+              <BillSlipProvider>
+                <AddBillButton />
+              </BillSlipProvider>
+            </span>
+          </IfCan>
+        }
+      />
+      <Shapes label="Loading bills" told={false} className="-mt-3 lg:-mt-2 min-[92rem]:[zoom:1.1] min-[100rem]:[zoom:1.2] min-[108rem]:[zoom:1.3]">
         <div className="mx-auto w-full max-w-[27.5rem] lg:hidden">
           <PhonePrinter />
         </div>
@@ -19,8 +33,9 @@ export default async function BillsLoading() {
           <div className="flex min-h-[40.625rem] flex-col justify-end">
             <ReceiptPrinter />
           </div>
+          <MonthSummaryLoading />
         </div>
-      </div>
+      </Shapes>
     </>
   );
 }

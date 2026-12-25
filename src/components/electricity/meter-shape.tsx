@@ -4,9 +4,9 @@ import { Slot } from "@/components/shared/slot";
  * The drawn meter while its figures are on their way (board Sk, C349): the same box, windows, disc and register in the
  * same places (`DrawnMeter`), and a grey bar for each thing that is not known yet.
  */
-export function MeterShape() {
+export function MeterShape({ large = false }: { /** As on the Electricity page (C405). */ large?: boolean }) {
   return (
-    <div aria-hidden className="relative mx-auto w-full max-w-[21.875rem]">
+    <div aria-hidden className={`@container relative mx-auto w-full max-w-[21.875rem] ${large ? "md:max-w-[31rem]" : ""}`}>
       <svg viewBox="0 0 330 330" className="w-full">
         <path d="M165 0V36" fill="none" stroke="#2E2E2E" strokeWidth={3} />
         <rect x={12} y={36} width={306} height={268} rx={24} fill="var(--card)" stroke="var(--input)" strokeWidth={1.2} />
@@ -28,9 +28,10 @@ export function MeterShape() {
         <rect x={226.5} y={239} width={38} height={46} rx={6} fill="#7A2226" />
         <rect x={231.5} y={242} width={28} height={40} rx={4} fill="#161616" />
       </svg>
-      <span className="absolute top-[13%] left-[9%] text-sm leading-tight"><Slot w={5} className="block" /></span>
-      <span className="absolute top-[13.5%] right-[9%] text-xs leading-tight"><Slot w={6.5} className="block" /></span>
-      <span className="absolute top-[95%] left-1/2 -translate-x-1/2 text-xs leading-tight"><Slot w={5.5} className="block" /></span>
+      {/* The words of the drawing grow with it, and so do their bars. */}
+      <span className="absolute top-[15.6%] left-[9.1%] -translate-y-1/2 text-[4.24cqw] leading-tight"><Slot w={22} unit="cqw" className="block" /></span>
+      <span className="absolute top-[15.8%] right-[9.1%] -translate-y-1/2 text-[3.33cqw] leading-tight"><Slot w={32} unit="cqw" className="block" /></span>
+      <span className="absolute top-[97%] left-1/2 -translate-1/2 text-[3.64cqw] leading-tight"><Slot w={22} unit="cqw" className="block" /></span>
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useActionState, useCallback, useRef, useState, useTransition, type ReactNode } from "react";
 import { CycleChart, MonthBars } from "@/components/electricity/charts";
+import { BILL_ROW, CYCLE_CARD, GRID, MONTHS_CARD, READING_NAMES, READING_ROW, readingColumns, readingsCard, TOP } from "@/components/electricity/history-shape";
 import { HoldButton } from "@/components/shared/hold-button";
 import { HOLD_SECONDS } from "@/components/shared/hold";
 import { SheetPanel } from "@/components/shared/sheet-button";
@@ -157,7 +158,7 @@ export function ElectricityHistory({
   const move = (by: number) => setBack(last - Math.max(0, Math.min(last, pick + by)));
   const from = Math.max(0, Math.min(pick - 3, periods.length - 7));
   const range = period.open ? `${dayMonthIn(period.open, today)} – ${period.close ? dayMonthIn(period.close, today) : "today"}` : period.close ? `Up to ${dayMonthIn(period.close, today)}` : "All readings";
-  const columns = { gridTemplateColumns: `4rem repeat(${meters.length}, minmax(0, 1fr))` };
+  const columns = readingColumns(meters.length);
   const names = shortNames(meters.map((m) => m.name));
   const chartMeters = meters.map((m, i) => ({ ...m, short: names[i] }));
   const rules = { low, high, near: nearUnits * 100 };
@@ -165,14 +166,14 @@ export function ElectricityHistory({
   const billDay = period.open && meters.some((m) => period.bill[m.id] !== null) ? period.open : null;
 
   return (
-    <div className="grid grid-cols-1 gap-3 md:gap-5 xl:flex-1 xl:grid-cols-6 xl:grid-rows-[auto_1fr]">
-      <div className="flex min-w-0 flex-col gap-3 md:gap-5 xl:col-span-4 xl:row-start-1">{top}</div>
+    <div className={GRID}>
+      <div className={TOP}>{top}</div>
 
       {/* Swipe for another month (C230). */}
       <section
         aria-label="This cycle"
         data-no-gesture
-        className="flex min-w-0 touch-pan-y flex-col gap-2.5 rounded-2xl border bg-card px-4 py-3.5 select-none xl:col-span-3 xl:row-start-2"
+        className={`${CYCLE_CARD} touch-pan-y select-none`}
         onPointerDown={(e) => (swipe.current = { x: e.clientX, y: e.clientY })}
         onPointerUp={(e) => {
           const d = swipe.current;
@@ -201,7 +202,7 @@ export function ElectricityHistory({
         />
       </section>
 
-      <section aria-label="Bill months" className="flex min-w-0 flex-col gap-2.5 rounded-2xl border bg-card px-3 pt-3.5 pb-2.5 xl:col-span-3 xl:row-start-2">
+      <section aria-label="Bill months" className={MONTHS_CARD}>
         <MonthBars
           periods={periods}
           from={from}
@@ -218,15 +219,14 @@ export function ElectricityHistory({
         />
       </section>
 
-      {/* Beside the meters it starts level with their squares, 35.4/330 of a meter's width down (C409). One meter's column is always wider than the meter. */}
       <section
         aria-label="Readings"
-        className={`flex min-w-0 flex-col rounded-2xl border bg-card px-4 pt-3.5 pb-1 xl:col-span-2 xl:col-start-5 xl:row-start-1 ${meters.length > 1 ? "xl:mt-[min(3.3255rem,10.727%)]" : "xl:mt-[3.3255rem]"}`}
+        className={readingsCard(meters.length > 1)}
       >
         <Stepper pick={pick} last={last} move={move}>
           <h2 className="min-w-[6.75rem] text-center text-sm font-semibold whitespace-nowrap">Readings · {short(period.month)}</h2>
         </Stepper>
-        <div className="grid gap-2.5 pt-2.5 pb-1.5 text-xs text-muted-foreground" style={columns}>
+        <div className={READING_NAMES} style={columns}>
           <span />
           {meters.map((m) => (
             <span key={m.id} className="truncate pr-[2.625rem] text-right">
@@ -235,7 +235,7 @@ export function ElectricityHistory({
           ))}
         </div>
         {billDay ? (
-          <div role="group" aria-label={`Bill on ${dayMonthIn(billDay, today)}`} className="grid min-h-[3.25rem] items-center gap-2.5 border-t font-mono md:pointer-fine:min-h-[2.3125rem] font-medium text-[#8AB8FF]" style={columns}>
+          <div role="group" aria-label={`Bill on ${dayMonthIn(billDay, today)}`} className={BILL_ROW} style={columns}>
             <span className="text-sm leading-[1.1]">
               {dayMonthIn(billDay, today)}
               <span className="block text-[0.6875rem]">BILL</span>
@@ -274,11 +274,11 @@ export function ElectricityHistory({
                         pressed.current = e.currentTarget;
                         setEditing(row);
                         setEditOpen(true);
-                      }} aria-label={`Change the reading of ${dayMonthIn(row.date, today)}`} className="grid min-h-12 w-full items-center gap-2.5 rounded-md md:pointer-fine:min-h-8 outline-none hover:bg-secondary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset" style={columns}>
+                      }} aria-label={`Change the reading of ${dayMonthIn(row.date, today)}`} className={`${READING_ROW} w-full rounded-md outline-none hover:bg-secondary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset`} style={columns}>
                       {cells}
                     </button>
                   ) : (
-                    <div className="grid min-h-12 items-center gap-2.5 md:pointer-fine:min-h-8" style={columns}>
+                    <div className={READING_ROW} style={columns}>
                       {cells}
                     </div>
                   )}

@@ -11,6 +11,7 @@ export const { soft, told, arc, digit, cover } = styles;
  */
 export function Slot({
   w,
+  unit = "rem",
   i = 0,
   end = false,
   mid = false,
@@ -20,8 +21,10 @@ export function Slot({
   round,
   children,
 }: {
-  /** The bar's width in rem. */
+  /** The bar's width, in rem unless `unit` says so. */
   w: number;
+  /** "cqw" for a drawing whose words grow with it. */
+  unit?: "rem" | "cqw";
   /** Its turn, when several follow one another. */
   i?: number;
   /** Kept to the right edge. */
@@ -41,7 +44,7 @@ export function Slot({
   return (
     <span
       className={`${styles.slot} ${empty ? styles.shape : ""} ${end ? styles.end : ""} ${mid ? styles.mid : ""} ${known ? styles.told : ""} ${className}`}
-      style={{ "--w": `${w}rem`, "--i": i, "--inset": inset, "--round": round } as CSSProperties}
+      style={{ "--w": `${w}${unit}`, "--i": i, "--inset": inset, "--round": round } as CSSProperties}
     >
       {empty ? "\u00a0" : children}
     </span>

@@ -4,6 +4,7 @@ import { ChevronDown, MoreHorizontal, Plus } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { SheetButton } from "@/components/shared/sheet-button";
 import { BothReadingsForm, type MeterForEntry } from "@/components/electricity/both-readings-form";
+import { READ_HEADER, READ_PAGE } from "@/components/electricity/read-button";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { LimitRules } from "@/features/electricity/limits";
@@ -63,7 +64,7 @@ export function AddBothReadingsButton({ meters, rules, liveId, askLive, defaultD
       variant={place === "header" ? "default" : "secondary"}
       size="lg"
       plus={false}
-      className={place === "header" ? "-my-1 hidden rounded-full px-6 md:inline-flex" : "h-[3.375rem] w-full rounded-2xl border-foreground/40 text-base md:hidden"}
+      className={place === "header" ? READ_HEADER : READ_PAGE}
     >
       {(close) => <BothReadingsForm meters={meters} rules={rules} liveId={liveId} askLive={askLive} defaultDate={defaultDate} onDone={close} />}
     </SheetButton>

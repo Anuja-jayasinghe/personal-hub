@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { DrawnMeter } from "@/components/electricity/drawn-meter";
 import { ElectricityHistory } from "@/components/electricity/history";
+import { meterPlace, meterRow } from "@/components/electricity/history-shape";
 import { MeterPair } from "@/components/electricity/meter-pair";
 import type { ElectricityMeter } from "@/db/schema";
 import type { MeterData } from "@/features/electricity/meter-data";
@@ -69,11 +70,11 @@ export function ElectricityOverview({
 
   const top = (
     <>
-      <MeterPair liveIndex={Math.max(0, meters.findIndex((m) => m.id === live?.meterId))} className={`-m-1 p-1 md:m-0 md:p-0 ${many ? "md:grid-cols-2 md:gap-5" : ""}`}>
+      <MeterPair liveIndex={Math.max(0, meters.findIndex((m) => m.id === live?.meterId))} className={meterRow(many)}>
         {meters.map((m) => {
           const limit = limitOf(m.id);
           return (
-            <div key={m.id} className={`shrink-0 snap-start md:w-auto ${many ? "w-[84%]" : "w-full"}`}>
+            <div key={m.id} className={meterPlace(many)}>
               <DrawnMeter
                 name={m.name}
                 used={limit.known ? limit.used : null}

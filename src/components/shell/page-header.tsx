@@ -41,7 +41,7 @@ export function PageHeader({
 }: {
   title: string;
   /** The day in small mono above the title, as on Home ("WED 23 DEC", from `dayStamp`). */
-  stamp?: string;
+  stamp?: React.ReactNode;
   description?: string;
   parent?: { href: string; label: string };
   /** On a phone, a round back button before the title, in place of the breadcrumb (boards Sm). */

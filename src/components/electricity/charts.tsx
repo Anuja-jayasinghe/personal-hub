@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { CHART_HEAD, PLOT, PLOT_AREA } from "@/components/electricity/history-shape";
 import { labelled, landing, readDays, standings, type Standing } from "@/features/electricity/charts";
 import type { LimitRules } from "@/features/electricity/limits";
 import type { Period } from "@/features/electricity/periods";
@@ -18,12 +19,6 @@ const OUTLINES = ["var(--foreground)", "#8A8A8A", "#A8A8A8", "#6E6E6E"];
 const DASHES = [undefined, "2 5", "9 5", "9 5 2 5"];
 const units = (hundredths: number) => Math.round(hundredths / 100);
 const standingWords = (s: Standing) => (s.left < 0 ? `${units(-s.left)} over` : `${units(s.left)} left`);
-
-/**
- * Beside each other on a wide screen, the two charts grow so the page ends level with the menu (C410). On a screen
- * too short for that the page scrolls and they keep a good height; a tall one lets them give a little to fit.
- */
-const FILLS = "xl:h-auto xl:min-h-[17.5rem] xl:flex-1 xl:[@media(min-height:58rem)]:min-h-[14rem]";
 
 /** The marks wait until the chart is on screen, then grow, once (C414): on a phone the charts start below the first view. */
 function growWhenSeen(el: HTMLElement | null) {
@@ -80,12 +75,12 @@ export function CycleChart({ period, end, meters, liveId, rules, today, heading 
   const days = readDays(period.points, ids);
   const drawn = meters.map((m, i) => ({ ...m, dash: DASHES[i % DASHES.length], points: days.filter((d) => d.cells[m.id]) })).filter((m) => (period.points[m.id]?.length ?? 0) > 1);
   const now = days.at(-1);
-  const top = <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between md:gap-4">{heading}</div>;
+  const top = <div className={CHART_HEAD}>{heading}</div>;
   if (!period.open || !end || !now || drawn.length === 0)
     return (
       <>
         {top}
-        <p className={`flex h-48 items-center justify-center text-sm text-muted-foreground md:h-[15.625rem] ${FILLS}`}>Nothing to draw for this month yet.</p>
+        <p className={`flex items-center justify-center text-sm text-muted-foreground ${PLOT}`}>Nothing to draw for this month yet.</p>
       </>
     );
 
@@ -149,7 +144,7 @@ export function CycleChart({ period, end, meters, liveId, rules, today, heading 
 
   return (
     <>
-      <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between md:gap-4">
+      <div className={CHART_HEAD}>
         {heading}
         <Says
           when={period.running ? "Now" : "Final"}
@@ -161,12 +156,12 @@ export function CycleChart({ period, end, meters, liveId, rules, today, heading 
         role="group"
         tabIndex={0}
         aria-label={`Units used since ${dayMonthIn(open, today)}. ${label}.${lands === null ? "" : ` ${live!.name} lands at about ${units(lands)} on ${dayMonthIn(end, today)}.`} Left and right arrows go through the readings.`}
-        className={`relative h-48 cursor-crosshair rounded-md outline-none focus-visible:ring-1 focus-visible:ring-foreground/40 md:h-[15.625rem] ${FILLS}`}
+        className={`relative cursor-crosshair rounded-md outline-none focus-visible:ring-1 focus-visible:ring-foreground/40 ${PLOT}`}
         onKeyDown={onKeyDown}
         onBlur={() => setAt(null)}
       >
         <div
-          className="absolute top-0 right-[3.625rem] bottom-6 left-0 border-b border-foreground/12 md:right-[5.25rem]"
+          className={PLOT_AREA}
           onPointerMove={(e) => e.pointerType === "mouse" && setAt(nearest(e))}
           onPointerLeave={(e) => e.pointerType === "mouse" && setAt(null)}
           onClick={(e) => {
@@ -330,7 +325,7 @@ export function MonthBars({ periods, from, pick, onPick, meters, rules, monthNam
 
   return (
     <>
-      <div className="flex flex-col gap-2.5 px-1 md:flex-row md:items-center md:justify-between md:gap-4">
+      <div className={`${CHART_HEAD} px-1`}>
         {heading}
         <Says
           when={`${monthName(told.month)}${told.running ? " so far" : ""}`}
@@ -340,7 +335,7 @@ export function MonthBars({ periods, from, pick, onPick, meters, rules, monthNam
           })}
         />
       </div>
-      <div ref={growWhenSeen} className={`flex h-48 items-stretch gap-0.5 md:h-[15.625rem] ${FILLS}`}>
+      <div ref={growWhenSeen} className={`flex items-stretch gap-0.5 ${PLOT}`}>
         {shown.map((p, i) => {
           const stand = standings(p.used, ids, rules);
           const index = from + i;
