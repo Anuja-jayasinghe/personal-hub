@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 const STEP = { rail: 3.625, bar: 3.5 } as const;
 
 /** Leaves fast and lands softly. */
-const EASE = "cubic-bezier(.16,1,.3,1)";
+export const EASE = "cubic-bezier(.16,1,.3,1)";
 const CALM = 420;
 const QUICK = 220;
 

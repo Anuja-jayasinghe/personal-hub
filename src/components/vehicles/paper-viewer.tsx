@@ -4,6 +4,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { Minus, Plus, X } from "lucide-react";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { PopoverButton } from "@/components/electricity/popover-button";
+import { GlidePill, useGlide } from "@/components/shared/glide";
 import { HoldButton } from "@/components/shared/hold-button";
 import { HOLD_SECONDS } from "@/components/shared/hold";
 import { buttonVariants } from "@/components/ui/button";
@@ -64,6 +65,7 @@ export function PaperViewer({
   const [open, setOpen] = useState(false);
   const [chosen, setChosen] = useState<string | null>(null);
   const paper = siblings?.find((p) => p.key === chosen) ?? opened;
+  const years = useGlide<HTMLDivElement>(paper.key);
   // Current and Renew belong to the paper that was opened from its row.
   const isCurrent = paper.key === opened.key && openedIsCurrent;
   const renew = paper.key === opened.key ? openedRenew : null;
@@ -265,7 +267,7 @@ export function PaperViewer({
             ) : null}
             {facts ? <p className="text-center font-mono text-[0.6875rem] break-all text-muted-foreground">{facts}</p> : null}
             {siblings && siblings.length > 1 ? (
-              <div role="group" aria-label="Other years" className="flex max-w-full gap-1 overflow-x-auto rounded-[0.9375rem] border bg-deepest p-1">
+              <div role="group" ref={years} aria-label="Other years" className="isolate flex max-w-full gap-1 overflow-x-auto rounded-[0.9375rem] border bg-deepest p-1">
                 {siblings.map((p) => (
                   <button
                     key={p.key}
@@ -275,8 +277,9 @@ export function PaperViewer({
                       setChosen(p.key);
                       choose(0);
                     }}
-                    className="min-h-11 shrink-0 rounded-[0.6875rem] px-4 font-mono text-sm font-medium text-muted-foreground aria-pressed:bg-foreground aria-pressed:text-background"
+                    className="relative min-h-11 shrink-0 rounded-[0.6875rem] px-4 font-mono text-sm font-medium text-muted-foreground transition-colors aria-pressed:text-background"
                   >
+                    <GlidePill id={p.key} on={p.key === paper.key} />
                     {yearLabel(p, siblings)}
                   </button>
                 ))}

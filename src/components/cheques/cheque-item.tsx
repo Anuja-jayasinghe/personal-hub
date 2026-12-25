@@ -12,6 +12,7 @@ import { ChequeLeaf } from "@/components/cheques/leaf";
 import { PhotoPanel, type ChequeFile } from "@/components/cheques/photo-panel";
 import type { WallCheque } from "@/components/cheques/cheque-wall";
 import { Arrival } from "@/components/shared/arrival";
+import { EitherField } from "@/components/shared/either";
 import { useNoteLeaving } from "@/components/shared/glide-back";
 import { LARGE_SCREEN_ZOOM } from "@/components/shared/large-screen";
 import { GrowFromTile } from "@/components/shared/grow-from-tile";
@@ -399,15 +400,7 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
               </>
             ) : null}
             {sheet === "lost" ? (
-              <fieldset className="grid grid-cols-2 gap-1 rounded-2xl border bg-background p-1">
-                <legend className="sr-only">What happened</legend>
-                {(["lost", "damaged"] as const).map((reason, i) => (
-                  <label key={reason} className="flex min-h-11 cursor-pointer items-center justify-center rounded-xl text-[0.8125rem] font-semibold text-muted-foreground capitalize has-checked:bg-foreground has-checked:text-background has-focus-visible:ring-2 has-focus-visible:ring-ring">
-                    <input type="radio" name="discardReason" value={reason} defaultChecked={i === 0} className="sr-only" />
-                    {reason}
-                  </label>
-                ))}
-              </fieldset>
+              <EitherField name="discardReason" legend="What happened" options={[["lost", "Lost"], ["damaged", "Damaged"]]} />
             ) : null}
             {error ? (
               <p role="alert" className="text-sm text-destructive">

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { ChequeLeaf } from "@/components/cheques/leaf";
 import { sendPhoto } from "@/components/cheques/photo-panel";
+import { Either } from "@/components/shared/either";
 import { textareaClass } from "@/components/shared/form-styles";
 import { SaveButton, type SavePhase } from "@/components/shared/save-button";
 import { Input } from "@/components/ui/input";
@@ -107,20 +108,7 @@ export function ChequeForm({ initial, onDone }: { initial: ChequeDraft; onDone: 
         </div>
 
         <div className="flex min-w-0 flex-col gap-3 [&_:is(input,textarea,button)]:scroll-mt-56 @3xl:[&_:is(input,textarea,button)]:scroll-mt-0">
-          <fieldset disabled={editing && initial.status !== "waiting"} className="flex gap-1 rounded-2xl border bg-background p-1 disabled:opacity-50">
-            <legend className="sr-only">Kind of cheque</legend>
-            {(
-              [
-                ["regular", "Deposit cheque"],
-                ["blank", "Blank security cheque"],
-              ] as const
-            ).map(([value, label]) => (
-              <label key={value} className="relative flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-xl text-center text-[0.8125rem] font-semibold text-muted-foreground has-checked:bg-foreground has-checked:text-background has-focus-visible:ring-2 has-focus-visible:ring-ring">
-                <input type="radio" name="kind" value={value} checked={draft.kind === value} onChange={() => set({ kind: value })} className="sr-only" />
-                {label}
-              </label>
-            ))}
-          </fieldset>
+          <Either name="kind" legend="Kind of cheque" disabled={editing && initial.status !== "waiting"} options={[["regular", "Deposit cheque"], ["blank", "Blank security cheque"]]} value={draft.kind} onChange={(kind) => set({ kind })} />
           <div className="grid grid-cols-2 gap-2.5">
             <Field label="Who it is from">
               <Input name="fromParty" maxLength={80} autoComplete="off" value={draft.fromParty} onChange={(e) => set({ fromParty: e.target.value })} />

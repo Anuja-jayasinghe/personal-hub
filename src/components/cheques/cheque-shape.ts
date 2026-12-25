@@ -4,7 +4,7 @@ export const WALL = "flex flex-col gap-3.5 md:gap-4";
 export const SUMMARY = "flex flex-col gap-1.5 rounded-[1.375rem] border bg-card px-[1.125rem] py-4 md:px-6 md:py-5";
 export const SUMMARY_LABEL = "flex justify-between text-[0.8125rem] text-muted-foreground";
 export const BIG = "font-mono text-3xl font-medium tracking-tight md:text-[2.75rem]";
-export const SWITCH = "flex gap-1 rounded-2xl border bg-card p-1";
+export const SWITCH = "isolate flex gap-1 rounded-2xl border bg-card p-1";
 export const PART = "flex flex-col gap-2.5";
 export const PART_TITLE = "text-[0.9375rem] font-semibold";
 /** Two across, three on the Mac and the 32" monitor (C456); a laptop keeps two. */

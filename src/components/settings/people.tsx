@@ -4,6 +4,7 @@ import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import { useActionState, useOptimistic, useRef, useState, useTransition, type ReactNode } from "react";
 import { AvatarFace } from "@/components/avatars/avatar-face";
 import { SwitchTrack } from "@/components/settings/switch-track";
+import { GlidePill, useGlide } from "@/components/shared/glide";
 import { HoldButton } from "@/components/shared/hold-button";
 import { HOLD_SECONDS } from "@/components/shared/hold";
 import { SaveButton } from "@/components/shared/save-button";
@@ -58,6 +59,31 @@ const CHOICES: { value: Level | "hidden"; label: string }[] = [
   { value: "edit", label: "Edit" },
 ];
 
+/** Hidden / Read only / Edit for one section; the highlight glides to the one picked (C473). */
+function AccessChoice({ area, current, onChoose }: { area: (typeof AREAS)[number]; current: Level | "hidden"; onChoose: (area: Area, value: Level | "hidden") => void }) {
+  const row = useGlide<HTMLSpanElement>(current);
+  return (
+    <span ref={row} role="radiogroup" aria-label={`${area.label} access`} className="isolate grid w-full grid-cols-3 gap-1 rounded-xl bg-deepest p-1 ring-1 ring-border sm:w-auto">
+      {CHOICES.map((c) => {
+        const on = current === c.value;
+        return (
+          <button
+            key={c.value}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => (on ? null : onChoose(area.key, c.value))}
+            className={`relative min-h-11 rounded-lg px-2.5 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8 ${on ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            <GlidePill id={c.value} on={on} className={c.value === "hidden" ? "bg-raised" : "bg-accent ring-1 ring-primary/45"} />
+            {c.label}
+          </button>
+        );
+      })}
+    </span>
+  );
+}
+
 /**
  * A row per section with Hidden / Read only / Edit (S.8, C114; board HAdmin). Edit permits all actions
  * in that section, including adding, changing and deleting. It only reports the tap: the caller decides what to do
@@ -78,25 +104,7 @@ function AccessLevelsGrid({ levels, onChoose, error, busy }: { levels: Partial<R
             {always ? (
               <span className="text-xs text-muted-foreground">Everyone has this</span>
             ) : (
-            <span role="radiogroup" aria-label={`${a.label} access`} className="grid w-full grid-cols-3 gap-1 rounded-xl bg-deepest p-1 ring-1 ring-border sm:w-auto">
-              {CHOICES.map((c) => {
-                const on = current === c.value;
-                return (
-                  <button
-                    key={c.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    onClick={() => (on ? null : onChoose(a.key, c.value))}
-                    className={`min-h-11 rounded-lg px-2.5 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8 ${
-                      on ? (c.value === "hidden" ? "bg-raised text-foreground" : "bg-accent text-foreground ring-1 ring-primary/45") : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {c.label}
-                  </button>
-                );
-              })}
-            </span>
+              <AccessChoice area={a} current={current} onChoose={onChoose} />
             )}
           </div>
         );

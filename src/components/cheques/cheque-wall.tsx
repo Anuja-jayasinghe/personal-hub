@@ -10,6 +10,7 @@ import { noteTapped, nothingLanding, takeLanded, takeTabSwitch } from "@/compone
 import { ChequeLeaf } from "@/components/cheques/leaf";
 import { Total } from "@/components/cheques/total";
 import { Arrival } from "@/components/shared/arrival";
+import { GlidePill, useGlide } from "@/components/shared/glide";
 import { useGlideBack } from "@/components/shared/glide-back";
 import { LARGE_SCREEN_ZOOM } from "@/components/shared/large-screen";
 import { KeepShown } from "@/components/shared/last-shown";
@@ -135,6 +136,7 @@ function Fold({ title, rows }: { title: string; rows: Seen[] }) {
 
 export function ChequeWall({ cheques, today }: { cheques: WallCheque[]; today: string }) {
   const [tab, setTab] = useState<"deposit" | "blank">("deposit");
+  const row = useGlide<HTMLDivElement>(tab);
   const rows: Seen[] = cheques.map((c) => ({ c, look: lookOf(c, today, dayOf) }));
   const of = (section: Section, order: (a: Seen, b: Seen) => number = byDate) => rows.filter((r) => r.look.section === section).sort(order);
   const latest = (a: Seen, b: Seen) => byDate(b, a);
@@ -174,14 +176,15 @@ export function ChequeWall({ cheques, today }: { cheques: WallCheque[]; today: s
         <span className="text-[0.8125rem] text-muted-foreground"><Slot w={16} i={2}>{line || "Nothing waiting."}</Slot></span>
       </div>
 
-      <div className={SWITCH}>
+      <div ref={row} className={SWITCH}>
         {(
           [
             ["deposit", "Deposit cheques"],
             ["blank", held.length ? `Blank security · ${held.length}` : "Blank security"],
           ] as const
         ).map(([value, label]) => (
-          <button key={value} type="button" aria-pressed={tab === value} onClick={() => setTab(value)} className="min-h-11 flex-1 rounded-xl text-[0.8125rem] font-semibold text-muted-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-foreground aria-pressed:text-background">
+          <button key={value} type="button" aria-pressed={tab === value} onClick={() => setTab(value)} className="relative min-h-11 flex-1 rounded-xl text-[0.8125rem] font-semibold text-muted-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring aria-pressed:text-background">
+            <GlidePill id={value} on={tab === value} />
             {label}
           </button>
         ))}

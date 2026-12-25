@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { sendToStorage } from "@/components/shared/direct-upload";
+import { Either } from "@/components/shared/either";
 import { SaveButton, type SavePhase } from "@/components/shared/save-button";
 import { Input } from "@/components/ui/input";
 import { FilmArt, FilmDefs } from "@/components/warranties/film";
@@ -40,21 +41,6 @@ const Field = ({ label, children }: { label: string; children: ReactNode }) => (
     {children}
   </label>
 );
-
-/** Two choices beside each other. Radios, so an unsaved draft remembers the choice (C370). */
-function Either<T extends string>({ name, legend, options, value, onChange }: { name: string; legend: string; options: readonly (readonly [T, string])[]; value: T; onChange: (value: T) => void }) {
-  return (
-    <fieldset className="flex gap-1 rounded-2xl border bg-background p-1">
-      <legend className="sr-only">{legend}</legend>
-      {options.map(([option, label]) => (
-        <label key={option} className={cn("relative flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-xl text-center text-[0.8125rem] font-semibold text-muted-foreground has-checked:bg-foreground has-checked:text-background", focusRing)}>
-          <input type="radio" name={name} value={option} checked={value === option} onChange={() => onChange(option)} className="sr-only" />
-          {label}
-        </label>
-      ))}
-    </fieldset>
-  );
-}
 
 /**
  * Add or edit an item (C284, C458), in a sheet: the film follows the dates as they are changed. The receipt is sent
