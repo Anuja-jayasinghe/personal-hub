@@ -19,6 +19,7 @@ export function SheetButton({
   crumb,
   description,
   bare,
+  wide,
   variant = "outline",
   size = "default",
   plus = true,
@@ -32,6 +33,8 @@ export function SheetButton({
   description?: string;
   /** Only the title on one line with the close button, as on the "Read the meters" board: no breadcrumb. */
   bare?: boolean;
+  /** A larger window on a computer, for a form that is the whole job (C423). */
+  wide?: boolean;
   variant?: "default" | "outline" | "secondary" | "ghost";
   size?: "default" | "sm" | "lg";
   plus?: boolean;
@@ -46,7 +49,7 @@ export function SheetButton({
         {plus ? <Plus aria-hidden /> : null}
         {label}
       </SheetTrigger>
-      <SheetBody title={title} crumb={crumb} description={description} bare={bare} close={() => setOpen(false)}>
+      <SheetBody title={title} crumb={crumb} description={description} bare={bare} wide={wide} close={() => setOpen(false)}>
         {children}
       </SheetBody>
     </Sheet>
@@ -93,6 +96,7 @@ export function SheetBody({
   crumb,
   description,
   bare = false,
+  wide = false,
   growFrom,
   close,
   children,
@@ -101,6 +105,7 @@ export function SheetBody({
   crumb: string;
   description?: string;
   bare?: boolean;
+  wide?: boolean;
   growFrom?: RefObject<HTMLElement | null>;
   close: () => void;
   children: ReactNode | ((close: () => void) => ReactNode);
@@ -110,7 +115,7 @@ export function SheetBody({
     <SheetContent
       side="bottom"
       growFrom={growFrom}
-      className={`mx-auto max-h-[92svh] w-full max-w-xl gap-0 overflow-y-auto overscroll-contain rounded-t-[1.75rem] border-x-0 border-t border-border bg-card px-4 pt-2.5 pb-[calc(1.75rem+env(safe-area-inset-bottom))] md:my-auto md:max-h-[86svh] md:max-w-2xl md:rounded-[1.75rem] md:border md:px-8 md:pt-7 md:pb-8 md:data-[side=bottom]:top-0 md:data-[side=bottom]:h-fit md:data-[side=bottom]:bottom-0 ${bare ? "md:px-5 md:pt-3 md:pb-5 [&>[data-slot=sheet-close]]:top-[1.4375rem] md:[&>[data-slot=sheet-close]]:top-2 md:[&>[data-slot=sheet-close]]:right-2.5" : ""}`}
+      className={`mx-auto max-h-[92svh] w-full max-w-xl gap-0 overflow-y-auto overscroll-contain rounded-t-[1.75rem] border-x-0 border-t border-border bg-card px-4 pt-2.5 pb-[calc(1.75rem+env(safe-area-inset-bottom))] md:my-auto md:max-h-[86svh] ${wide ? "md:max-w-[min(60rem,calc(100vw-4rem))]" : "md:max-w-2xl"} md:rounded-[1.75rem] md:border md:px-8 md:pt-7 md:pb-8 md:data-[side=bottom]:top-0 md:data-[side=bottom]:h-fit md:data-[side=bottom]:bottom-0 ${bare ? "md:px-5 md:pt-3 md:pb-5 [&>[data-slot=sheet-close]]:top-[1.4375rem] md:[&>[data-slot=sheet-close]]:top-2 md:[&>[data-slot=sheet-close]]:right-2.5" : ""}`}
     >
       <SheetHandle />
       {bare ? null : <p className="font-mono text-[0.65625rem] tracking-[0.14em] text-primary uppercase">{crumb}</p>}

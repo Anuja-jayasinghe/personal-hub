@@ -93,7 +93,7 @@ export function BothReadingsForm({ meters: current, rules, liveId = null, askLiv
 
   return (
     <form action={formAction} onSubmit={submit} className="relative flex flex-col gap-3.5">
-      <div className="grid items-stretch gap-3 @lg:grid-cols-2">
+      <div className="grid items-stretch gap-3 @lg:grid-cols-2 @3xl:gap-4">
       {meters.map((m) => {
         const entry = typed[m.id] ?? "";
         const partial = entry.length > 0 && entry.length < DIGITS;
@@ -104,16 +104,16 @@ export function BothReadingsForm({ meters: current, rules, liveId = null, askLiv
         return (
           <div
             key={m.id}
-            className={`flex min-w-0 flex-col gap-3 rounded-[1.25rem] border bg-background px-3 py-3.5 transition-colors has-[[aria-invalid=true]]:border-destructive md:bg-[#0A0A0A] ${rise(m) && queried ? "border-status-soon" : "has-[[data-reading]:focus]:border-foreground"}`}
+            className={`flex min-w-0 flex-col gap-3 rounded-[1.25rem] border bg-background px-3 py-3.5 @3xl:gap-4 @3xl:rounded-3xl @3xl:p-5 transition-colors has-[[aria-invalid=true]]:border-destructive md:bg-[#0A0A0A] ${rise(m) && queried ? "border-status-soon" : "has-[[data-reading]:focus]:border-foreground"}`}
           >
             {/* The field lies unseen over the name, the bar and the windows, so a tap on any of them types (C211). */}
-            <div className="group relative flex flex-col gap-3">
+            <div className="group relative flex flex-col gap-3 @3xl:gap-5">
               <span className="flex items-center gap-2.5">
-                <label htmlFor={`reading-${m.id}`} className="min-w-0 truncate text-base font-semibold">
+                <label htmlFor={`reading-${m.id}`} className="min-w-0 truncate text-base font-semibold @3xl:text-xl">
                   {m.name}
                 </label>
                 {m.id === liveId ? (
-                  <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[0.6875rem] font-medium tracking-[0.08em]">
+                  <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[0.6875rem] font-medium tracking-[0.08em] @3xl:text-[0.8125rem]">
                     <svg viewBox="0 0 10 20" aria-hidden className="h-5 w-2.5">
                       <path d="M5 0V13" stroke="#2E2E2E" strokeWidth="2.5" />
                       <path className="motion-safe:animate-[hub-feed_0.9s_linear_infinite]" d="M5 0V13" stroke="currentColor" strokeWidth="2.5" strokeDasharray="5 7" />
@@ -123,20 +123,20 @@ export function BothReadingsForm({ meters: current, rules, liveId = null, askLiv
                   </span>
                 ) : null}
                 {limit.known ? (
-                  <span className="ml-auto shrink-0 font-mono text-[0.8125rem]" style={{ color: HEAT[limit.state] }}>
+                  <span className="ml-auto shrink-0 font-mono text-[0.8125rem] @3xl:text-base" style={{ color: HEAT[limit.state] }}>
                     {Math.floor(limit.used / 100)} of {Math.round(limit.limit / 100)}
                   </span>
                 ) : null}
               </span>
-              <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-[#242424]">
+              <span aria-hidden className="block h-1.5 @3xl:h-2 overflow-hidden rounded-full bg-[#242424]">
                 <span className="block h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${Math.min(100, (limit.used / limit.limit) * 100)}%`, background: HEAT[limit.state] }} />
               </span>
               {/* The last reading waits in the windows, dim, so you know which meter this is; what you type turns white over it (C417). */}
-              <span aria-hidden className="grid grid-cols-5 gap-1.5 self-center">
+              <span aria-hidden className="grid grid-cols-5 gap-1.5 self-center @3xl:gap-2.5 @3xl:self-stretch">
                 {Array.from({ length: DIGITS }, (_, i) => (
                   <span
                     key={i}
-                    className={`flex h-[4.25rem] w-[min(3.375rem,15cqw)] items-center justify-center rounded-[0.625rem] border bg-[#161616] font-mono text-[2.125rem] leading-none font-medium @lg:w-[min(3.25rem,7.2cqw)] ${i === entry.length ? "border-input group-has-[input:focus]:border-foreground/70" : "border-input"} ${i < entry.length ? "text-foreground" : "text-[#5C5C5C]"}`}
+                    className={`flex h-[4.25rem] w-[min(3.375rem,15cqw)] items-center justify-center rounded-[0.625rem] border bg-[#161616] font-mono text-[2.125rem] leading-none font-medium @lg:w-[min(3.25rem,7.2cqw)] @3xl:h-[7rem] @3xl:w-auto @3xl:rounded-2xl @3xl:text-[3.5rem] ${i === entry.length ? "border-input group-has-[input:focus]:border-foreground/70" : "border-input"} ${i < entry.length ? "text-foreground" : "text-[#5C5C5C]"}`}
                   >
                     {entry[i] ?? before?.[i] ?? ""}
                   </span>
@@ -163,7 +163,7 @@ export function BothReadingsForm({ meters: current, rules, liveId = null, askLiv
                 className="absolute inset-0 size-full cursor-pointer text-base opacity-0"
               />
             </div>
-            <p id={hintId} aria-live="polite" className="min-h-5 text-[0.8125rem] font-medium">
+            <p id={hintId} aria-live="polite" className="min-h-5 text-[0.8125rem] font-medium @3xl:min-h-6 @3xl:text-base">
               {preview.state === "ok" && preview.delta !== null ? (
                 <span className="text-status-ok">+{formatKwh(preview.delta)} since the last reading</span>
               ) : null}

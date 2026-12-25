@@ -59,6 +59,7 @@ export function AddBothReadingsButton({ meters, rules, liveId, askLive, defaultD
       title="Read the meters"
       crumb="/ Electricity / New reading"
       bare
+      wide
       variant={place === "header" ? "default" : "secondary"}
       size="lg"
       plus={false}
