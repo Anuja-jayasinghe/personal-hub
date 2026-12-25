@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
+import { CHEQUE_ZOOM, ITEM } from "@/components/cheques/cheque-shape";
 import { ChequeLeaf } from "@/components/cheques/leaf";
 import { sendPhoto } from "@/components/cheques/photo-panel";
 import { textareaClass } from "@/components/shared/form-styles";
@@ -107,7 +108,7 @@ export function ChequeForm({ initial }: { initial: ChequeDraft }) {
         </SaveButton>
       </div>
 
-      <div className="grid items-start gap-3.5 lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)] lg:gap-5">
+      <div className={cn(ITEM, CHEQUE_ZOOM)}>
         <div className="sticky top-0 z-10 bg-background py-1 lg:top-4">
           <div className="rounded-3xl border bg-card p-3.5 md:p-6">
             <ChequeLeaf cheque={{ kind: draft.kind, fromParty: draft.fromParty, bank: draft.bank, amount: blank ? null : draft.amount, chequeDate: blank || !/^\d{4}-\d{2}-\d{2}$/.test(draft.chequeDate) ? null : draft.chequeDate, note: draft.note }} />

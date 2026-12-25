@@ -9,12 +9,12 @@ import { ChequeItem } from "@/components/cheques/cheque-item";
 import { Fresh } from "@/components/shared/fresh";
 import { PageTopBar } from "@/components/shell/page-header";
 import { buttonVariants } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { isModuleEnabled } from "@/config/app.config";
 import { getCheque } from "@/features/cheques/queries";
 import { attachmentsByOwner } from "@/features/shared/queries";
 import { requirePage } from "@/lib/auth";
 import { todayInAppTz } from "@/lib/format";
+import ChequeLoading from "./loading";
 
 // The title never carries a name or amount: it would be read before the access check.
 export const metadata: Metadata = { title: "Cheque" };
@@ -42,7 +42,7 @@ async function ChequeContent({ params, searchParams }: { params: Promise<{ id: s
   const file = (a: { id: string; fileName: string; mimeType: string; createdAt: Date }) => ({ id: a.id, fileName: a.fileName, mimeType: a.mimeType, createdAt: a.createdAt });
 
   return (
-    <>
+    <div className="flex flex-col gap-4">
       <PageTopBar
         parent={{ href: "/cheques", label: "Cheques" }}
         actions={
@@ -60,14 +60,14 @@ async function ChequeContent({ params, searchParams }: { params: Promise<{ id: s
           fresh={query.new === "1"}
         />
       </Fresh>
-    </>
+    </div>
   );
 }
 
 export default function ChequePage(props: PageProps<"/cheques/[id]">) {
   if (!isModuleEnabled("cheques")) notFound();
   return (
-    <Suspense fallback={<Skeleton className="h-64 w-full rounded-3xl" aria-label="Loading cheque" />}>
+    <Suspense fallback={<ChequeLoading />}>
       <ChequeContent params={props.params as Promise<{ id: string }>} searchParams={props.searchParams as Promise<Search>} />
     </Suspense>
   );

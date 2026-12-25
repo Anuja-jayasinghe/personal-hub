@@ -3,12 +3,15 @@
 import { Bell } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
 import { ChequeCaption } from "@/components/cheques/caption";
-import { setLanded } from "@/components/cheques/landed";
+import motions from "@/components/cheques/cheque-motion.module.css";
+import { CHEQUE_ZOOM, ITEM, NAME, SIDE, STAGE } from "@/components/cheques/cheque-shape";
+import { noteLeaf, setLanded } from "@/components/cheques/landed";
 import { ChequeLeaf } from "@/components/cheques/leaf";
 import { PhotoPanel, type ChequeFile } from "@/components/cheques/photo-panel";
 import type { WallCheque } from "@/components/cheques/cheque-wall";
+import { Arrival } from "@/components/shared/arrival";
 import { GrowFromTile } from "@/components/shared/grow-from-tile";
 import { HoldButton } from "@/components/shared/hold-button";
 import { HOLD_SECONDS } from "@/components/shared/hold";
@@ -39,6 +42,9 @@ const WORDS: Record<ChequeStatus, string> = {
   returned_to_issuer: "Returned to issuer",
   discarded: "Discarded or lost",
 };
+
+/** This part's turn when the page opens. */
+const turn = (i: number) => ({ "--i": i }) as CSSProperties;
 
 type Sheet = "deposit" | "settle" | "write" | "lost";
 
@@ -82,7 +88,7 @@ const Field = ({ label, children }: { label: string; children: React.ReactNode }
   </label>
 );
 
-function Act({ label, onClick, disabled, primary = false }: { label: string; onClick: () => void; disabled: boolean; primary?: boolean }) {
+function Act({ label, onClick, disabled, primary = false }: { label: string; onClick: (e: React.MouseEvent<HTMLButtonElement>) => void; disabled: boolean; primary?: boolean }) {
   return (
     <Button type="button" variant={primary ? "default" : "outline"} disabled={disabled} onClick={onClick} className="min-h-11 flex-auto rounded-[0.875rem]">
       {label}
@@ -97,7 +103,9 @@ function Act({ label, onClick, disabled, primary = false }: { label: string; onC
 export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque: WallCheque; photos: ChequeFile[]; document: ChequeFile | null; today: string; fresh: boolean }) {
   const router = useRouter();
   const deleteSoon = useDeleteSoon();
+  /** The sheet last opened; it keeps its words while it closes. */
   const [sheet, setSheet] = useState<Sheet | null>(null);
+  const [sheetUp, setSheetUp] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   /** `to` is the status a stamp belongs to: it lands on that one, not on the one being left. */
@@ -110,6 +118,23 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
   /** Saved in a sheet that still says so; its motion waits for the sheet to close. */
   const [done, setDone] = useState<{ after?: () => void } | null>(null);
   const sheetOpen = useRef(false);
+  /** The move that was pressed: its sheet grows out of it (C436). */
+  const pressed = useRef<HTMLButtonElement | null>(null);
+
+  // Leaving starts with a tap or with going back: note where the leaf stands then, for its way back to its tile.
+  useEffect(() => {
+    const note = (e: Event) => {
+      const leaf = stage.current?.querySelector("svg");
+      // The phone's own swipe back has already moved the page.
+      if (leaf && !(e as PopStateEvent).hasUAVisualTransition) noteLeaf(cheque.id, leaf.getBoundingClientRect());
+    };
+    window.addEventListener("click", note, true);
+    window.addEventListener("popstate", note, true);
+    return () => {
+      window.removeEventListener("click", note, true);
+      window.removeEventListener("popstate", note, true);
+    };
+  }, [cheque.id]);
 
   const shown = held ?? frozen ?? cheque;
   const look = lookOf(shown, today, dayOf);
@@ -144,8 +169,7 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
   /** Closes the sheet and starts the motion of what was saved in it. */
   const closeSheet = () => {
     sheetOpen.current = false;
-    setSheet(null);
-    setDone(null);
+    setSheetUp(false);
     done?.after?.();
   };
 
@@ -207,14 +231,22 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
 
   const remove = () => {
     const fd = fields({});
-    deleteSoon(cheque.id, "Cheque deleted.", () => deleteCheque(fd));
-    router.push("/cheques");
+    const go = () => {
+      deleteSoon(cheque.id, "Cheque deleted.", () => deleteCheque(fd));
+      router.push("/cheques");
+    };
+    // The leaf drops away first (C299).
+    if (!stage.current || still()) return go();
+    stage.current.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(2.5rem) rotate(4deg) scale(.9)", opacity: 0 }], { duration: 700, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" }).onfinish = go;
   };
 
-  const open = (which: Sheet) => () => {
+  const open = (which: Sheet, e: React.MouseEvent<HTMLButtonElement>) => {
+    pressed.current = e.currentTarget;
     setError(null);
+    setDone(null);
     sheetOpen.current = true;
     setSheet(which);
+    setSheetUp(true);
   };
 
   const status = cheque.status;
@@ -235,32 +267,34 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
   );
 
   return (
-    <div className="grid items-start gap-3.5 lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)] lg:gap-5">
-      <GrowFromTile className="min-w-0 rounded-3xl border bg-card p-3.5 md:p-6">
+    <Arrival className={cn(ITEM, CHEQUE_ZOOM)}>
+      <GrowFromTile className={STAGE}>
         <div ref={stage} className={cn("relative", held && "overflow-hidden pb-1 after:absolute after:inset-x-[6%] after:bottom-0 after:h-2.5 after:rounded-full after:bg-black after:shadow-[0_0_0_1px_var(--input),0_0_1.25rem_color-mix(in_oklab,var(--bank)_55%,transparent)]")}>
           <ChequeLeaf cheque={shown} look={held ? undefined : look} seed={cheque.id.charCodeAt(0)} stamp={motion.to === cheque.status ? (motion.to === "bounced" ? "late" : "fresh") : undefined} ink={motion.ink} sign={fresh} />
         </div>
       </GrowFromTile>
 
-      <div className="flex min-w-0 flex-col gap-3.5">
-        <div>
-          <h1 className="text-2xl leading-tight font-semibold break-words md:text-[2rem]">{cheque.fromParty || "Cheque"}</h1>
+      <div className={SIDE}>
+        <div className={motions.rise}>
+          <h1 className={NAME}>{cheque.fromParty || "Cheque"}</h1>
           <ChequeCaption text={look.text} tone={look.tone} className="mt-2 text-[0.71875rem]" />
         </div>
-        <Path cheque={cheque} />
-        <div className="flex flex-wrap gap-2">
+        <div style={turn(1)} className={cn("empty:hidden", motions.rise)}>
+          <Path cheque={cheque} />
+        </div>
+        <div style={turn(2)} className={cn("flex flex-wrap gap-2", motions.rise)}>
           {isBlank && status === "waiting" ? (
             <>
-              <Act label="Write and deposit" primary disabled={pending} onClick={open("write")} />
+              <Act label="Write and deposit" primary disabled={pending} onClick={(e) => open("write", e)} />
               <Act label="Return to issuer" disabled={pending} onClick={() => to("returned_to_issuer")} />
-              <Act label="Discard or lost" disabled={pending} onClick={open("lost")} />
+              <Act label="Discard or lost" disabled={pending} onClick={(e) => open("lost", e)} />
             </>
           ) : null}
           {isBlank && status !== "waiting" ? <Act label="Restore to held" primary disabled={pending} onClick={() => to("waiting")} /> : null}
           {!isBlank && status === "waiting" ? (
             <>
               {cheque.chequeDate ? (
-                <Act label="Mark deposited" primary disabled={pending} onClick={open("deposit")} />
+                <Act label="Mark deposited" primary disabled={pending} onClick={(e) => open("deposit", e)} />
               ) : (
                 <Link href={`/cheques/${cheque.id}?edit=1`} className={buttonVariants({ className: "min-h-11 flex-auto rounded-[0.875rem]" })}>
                   Add the written date first
@@ -275,24 +309,26 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
               <Act label="Bounced or unrealised" disabled={pending} onClick={() => to("bounced")} />
             </>
           ) : null}
-          {returned ? <Act label="Mark settled" primary disabled={pending} onClick={open("settle")} /> : null}
+          {returned ? <Act label="Mark settled" primary disabled={pending} onClick={(e) => open("settle", e)} /> : null}
           {/* When there is nothing that can be undone (an old record, or dates not kept), it can still go back. */}
           {!isBlank && status !== "waiting" && !undo?.ok && canMove(status, "waiting", cheque.kind) ? <Act label="Move back to waiting" disabled={pending} onClick={() => to("waiting")} /> : null}
         </div>
-        {error && !sheet ? (
+        {error && !sheetUp ? (
           <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
         ) : null}
         {reminder ? (
-          <p className="flex items-center gap-2 text-[0.78125rem] text-muted-foreground">
+          <p style={turn(3)} className={cn("flex items-center gap-2 text-[0.78125rem] text-muted-foreground", motions.rise)}>
             <Bell aria-hidden className="size-3.5" />
             {reminder}
           </p>
         ) : null}
-        <PhotoPanel chequeId={cheque.id} photos={photos} document={document} returned={returned} />
+        <div style={turn(4)} className={motions.rise}>
+          <PhotoPanel chequeId={cheque.id} photos={photos} document={document} returned={returned} />
+        </div>
         {history.length ? (
-          <div className="rounded-[1.125rem] border bg-card px-4 py-3.5">
+          <div style={turn(5)} className={cn("rounded-[1.125rem] border bg-card px-4 py-3.5", motions.rise)}>
             <h2 className="mb-1 text-[0.8125rem] font-semibold text-muted-foreground">History</h2>
             <ul className="divide-y text-[0.8125rem]">
               {history.map((h, i) => (
@@ -307,7 +343,7 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
             </ul>
           </div>
         ) : null}
-        <div className="flex flex-col gap-2.5">
+        <div style={turn(6)} className={cn("flex flex-col gap-2.5", motions.rise)}>
           {move ? (
             <Button type="button" variant="ghost" disabled={pending} className="min-h-11 self-start px-0 text-[0.8125rem] text-muted-foreground underline" onClick={() => run(() => undoChequeMove(fields({})), () => setMotion({}))}>
               Undo the last move
@@ -317,7 +353,7 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
         </div>
       </div>
 
-      <SheetPanel open={sheet !== null} onOpenChange={(next) => !next && closeSheet()} title={sheet ? SHEET[sheet].title : ""} crumb="/ Cheques">
+      <SheetPanel open={sheetUp} onOpenChange={(next) => !next && closeSheet()} title={sheet ? SHEET[sheet].title : ""} crumb={`/ ${cheque.id} / ${sheet ?? ""}`} bare growFrom={pressed}>
         {sheet ? (
           <form
             onSubmit={(e) => {
@@ -378,6 +414,6 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
           </form>
         ) : null}
       </SheetPanel>
-    </div>
+    </Arrival>
   );
 }

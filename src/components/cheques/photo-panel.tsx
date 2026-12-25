@@ -58,11 +58,19 @@ function Picture({ file }: { file: ChequeFile }) {
 
 /** Front and back of the cheque, and the bank's return document for a returned one. */
 export function PhotoPanel({ chequeId, photos, document, returned }: { chequeId: string; photos: ChequeFile[]; document: ChequeFile | null; returned: boolean }) {
-  const [open, setOpen] = useState<"front" | "back" | "doc" | null>(null);
+  /** The photo last opened; it stays in its sheet while that closes. */
+  const [open, show] = useState<"front" | "back" | "doc" | null>(null);
+  const [up, setUp] = useState(false);
+  const setOpen = (which: typeof open) => {
+    setUp(which !== null);
+    if (which) show(which);
+  };
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
   const sending = useRef(false);
+  /** The photo that was pressed: it opens out of there (C436). */
+  const pressed = useRef<HTMLButtonElement | null>(null);
   const deleteSoon = useDeleteSoon();
   const sides = photoSides(photos);
 
@@ -106,7 +114,14 @@ export function PhotoPanel({ chequeId, photos, document, returned }: { chequeId:
   const tile = (key: "front" | "back" | "doc", file: ChequeFile | null, name: string, hint: string, add: React.ReactNode) =>
     file ? (
       <UnlessDeleted key={key} id={file.id}>
-        <button type="button" onClick={() => setOpen(key)} className="flex min-h-[3.75rem] items-center gap-3 rounded-[0.875rem] border bg-background px-3 py-2 text-left outline-none hover:border-input focus-visible:ring-2 focus-visible:ring-ring">
+        <button
+          type="button"
+          onClick={(e) => {
+            pressed.current = e.currentTarget;
+            setOpen(key);
+          }}
+          className="flex min-h-[3.75rem] items-center gap-3 rounded-[0.875rem] border bg-background px-3 py-2 text-left outline-none hover:border-input focus-visible:ring-2 focus-visible:ring-ring"
+        >
           <span className={cn("flex shrink-0 -rotate-3 items-center justify-center overflow-hidden rounded-[0.25rem] border bg-card", key === "doc" ? "h-12 w-9" : "h-9 w-16")}>
             <Picture file={file} />
           </span>
@@ -138,7 +153,7 @@ export function PhotoPanel({ chequeId, photos, document, returned }: { chequeId:
         </p>
       ) : null}
 
-      <SheetPanel open={Boolean(shown)} onOpenChange={(next) => !next && setOpen(null)} title={name} crumb="/ Cheques">
+      <SheetPanel open={up && Boolean(shown)} onOpenChange={(next) => !next && setOpen(null)} title={name} crumb={`/ ${chequeId} / ${open ?? ""}`} bare growFrom={pressed}>
         {shown ? (
           <div className="flex flex-col gap-3">
             {SHOWN.includes(shown.mimeType) ? (

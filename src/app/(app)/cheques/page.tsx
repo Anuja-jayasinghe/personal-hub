@@ -4,10 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { WallLoading } from "@/components/cheques/cheque-loading";
 import { ChequeWall } from "@/components/cheques/cheque-wall";
 import { PageHeader } from "@/components/shell/page-header";
 import { buttonVariants } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { isModuleEnabled } from "@/config/app.config";
 import { listCheques } from "@/features/cheques/queries";
 import { requirePage } from "@/lib/auth";
@@ -39,7 +39,7 @@ export default function ChequesPage() {
           </Link>
         }
       />
-      <Suspense fallback={<Skeleton className="h-64 w-full rounded-[1.375rem]" aria-label="Loading cheques" />}>
+      <Suspense fallback={<WallLoading />}>
         <Wall />
       </Suspense>
     </div>
