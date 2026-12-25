@@ -6,7 +6,7 @@ import type { Vehicle } from "@/db/schema";
 
 /**
  * The top of a vehicle's page (C263, C272): the plate, the name, make / model / year and the tabs on the
- * left; on the right a drawing, or the whole photo melted into the section (C437). On a phone the picture
+ * left; on the right a drawing, or the photo, blending into the dark behind the words (C438). On a phone the picture
  * comes first, the name and plate under it, then the tabs. The picture's box is sized by the card, never by the image, so a slow photo cannot
  * move anything. Pure markup.
  */
@@ -25,12 +25,12 @@ export function VehicleHero({
 }) {
   const eyebrow = [typeLabel, vehicle.fuelType, vehicle.archivedAt ? "archived" : null].filter(Boolean).join(" · ");
   const plate = vehicle.registrationNumber;
-  // A photo is shown whole (VEH-004) and melts into the whole section (C437), so the section is taller for one.
+  // The section is taller for a photo, so the whole vehicle fits in it (C437, C438).
   const hasPhoto = vehicle.coverAttachmentId !== null;
   return (
     <section
       aria-label={vehicle.nickname}
-      className={`relative flex flex-col gap-4 md:gap-0 md:overflow-hidden md:rounded-[1.25rem] md:border md:bg-[#050505] ${hasPhoto ? "md:min-h-[26rem] md:justify-center" : "md:grid md:grid-cols-[clamp(20rem,35%,25rem)_minmax(0,1fr)]"}`}
+      className={`relative flex flex-col gap-4 md:gap-0 md:overflow-hidden md:rounded-[1.25rem] md:border md:bg-[#050505] ${hasPhoto ? "md:min-h-[26rem] md:justify-center min-[92rem]:min-h-[28rem]" : "md:grid md:grid-cols-[clamp(20rem,35%,25rem)_minmax(0,1fr)]"}`}
     >
       <div className={`relative overflow-hidden ${hasPhoto ? "-mx-4 aspect-square md:absolute md:inset-0 md:mx-0 md:aspect-auto" : "aspect-[16/10] rounded-[1.125rem] md:order-2 md:aspect-auto md:min-h-[18.75rem] md:rounded-none"}`}>
         {hasPhoto ? (
