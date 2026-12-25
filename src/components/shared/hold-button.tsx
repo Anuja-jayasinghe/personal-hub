@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { holdStep } from "@/components/shared/hold";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +16,7 @@ export function HoldButton({
   disabled = false,
   className,
   paper = false,
+  children,
 }: {
   label: string;
   doneLabel?: string;
@@ -25,6 +26,8 @@ export function HoldButton({
   className?: string;
   /** On the cream Bills slip: the fill is ink, not the near-white of the dark theme. */
   paper?: boolean;
+  /** The button's own content, instead of the label: it stays the same while held, and only the fill shows it (C446). */
+  children?: ReactNode;
 }) {
   const [phase, setPhase] = useState<"idle" | "held" | "done">("idle");
   const fill = useRef<HTMLSpanElement>(null);
@@ -69,6 +72,7 @@ export function HoldButton({
   }
 
   const text = phase === "done" ? doneLabel : phase === "held" ? "Keep holding" : label;
+  const inside = children ? "flex size-full items-center" : "flex items-center justify-center";
   const isKey = (key: string) => key === " " || key === "Enter";
   return (
     <button
@@ -99,9 +103,9 @@ export function HoldButton({
         className,
       )}
     >
-      <span className="flex items-center justify-center">{text}</span>
-      <span ref={fill} aria-hidden className={cn("absolute -inset-px flex items-center justify-center", paper ? "bg-[#161616] text-white" : "bg-foreground text-background")} style={{ clipPath: "inset(0 100% 0 0)" }}>
-        {text}
+      <span className={inside}>{children ?? text}</span>
+      <span ref={fill} aria-hidden className={cn("absolute -inset-px", inside, children && "size-auto [&_.text-muted-foreground]:text-background/70", paper ? "bg-[#161616] text-white" : "bg-foreground text-background")} style={{ clipPath: "inset(0 100% 0 0)" }}>
+        {children ?? text}
       </span>
       <span role="status" className="sr-only">
         {phase === "done" ? doneLabel : ""}

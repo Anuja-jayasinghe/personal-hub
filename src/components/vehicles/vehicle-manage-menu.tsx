@@ -112,9 +112,9 @@ function ManageBody({ vehicle, done, edit }: { vehicle: Vehicle; done: () => voi
         <p className="text-sm text-muted-foreground">Its papers, services and readings go with it. This can&apos;t be undone.{vehicle.archivedAt ? "" : " If you sold it, archive it instead."}</p>
         <HoldButton label="Hold to delete for good" seconds={HOLD_SECONDS.forGood} disabled={busy} onDone={() => startTransition(() => deleteVehicle(data()))} />
         {vehicle.archivedAt ? null : (
-          <Button type="button" variant="outline" className="h-[3.25rem] w-full rounded-[0.9375rem] text-base" onClick={archive}>
-            Archive instead
-          </Button>
+          <HoldButton label="Archive instead" doneLabel="Archived" seconds={HOLD_SECONDS.undoable} disabled={busy} onDone={archive}>
+            <span className="w-full text-center">Archive instead</span>
+          </HoldButton>
         )}
       </div>
     );
@@ -135,17 +135,23 @@ function ManageBody({ vehicle, done, edit }: { vehicle: Vehicle; done: () => voi
           Bring back from the archive
         </button>
       ) : (
-        <button type="button" onClick={archive} className={row}>
-          <Archive aria-hidden className="size-5" />
-          <span className="flex flex-col">
-            Archive
-            <span className="text-xs font-normal text-muted-foreground">Sold or no longer yours. Its history is kept.</span>
+        // Held, like deleting, but it looks and reads like the rows above it (C446).
+        <HoldButton label="Archive" doneLabel="Archived" seconds={HOLD_SECONDS.undoable} disabled={busy} onDone={archive} className={`${row} border-transparent p-0`}>
+          <span className="flex items-center gap-3 px-[calc(0.5rem-1px)]">
+            <Archive aria-hidden className="size-5" />
+            <span className="flex flex-col">
+              Archive
+              <span className="text-xs font-normal text-muted-foreground">Sold or no longer yours. Its history is kept.</span>
+            </span>
           </span>
-        </button>
+        </HoldButton>
       )}
-      <button type="button" className={`${row} mt-1 border-t font-normal text-muted-foreground`} onClick={() => setView("delete")}>
-        Delete for good…
-      </button>
+      {/* The look of every other delete button (C445); it only opens the step where you hold to delete. */}
+      <div className="mt-1 border-t pt-3">
+        <Button type="button" variant="outline" className="h-[3.25rem] w-full rounded-[0.9375rem] border-status-overdue/45 text-base font-semibold dark:border-status-overdue/45" onClick={() => setView("delete")}>
+          Delete for good…
+        </Button>
+      </div>
     </div>
   );
 }
