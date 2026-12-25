@@ -5,7 +5,7 @@ import type { ElectricityMeter } from "@/db/schema";
 import type { MeterData } from "@/features/electricity/meter-data";
 import type { Period } from "@/features/electricity/periods";
 import { checkNudge, type LastChecked } from "@/features/electricity/last-checked";
-import type { LimitsResult } from "@/features/electricity/limits";
+import { adviceFor, type LimitsResult } from "@/features/electricity/limits";
 import type { LiveMeter } from "@/features/electricity/live";
 import { adviceLine, type LimitUnits } from "@/features/electricity/limits-text";
 
@@ -60,7 +60,8 @@ export function ElectricityOverview({
   today: string;
   canEdit: boolean;
 }) {
-  const advice = adviceLine(limits.advice, limits, nameOf, units, live?.meterId ?? null);
+  const needed = limits.advice ? adviceFor(limits.meters, live?.meterId ?? null) : null;
+  const advice = adviceLine(needed, limits, nameOf, units);
   const nudge = checkNudge(meters.map((m) => ({ name: m.name, check: checks.get(m.id)! })));
   const many = meters.length > 1;
   const limitOf = (id: string) => limits.meters.find((l) => l.id === id)!;
@@ -89,7 +90,7 @@ export function ElectricityOverview({
       {action}
 
       {advice ? (
-        <Note tone={limits.advice?.kind === "over" ? "over" : "near"} role={limits.advice?.kind === "over" ? "alert" : "status"}>
+        <Note tone={needed?.kind === "over" ? "over" : "near"} role={needed?.kind === "over" ? "alert" : "status"}>
           {advice}
         </Note>
       ) : null}

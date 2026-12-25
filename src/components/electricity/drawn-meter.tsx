@@ -84,12 +84,15 @@ export function DrawnMeter({ name, used, left, reading, live, nearUnits, wireCon
   const heat = HEAT[stage];
   const units = used === null ? 0 : Math.floor(used / 100);
   const limit = used === null || left === null ? null : Math.round((used + left) / 100);
+  // Near its limit but the house is on the other meter: nothing to do, so the words say so quietly (C403).
+  const resting = live === false && stage === "near" && left !== null;
+  const word = resting ? `resting · ${Math.floor(left / 100)} left` : WORD[stage];
   const share = used === null || left === null || used + left <= 0 ? 0 : Math.min(1, used / (used + left));
   const decimal = useDecimalDigit(`hub-meter-decimal:${name}`, live === true);
   const usedWheels = wheelPositions(units, 3);
   const readingWheels = wheelPositions(reading === null ? 0 : Math.floor(reading / 100), 5);
   const tag = [live === null ? null : live ? "LIVE" : "IDLE", limit === null ? null : `limit ${limit}`].filter(Boolean).join(" · ");
-  const words = `${name}: ${used === null ? "not counting until there is a bill" : `${units} units used this cycle${left === null ? "" : left >= 0 ? `, ${Math.floor(left / 100)} left` : `, ${Math.ceil(-left / 100)} over`}, ${WORD[stage]}`}${reading === null ? "" : `. Latest reading ${Math.floor(reading / 100)}`}${live === true ? ". Live" : live === false ? ". Idle" : ""}.`;
+  const words = `${name}: ${used === null ? "not counting until there is a bill" : `${units} units used this cycle${left === null ? "" : left >= 0 ? `, ${Math.floor(left / 100)} left` : `, ${Math.ceil(-left / 100)} over`}, ${resting ? "resting" : word}`}${reading === null ? "" : `. Latest reading ${Math.floor(reading / 100)}`}${live === true ? ". Live" : live === false ? ". Idle" : ""}.`;
 
   return (
     <div className="relative mx-auto w-full max-w-[21.875rem]">
@@ -126,8 +129,8 @@ export function DrawnMeter({ name, used, left, reading, live, nearUnits, wireCon
         ))}
         <Wheel x={231.5} y={242} width={28} height={40} step={29} size={22} position={decimal} fill="#D9D9D9" ink="#000" />
         <circle cx={227} cy={276} r={1.8} fill="var(--foreground)" />
-        <text x={165} y={324} fontSize={12} textAnchor="middle" className="font-mono" fill={used === null ? "var(--muted-foreground)" : heat}>
-          {used === null ? "no cycle yet" : WORD[stage]}
+        <text x={165} y={324} fontSize={12} textAnchor="middle" className="font-mono" fill={used === null || resting ? "var(--muted-foreground)" : heat}>
+          {used === null ? "no cycle yet" : word}
         </text>
       </svg>
       {wireControl ? <span className="absolute top-0 left-1/2 flex h-12 w-28 -translate-x-1/2 items-start justify-center">{wireControl}</span> : null}
