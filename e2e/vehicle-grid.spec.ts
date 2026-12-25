@@ -33,6 +33,16 @@ test("vehicle cards stay large for a small fleet, then compact when more are add
   expect(new Set(fourVehicleLayout.map((card) => card.y)).size).toBe(2);
   expect(fourVehicleLayout.every((card) => card.width > 500)).toBe(true);
 
+  // Six: three across on a large screen, two on a smaller one (C433).
+  await page.locator("#cards").evaluate((list, html) => {
+    list.setAttribute("class", "vehicle-grid vehicle-grid--quad vehicle-grid--trio");
+    list.innerHTML = html;
+  }, cards(6));
+  expect(new Set((await sizes()).map((card) => card.x)).size).toBe(2);
+  await page.setViewportSize({ width: 1800, height: 950 });
+  expect(new Set((await sizes()).map((card) => card.x)).size).toBe(3);
+  await page.setViewportSize({ width: 1440, height: 900 });
+
   await page.locator("#cards").evaluate((list, html) => {
     list.setAttribute("class", "vehicle-grid vehicle-grid--balanced");
     list.innerHTML = html;
