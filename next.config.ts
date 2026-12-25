@@ -34,6 +34,7 @@ const nextConfig: NextConfig = {
       { source: "/vehicles/new", destination: "/vehicles", permanent: false },
       { source: "/vehicles/:id/edit", destination: "/vehicles/:id", permanent: false },
       { source: "/cheques/new", destination: "/cheques", permanent: false },
+      { source: "/warranties/new", destination: "/warranties", permanent: false },
     ];
   },
   // Security headers on every response, and the service worker's own rules (issue #207, DECISIONS C143).

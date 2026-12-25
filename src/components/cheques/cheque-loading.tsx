@@ -1,10 +1,11 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { CHEQUE_ZOOM, GRID, ITEM, NAME, PART, PART_TITLE, SIDE, STAGE, SUMMARY, SUMMARY_LABEL, SWITCH, TILE, WALL } from "@/components/cheques/cheque-shape";
+import { GRID, ITEM, NAME, PART, PART_TITLE, SIDE, STAGE, SUMMARY, SUMMARY_LABEL, SWITCH, TILE, WALL } from "@/components/cheques/cheque-shape";
 import { tappedCheque } from "@/components/cheques/landed";
 import { ChequeLeaf } from "@/components/cheques/leaf";
 import { Shapes } from "@/components/shared/arrival";
+import { LARGE_SCREEN_ZOOM } from "@/components/shared/large-screen";
 import { GrowFromTile } from "@/components/shared/grow-from-tile";
 import { Slot } from "@/components/shared/slot";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,7 +16,7 @@ const paper = "aspect-[440/190] w-full rounded-[0.5rem]";
 /** The Cheques list while it is read: the same frames, headings and places as the page. */
 export function WallLoading() {
   return (
-    <Shapes label="Loading cheques" told={false} className={cn(WALL, CHEQUE_ZOOM)}>
+    <Shapes label="Loading cheques" told={false} className={cn(WALL, LARGE_SCREEN_ZOOM)}>
       <div className={SUMMARY}>
         <span className={SUMMARY_LABEL}>
           Awaiting deposit
@@ -47,7 +48,7 @@ export function WallLoading() {
 export function ItemLoading() {
   const cheque = tappedCheque(usePathname().split("/").at(-1) ?? "");
   return (
-    <Shapes label="Loading cheque" told={false} className={cn(ITEM, CHEQUE_ZOOM)}>
+    <Shapes label="Loading cheque" told={false} className={cn(ITEM, LARGE_SCREEN_ZOOM)}>
       <GrowFromTile className={STAGE}>{cheque ? <ChequeLeaf cheque={cheque.cheque} look={cheque.look} seed={cheque.cheque.id.charCodeAt(0)} /> : <Skeleton className={paper} />}</GrowFromTile>
       <div className={SIDE}>
         <div>

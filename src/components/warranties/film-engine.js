@@ -97,7 +97,7 @@ export function filmEngine() {
   }
 
   function draw(el, t, f, soon, fold, lift, shine, peel) {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(t.w * dpr), H = Math.round(t.h * dpr);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2) * (t.z || 1), W = Math.round(t.w * dpr), H = Math.round(t.h * dpr);
     if (!W || !H) return false;
     if (el.width !== W || el.height !== H) { el.width = W; el.height = H; }
     if (surface.width < W || surface.height < H) { surface.width = Math.max(surface.width, W); surface.height = Math.max(surface.height, H); }
@@ -126,7 +126,7 @@ export function filmEngine() {
     var peel = t.s < 0.999, tugs = !still && peel && goal > 0, period = soon ? 2.6 : 6.5, ph = ((now - clock) / 1000 + t.i * 1.1) % period;
     var tugging = tugs && ph < 1.1, tug = tugging ? Math.sin(ph / 1.1 * Math.PI) : 0;
     var moving = before !== t.s || tugging || t.hover !== t.want;
-    var key = t.w + ':' + t.h + ':' + (window.devicePixelRatio || 1) + ':' + soon + ':' + goal + ':' + t.hover;
+    var key = t.w + ':' + t.h + ':' + t.z + ':' + (window.devicePixelRatio || 1) + ':' + soon + ':' + goal + ':' + t.hover;
     if (moving || t.dirty || t.key !== key) {
       el.style.opacity = goal === 0 && t.s < 0.1 ? t.s / 0.1 : 1;
       var n = f.d.length, fold = peel ? f.d[Math.floor(Math.max(0, t.s) * (n - 1))] - tug * 2.6 - t.hover * 9 : f.d[n - 1] + 2;
@@ -154,7 +154,7 @@ export function filmEngine() {
   }
 
   function hover(e) { var t = this.querySelector('canvas[data-k]'); if (t && t._film) { t._film.want = e.type === 'pointerenter' ? 1 : 0; wake(); } }
-  var sizes = new ResizeObserver(function (list) { list.forEach(function (e) { var t = e.target._film; t.w = Math.round(e.contentRect.width); t.h = Math.round(e.contentRect.height); }); wake(); });
+  var sizes = new ResizeObserver(function (list) { list.forEach(function (e) { var t = e.target._film; t.w = Math.round(e.contentRect.width); t.h = Math.round(e.contentRect.height); t.z = e.target.currentCSSZoom || 1; }); wake(); });
   var views = new IntersectionObserver(function (list) {
     list.forEach(function (e) {
       if (!e.isIntersecting) { shown.delete(e.target); return; }

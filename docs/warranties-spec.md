@@ -1,6 +1,6 @@
 # Warranties spec
 
-**Status:** Version 2, 22 December 2026 (the redesign: C277 to C290, C385). The two-way private or shared choice is the owner's decision (C171).
+**Status:** Version 2.1, 28 December 2026 (the redesign: C277 to C290, C385; the forms: C458, C459). The two-way private or shared choice is the owner's decision (C171).
 
 This spec is normative with `CORE_RULES.md` HUB-007 and `docs/access-spec.md`.
 
@@ -53,11 +53,12 @@ None (C282). The wall shows what is ending.
 
 ## Errors and empty states
 
-An empty list offers one next step. A form error keeps what was typed and never repeats it in the message or the log.
+An empty list offers one next step. Add and Edit are forms that grow out of their button (C458). A form error keeps what was typed and never repeats it in the message or the log. Typed words are also kept when a form is closed without saving; a chosen receipt is not. If the item is saved but its receipt is not, saving again retries on the same item and never adds a second.
 
 ## Acceptance checks
 
-- An item with only a name saves.
+- An item with only a name saves. Without a name, or in Edit without a change, Save stays grey.
+- Choosing 3 years, then typing 18 months, ends 18 months after the purchase date and no button stays chosen.
 - 24 months from 10 March 2026 ends on 10 March 2028.
 - A person with Edit cannot list, open, change or delete a private item, or open its receipt by its file address.
 - Renaming an item saved by version 1 keeps its brand, price, notes and the cover's own words.

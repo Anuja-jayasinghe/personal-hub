@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/shell/page-header";
-import { BOARD_BUTTON } from "@/components/vehicles/board-button";
-import { buttonVariants } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AddWarranty } from "@/components/warranties/warranty-form-sheet";
+import { WallLoading } from "@/components/warranties/warranty-loading";
 import { WarrantyWall } from "@/components/warranties/warranty-wall";
 import { isModuleEnabled } from "@/config/app.config";
 import { allows } from "@/features/people/access";
@@ -23,11 +21,7 @@ async function WarrantiesContent() {
   const items = await listWarranties(access);
   const canEdit = allows(access, "warranties", "edit");
   const today = todayInAppTz();
-  const add = canEdit ? (
-    <Link href="/warranties/new" className={buttonVariants({ className: BOARD_BUTTON })}>
-      + Add
-    </Link>
-  ) : null;
+  const add = canEdit ? <AddWarranty today={today} chooseVisibility={access.owner} /> : <span className="min-h-11" />;
 
   return (
     <>
@@ -51,13 +45,10 @@ export default function WarrantiesPage() {
   return (
     <Suspense
       fallback={
-        <div role="status" aria-label="Loading warranties" className="flex flex-col gap-4">
-          <Skeleton className="h-11 w-48" />
-          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3.5">
-            <Skeleton className="h-[11.25rem] rounded-[1.25rem] md:h-[17rem]" />
-            <Skeleton className="h-[11.25rem] rounded-[1.25rem] md:h-[17rem]" />
-          </div>
-        </div>
+        <>
+          <PageHeader title="Warranties" actions={<span className="min-h-11" />} />
+          <WallLoading />
+        </>
       }
     >
       <WarrantiesContent />

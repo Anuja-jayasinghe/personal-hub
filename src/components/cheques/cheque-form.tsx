@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 export type ChequeDraft = { id?: string; kind: "regular" | "blank"; fromParty: string; bank: string; amount: string; chequeDate: string; note: string; status: ChequeStatus };
 
 const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <label className="flex min-w-0 flex-col gap-1.5 text-xs text-muted-foreground">
+  <label className="flex min-w-0 flex-col gap-1.5 text-xs text-muted-foreground [&_:is(input,textarea,button)]:text-foreground">
     {label}
     {children}
   </label>

@@ -2,16 +2,18 @@
 
 import { Bell } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
+import { useRef, useState, useTransition, type CSSProperties } from "react";
 import { ChequeCaption } from "@/components/cheques/caption";
 import { EditCheque } from "@/components/cheques/cheque-form-sheet";
-import motions from "@/components/cheques/cheque-motion.module.css";
-import { CHEQUE_ZOOM, ITEM, NAME, SIDE, STAGE } from "@/components/cheques/cheque-shape";
-import { noteLeaf, setLanded } from "@/components/cheques/landed";
+import motions from "@/components/shared/rise.module.css";
+import { ITEM, NAME, SIDE, STAGE } from "@/components/cheques/cheque-shape";
+import { setLanded } from "@/components/cheques/landed";
 import { ChequeLeaf } from "@/components/cheques/leaf";
 import { PhotoPanel, type ChequeFile } from "@/components/cheques/photo-panel";
 import type { WallCheque } from "@/components/cheques/cheque-wall";
 import { Arrival } from "@/components/shared/arrival";
+import { useNoteLeaving } from "@/components/shared/glide-back";
+import { LARGE_SCREEN_ZOOM } from "@/components/shared/large-screen";
 import { GrowFromTile } from "@/components/shared/grow-from-tile";
 import { HoldWhileSaving } from "@/components/shared/hold-while-saving";
 import { HoldButton } from "@/components/shared/hold-button";
@@ -134,20 +136,7 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
   /** The move that was pressed: its sheet grows out of it (C436). */
   const pressed = useRef<HTMLButtonElement | null>(null);
 
-  // Leaving starts with a tap or with going back: note where the leaf stands then, for its way back to its tile.
-  useEffect(() => {
-    const note = (e: Event) => {
-      const leaf = stage.current?.querySelector("svg");
-      // The phone's own swipe back has already moved the page.
-      if (leaf && !(e as PopStateEvent).hasUAVisualTransition) noteLeaf(cheque.id, leaf.getBoundingClientRect());
-    };
-    window.addEventListener("click", note, true);
-    window.addEventListener("popstate", note, true);
-    return () => {
-      window.removeEventListener("click", note, true);
-      window.removeEventListener("popstate", note, true);
-    };
-  }, [cheque.id]);
+  useNoteLeaving(cheque.id, stage, "svg");
 
   const shown = held ?? frozen ?? cheque;
   const look = lookOf(shown, today, dayOf);
@@ -282,7 +271,7 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
   );
 
   return (
-    <Arrival className={cn(ITEM, CHEQUE_ZOOM)}>
+    <Arrival className={cn(ITEM, LARGE_SCREEN_ZOOM)}>
       <GrowFromTile className={STAGE}>
         <div ref={stage} className={cn("relative", held && "overflow-hidden pb-1 after:absolute after:inset-x-[6%] after:bottom-0 after:h-2.5 after:rounded-full after:bg-black after:shadow-[0_0_0_1px_var(--input),0_0_1.25rem_color-mix(in_oklab,var(--bank)_55%,transparent)]")}>
           <ChequeLeaf cheque={shown} look={held ? undefined : look} seed={cheque.id.charCodeAt(0)} stamp={motion.to === cheque.status ? (motion.to === "bounced" ? "late" : "fresh") : undefined} ink={motion.ink} sign={fresh} />

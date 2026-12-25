@@ -62,7 +62,7 @@ A vehicle without a photo is drawn as a car, bike or scooter in slate grey, whol
 - Start with the task’s essential value and action, then supporting records and history. Use responsive columns only where they improve comparison or save scrolling.
 - Lists are the default for records that users compare or manage. Cards are reserved for media, distinct instruments, or grouped actions that benefit from separation.
 
-**Warranties** is a list of cards, items in use first. Each card shows the name, brand and room, one chip saying when the next cover ends (the words carry the meaning, the colour repeats it), and a Private tag for owners. The item page holds Cover, Receipt and warranty card, Details and Claims. It is reached from the desktop rail and from More on a phone.
+**Warranties** is a wall of drawings, one per thing (C275 to C286, C458, C459): the protective film on each is the time left, orange in the last 30 days, gone and the drawing grey once ended. A tile grows into the item's page, which holds the drawing, whether it is still under warranty, the shop, serial number and purchase, and the receipt. Add and Edit grow out of their button, and the film follows the dates while they are changed. It is reached from the desktop rail and from More on a phone.
 
 ## Data visuals and motion
 

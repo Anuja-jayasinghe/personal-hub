@@ -76,7 +76,7 @@ export function FilmArt({
   useFilm(film);
   const art = ART[kind];
   return (
-    <span className={cn("relative block", className)}>
+    <span data-art className={cn("relative block", className)}>
       <svg viewBox="0 0 200 150" width="100%" height="100%" aria-hidden className={cn("block overflow-visible", ended && "opacity-45 grayscale")} dangerouslySetInnerHTML={{ __html: art.ground + art.draw }} />
       {film ? <canvas key={kind} ref={attach} data-k={kind} data-goal={share} data-soon={soon ? 1 : 0} data-from={from} data-delay={delay} aria-hidden className="pointer-events-none absolute inset-0 size-full" /> : null}
     </span>

@@ -2,14 +2,16 @@
 
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ChequeCaption } from "@/components/cheques/caption";
-import motion from "@/components/cheques/cheque-motion.module.css";
-import { CHEQUE_ZOOM, GRID, PART, PART_TITLE, SUMMARY, SUMMARY_LABEL, SWITCH, TILE, WALL } from "@/components/cheques/cheque-shape";
-import { noteLeaf, noteTapped, takeLanded, takeLeaf, takeTabSwitch } from "@/components/cheques/landed";
+import motion from "@/components/shared/rise.module.css";
+import { GRID, PART, PART_TITLE, SUMMARY, SUMMARY_LABEL, SWITCH, TILE, WALL } from "@/components/cheques/cheque-shape";
+import { noteTapped, nothingLanding, takeLanded, takeTabSwitch } from "@/components/cheques/landed";
 import { ChequeLeaf } from "@/components/cheques/leaf";
 import { Total } from "@/components/cheques/total";
 import { Arrival } from "@/components/shared/arrival";
+import { useGlideBack } from "@/components/shared/glide-back";
+import { LARGE_SCREEN_ZOOM } from "@/components/shared/large-screen";
 import { rememberTile } from "@/components/shared/grow-from-tile";
 import { UnlessDeleted } from "@/components/shared/undo-toast";
 import { appConfig } from "@/config/app.config";
@@ -59,26 +61,8 @@ function Card({ row, i }: { row: Seen; i: number }) {
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
       el.animate([{ transform: "translateY(-46px) scale(.94)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 520, easing: "cubic-bezier(.2,.9,.25,1)" });
   });
-  // Its page was left: the leaf glides from where it stood there back into its tile (C300).
-  useLayoutEffect(() => {
-    const from = takeLeaf(c.id);
-    const el = ref.current?.querySelector<SVGElement>("svg");
-    if (!from || !el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // The list first scrolls to where it was; a tile that is not on the screen then stays still.
-    let ran = false;
-    const frame = requestAnimationFrame(() => {
-      ran = true;
-      const to = el.getBoundingClientRect();
-      if (to.bottom < 0 || to.top > window.innerHeight) return;
-      const zoom = to.width / el.clientWidth || 1;
-      const start = `translate(${(from.left - to.left) / zoom}px, ${(from.top - to.top) / zoom}px) scale(${from.width / to.width})`;
-      el.animate([{ transformOrigin: "0 0", transform: start }, { transformOrigin: "0 0", transform: "none" }], { duration: 460, easing: "cubic-bezier(.2,.85,.2,1)" });
-    });
-    return () => {
-      cancelAnimationFrame(frame);
-      if (!ran) noteLeaf(c.id, from);
-    };
-  });
+  // Its page was left: the leaf glides back into its tile, unless it has just gone into the bank.
+  useGlideBack(c.id, ref, "svg", nothingLanding);
   return (
     <UnlessDeleted id={c.id}>
       <li ref={ref} id={`cheque-${c.id}`} style={turn(i)} className={`min-w-0 scroll-mt-24 ${motion.rise}`}>
@@ -166,7 +150,7 @@ export function ChequeWall({ cheques, today }: { cheques: WallCheque[]; today: s
   }, [cheques]);
 
   return (
-    <Arrival className={cn(WALL, CHEQUE_ZOOM)}>
+    <Arrival className={cn(WALL, LARGE_SCREEN_ZOOM)}>
       <div className={SUMMARY}>
         <span className={SUMMARY_LABEL}>
           Awaiting deposit

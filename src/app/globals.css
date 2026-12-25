@@ -166,11 +166,11 @@
     opacity: 0;
   }
 }
-/* The warranty tiles are dealt onto the wall (C286). */
-@keyframes hub-deal {
+/* A receipt that was just added drops into its place (C286). */
+@keyframes hub-slip {
   from {
+    transform: translateY(-1.625rem) rotate(19deg);
     opacity: 0;
-    transform: translateY(12px);
   }
 }
 @keyframes hub-shimmer {

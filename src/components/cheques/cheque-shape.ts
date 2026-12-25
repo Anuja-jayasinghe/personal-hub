@@ -1,7 +1,5 @@
 /** The outlines of the Cheques pages, shared by each page and its loading screen, so nothing moves between them. */
 
-/** How much larger the pages are drawn on a large screen, as on Bills (C426). */
-export const CHEQUE_ZOOM = "min-[92rem]:[zoom:1.1] min-[100rem]:[zoom:1.2] min-[108rem]:[zoom:1.3]";
 export const WALL = "flex flex-col gap-3.5 md:gap-4";
 export const SUMMARY = "flex flex-col gap-1.5 rounded-[1.375rem] border bg-card px-[1.125rem] py-4 md:px-6 md:py-5";
 export const SUMMARY_LABEL = "flex justify-between text-[0.8125rem] text-muted-foreground";
