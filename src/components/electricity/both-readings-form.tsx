@@ -4,7 +4,6 @@ import { useActionState, useCallback, useState, type FormEvent } from "react";
 import { LiveQuestion } from "@/components/electricity/live-question";
 import { SaveButton, type SavePhase } from "@/components/shared/save-button";
 import { DateInput } from "@/components/ui/date-input";
-import { Input } from "@/components/ui/input";
 import { addReadings } from "@/features/electricity/actions";
 import { computeLimits, type LimitRules } from "@/features/electricity/limits";
 import { cleanKwh, previewReading, unusualRise, wholeUnits } from "@/features/electricity/readings-batch";
@@ -39,8 +38,6 @@ export function BothReadingsForm({ meters: current, rules, liveId = null, askLiv
   const [asking, setAsking] = useState(false);
   // The values already queried as unusual: sending the same ones again saves them (C215).
   const [queried, setQueried] = useState("");
-  const [replaced, setReplaced] = useState<Record<string, boolean>>({});
-  const [oldFinal, setOldFinal] = useState<Record<string, string>>({});
 
   // With two meters, saving is followed by "which meter is live?" (C217).
   // A back-dated reading says nothing about which meter is live now.
@@ -50,7 +47,7 @@ export function BothReadingsForm({ meters: current, rules, liveId = null, askLiv
 
   const rise = (m: MeterForEntry) => {
     const value = cleanKwh(typed[m.id]);
-    return !replaced[m.id] && value !== null && m.lastValue !== null && !!m.lastDate && date >= m.lastDate && unusualRise(m.lastValue, m.lastDate, toCents(value), date);
+    return value !== null && m.lastValue !== null && !!m.lastDate && date >= m.lastDate && unusualRise(m.lastValue, m.lastDate, toCents(value), date);
   };
   const unusual = meters.filter(rise);
   const signature = JSON.stringify([date, unusual.map((m) => typed[m.id])]);
@@ -58,7 +55,6 @@ export function BothReadingsForm({ meters: current, rules, liveId = null, askLiv
   // Every meter is read by hand, so Save waits until each box holds a reading that can be right (C418).
   const complete = (m: MeterForEntry) => {
     if (typed[m.id]?.length !== DIGITS) return false;
-    if (replaced[m.id]) return cleanKwh(oldFinal[m.id]) !== null;
     return previewReading(m.lastDate && date >= m.lastDate ? m.lastValue : null, typed[m.id]).state === "ok";
   };
   const filled = meters.every((m) => typed[m.id]?.length === DIGITS);
@@ -76,7 +72,7 @@ export function BothReadingsForm({ meters: current, rules, liveId = null, askLiv
   // What each meter would stand at with the figures typed so far, and the limit it then works to (C82).
   const usedNow = (m: MeterForEntry) => {
     const value = typed[m.id]?.length === DIGITS ? cleanKwh(typed[m.id]) : null;
-    if (m.used === null || value === null || replaced[m.id] || m.lastValue === null || !m.lastDate || date < m.lastDate) return m.used;
+    if (m.used === null || value === null || m.lastValue === null || !m.lastDate || date < m.lastDate) return m.used;
     return m.used + Math.max(0, toCents(value) - wholeUnits(m.lastValue));
   };
   const limits = computeLimits(meters.map((m) => ({ id: m.id, used: usedNow(m), dailyAverage: null, projected: null })), rules).meters;
@@ -157,7 +153,7 @@ export function BothReadingsForm({ meters: current, rules, liveId = null, askLiv
                 autoComplete="off"
                 value={entry}
                 aria-describedby={hintId}
-                aria-invalid={(preview.state === "lower" && !replaced[m.id]) || preview.state === "invalid" ? true : undefined}
+                aria-invalid={preview.state === "lower" || preview.state === "invalid" ? true : undefined}
                 onChange={(e) => type(m, e.currentTarget)}
                 // The cursor is not seen, so a tap in the middle must not leave it there.
                 onSelect={(e) => {
@@ -171,7 +167,7 @@ export function BothReadingsForm({ meters: current, rules, liveId = null, askLiv
               {preview.state === "ok" && preview.delta !== null ? (
                 <span className="text-status-ok">+{formatKwh(preview.delta)} since the last reading</span>
               ) : null}
-              {preview.state === "lower" && !replaced[m.id] ? (
+              {preview.state === "lower" ? (
                 <span className="text-destructive">Lower than the last reading ({formatKwh(preview.last)}). Check the number.</span>
               ) : null}
               {preview.state === "invalid" ? <span className="text-destructive">Enter a whole number like 17489.</span> : null}
@@ -182,21 +178,6 @@ export function BothReadingsForm({ meters: current, rules, liveId = null, askLiv
                 </span>
               ) : null}
             </p>
-            {/* A lower figure is only right when the meter was swapped. */}
-            {preview.state === "lower" || replaced[m.id] ? (
-              <>
-                <label className="flex min-h-11 items-center gap-2 text-sm">
-                  <input type="checkbox" name={`replaced:${m.id}`} checked={replaced[m.id] ?? false} onChange={(e) => setReplaced((v) => ({ ...v, [m.id]: e.target.checked }))} className="size-4" />
-                  Meter replaced
-                </label>
-                {replaced[m.id] ? (
-                  <label className="flex flex-col gap-1 text-sm">
-                    <span className="text-muted-foreground">Old meter&apos;s final reading</span>
-                    <Input name={`replacedFinal:${m.id}`} value={oldFinal[m.id] ?? ""} onChange={(e) => setOldFinal((v) => ({ ...v, [m.id]: e.target.value }))} inputMode="numeric" autoComplete="off" maxLength={6} required className="h-11 max-w-40 font-mono tabular-nums" />
-                  </label>
-                ) : null}
-              </>
-            ) : null}
           </div>
         );
       })}

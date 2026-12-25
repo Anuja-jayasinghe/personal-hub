@@ -79,7 +79,7 @@ export async function deleteMeter(fd: FormData): Promise<void> {
 
 /** Parses the form, checks the reading fits among the meter's other readings, returns the row to save. */
 async function readingToSave(fd: FormData, meterId: string, editingId?: string) {
-  const parsed = parseReading(raw(fd, ["readingDate", "value", "note", "replaced", "replacedFinalValue"]));
+  const parsed = parseReading(raw(fd, ["readingDate", "value", "note"]));
   if (!parsed.ok) throw new ValidationError(parsed.error);
   const f = parsed.value;
 
@@ -89,7 +89,7 @@ async function readingToSave(fd: FormData, meterId: string, editingId?: string) 
   const fit = checkReadingFits(others, {
     date: f.readingDate,
     value: toCents(f.value),
-    replacedFinal: f.replacedFinalValue === null ? null : toCents(f.replacedFinalValue),
+    replacedFinal: null,
     createdAt: new Date(),
   });
   if (!fit.ok) throw new ValidationError(fit.error);
@@ -138,16 +138,11 @@ export async function addReadings(_prev: ActionState, fd: FormData): Promise<Act
       .from(electricityReadings)
       .where(inArray(electricityReadings.meterId, parsed.rows.map((r) => r.meterId)));
     const problems: string[] = [];
-    const replacedFinal = new Map<string, string>();
     for (const row of parsed.rows) {
-      // A swapped meter: its old final reading comes with the new meter's first one.
-      const old = text(`replaced:${row.meterId}`) === "on" ? cleanKwh(text(`replacedFinal:${row.meterId}`)) : null;
-      if (text(`replaced:${row.meterId}`) === "on" && old === null) problems.push(`${row.name}: enter the old meter's final reading.`);
-      if (old !== null) replacedFinal.set(row.meterId, old);
       const fit = checkReadingFits(existing.filter((r) => r.meterId === row.meterId).map(toReading), {
         date: parsed.date,
         value: toCents(row.value),
-        replacedFinal: old === null ? null : toCents(old),
+        replacedFinal: null,
         createdAt: new Date(),
       });
       if (!fit.ok) problems.push(`${row.name}: ${fit.error}`);
@@ -157,7 +152,7 @@ export async function addReadings(_prev: ActionState, fd: FormData): Promise<Act
     // One statement, so either every reading is saved or none is.
     await db
       .insert(electricityReadings)
-      .values(parsed.rows.map((row) => ({ meterId: row.meterId, readingDate: parsed.date, value: row.value, source: "manual" as const, replacedFinalValue: replacedFinal.get(row.meterId) ?? null })));
+      .values(parsed.rows.map((row) => ({ meterId: row.meterId, readingDate: parsed.date, value: row.value, source: "manual" as const })));
     refresh();
     return { ok: true };
   } catch (err) {
@@ -186,8 +181,7 @@ export async function updateReadingRow(_prev: ActionState, fd: FormData): Promis
       });
       if (!parsed.ok) throw new ValidationError(parsed.error);
       if (parsed.value.readingDate > todayInAppTz()) throw new ValidationError("Reading date cannot be in the future.");
-      // The form does not offer "Meter replaced" (C420): a swap recorded when the reading was taken stays as it is.
-      const values = keptIfSame(row, { ...parsed.value, replacedFinalValue: row.replacedFinalValue });
+      const values = keptIfSame(row, parsed.value);
       const fit = checkReadingFits(others.filter((r) => r.meterId === row.meterId && !ids.includes(r.id)).map(toReading), {
         date: values.readingDate,
         value: toReading({ ...row, ...values }).value,
@@ -208,13 +202,8 @@ export async function updateReadingRow(_prev: ActionState, fd: FormData): Promis
 }
 
 /** A stored decimal is not rewritten by saving the same whole number (C359). */
-function keptIfSame<T extends { value: string; replacedFinalValue: string | null }>(stored: { value: string; replacedFinalValue: string | null }, next: T): T {
-  const same = (a: string | null, b: string | null) => a !== null && b !== null && wholeUnits(toCents(a)) === toCents(b);
-  return {
-    ...next,
-    value: same(stored.value, next.value) ? stored.value : next.value,
-    replacedFinalValue: same(stored.replacedFinalValue, next.replacedFinalValue) ? stored.replacedFinalValue : next.replacedFinalValue,
-  };
+function keptIfSame<T extends { value: string }>(stored: { value: string }, next: T): T {
+  return wholeUnits(toCents(stored.value)) === toCents(next.value) ? { ...next, value: stored.value } : next;
 }
 
 /** A deleted reading as it was stored, so Undo can put exactly it back. */

@@ -60,10 +60,10 @@ describe("checkReadingFits", () => {
     expect(checkReadingFits(existing, cand("2026-11-10", 1200)).ok).toBe(true); // same value is fine
   });
 
-  it("refuses a reading lower than the previous one and explains replacement", () => {
+  it("refuses a reading lower than the previous one", () => {
     const res = checkReadingFits(existing, cand("2026-11-10", 1100));
     expect(res.ok).toBe(false);
-    if (!res.ok) expect(res.error).toMatch(/Meter replaced/);
+    if (!res.ok) expect(res.error).toMatch(/lower than the earlier one/);
   });
 
   it("accepts the first reading of a meter", () => {

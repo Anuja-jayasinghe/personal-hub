@@ -63,6 +63,7 @@ export function SheetPanel({
   title,
   crumb,
   description,
+  bare,
   growFrom,
   children,
 }: {
@@ -71,13 +72,15 @@ export function SheetPanel({
   title: string;
   crumb: string;
   description?: string;
+  /** Only the title on one line with the close button: no breadcrumb. */
+  bare?: boolean;
   /** What was pressed to open it, when it should grow out of that (C419). */
   growFrom?: RefObject<HTMLElement | null>;
   children: ReactNode | ((close: () => void) => ReactNode);
 }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetBody title={title} crumb={crumb} description={description} growFrom={growFrom} close={() => onOpenChange(false)}>
+      <SheetBody title={title} crumb={crumb} description={description} bare={bare} growFrom={growFrom} close={() => onOpenChange(false)}>
         {children}
       </SheetBody>
     </Sheet>

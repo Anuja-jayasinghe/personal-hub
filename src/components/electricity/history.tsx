@@ -275,7 +275,7 @@ export function ElectricityHistory({
         </div>
       </section>
 
-      <SheetPanel open={editOpen} onOpenChange={setEditOpen} growFrom={pressed} title={editing ? `Reading, ${dayMonthIn(editing.date, today)}` : "Reading"} crumb="/ Electricity / Reading">
+      <SheetPanel open={editOpen} onOpenChange={setEditOpen} growFrom={pressed} title={editing ? `Reading, ${dayMonthIn(editing.date, today)}` : "Reading"} crumb="/ Electricity / Reading" bare>
         {editing ? <EditReading key={editing.key} row={editing} meters={meters} today={today} onDone={closeEdit} /> : null}
       </SheetPanel>
     </div>
