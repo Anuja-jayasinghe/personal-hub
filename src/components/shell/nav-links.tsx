@@ -5,6 +5,9 @@ import { isCurrent, type NavItem } from "@/components/shell/nav";
 import { NavGlass } from "@/components/shell/nav-glass";
 import { cn } from "@/lib/utils";
 
+/** Settings stands at the bottom of the rail, apart from the sections (C469). */
+const atFoot = (item: NavItem, variant: "bar" | "rail") => variant === "rail" && item.key === "settings";
+
 /**
  * The links of the phone bar and the desktop rail: icons only (C205), Home being the mark itself. Pure
  * markup: the current page comes in as `pathname`, so the same links render as a fallback (nothing
@@ -33,6 +36,7 @@ export function NavLinks({ items, pathname, variant, toward, onGo }: { items: Na
           "group relative flex size-[3.25rem] shrink-0 items-center justify-center text-foreground outline-none transition-colors",
           !(markOnly && variant === "rail") && "focus-visible:ring-2 focus-visible:ring-ring",
           variant === "rail" ? "rounded-2xl" : "h-12 rounded-full",
+          atFoot(item, variant) && "mt-auto",
           !lit && "hover:bg-foreground/6",
         )}
       >
@@ -48,7 +52,7 @@ export function NavLinks({ items, pathname, variant, toward, onGo }: { items: Na
   return (
     <>
       {/* Always first, so it is one piece that lives on; after a page with no icon here it appears in place. */}
-      {at >= 0 ? <NavGlass index={at} variant={variant} quiet={quiet} /> : null}
+      {at >= 0 ? <NavGlass index={at} variant={variant} quiet={quiet} foot={atFoot(items[at], variant)} /> : null}
       {links}
     </>
   );

@@ -3,7 +3,6 @@
 import { Popover } from "@base-ui/react/popover";
 import { SignOutButton, useClerk } from "@clerk/nextjs";
 import { Lock, Pencil } from "lucide-react";
-import Link from "next/link";
 import { useOptimistic, useState, useTransition, type ReactNode } from "react";
 import { AvatarFace } from "@/components/avatars/avatar-face";
 import { headerCard } from "@/components/shell/header-card";
@@ -18,7 +17,6 @@ export type Profile = {
   avatar: AvatarKey;
 };
 
-const SettingsIcon = getIcon("settings");
 const SignOutIcon = getIcon("signout");
 const row = "flex min-h-[2.875rem] w-full items-center gap-3 rounded-xl px-2.5 text-left text-sm outline-none hover:bg-foreground/7 focus-visible:ring-2 focus-visible:ring-ring";
 const ring = "rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-popover";
@@ -75,7 +73,7 @@ function Faces({ mine, owner, pick, done, error }: { mine: AvatarKey; owner: boo
 
 /**
  * Your profile bubble, top right on every page (C316, C319): your character (C466), who you are (opening your account),
- * then Settings (everyone who has been let in) and Sign out. A glass card that grows out of the button, as the bell's
+ * then Sign out. Settings is on the rail, or in More on a phone (C469). A glass card that grows out of the button, as the bell's
  * beside it does (C461, C465). Pressing the character shows them all in the same card.
  */
 export function ProfileBubble({ profile }: { profile: Profile }) {
@@ -147,13 +145,6 @@ export function ProfileBubble({ profile }: { profile: Profile }) {
                   {profile.name ? <span className="text-xs break-all text-muted-foreground">{profile.email}</span> : null}
                 </button>
               </div>
-              {/* A shared person's Settings holds only What Home shows (C200). On a phone both reach it from More. */}
-              {waiting ? null : (
-                <Link href="/settings" onClick={close} className={`${row} max-md:hidden`}>
-                  <SettingsIcon className="size-5" />
-                  Settings
-                </Link>
-              )}
               <SignOutButton>
                 <button type="button" className={`${row} text-destructive`}>
                   <SignOutIcon className="size-5" />

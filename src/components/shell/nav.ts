@@ -16,9 +16,12 @@ function moduleItems(): NavItem[] {
     .map((m) => ({ key: m.key, label: m.navLabel, href: m.href, icon: m.icon }));
 }
 
-/** Desktop rail, top group: Home, enabled modules. What is due hangs from the bell in the header (C461). */
+/**
+ * Desktop rail: Home and the enabled modules, then Settings, which stands at the bottom (C469). What is due hangs from
+ * the bell in the header (C461).
+ */
 export function railItems(): NavItem[] {
-  return [home, ...moduleItems()];
+  return [home, ...moduleItems(), settings];
 }
 
 /** Phone bar: Home, Electricity, Bills, Vehicles, More. The rest lives on the More page. */

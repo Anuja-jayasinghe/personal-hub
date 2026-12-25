@@ -13,7 +13,7 @@ import { getAccess, getAuthState, isDemoState } from "@/lib/auth";
 
 /**
  * The app frame (DESIGN.md, Navigation; boards HubRail and HubNav):
- * - desktop (md and up): a floating icon-only rail, the J mark being Home, your profile bubble sits at the top right of each page header;
+ * - desktop (md and up): a floating icon-only rail, the J mark being Home and Settings at the bottom (C469); your profile bubble sits at the top right of each page header;
  * - phone: a floating pill with Home, Electricity, Bills, Vehicles and More.
  * It replaces the collapsible sidebar and the slide-out panel (C30, C77; see C95).
  * The content area uses the width of the window (issue #105), so it fits at 80% to 110% browser zoom.
@@ -22,9 +22,10 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
   // Only the parts this person may see (S.8, C114); owners see everything.
   const access = (await getAccess()) ?? { owner: false as const, grants: {} };
   const shows = (i: { key: string }) => navItemVisible(access, i.key);
-  const rail = railItems().filter(shows);
-  const bar = phoneBarItems().filter(shows);
   const state = await getAuthState();
+  // Everyone who has been let in has Settings; a shared person's holds only What Home shows (C200, C469).
+  const rail = railItems().filter((i) => (i.key === "settings" ? !isDemoState(state) : shows(i)));
+  const bar = phoneBarItems().filter(shows);
   return (
     // Read once for the whole visit and again after every change, never awaited: no page waits for the bell.
     <BellProvider data={loadBell()}>
@@ -36,7 +37,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
         aria-label="Main"
         className="fixed inset-y-3.5 left-3.5 z-30 hidden w-20 flex-col items-center gap-1.5 rounded-3xl border border-sidebar-border bg-sidebar py-3.5 md:flex"
       >
-        <nav aria-label="Sections" className="relative flex w-full flex-col items-center gap-1.5">
+        <nav aria-label="Sections" className="relative flex w-full flex-1 flex-col items-center gap-1.5 [container-type:size]">
           <Suspense fallback={<NavLinks items={rail} pathname={null} variant="rail" />}>
             <CurrentNavLinks items={rail} variant="rail" />
           </Suspense>

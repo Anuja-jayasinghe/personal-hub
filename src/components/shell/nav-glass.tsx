@@ -19,11 +19,11 @@ export function glideTime(sinceLast: number) {
 /**
  * The selected section as a piece of clear glass that only its rim shows (C401, "Edge light"). One piece slides from
  * icon to icon and stretches on the way. It is placed by number, never measured, so it stays right when sizes grow
- * on a wide screen. `quiet` is Home, where the living mark says it all (C399): the glass glides there too and
+ * on a wide screen. `foot` is the icon at the bottom of the rail (C469). `quiet` is Home, where the living mark says it all (C399): the glass glides there too and
  * dissolves as it arrives, and forms again on the way out (C402). With reduced motion it stays whole at Home.
  * Every move starts from where the glass is now, so it can be turned round half way.
  */
-export function NavGlass({ index, variant, quiet }: { index: number; variant: "bar" | "rail"; quiet: boolean }) {
+export function NavGlass({ index, variant, quiet, foot = false }: { index: number; variant: "bar" | "rail"; quiet: boolean; foot?: boolean }) {
   const glass = useRef<HTMLSpanElement>(null);
   const drop = useRef<HTMLSpanElement>(null);
   const last = useRef({ index, at: -Infinity });
@@ -44,7 +44,8 @@ export function NavGlass({ index, variant, quiet }: { index: number; variant: "b
     stretch.current = el.animate([{ scale: from === "none" ? "1 1" : from }, { ...along(1.3, 0.88), offset: 0.18 }, { ...along(0.97, 1.03), offset: 0.55 }, along(1, 1)], { duration: time, easing: "ease-out" });
   }, [index, variant]);
 
-  const offset = `${index * STEP[variant]}rem`;
+  // The foot is the rail's lower end, whatever the height of the window: the rail's nav is a size container.
+  const offset = foot ? "calc(100cqh - 3.25rem)" : `${index * STEP[variant]}rem`;
   const glide = "var(--glide, 420ms)";
   // Into Home it fades over the last part of the way; out of Home it is whole again soon after it leaves.
   const melt = quiet ? `calc(${glide} * 0.5) ease-out calc(${glide} * 0.08)` : `calc(${glide} * 0.4) ease-out`;
