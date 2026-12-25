@@ -3,7 +3,7 @@ import { fileArea } from "@/features/people/file-area";
 import { getAttachment } from "@/features/shared/queries";
 import { getAuthState } from "@/lib/auth";
 import { UUID_RE } from "@/features/shared/validation";
-import { getCoverImage } from "@/features/vehicles/cover-images";
+import { getCoverImage, getCoverSet } from "@/features/vehicles/cover-images";
 import { canSeeWarranty } from "@/features/warranties/queries";
 import { storageClient } from "@/lib/storage";
 
@@ -66,9 +66,9 @@ export async function GET(request: Request, ctx: RouteContext<"/files/[id]">) {
     }
 
     const started = performance.now();
-    const { image, source } = await getCoverImage(attachment, cover);
-    if (image) {
-      return new Response(image, { headers: {
+    const { set, source } = await getCoverSet(attachment);
+    if (set) {
+      return new Response(set[cover], { headers: {
         ...headers,
         "Content-Type": "image/webp",
         "Server-Timing": `cover-${source};dur=${Math.round(performance.now() - started)}`,

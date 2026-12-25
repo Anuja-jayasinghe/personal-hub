@@ -1,9 +1,9 @@
 import "server-only";
-import { asc, count, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import { asc, count, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { cache } from "react";
 import { connection } from "next/server";
 import { readDb, type Db } from "@/db/read";
-import { vehicleOdometerReadings, vehicleRenewals, vehicleServices, vehicles } from "@/db/schema";
+import { attachments, vehicleOdometerReadings, vehicleRenewals, vehicleServices, vehicles } from "@/db/schema";
 import { plateKey } from "./plate";
 import { UUID_RE } from "@/features/shared/validation";
 
@@ -16,6 +16,18 @@ export async function listVehicles(archived: boolean) {
     .from(vehicles)
     .where(archived ? isNotNull(vehicles.archivedAt) : isNull(vehicles.archivedAt))
     .orderBy(asc(sql`lower(${vehicles.nickname})`));
+}
+
+/** Where the cover photos of these vehicles are kept, for `coverPreviews`. */
+export async function listCoverSources(list: { coverAttachmentId: string | null }[]) {
+  const ids = list.flatMap((v) => v.coverAttachmentId ?? []);
+  if (ids.length === 0) return [];
+  await connection();
+  const db = await readDb();
+  return db
+    .select({ id: attachments.id, bucket: attachments.bucket, storagePath: attachments.storagePath, sizeBytes: attachments.sizeBytes })
+    .from(attachments)
+    .where(inArray(attachments.id, ids));
 }
 
 export async function countArchivedVehicles(): Promise<number> {

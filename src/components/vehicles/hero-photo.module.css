@@ -7,21 +7,36 @@
   aspect-ratio: max(1, var(--ratio));
   translate: 0 -50%;
 }
-.box > img {
+.picture {
   position: absolute;
+  overflow: hidden;
+  border-radius: 0;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
 }
-.box > canvas {
+.edge {
   display: none;
 }
 .shade {
   position: absolute;
   inset: 0;
   background: linear-gradient(to bottom, var(--background), transparent 12%, transparent 84%, var(--background));
+}
+.arriving {
+  animation: arriving 0.5s ease-out;
+}
+@keyframes arriving {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arriving {
+    animation: none;
+  }
 }
 @media (min-width: 48rem) {
   .box {
@@ -32,10 +47,10 @@
     aspect-ratio: max(1.1, var(--ratio));
     translate: none;
   }
-  .box > img {
+  .picture {
     mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.55) 7%, #000 18%);
   }
-  .box > canvas {
+  .edge {
     display: block;
     position: absolute;
     top: -2rem;

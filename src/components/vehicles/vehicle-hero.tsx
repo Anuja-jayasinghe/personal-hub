@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { GovPlate } from "@/components/vehicles/gov-plate";
 import { HeroPhoto } from "@/components/vehicles/hero-photo";
+import { heroPicture, heroSection, heroWords } from "@/components/vehicles/hero-shape";
 import { VehicleCover } from "@/components/vehicles/vehicle-cover";
 import type { Vehicle } from "@/db/schema";
+import type { CoverPreview } from "@/features/vehicles/cover-images";
 
 /**
  * The top of a vehicle's page (C263, C272): the plate, the name, make / model / year and the tabs on the
@@ -12,11 +14,14 @@ import type { Vehicle } from "@/db/schema";
  */
 export function VehicleHero({
   vehicle,
+  preview,
   subtitle,
   typeLabel,
   tabs,
 }: {
   vehicle: Pick<Vehicle, "id" | "nickname" | "registrationNumber" | "fuelType" | "vehicleType" | "make" | "model" | "coverAttachmentId" | "archivedAt">;
+  /** The photo's small copy, when it is ready. */
+  preview?: CoverPreview;
   /** Make, model and year, already worded. */
   subtitle: string;
   typeLabel: string | undefined;
@@ -26,24 +31,17 @@ export function VehicleHero({
   const eyebrow = [typeLabel, vehicle.fuelType, vehicle.archivedAt ? "archived" : null].filter(Boolean).join(" · ");
   const plate = vehicle.registrationNumber;
   // The section is taller for a photo, so the whole vehicle fits in it (C437, C438).
-  const hasPhoto = vehicle.coverAttachmentId !== null;
+  const photo = vehicle.coverAttachmentId;
   return (
-    <section
-      aria-label={vehicle.nickname}
-      className={`relative flex flex-col gap-4 md:gap-0 md:overflow-hidden md:rounded-[1.25rem] md:border md:bg-[#050505] ${hasPhoto ? "md:min-h-[26rem] md:justify-center min-[92rem]:min-h-[28rem]" : "md:grid md:grid-cols-[clamp(20rem,35%,25rem)_minmax(0,1fr)]"}`}
-    >
-      <div className={`relative overflow-hidden ${hasPhoto ? "-mx-4 aspect-square md:absolute md:inset-0 md:mx-0 md:aspect-auto" : "aspect-[16/10] rounded-[1.125rem] md:order-2 md:aspect-auto md:min-h-[18.75rem] md:rounded-none"}`}>
-        {hasPhoto ? (
-          <HeroPhoto key={vehicle.coverAttachmentId} src={`/files/${vehicle.coverAttachmentId}?cover=hero`} alt={`${vehicle.nickname} photo`}>
-            <div className="absolute inset-0 md:left-[38%]">
-              <VehicleCover vehicle={{ ...vehicle, coverAttachmentId: null }} alt="" renderClassName="max-w-[47.5rem]" className="size-full" />
-            </div>
-          </HeroPhoto>
+    <section aria-label={vehicle.nickname} className={heroSection(photo !== null)}>
+      <div className={heroPicture(photo !== null)}>
+        {photo ? (
+          <HeroPhoto key={photo} id={photo} preview={preview} alt={`${vehicle.nickname} photo`} vehicle={{ id: vehicle.id, vehicleType: vehicle.vehicleType, make: vehicle.make, model: vehicle.model }} />
         ) : (
           <VehicleCover vehicle={vehicle} alt="" renderClassName="max-w-[47.5rem]" className="absolute inset-0 size-full" />
         )}
       </div>
-      <div className={`relative flex min-w-0 flex-col gap-5 md:order-1 md:justify-center md:px-[1.875rem] md:py-[1.625rem] ${hasPhoto ? "md:w-[42%]" : ""}`}>
+      <div className={heroWords(photo !== null)}>
         {plate ? (
           <div className="hidden md:block">
             <GovPlate registration={plate} height={48} />

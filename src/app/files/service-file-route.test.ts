@@ -16,6 +16,7 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ unstable_cache: (make: unknown) => make }));
 vi.mock("@/db/read", () => ({
   readDb: async () => ({ select: () => ({ from: () => ({ where: async () => [{ cover: state.cover }] }) }) }),
 }));

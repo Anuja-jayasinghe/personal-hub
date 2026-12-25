@@ -9,7 +9,6 @@ import { VehicleManageMenu } from "@/components/vehicles/vehicle-manage-menu";
 import { vehiclePath } from "@/features/vehicles/plate";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
 import { ItemSheet } from "@/components/vehicles/item-sheet";
 import { VehicleOverview } from "@/components/vehicles/overview";
 import { DocumentsTab } from "@/components/vehicles/documents-tab";
@@ -18,10 +17,12 @@ import { appConfig, isModuleEnabled } from "@/config/app.config";
 import { getRules } from "@/features/settings/queries";
 import { addChoices, hasAddChoice } from "@/features/vehicles/add-menu";
 import { paperContext } from "@/features/vehicles/paper-context";
-import { getVehicle, listRenewals } from "@/features/vehicles/queries";
+import { coverPreviews } from "@/features/vehicles/cover-images";
+import { getVehicle, listCoverSources, listRenewals } from "@/features/vehicles/queries";
 import { todayInAppTz } from "@/lib/format";
 import { landOnTab, neighbourTab, redirectAddress, vehicleTabs, type VehicleTab } from "@/features/vehicles/tabs";
 import { findVehicleType } from "@/features/vehicles/vehicle-type";
+import VehicleDetailLoading from "./loading";
 
 type SearchParams = { tab?: string; q?: string; kind?: string; item?: string };
 
@@ -53,7 +54,7 @@ async function VehicleContent({
   const type = findVehicleType(appConfig.vehicles.types, vehicle.vehicleType);
   // The one Add button (V.1a, C147): each choice only for a person who may do it, worked out here on the server.
   const choices = addChoices(access);
-  const [rules, renewals] = await Promise.all([getRules(), listRenewals(vehicle.id)]);
+  const [rules, renewals, previews] = await Promise.all([getRules(), listRenewals(vehicle.id), listCoverSources([vehicle]).then(coverPreviews)]);
   // Closing a sheet keeps the tab, the search and the category, and drops only the item.
   const keep = new URLSearchParams(Object.entries({ tab, q, kind }).filter((e): e is [string, string] => typeof e[1] === "string"));
   const closeHref = keep.size > 0 ? vehiclePath(vehicle, `?${keep.toString()}`) : vehiclePath(vehicle);
@@ -97,6 +98,7 @@ async function VehicleContent({
       <div className="flex flex-col gap-4 min-[92rem]:[zoom:1.1] min-[100rem]:[zoom:1.15] min-[108rem]:[zoom:1.2]">
         <VehicleHero
           vehicle={vehicle}
+          preview={vehicle.coverAttachmentId ? previews.get(vehicle.coverAttachmentId) : undefined}
           subtitle={subtitle}
           typeLabel={type?.label}
           tabs={
@@ -157,7 +159,7 @@ async function VehicleContent({
 export default function VehiclePage(props: PageProps<"/vehicles/[id]">) {
   if (!isModuleEnabled("vehicles")) notFound();
   return (
-    <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl" aria-label="Loading vehicle" />}>
+    <Suspense fallback={<VehicleDetailLoading />}>
       <VehicleContent
         params={props.params as Promise<{ id: string }>}
         searchParams={props.searchParams as Promise<SearchParams>}

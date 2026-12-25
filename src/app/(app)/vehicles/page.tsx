@@ -4,28 +4,32 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
 import { AddVehicleButton } from "@/components/vehicles/vehicle-form-sheet";
 import { VehicleCard } from "@/components/vehicles/vehicle-card";
 import { isModuleEnabled } from "@/config/app.config";
 import { countByOwner } from "@/features/reminders/by-owner";
 import { getReminders } from "@/features/reminders/load";
+import { coverPreviews } from "@/features/vehicles/cover-images";
 import {
   countArchivedVehicles,
+  listCoverSources,
   listVehicles,
   vehiclesWithDates,
 } from "@/features/vehicles/queries";
 import { notFound } from "next/navigation";
+import VehiclesLoading from "./loading";
 import "./vehicle-grid.css";
 
 export const metadata: Metadata = { title: "Vehicles" };
 
 async function VehicleList({ showArchived }: { showArchived: boolean }) {
-  const [list, archivedCount, reminders, watched] = await Promise.all([
-    listVehicles(showArchived),
+  const vehicles = listVehicles(showArchived);
+  const [list, archivedCount, reminders, watched, previews] = await Promise.all([
+    vehicles,
     countArchivedVehicles(),
     getReminders(),
     vehiclesWithDates(),
+    vehicles.then(listCoverSources).then(coverPreviews),
   ]);
   // How many reminders each vehicle has (archived vehicles have none: their sources are skipped).
   const due = countByOwner(reminders.results);
@@ -54,7 +58,7 @@ async function VehicleList({ showArchived }: { showArchived: boolean }) {
         <div className="@container">
           <ul className={layout.filter(Boolean).join(" ")}>
             {list.map((v, index) => (
-              <VehicleCard key={v.id} vehicle={v} due={due.get(v.id)} watched={watched.has(v.id)} eager={index < 4} density={density} />
+              <VehicleCard key={v.id} vehicle={v} preview={v.coverAttachmentId ? previews.get(v.coverAttachmentId) : undefined} due={due.get(v.id)} watched={watched.has(v.id)} eager={index < 4} density={density} />
             ))}
           </ul>
         </div>
@@ -105,14 +109,7 @@ export default function VehiclesPage(props: PageProps<"/vehicles">) {
 
   return (
     <>
-      <Suspense
-        fallback={
-          <Skeleton
-            className="h-28 w-full rounded-xl"
-            aria-label="Loading vehicles"
-          />
-        }
-      >
+      <Suspense fallback={<VehiclesLoading />}>
         <VehiclesContent
           searchParams={props.searchParams as Promise<{ archived?: string }>}
         />
