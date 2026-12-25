@@ -13,16 +13,19 @@ Give the household a dependable view of obligations across two sources:
 
 Electricity bills are listed, paid and changed on the Bills page (C106, C245). Electricity invoices are never part of monthly recurring commitments.
 
-## The page (redesign, C244–C261, C380)
+## The page (redesign, C244–C261, C380, C429, C430)
 
 - **To pay** is one paper: each bill's and subscription's current obligation and every unpaid electricity bill, soonest due first, with the total on top. The total is the sum of the printed lines.
 - **Mark paid** takes one press and offers Undo for six seconds. Only an item's oldest line can be paid.
 - **Paid this month** lists payments dated in the current month, archived items included.
-- **Later** holds every active item with nothing to pay now, so it can still be opened. **Earlier electricity bills** holds those paid before this month.
+- **Nothing owed** (C429): this month's paid bills stay on the invoice under an ALL PAID stamp, and Later stands open.
+- **Past months** (C430): every payment and paid electricity bill belongs to the month it was paid in, back to the first one; a month without payments is kept. On a computer the arrows on the invoice turn it to that month; on a phone the invoice stays on what is owed and the arrows are on its paid part. A past month carries the stamp unless a bill due in it is still owed.
+- **Summary** (C430, computer): while no bill is open, the card shows what was paid in the month looked at, the difference from the month before, electricity and bills apart, a usual month (the average of the last six finished months, from two on), the year so far, and what is next to pay.
+- **Later** holds every active item with nothing to pay now, so it can still be opened.
 - **Add and change on a slip** (C259, C355): Repeats, Once or Electricity; essentials shown, the rest under More. Changing an electricity bill changes its reading and amount only; an unchanged reading keeps the units printed on the bill.
 - **Archive** hides an item under Archived, with Bring back. **Hold to delete**, and **Not paid** on a payment, hide the line at once and delete six seconds later unless Undo is pressed.
 - **Every month** shows what recurring items come to (electricity and one-off bills not counted, BILL-003) and what was paid in each of the last six months, electricity included. It replaces the month calendar.
-- A link to `/bills#item-<id>` or `/bills#electricity-bill-<id>` opens that line.
+- A link to `/bills#item-<id>` or `/bills#electricity-bill-<id>` opens that line, in its month.
 
 ## Data and status
 
@@ -88,6 +91,8 @@ Keep the payable summary compact: show the total without per-category counts und
 | An unpaid electricity bill has no amount | It does not change the monetary total. |
 | An electricity bill is marked paid | It leaves the unpaid total and unpaid reminders; the dated payment remains available in history. |
 | An unpaid bill belongs to an archived meter | Keep it on the To pay paper, with the opened bill saying the meter is archived; include its amount if known; do not offer Add bill for that meter. |
+| A November bill is paid on 3 Dec | It is listed in December. |
+| A bill due in November is still unpaid in December | It is on the current invoice; November has no ALL PAID stamp. |
 | A recurring bill item is due within the next 31 days | Include its next occurrence once in the payable summary and show its explanatory bill-date/pay-by wording. |
 | A recurring item has multiple old dates due to an overdue schedule | Count the current overdue obligation once per item, not once per elapsed recurrence. |
 | The viewer can see Bills but not Electricity | Do not query electricity data; state that the total covers the sections they can access rather than claiming it covers the whole household. |

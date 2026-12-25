@@ -100,7 +100,7 @@ test.describe("local signed-in reading and bill flows", () => {
       const opened = page.getByRole("complementary", { name: "Opened bill" });
       await expect(opened).toContainText("50 kWh");
       await expect(opened).toContainText("Due");
-      await expect(page.getByRole("region", { name: "TO PAY" })).toContainText("LKR");
+      await expect(page.getByRole("region", { name: "To pay", exact: true })).toContainText("TO PAY");
       await page.goto("/reminders");
       await expect(page.getByText(new RegExp(`Electricity bill.*${meterName}`))).toBeVisible();
       await page.goto("/electricity");

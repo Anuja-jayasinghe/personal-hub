@@ -1,21 +1,22 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { useBillSlip } from "@/components/bills/add-bill";
 import { EveryMonth } from "@/components/bills/every-month";
+import { MonthSummaryCard } from "@/components/bills/month-summary";
 import { DotMatrixPrinter, PhonePrinter, ReceiptPrinter, TractorHoles } from "@/components/bills/printers";
 import { BillSlip, type Slip, type SlipItem, type SlipMeter, type SlipPayment, type SlipReading } from "@/components/bills/slip";
 import { HoldButton } from "@/components/shared/hold-button";
 import { useUndoToast } from "@/components/shared/undo-toast";
 import { Button } from "@/components/ui/button";
 import { archiveBillItem, deleteBillItem, deleteBillPayment, markBillItemPaid, unarchiveBillItem } from "@/features/bills/actions";
-import { paperDate, type ArchivedLine, type BillsPaper, type LaterLine, type PaidLine, type PaperLine } from "@/features/bills/paper";
+import { monthSummary, paperDate, type ArchivedLine, type BillsPaper, type LaterLine, type PaidLine, type PaperLine } from "@/features/bills/paper";
 import { deleteBill, markBillPaid, markBillUnpaid } from "@/features/electricity/actions";
 import { initialActionState } from "@/features/shared/types";
 import { dayMonthIn, monthOf } from "@/lib/dates";
-import { formatMonth, plainAmount } from "@/lib/format";
+import { formatMonth, monthName, plainAmount } from "@/lib/format";
 
 /** What the opened line shows and changes, built on the server. */
 export type LineDetail = {
@@ -146,7 +147,8 @@ const torn = "h-2.5 bg-[#F5F4F0] [mask-image:linear-gradient(135deg,#000_25%,tra
  * The Bills page as two papers (DECISIONS C244, C245, C255–C258, C355): what is to pay comes out of a
  * printer, what is paid this month sits on a till receipt. On a phone the two are one receipt. A line opens
  * in the panel beside the papers on a computer, and under the line on a phone. Adding and changing happen
- * on a slip that comes out where the paper was.
+ * on a slip that comes out where the paper was. Past months (C430): on a computer the invoice turns back, on
+ * a phone the paid part of the receipt does; the panel sums the month up while no line is open.
  */
 export function BillsPapers({ paper, details, payments, today, can, see, meters, notes }: Props) {
   const desktop = useDesktop();
@@ -154,9 +156,13 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
   /** The slip's content is read from the latest props, so an upload shows at once. */
   const { writing, setWriting } = useBillSlip();
   /** Later stands open while nothing is owed (C429), until you fold it yourself. */
-  const [groups, setGroups] = useState<{ later: boolean | null; earlier: boolean; paid: boolean; archived: boolean }>({ later: null, earlier: false, paid: false, archived: false });
+  const [groups, setGroups] = useState<{ later: boolean | null; paid: boolean; archived: boolean }>({ later: null, paid: false, archived: false });
+  /** The month looked at, or null for this month. */
+  const [month, setMonth] = useState<string | null>(null);
   /** On a phone Every month is a sheet of its own (boards Bm). */
   const [monthSheet, setMonthSheet] = useState(false);
+  /** Past the first print, the stamp comes sooner. */
+  const [turned, setTurned] = useState(false);
   const [rollTo, setRollTo] = useState<"paid" | "month" | null>(null);
   const [error, setError] = useState<string | null>(null);
   /** Lines and payments being deleted: hidden while their Undo is still offered. */
@@ -167,7 +173,11 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
   const [justPaid, setJustPaid] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const showUndo = useUndoToast();
-  const closeSlip = useCallback(() => setWriting(null), [setWriting]);
+  const closeSlip = () => {
+    // A new bill is on this month's paper.
+    if (writing?.type === "new") setMonth(null);
+    setWriting(null);
+  };
 
   // The slip comes out at the top of the paper: bring it into view from a line further down.
   useEffect(() => {
@@ -184,14 +194,20 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
   const hidden = (l: AnyLine) => gone.includes(l.recordId);
   const toPay = paper.toPay.filter((l) => !hidden(l));
   const later = paper.later.filter((l) => !hidden(l));
-  const paid = paper.paid.filter((l) => !hidden(l));
-  const earlier = paper.earlierElectricity.filter((l) => !hidden(l));
+  const months = paper.months.map((m) => ({ ...m, lines: m.lines.filter((l) => !hidden(l)) }));
+  const paid = months[0].lines;
+  const at = Math.max(0, months.findIndex((m) => m.month === month));
+  const viewed = months[at];
   const archived = paper.archived.filter((l) => !hidden(l));
   const nothingOwed = toPay.length === 0;
   /** Everything of this month is paid: it stays on the invoice under a stamp (C429). */
   const allPaid = nothingOwed && paid.length > 0;
-  // With nothing owed the till has more to say with Every month.
-  const roll = rollTo ?? (nothingOwed && see.items ? "month" : "paid");
+  /** The invoice of a past month; a phone keeps what is owed now on top. */
+  const past = desktop && at > 0;
+  /** A bill of that month that is still owed keeps the stamp away. */
+  const stamped = past ? viewed.lines.length > 0 && !toPay.some((l) => l.date !== null && monthOf(l.date) === viewed.month) : allPaid;
+  // When the invoice lists what was paid, the till has more to say with Every month.
+  const roll = rollTo ?? ((nothingOwed || past) && see.items ? "month" : "paid");
   const sum = (lines: readonly { cents: number | null }[]) => lines.reduce((total, l) => total + (l.cents ?? 0), 0);
 
   // The latest paper, for a link followed after a save has changed the lines.
@@ -206,13 +222,15 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
     if (!id) return;
     const paper = latest.current;
     const find = (lines: readonly { anchor: string | null; key: string }[]) => lines.find((l) => l.anchor === id);
-    const found = { to: find(paper.toPay), later: find(paper.later), paid: find(paper.paid), earlier: find(paper.earlierElectricity), archived: find(paper.archived) };
-    const line = found.to ?? found.later ?? found.paid ?? found.earlier ?? found.archived;
+    const paidIn = paper.months.find((m) => find(m.lines));
+    const found = { to: find(paper.toPay), later: find(paper.later), paid: paidIn && find(paidIn.lines), archived: find(paper.archived) };
+    const line = found.to ?? found.later ?? found.paid ?? found.archived;
     if (!line) return;
     setWriting(null);
     setMonthSheet(false);
+    setMonth(line === found.paid ? paidIn!.month : null);
     setOpen(line.key);
-    setGroups((g) => ({ ...g, later: found.later ? true : g.later, earlier: g.earlier || !!found.earlier, paid: g.paid || !!found.paid, archived: g.archived || !!found.archived }));
+    setGroups((g) => ({ ...g, later: found.later ? true : g.later, paid: g.paid || !!found.paid, archived: g.archived || !!found.archived }));
     requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "center" }));
   }, [setWriting]);
 
@@ -225,8 +243,27 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
     };
   }, [openFromHash]);
 
-  const all: AnyLine[] = [...toPay, ...later, ...paid, ...earlier, ...archived];
-  const chosen = all.find((l) => l.key === open) ?? (desktop ? (toPay[0] ?? later.find((l) => l.when.state !== "finished") ?? paid[0]) : undefined);
+  const all: AnyLine[] = [...toPay, ...later, ...months.flatMap((m) => m.lines), ...archived];
+  const chosen = all.find((l) => l.key === open);
+
+  /** Turns to an older (1) or newer (-1) month; on a computer the paper prints again. */
+  const turn = (by: 1 | -1) => {
+    const to = months[at + by];
+    if (!to) return;
+    setMonth(at + by === 0 ? null : to.month);
+    setTurned(true);
+    setOpen(null);
+    setGroups((g) => ({ ...g, paid: at + by > 0 }));
+    if (desktop && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) paperRef.current?.animate([{ transform: "translateY(-100%)" }, { transform: "none" }], { duration: 620, easing: "cubic-bezier(.25,.7,.2,1)" });
+  };
+  const turnButton = (by: 1 | -1) => {
+    const Icon = by === 1 ? ChevronLeft : ChevronRight;
+    return (
+      <button type="button" aria-label={by === 1 ? "Month before" : "Month after"} disabled={!months[at + by]} onClick={() => turn(by)} className="grid size-11 shrink-0 place-items-center text-[#161616] outline-none focus-visible:ring-2 focus-visible:ring-black disabled:opacity-25">
+        <Icon aria-hidden className="size-4" strokeWidth={2.4} />
+      </button>
+    );
+  };
 
   /** Hides `id` at once and deletes it for good when the Undo message has gone. */
   const removeSoon = async (id: string, text: string, run: () => Promise<void>, tear = false) => {
@@ -326,7 +363,7 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
     if (writing.type === "payment") {
       const own = payments[writing.id];
       const bill = details[`electricity:${writing.id}`]?.reading;
-      const paidLine = [...paid, ...earlier].find((l) => l.recordId === writing.id);
+      const paidLine = months.flatMap((m) => m.lines).find((l) => l.recordId === writing.id);
       const payment: SlipPayment | undefined =
         own ?? (bill && paidLine ? { id: bill.id, name: bill.name, amount: bill.amount, paidDate: paidLine.paidDate, note: null, electricity: true } : undefined);
       if (!payment || gone.includes(payment.id)) return null;
@@ -416,7 +453,7 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
       <div className="flex flex-col gap-3 font-sans text-foreground">
         {/* On a phone the line above already says these. */}
         <div className="max-lg:sr-only">
-          <h2 className="text-[1.0625rem] leading-snug font-semibold break-words">{line.name}</h2>
+          <h2 className="text-[1.0625rem] leading-snug font-semibold break-words lg:pr-9">{line.name}</h2>
           <p className={`mt-1 font-mono text-xs ${day.tone}`}>{day.text}</p>
           <p className="mt-3 font-mono text-[2.125rem] leading-none font-medium tabular-nums">{amountText(line.cents)}</p>
         </div>
@@ -504,7 +541,7 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
           onClick={() => {
             setError(null);
             setWriting(null);
-            setOpen(!desktop && expanded ? null : line.key);
+            setOpen(expanded ? null : line.key);
           }}
           className={`flex min-h-[3.125rem] w-full items-center gap-2.5 py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-black lg:min-h-[2.875rem] lg:px-2 ${desktop && expanded ? "shadow-[inset_0.1875rem_0_0_#2F62B8]" : ""}`}
         >
@@ -570,47 +607,74 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
   const archivedGroup = archived.length > 0 ? group("archived", "Archived", String(archived.length), <ul>{archived.map((l) => row(l, "NO REMINDERS", "text-[#5F5F5B]"))}</ul>) : null;
 
   const toPayPaper = (
-    <section id="electricity" aria-labelledby="to-pay-title" className="relative scroll-mt-24 bg-[#F5F4F0] px-[1.125rem] pt-4 pb-1 font-mono text-[#161616] motion-safe:animate-[hub-print-down_1.4s_cubic-bezier(.3,.6,.3,1)_both] lg:border-t-2 lg:border-dashed lg:border-black/35 lg:bg-[#EDECE6] lg:px-8 lg:pt-2 lg:pb-3.5">
+    <section id="electricity" aria-label={past ? `Paid in ${monthName(viewed.month)} ${viewed.month.slice(0, 4)}` : "To pay"} className="relative scroll-mt-24 bg-[#F5F4F0] px-[1.125rem] pt-4 pb-1 font-mono text-[#161616] motion-safe:animate-[hub-print-down_1.4s_cubic-bezier(.3,.6,.3,1)_both] lg:border-t-2 lg:border-dashed lg:border-black/35 lg:bg-[#EDECE6] lg:px-8 lg:pt-2 lg:pb-3.5">
       <TractorHoles />
-      <div className="flex justify-between text-[0.6875rem] text-[#5F5F5B]">
-        <h2 id="to-pay-title">
-          <span className="max-lg:hidden">INVOICE · </span>TO PAY
-        </h2>
+      <div className="flex items-center justify-between text-[0.6875rem] text-[#5F5F5B]">
+        {desktop ? (
+          <div className="-my-2 -ml-3.5 flex items-center">
+            {turnButton(1)}
+            <h2 aria-live="polite" className="text-[0.8125rem] font-medium text-[#161616] uppercase">
+              {monthName(viewed.month)} {viewed.month.slice(0, 4)}
+            </h2>
+            {turnButton(-1)}
+          </div>
+        ) : (
+          <h2>TO PAY</h2>
+        )}
         <span>{date}</span>
       </div>
       <p aria-live="polite" className="flex items-baseline justify-center gap-2 border-b-2 border-[#161616] pt-1.5 pb-2.5 lg:justify-end">
-        <span className="text-[2.5rem] leading-none font-medium break-all tabular-nums lg:text-[2.125rem]">{amountText(sum(toPay))}</span>
-        <span className="text-[0.6875rem] text-[#5F5F5B]">LKR</span>
+        <span className="text-[2.5rem] leading-none font-medium break-all tabular-nums lg:text-[2.125rem]">{amountText(sum(past ? viewed.lines : toPay))}</span>
+        <span className="text-[0.6875rem] text-[#5F5F5B]">{past ? "PAID" : desktop ? "TO PAY" : "LKR"}</span>
       </p>
-      {notes.map((note) => (
+      {(past ? [] : notes).map((note) => (
         <p key={note} className="py-2 text-[0.6875rem] text-[#5F5F5B]">
           {note}
         </p>
       ))}
-      {nothingOwed ? <p className={allPaid ? "sr-only" : `${dashed} py-4 text-center text-[0.8125rem]`}>Nothing to pay.</p> : null}
-      {allPaid ? (
-        <div className="relative">
-          <ul aria-label="Paid this month">{paid.map(paidRow)}</ul>
+      {past ? (
+        viewed.lines.length === 0 ? <p className={`${dashed} py-4 text-center text-[0.8125rem]`}>Nothing was paid in {monthName(viewed.month)}.</p> : null
+      ) : nothingOwed ? (
+        <p className={allPaid ? "sr-only" : `${dashed} py-4 text-center text-[0.8125rem]`}>Nothing to pay.</p>
+      ) : null}
+      {past && !stamped ? <ul>{viewed.lines.map(paidRow)}</ul> : null}
+      {stamped ? (
+        <div key={past ? viewed.month : "now"} className="relative">
+          <ul aria-label={past ? undefined : "Paid this month"}>{(past ? viewed.lines : paid).map(paidRow)}</ul>
           {/* The stamp comes down once the paper is out. */}
           <span
             aria-hidden
-            className="pointer-events-none absolute top-1/2 left-[44%] -translate-1/2 -rotate-12 rounded-lg border-[0.1875rem] border-[#2F62B8] px-3 py-1 text-[1.375rem] leading-tight font-bold tracking-[0.12em] whitespace-nowrap text-[#2F62B8] opacity-80 mix-blend-multiply motion-safe:animate-[hub-all-paid_0.32s_cubic-bezier(.5,0,.8,.4)_1.2s_both] xl:left-1/2 xl:px-4 xl:text-[1.75rem]"
+            style={{ animationDelay: turned ? "0.5s" : "1.2s" }}
+            className="pointer-events-none absolute top-1/2 left-[41%] -translate-1/2 -rotate-12 rounded-lg border-[0.1875rem] border-[#2F62B8] px-3 py-1 text-[1.375rem] leading-tight font-bold tracking-[0.12em] whitespace-nowrap text-[#2F62B8] opacity-80 mix-blend-multiply motion-safe:animate-[hub-all-paid_0.32s_cubic-bezier(.5,0,.8,.4)_both] xl:left-1/2 xl:px-4 xl:text-[1.75rem]"
           >
             ALL PAID
           </span>
         </div>
       ) : null}
-      <ul className="lg:[&>li:nth-child(odd)]:bg-[#E2E8DC]">
-        {toPay.map((l) => {
-          const when = whenText(l, today);
-          return row(l, when.text, when.tone);
-        })}
-      </ul>
-      {later.length > 0 ? group("later", "Later", String(later.length), <ul>{later.map((l) => row(l, laterText(l), "text-[#5F5F5B]"))}</ul>, dashed) : null}
-      {earlier.length > 0 ? group("earlier", "Earlier electricity bills", String(earlier.length), <ul>{earlier.map(paidRow)}</ul>, dashed) : null}
-      {desktop ? archivedGroup : null}
+      {past ? null : (
+        <ul className="lg:[&>li:nth-child(odd)]:bg-[#E2E8DC]">
+          {toPay.map((l) => {
+            const when = whenText(l, today);
+            return row(l, when.text, when.tone);
+          })}
+        </ul>
+      )}
+      {!past && later.length > 0 ? group("later", "Later", String(later.length), <ul>{later.map((l) => row(l, laterText(l), "text-[#5F5F5B]"))}</ul>, dashed) : null}
+      {desktop && !past ? archivedGroup : null}
     </section>
   );
+
+  // The phone's stepper; this month's lines are already above it while they stand under the stamp.
+  const paidListed = allPaid && at === 0;
+  const paidLabel = `Paid · ${viewed.month.slice(0, 4) === today.slice(0, 4) ? formatMonth(viewed.month).slice(0, 3) : formatMonth(viewed.month)}`;
+
+  const next = toPay[0] ?? later.find((l) => l.when.state !== "finished");
+  const openNext = (key: string) => {
+    setError(null);
+    setMonth(null);
+    setGroups((g) => ({ ...g, later: nothingOwed ? true : g.later }));
+    setOpen(key);
+  };
 
   const onMonth = monthSheet && !desktop && see.items;
   const showMonth = (on: boolean) => {
@@ -658,16 +722,16 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
                 {desktop ? (
                   <>
                     <div className="flex border-b border-dashed border-black/40">
-                      {rollTab("paid", `Paid · ${formatMonth(monthOf(today)).slice(0, 3)}`)}
+                      {rollTab("paid", `Paid · ${formatMonth(viewed.month).slice(0, 3)}`)}
                       {see.items ? rollTab("month", "Every month") : null}
                     </div>
                     {roll === "paid" ? (
                       <>
-                        {/* The invoice has these too while all is paid: links lead there. */}
-                        <ul>{paid.map((l) => paidRow(allPaid ? { ...l, anchor: null } : l))}</ul>
+                        {/* The invoice may have these too: links lead there. */}
+                        <ul>{viewed.lines.map((l) => paidRow(allPaid || past ? { ...l, anchor: null } : l))}</ul>
                         <p className="flex items-baseline justify-between pt-2.5">
                           <span className="text-[0.6875rem]">TOTAL PAID</span>
-                          <span className="text-lg font-medium tabular-nums">{amountText(sum(paid))}</span>
+                          <span className="text-lg font-medium tabular-nums">{amountText(sum(viewed.lines))}</span>
                         </p>
                       </>
                     ) : (
@@ -676,14 +740,25 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
                   </>
                 ) : (
                   <>
-                    {allPaid ? (
-                      <p className={`flex min-h-[3.125rem] items-center justify-between gap-3 text-xs font-medium uppercase ${dashed}`}>
-                        <span>Total paid</span>
-                        <span className="text-[0.9375rem] tabular-nums">{amountText(sum(paid))}</span>
-                      </p>
-                    ) : (
-                      group("paid", "Paid this month", amountText(sum(paid)), <ul>{paid.map(paidRow)}</ul>, dashed)
-                    )}
+                    <div className={dashed}>
+                      <div className="flex min-h-[3.125rem] items-center text-xs font-medium uppercase">
+                        <span className="-ml-3.5">{turnButton(1)}</span>
+                        {paidListed ? (
+                          <span aria-live="polite">{paidLabel}</span>
+                        ) : (
+                          <button type="button" aria-expanded={groups.paid} onClick={() => setGroups((g) => ({ ...g, paid: !g.paid }))} className="min-h-11 uppercase outline-none focus-visible:ring-2 focus-visible:ring-black">
+                            {paidLabel} {groups.paid ? "▴" : "▾"}
+                          </button>
+                        )}
+                        {turnButton(-1)}
+                        <span className="ml-auto text-[0.9375rem] tabular-nums">{amountText(sum(viewed.lines))}</span>
+                      </div>
+                      {groups.paid && !paidListed ? (
+                        <div key={viewed.month} className="border-t border-dashed border-black/25 motion-safe:animate-[hub-roll-in_0.3s_ease-out]">
+                          {viewed.lines.length > 0 ? <ul>{viewed.lines.map(paidRow)}</ul> : <p className="py-4 text-center text-[0.8125rem]">Nothing was paid in {monthName(viewed.month)}.</p>}
+                        </div>
+                      ) : null}
+                    </div>
                     {see.items ? (
                       <button type="button" onClick={() => showMonth(true)} className={`flex min-h-[3.125rem] w-full items-center justify-between gap-3 text-left text-xs font-medium uppercase outline-none focus-visible:ring-2 focus-visible:ring-black ${archivedGroup ? dashed : ""}`}>
                         <span>Every month ›</span>
@@ -702,9 +777,15 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
 
         {/* The opened line, on a computer. */}
         {desktop && chosen && !slip ? (
-          <aside aria-label="Opened bill" className="w-full self-start rounded-[1.125rem] border border-border bg-card p-[1.125rem]">
+          <aside aria-label="Opened bill" className="relative w-full self-start rounded-[1.125rem] border border-border bg-card p-[1.125rem]">
             {panel(chosen)}
+            <button type="button" aria-label="Close" onClick={() => setOpen(null)} className="absolute top-2 right-2 grid size-10 place-items-center rounded-lg text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+              <X aria-hidden className="size-4" />
+            </button>
           </aside>
+        ) : null}
+        {desktop && !chosen && !slip ? (
+          <MonthSummaryCard month={viewed.month} running={at === 0} summary={monthSummary(months, at)} split={see.items && see.electricity} next={next ? { key: next.key, name: next.name, cents: next.cents, day: dueText(next, today) } : null} today={today} onOpen={openNext} />
         ) : null}
       </div>
     </div>
