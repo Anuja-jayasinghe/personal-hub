@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { ChequeLeaf } from "@/components/cheques/leaf";
 import { sendPhoto } from "@/components/cheques/photo-panel";
 import { textareaClass } from "@/components/shared/form-styles";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { SaveButton, type SavePhase } from "@/components/shared/save-button";
+import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createCheque, updateCheque } from "@/features/cheques/actions";
 import type { ChequeStatus } from "@/db/schema/cheques";
@@ -37,57 +38,62 @@ export function ChequeForm({ initial }: { initial: ChequeDraft }) {
   const [draft, setDraft] = useState(initial);
   const [photos, setPhotos] = useState<{ front: File | null; back: File | null }>({ front: null, back: null });
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [phase, setPhase] = useState<SavePhase>("idle");
   const made = useRef(initial.id);
-  const saving = useRef(false);
   const editing = Boolean(initial.id);
   const blank = draft.kind === "blank";
+  // A new cheque needs one known detail (a blank one needs none); an edited one needs a change.
+  const ready = editing
+    ? JSON.stringify(draft) !== JSON.stringify(initial)
+    : blank || [draft.fromParty, draft.bank, draft.amount, draft.chequeDate, draft.note].some((text) => text.trim() !== "");
   const set = (part: Partial<ChequeDraft>) => {
     setDraft((d) => ({ ...d, ...part }));
     setError(null);
   };
 
-  const save = (e: FormEvent) => {
+  const save = async (e: FormEvent) => {
     e.preventDefault();
-    if (saving.current) return;
-    saving.current = true;
+    if (phase !== "idle") return;
+    setPhase("saving");
     setError(null);
-    startTransition(async () => {
-      try {
-        const fd = new FormData();
-        fd.set("kind", draft.kind);
-        fd.set("fromParty", draft.fromParty);
-        fd.set("bank", draft.bank);
-        fd.set("note", draft.note);
-        fd.set("amount", blank ? "" : draft.amount);
-        fd.set("chequeDate", blank ? "" : draft.chequeDate);
-        if (made.current) {
-          fd.set("id", made.current);
-          const result = await updateCheque(initialActionState, fd);
-          if (!result.ok) return setError(result.error ?? "Something went wrong. Please try again.");
-        } else {
-          const result = await createCheque(initialActionState, fd);
-          if (!result.ok || !result.id) return setError(result.error ?? "Something went wrong. Please try again.");
-          made.current = result.id;
-        }
-        const id = made.current;
-        for (const side of [1, 2] as const) {
-          const key = side === 1 ? "front" : "back";
-          const file = photos[key];
-          if (!file) continue;
-          try {
-            await sendPhoto(id, side, file);
-          } catch (err) {
-            return setError(`The cheque is saved, but the ${key} photo is not: ${err instanceof Error ? err.message : "the upload did not go through."} Save again to retry.`);
-          }
-          setPhotos((p) => ({ ...p, [key]: null }));
-        }
-        router.push(editing ? `/cheques/${id}` : `/cheques/${id}?new=1`);
-      } finally {
-        saving.current = false;
+    let done = false;
+    try {
+      const fd = new FormData();
+      fd.set("kind", draft.kind);
+      fd.set("fromParty", draft.fromParty);
+      fd.set("bank", draft.bank);
+      fd.set("note", draft.note);
+      fd.set("amount", blank ? "" : draft.amount);
+      fd.set("chequeDate", blank ? "" : draft.chequeDate);
+      if (made.current) {
+        fd.set("id", made.current);
+        const result = await updateCheque(initialActionState, fd);
+        if (!result.ok) return setError(result.error ?? "Something went wrong. Please try again.");
+      } else {
+        const result = await createCheque(initialActionState, fd);
+        if (!result.ok || !result.id) return setError(result.error ?? "Something went wrong. Please try again.");
+        made.current = result.id;
       }
-    });
+      const id = made.current;
+      for (const side of [1, 2] as const) {
+        const key = side === 1 ? "front" : "back";
+        const file = photos[key];
+        if (!file) continue;
+        try {
+          await sendPhoto(id, side, file);
+        } catch (err) {
+          return setError(`The cheque is saved, but the ${key} photo is not: ${err instanceof Error ? err.message : "the upload did not go through."} Save again to retry.`);
+        }
+        setPhotos((p) => ({ ...p, [key]: null }));
+      }
+      done = true;
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setPhase(done ? "saved" : "idle");
+    }
   };
+  const leave = () => router.push(editing ? `/cheques/${initial.id}` : `/cheques/${made.current}?new=1`);
 
   return (
     <form onSubmit={save} className="flex flex-col gap-3.5">
@@ -96,9 +102,9 @@ export function ChequeForm({ initial }: { initial: ChequeDraft }) {
           Cancel
         </Link>
         <h1 className="text-[1.0625rem] font-semibold">{editing ? "Edit" : "Add a cheque"}</h1>
-        <Button type="submit" disabled={pending} className="min-h-11 rounded-[0.875rem]">
-          {pending ? "Saving…" : "Save"}
-        </Button>
+        <SaveButton type="submit" phase={phase} disabled={!ready} onSaved={leave} className="h-11 w-24 rounded-[0.875rem] px-2 text-sm">
+          Save
+        </SaveButton>
       </div>
 
       <div className="grid items-start gap-3.5 lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)] lg:gap-5">

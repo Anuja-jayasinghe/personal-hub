@@ -13,7 +13,7 @@ import { GrowFromTile } from "@/components/shared/grow-from-tile";
 import { HoldButton } from "@/components/shared/hold-button";
 import { HOLD_SECONDS } from "@/components/shared/hold";
 import { SheetPanel } from "@/components/shared/sheet-button";
-import { SubmitButton } from "@/components/shared/submit-button";
+import { SaveButton } from "@/components/shared/save-button";
 import { useDeleteSoon } from "@/components/shared/undo-toast";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -104,9 +104,14 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
   const [motion, setMotion] = useState<{ to?: ChequeStatus; ink?: boolean }>({});
   /** What the leaf shows while a deposit is being animated: the page's data has already moved on. */
   const [held, setHeld] = useState<WallCheque | null>(null);
+  /** The leaf as it was, behind a sheet that still says "Saved": its stamp lands once the sheet is gone. */
+  const [frozen, setFrozen] = useState<WallCheque | null>(null);
   const stage = useRef<HTMLDivElement>(null);
+  /** Saved in a sheet that still says so; its motion waits for the sheet to close. */
+  const [done, setDone] = useState<{ after?: () => void } | null>(null);
+  const sheetOpen = useRef(false);
 
-  const shown = held ?? cheque;
+  const shown = held ?? frozen ?? cheque;
   const look = lookOf(shown, today, dayOf);
   const move = lastMove(cheque).last;
   const reminder =
@@ -136,7 +141,15 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
     );
   };
 
-  /** Runs one action once; `after` starts its motion only when it was saved. */
+  /** Closes the sheet and starts the motion of what was saved in it. */
+  const closeSheet = () => {
+    sheetOpen.current = false;
+    setSheet(null);
+    setDone(null);
+    done?.after?.();
+  };
+
+  /** Runs one action once; `after` starts its motion only when it was saved, and once a sheet has said "Saved". */
   const run = (action: () => Promise<ActionState>, after?: () => void, before?: () => void) => {
     if (pending) return;
     setError(null);
@@ -145,11 +158,12 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
       const result = await action();
       if (!result.ok) {
         setHeld(null);
+        setFrozen(null);
         setError(result.error ?? "Something went wrong. Please try again.");
         return;
       }
-      setSheet(null);
-      after?.();
+      if (sheetOpen.current) setDone({ after });
+      else after?.();
     });
   };
 
@@ -163,9 +177,11 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
     run(
       () => setChequeStatus(initialActionState, fields({ status, ...values })),
       () => {
+        setFrozen(null);
         setMotion({ to: status });
         if (status === "bounced") bounceBack();
       },
+      () => sheetOpen.current && setFrozen(cheque),
     );
 
   const submitSheet = (fd: FormData) => {
@@ -197,6 +213,7 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
 
   const open = (which: Sheet) => () => {
     setError(null);
+    sheetOpen.current = true;
     setSheet(which);
   };
 
@@ -300,12 +317,12 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
         </div>
       </div>
 
-      <SheetPanel open={sheet !== null} onOpenChange={(next) => !next && setSheet(null)} title={sheet ? SHEET[sheet].title : ""} crumb="/ Cheques">
+      <SheetPanel open={sheet !== null} onOpenChange={(next) => !next && closeSheet()} title={sheet ? SHEET[sheet].title : ""} crumb="/ Cheques">
         {sheet ? (
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              submitSheet(new FormData(e.currentTarget));
+              if (!done) submitSheet(new FormData(e.currentTarget));
             }}
             className="flex flex-col gap-3"
           >
@@ -355,9 +372,9 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
                 {error}
               </p>
             ) : null}
-            <SubmitButton size="lg" className="w-full" disabled={pending}>
-              {pending ? "Saving…" : SHEET[sheet].cta}
-            </SubmitButton>
+            <SaveButton type="submit" phase={done ? "saved" : pending ? "saving" : "idle"} onSaved={closeSheet}>
+              {SHEET[sheet].cta}
+            </SaveButton>
           </form>
         ) : null}
       </SheetPanel>

@@ -1,7 +1,9 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useActionState, useState, useTransition } from "react";
+import { SaveButton } from "@/components/shared/save-button";
 import { SubmitButton } from "@/components/shared/submit-button";
+import { useSaveForm } from "@/components/shared/use-save-form";
 import { Input } from "@/components/ui/input";
 import { addPerson, setAccess } from "@/features/people/actions";
 import { AREAS, EVERYONE, type Area, type Level } from "@/features/people/access";
@@ -12,9 +14,9 @@ import { initialActionState } from "@/features/shared/types";
 
 /** Add someone by email, without sending anything (S.8, C114): they can use the hub once they sign in, seeing only what you give them. */
 export function AddPersonForm() {
-  const [state, action] = useActionState(addPerson, initialActionState);
+  const { formRef, formProps, state, phase, error, finish } = useSaveForm(addPerson, { stays: "empty" });
   return (
-    <form action={action} className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
+    <form ref={formRef} {...formProps} className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] sm:items-end">
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="text-muted-foreground">Their email address</span>
@@ -24,12 +26,14 @@ export function AddPersonForm() {
           <span className="text-muted-foreground">Name (optional)</span>
           <Input name="name" maxLength={80} placeholder="e.g. Thaththa" />
         </label>
-        <SubmitButton pendingLabel="Adding…">Add person</SubmitButton>
+        <SaveButton type="submit" phase={phase} busyLabel="Adding…" doneLabel="Added" onSaved={finish} className="h-11 text-sm sm:w-32">
+          Add person
+        </SaveButton>
       </div>
       <p className="text-xs text-muted-foreground">Nothing is sent. They sign in with this address (Google or an email code) and see nothing until you give them a section.</p>
-      {state.error ? (
+      {error ? (
         <p role="alert" className="text-sm text-status-overdue">
-          {state.error}
+          {error}
         </p>
       ) : state.ok ? (
         <p role="status" className="text-sm text-status-ok">
@@ -135,19 +139,14 @@ export function AccessGrid({ personId, grants }: { personId: string; grants: Par
  * under the presets say, in plain language, exactly what the person will get.
  */
 export function InviteForm() {
-  const [state, action] = useActionState(inviteSomeone, initialActionState);
+  // After a saved invitation the form is ready for the next person (the access choice stays).
+  const { formRef, formProps, state, phase, error, finish } = useSaveForm(inviteSomeone, { stays: "empty" });
   const [levels, setLevels] = useState<Partial<Record<Area, Level>>>(DEFAULT_PRESET.grants);
-  const formRef = useRef<HTMLFormElement>(null);
   const selected = presetFor(levels);
   const summary = summariseAccess(levels);
 
-  // After a saved invitation the form is ready for the next person (the access choice stays).
-  useEffect(() => {
-    if (state.ok && state.id) formRef.current?.reset();
-  }, [state]);
-
   return (
-    <form ref={formRef} action={action} className="flex flex-col gap-4 rounded-2xl border bg-card p-4">
+    <form ref={formRef} {...formProps} className="flex flex-col gap-4 rounded-2xl border bg-card p-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="text-muted-foreground">Their email address</span>
@@ -212,14 +211,14 @@ export function InviteForm() {
       ))}
 
       <div className="flex flex-col gap-2">
-        <SubmitButton size="lg" pendingLabel="Sending…" className="h-12 w-full sm:w-auto sm:self-start" disabled={summary.length === 0}>
+        <SaveButton type="submit" phase={phase} busyLabel="Sending…" disabled={summary.length === 0} onSaved={finish}>
           Send invitation
-        </SubmitButton>
+        </SaveButton>
         <p className="text-xs text-muted-foreground">They get an email with a sign-up link that works for 14 days. Nothing is shared until they sign up with that address.</p>
       </div>
-      {state.error ? (
+      {error ? (
         <p role="alert" className="text-sm text-status-overdue">
-          {state.error}
+          {error}
         </p>
       ) : state.notice ? (
         <p role="status" className="text-sm text-status-ok">

@@ -1,24 +1,18 @@
 "use client";
 
 import { Minus, Plus } from "lucide-react";
-import { useActionState, useOptimistic, useState, useTransition } from "react";
-import { SubmitButton } from "@/components/shared/submit-button";
+import { useOptimistic, useState, useTransition } from "react";
+import { SaveButton } from "@/components/shared/save-button";
+import { useSaveForm } from "@/components/shared/use-save-form";
 import { initialActionState } from "@/features/shared/types";
 import { saveOilRules, saveReminderDays, saveSlabRules } from "@/features/settings/actions";
 import { leadDaysForm, oilMonthsForm, toggleDay } from "@/features/settings/reminder-forms";
 import { LEAD_DAY_CHOICES, OIL_LIMITS, RULE_LIMITS, type HubRules } from "@/features/settings/rules";
 
-function Saved({ state }: { state: { ok: boolean; error?: string } }) {
-  if (state.error) {
-    return (
-      <p role="alert" className="text-sm text-status-overdue">
-        {state.error}
-      </p>
-    );
-  }
-  return state.ok ? (
-    <p role="status" className="text-sm text-status-ok">
-      Saved. Every page uses the new numbers now.
+function Problem({ error }: { error?: string }) {
+  return error ? (
+    <p role="alert" className="text-sm text-destructive">
+      {error}
     </p>
   ) : null;
 }
@@ -77,9 +71,9 @@ function Stepper({
 
 /** The slab rule and the meter rhythm, editable (S.2b, C107; board HSettingsMore). */
 export function SlabRulesForm({ rules }: { rules: HubRules }) {
-  const [state, action] = useActionState(saveSlabRules, initialActionState);
+  const { formRef, formProps, phase, error, ready, finish } = useSaveForm(saveSlabRules, { editing: true, stays: true });
   return (
-    <form action={action} className="flex flex-col gap-3">
+    <form ref={formRef} {...formProps} className="flex flex-col gap-3">
       <div className="flex flex-col divide-y divide-raised rounded-2xl border bg-card px-4">
         <Stepper name="lowUnits" label="Low slab" hint="one meter stays at or under this" unit="units" initial={rules.lowUnits} />
         <Stepper name="highUnits" label="High slab" hint="the other may run up to this" unit="units" initial={rules.highUnits} />
@@ -87,10 +81,10 @@ export function SlabRulesForm({ rules }: { rules: HubRules }) {
         <Stepper name="checkEveryDays" label="Read each meter every" hint="when Home and Reminders ask for a reading" unit="days" initial={rules.checkEveryDays} />
         <Stepper name="billingCycleDays" label="Billing cycle" hint="days between bills, for the pace" unit="days" initial={rules.billingCycleDays} />
       </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <SubmitButton pendingLabel="Saving…">Save the rules</SubmitButton>
-        <Saved state={state} />
-      </div>
+      <Problem error={error} />
+      <SaveButton type="submit" phase={phase} disabled={!ready} onSaved={finish}>
+        Save the rules
+      </SaveButton>
     </form>
   );
 }
@@ -107,7 +101,14 @@ export function OilChangeForm({ rules }: { rules: HubRules }) {
   const [months, setOptimistic] = useOptimistic(rules.oilChangeMonths);
   const [monthsError, setMonthsError] = useState<string>();
   const [, startTransition] = useTransition();
-  const [state, action] = useActionState(saveOilRules, initialActionState);
+  // The months are saved by their own taps; this form sends them along as they are.
+  const { formRef, formProps, phase, error, ready, finish } = useSaveForm(
+    (prev, fd) => {
+      fd.set("oilChangeMonths", String(months));
+      return saveOilRules(prev, fd);
+    },
+    { editing: true, stays: true },
+  );
 
   const step = (by: number) =>
     startTransition(async () => {
@@ -146,8 +147,7 @@ export function OilChangeForm({ rules }: { rules: HubRules }) {
           <span className="text-sm font-medium text-primary group-open/oil:hidden">Change</span>
           <span className="hidden text-sm font-medium text-muted-foreground group-open/oil:inline">Close</span>
         </summary>
-        <form action={action} className="flex flex-col gap-3 pb-4">
-          <input type="hidden" name="oilChangeMonths" value={months} />
+        <form ref={formRef} {...formProps} className="flex flex-col gap-3 pb-4">
           <Stepper name="oilChangeKm" label="Or after" hint="shown beside the date; nothing reminds by km" unit="km" initial={rules.oilChangeKm} step={500} />
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="font-semibold">Services that set it</span>
@@ -159,10 +159,10 @@ export function OilChangeForm({ rules }: { rules: HubRules }) {
             />
             <span className="text-xs text-muted-foreground">Service types, separated by commas. Capital letters and spaces do not matter.</span>
           </label>
-          <div className="flex flex-wrap items-center gap-3">
-            <SubmitButton pendingLabel="Saving…">Save the engine oil rule</SubmitButton>
-            <Saved state={state} />
-          </div>
+          <Problem error={error} />
+          <SaveButton type="submit" phase={phase} disabled={!ready} onSaved={finish}>
+            Save the engine oil rule
+          </SaveButton>
         </form>
       </details>
     </div>

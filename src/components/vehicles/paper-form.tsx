@@ -333,7 +333,7 @@ export function PaperForm({ ctx, kind: preset, onDone }: { ctx: PaperContext; ki
         )
       ) : null}
 
-      <SaveButton type="submit" phase={phase} disabled={!kind} onSaved={() => onDone?.()}>
+      <SaveButton type="submit" phase={phase} disabled={!kind || (required && !file)} onSaved={() => onDone?.()}>
         {label}
       </SaveButton>
     </form>

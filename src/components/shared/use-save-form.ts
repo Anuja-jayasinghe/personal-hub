@@ -12,14 +12,14 @@ export const written = (form: HTMLFormElement) => JSON.stringify([...new FormDat
  * A form that saves with the green button (`SaveButton`, C418, C434): it keeps what was typed while the button
  * says "Saved" and after a save that failed, and when `editing` there is nothing to save until something differs
  * from what is stored (C425). `onSaved` runs once "Saved" has been read. A form that is still there afterwards
- * passes `stays`, and can then be saved again.
+ * passes `stays`, and can then be saved again; `stays: "empty"` is for adding one thing after another.
  *
  *   const { formRef, formProps, phase, error, ready, finish } = useSaveForm(action, { editing, onSaved });
  *   <form ref={formRef} {...formProps}> … <SaveButton type="submit" phase={phase} disabled={!ready} onSaved={finish}>
  */
 export function useSaveForm(
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>,
-  { editing = false, stays = false, onSaved }: { editing?: boolean; stays?: boolean; onSaved?: (state: ActionState) => void },
+  { editing = false, stays = false, onSaved }: { editing?: boolean; stays?: boolean | "empty"; onSaved?: (state: ActionState) => void },
 ) {
   const [state, formAction, saving] = useActionState(action, initialActionState);
   const { formRef, onSubmit } = useKeepValuesOnError(state, true);
@@ -48,6 +48,7 @@ export function useSaveForm(
       if (stays) {
         setRead(state);
         setChanged(false);
+        if (stays === "empty") formRef.current?.reset();
         if (formRef.current) stored.current = written(formRef.current);
       }
       onSaved?.(state);

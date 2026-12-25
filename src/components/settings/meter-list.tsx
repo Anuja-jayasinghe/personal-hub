@@ -1,17 +1,17 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import { useActionState, useEffect, useState } from "react";
+import { useState } from "react";
 import { SwitchLiveButton } from "@/components/electricity/live-switch";
 import { MeterForm } from "@/components/electricity/meter-form";
+import { SaveButton } from "@/components/shared/save-button";
 import { SubmitButton } from "@/components/shared/submit-button";
-import { useKeepValuesOnError } from "@/components/shared/use-keep-values-on-error";
+import { useSaveForm } from "@/components/shared/use-save-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ElectricityMeter } from "@/db/schema";
 import { archiveMeter, createMeter, deleteMeter, unarchiveMeter, updateMeter } from "@/features/electricity/actions";
 import { liveForText, type LiveMeter } from "@/features/electricity/live";
-import { initialActionState } from "@/features/shared/types";
 import { formatDate } from "@/lib/format";
 
 type Meter = Pick<ElectricityMeter, "id" | "name" | "accountNumber" | "notes" | "archivedAt" | "createdAt" | "updatedAt">;
@@ -78,24 +78,20 @@ function MeterRow({ meter, meters, live, today }: House & { meter: Meter }) {
 
 /** A new meter by name; its account number and notes are added by opening it. */
 function AddMeter() {
-  const [state, action] = useActionState(createMeter, initialActionState);
-  const { formRef, onSubmit } = useKeepValuesOnError(state);
-  useEffect(() => {
-    if (state.ok) formRef.current?.reset();
-  }, [formRef, state]);
+  const { formRef, formProps, phase, error, finish } = useSaveForm(createMeter, { stays: "empty" });
   return (
-    <form ref={formRef} action={action} onSubmit={onSubmit} className="flex flex-col gap-2 py-3">
+    <form ref={formRef} {...formProps} className="flex flex-col gap-2 py-3">
       <div className="flex items-start gap-2">
         <label className="flex min-w-0 flex-1 flex-col">
           <Input name="name" required maxLength={60} aria-label="New meter name" placeholder="New meter name" />
         </label>
-        <SubmitButton variant="outline" pendingLabel="Adding…">
+        <SaveButton type="submit" phase={phase} busyLabel="Adding…" doneLabel="Added" onSaved={finish} className="h-11 w-auto min-w-28 px-4 text-sm">
           Add
-        </SubmitButton>
+        </SaveButton>
       </div>
-      {state.error ? (
+      {error ? (
         <p role="alert" className="text-sm text-destructive">
-          {state.error}
+          {error}
         </p>
       ) : null}
     </form>

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { labelClass } from "@/components/shared/form-styles";
 import { sendToStorage } from "@/components/shared/direct-upload";
-import { SubmitButton } from "@/components/shared/submit-button";
+import { SaveButton, type SavePhase } from "@/components/shared/save-button";
 import { BOARD_BUTTON, BOARD_BUTTON_GREY } from "@/components/vehicles/board-button";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,7 +48,7 @@ export function WarrantyForm({ initial, today, files, chooseVisibility }: { init
   const editing = Boolean(initial.id);
   // Once the item exists, another Save (after a photo that did not upload) changes it instead of adding a second.
   const [madeId, setMadeId] = useState<string | undefined>(undefined);
-  const [state, action] = useActionState((prev: ActionState, fd: FormData) => (fd.get("id") ? updateWarranty(prev, fd) : createWarranty(prev, fd)), initialActionState);
+  const [state, action, pending] = useActionState((prev: ActionState, fd: FormData) => (fd.get("id") ? updateWarranty(prev, fd) : createWarranty(prev, fd)), initialActionState);
   const itemId = initial.id ?? madeId;
   const [v, setV] = useState(initial);
   const set = <K extends keyof FormValues>(key: K, value: FormValues[K]) => setV((now) => ({ ...now, [key]: value }));
@@ -64,8 +64,8 @@ export function WarrantyForm({ initial, today, files, chooseVisibility }: { init
   };
   const [chosen, setChosen] = useState<File | null>(null);
   const [removed, setRemoved] = useState<readonly string[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
+  /** How the photo went, for the save it belongs to. */
+  const [sent, setSent] = useState<{ save: ActionState; problem: string | null } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const handled = useRef<ActionState | null>(null);
 
@@ -76,16 +76,14 @@ export function WarrantyForm({ initial, today, files, chooseVisibility }: { init
     const id = itemId ?? state.id!;
     (async () => {
       setMadeId(id);
-      setProblem(null);
-      setBusy(true);
       try {
         if (chosen) {
-          const sent = await sendToStorage(chosen, { purpose: "attachment", ownerType: "warranty", ownerId: id });
+          const file = await sendToStorage(chosen, { purpose: "attachment", ownerType: "warranty", ownerId: id });
           const fd = new FormData();
           fd.set("ownerType", "warranty");
           fd.set("ownerId", id);
-          fd.set("uploadedPath", sent.path);
-          fd.set("fileName", sent.fileName);
+          fd.set("uploadedPath", file.path);
+          fd.set("fileName", file.fileName);
           const recorded = await uploadAttachment(initialActionState, fd);
           if (!recorded.ok) throw new Error(recorded.error ?? "the photo could not be saved.");
           setChosen(null);
@@ -96,13 +94,17 @@ export function WarrantyForm({ initial, today, files, chooseVisibility }: { init
           fd.set("id", fileId);
           await deleteAttachment(fd);
         }
-        router.replace(`/warranties/${id}${editing ? "" : "?new=1"}`);
+        setSent({ save: state, problem: null });
       } catch (err) {
-        setProblem(`The item is saved, but ${err instanceof Error ? err.message : "the photo did not upload."}`);
-        setBusy(false);
+        setSent({ save: state, problem: `The item is saved, but ${err instanceof Error ? err.message : "the photo did not upload."}` });
       }
     })();
-  }, [state, itemId, editing, removed, chosen, router]);
+  }, [state, itemId, removed, chosen]);
+
+  const settled = state.ok && sent?.save === state;
+  const problem = settled ? sent.problem : null;
+  const phase: SavePhase = pending || (state.ok && !settled) ? "saving" : settled && !problem ? "saved" : "idle";
+  const changed = chosen !== null || removed.length > 0 || JSON.stringify(v) !== JSON.stringify(initial);
 
   const months = /^\d{1,3}$/.test(v.months) ? Number(v.months) : null;
   const endsOn = v.mode === "end" ? v.endsOn || null : v.purchasedOn && months ? coverEnd(v.purchasedOn, months, null) : null;
@@ -111,7 +113,7 @@ export function WarrantyForm({ initial, today, files, chooseVisibility }: { init
   const kept = files.filter((f) => !removed.includes(f.id));
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form action={action} onSubmit={(e) => phase !== "idle" && e.preventDefault()} className="flex flex-col gap-4">
       <FilmDefs />
       {itemId ? <input type="hidden" name="id" value={itemId} /> : null}
       <input type="hidden" name="kind" value={v.kind} />
@@ -122,12 +124,18 @@ export function WarrantyForm({ initial, today, files, chooseVisibility }: { init
           Cancel
         </Link>
         <h1 className="text-[1.0625rem] font-semibold">{editing ? "Edit" : "Add"}</h1>
-        <SubmitButton className={BOARD_BUTTON} pendingLabel="Saving…" disabled={busy}>
-          {busy ? "Saving…" : "Save"}
-        </SubmitButton>
+        <SaveButton
+          type="submit"
+          phase={phase}
+          disabled={editing && !changed}
+          onSaved={() => router.replace(`/warranties/${itemId}${editing ? "" : "?new=1"}`)}
+          className={cn(BOARD_BUTTON, "w-24 px-2")}
+        >
+          Save
+        </SaveButton>
       </div>
 
-      {state.error || problem ? (
+      {phase === "idle" && (state.error || problem) ? (
         <p role="alert" className="text-sm text-destructive">
           {state.error || problem}
         </p>
