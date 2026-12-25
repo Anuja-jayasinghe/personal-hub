@@ -60,11 +60,9 @@ export function SlabPicture({ rules }: { rules: SlabInput }) {
 const along = (daysBefore: number) => (1 - Math.sqrt(daysBefore / 90)) * 100;
 
 /**
- * From when to when something is flagged. Only the earliest picked day decides that (`computeReminders`), so that is
- * all this shows: the line is lit from it to the due date.
+ * From when to when something is flagged. The line is lit from the picked day to the due date.
  */
-export function DaysPicture({ picked, today }: { picked: readonly number[]; today: string }) {
-  const first = Math.max(...picked, 0);
+export function DaysPicture({ day: first, today }: { day: number; today: string }) {
   const due = addDays(today, 100);
   const from = along(first);
   return (

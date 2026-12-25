@@ -6,10 +6,12 @@ import { SaveButton } from "@/components/shared/save-button";
 import { useSaveForm } from "@/components/shared/use-save-form";
 import { DaysPicture, SlabPicture } from "@/components/settings/rules-pictures";
 import { SettingsColumn, SettingsColumns, SettingsSection } from "@/components/settings/settings-ui";
+import { SelectInput } from "@/components/ui/select-input";
+import { ELECTRICITY_REMINDER_LEAD_DAYS } from "@/features/electricity/dates";
 import { initialActionState } from "@/features/shared/types";
 import { saveOilRules, saveReminderDays, saveSlabRules } from "@/features/settings/actions";
-import { leadDaysForm, oilMonthsForm, toggleDay } from "@/features/settings/reminder-forms";
-import { LEAD_DAY_CHOICES, OIL_LIMITS, RULE_LIMITS, type HubRules, type SlabInput } from "@/features/settings/rules";
+import { leadDayForm, oilMonthsForm } from "@/features/settings/reminder-forms";
+import { dayWords, firstDay, LEAD_DAY_CHOICES, OIL_LIMITS, RULE_LIMITS, type HubRules, type SlabInput } from "@/features/settings/rules";
 
 function Problem({ error }: { error?: string }) {
   return error ? (
@@ -128,8 +130,6 @@ function SlabRulesForm({ rules, onValue }: { rules: HubRules; onValue: (key: Sla
   );
 }
 
-const chip = "min-h-11 rounded-xl border px-4 font-mono text-[0.8125rem] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring";
-
 /**
  * How often the oil is changed (C147; board Sm): the months on a stepper, saved on each tap. The km shown
  * beside the date and which service types count are not on the board and are rarely changed, so they stay
@@ -206,16 +206,18 @@ function OilChangeForm({ rules }: { rules: HubRules }) {
   );
 }
 
-const dayLabel = (d: number) => (d === 0 ? "On the day" : d === 1 ? "1 day" : `${d} days`);
-
-/** Settings › Reminders (C107, C147, C462): the days, the oil change, and the days on a date in the calendar. */
+/** Settings › Reminders (C107, C147, C462, C464): from when something shows, the oil change, and that day in the calendar. */
 export function ReminderRules({ rules, today, titled }: { rules: HubRules; today: string; titled?: boolean }) {
-  const [picked, setPicked] = useOptimistic(rules.leadDays);
+  const [day, setDay] = useOptimistic(firstDay(rules));
   return (
     <SettingsColumns>
       <SettingsColumn>
-        <SettingsSection label="Reminders" titled={titled} note="How many days before a due date something is flagged. It is always flagged on the day, and stays until done.">
-          <ReminderDaysForm picked={picked} setPicked={setPicked} />
+        <SettingsSection
+          label="Reminders"
+          titled={titled}
+          note={`It stays until it is done. Electricity bills always show from ${ELECTRICITY_REMINDER_LEAD_DAYS} days before, automatic payments from the day before.`}
+        >
+          <ReminderDayForm day={day} setDay={setDay} />
         </SettingsSection>
         <SettingsSection label="Engine oil change" note="Dates only: the odometer never sets a reminder.">
           <OilChangeForm rules={rules} />
@@ -223,41 +225,33 @@ export function ReminderRules({ rules, today, titled }: { rules: HubRules; today
       </SettingsColumn>
       <SettingsColumn second>
         <SettingsSection label="On a real date">
-          <DaysPicture picked={picked} today={today} />
+          <DaysPicture day={day} today={today} />
         </SettingsSection>
       </SettingsColumn>
     </SettingsColumns>
   );
 }
 
-/** Which days before a due date things show up under the bell and on Home (C107; board Sm). Each tap saves. */
-function ReminderDaysForm({ picked, setPicked }: { picked: readonly number[]; setPicked: (days: number[]) => void }) {
+const DAY_OPTIONS = LEAD_DAY_CHOICES.map((d) => ({ value: String(d), label: dayWords(d) }));
+
+/** The first day something shows under the bell and on Home (C107, C464). Picking saves. */
+function ReminderDayForm({ day, setDay }: { day: number; setDay: (day: number) => void }) {
   const [error, setError] = useState<string>();
   const [, startTransition] = useTransition();
-  const toggle = (d: number) => {
-    const next = toggleDay(picked, d);
-    if (!next) {
-      setError("Keep at least one day.");
-      return;
-    }
+  const pick = (value: string) =>
     startTransition(async () => {
-      setPicked(next);
-      const res = await saveReminderDays(initialActionState, leadDaysForm(next)).catch(() => ({ ok: false, error: undefined }));
+      setDay(Number(value));
+      const res = await saveReminderDays(initialActionState, leadDayForm(Number(value))).catch(() => ({ ok: false, error: undefined }));
       setError(res.ok ? undefined : (res.error ?? "Could not save."));
     });
-  };
   return (
     <div className="flex flex-col gap-2.5">
-      <div role="group" aria-label="Days before" className="flex flex-wrap gap-2">
-        {LEAD_DAY_CHOICES.map((d) => {
-          const on = picked.includes(d);
-          return (
-            <button key={d} type="button" aria-pressed={on} onClick={() => toggle(d)} className={`${chip} ${on ? "border-input bg-raised text-foreground" : "bg-card text-muted-foreground hover:text-foreground"}`}>
-              {dayLabel(d)}
-            </button>
-          );
-        })}
-      </div>
+      <label className="flex min-h-16 items-center gap-3 rounded-2xl border bg-card px-4">
+        <span className="min-w-0 flex-1 text-sm">Show it</span>
+        <span className="w-44 shrink-0">
+          <SelectInput name="leadDays" value={String(day)} onValueChange={pick} options={DAY_OPTIONS} />
+        </span>
+      </label>
       {error ? (
         <p role="alert" className="text-sm text-status-overdue">
           {error}

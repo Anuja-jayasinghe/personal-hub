@@ -26,6 +26,7 @@ type Props = {
 export function SelectInput({ name, options, value, defaultValue = "", onValueChange, optional = false, className }: Props) {
   const [picked, setPicked] = useState(defaultValue);
   const field = useRef<HTMLSelectElement>(null);
+  const heard = useRef<string | null>(null);
   const now = value ?? picked;
   // As the browser does: a value that is not on the list falls back to the first choice.
   const shown = options.find((o) => o.value === now) ?? (optional ? null : options[0]);
@@ -93,9 +94,15 @@ export function SelectInput({ name, options, value, defaultValue = "", onValueCh
         tabIndex={-1}
         aria-hidden
         className="pointer-events-none absolute inset-0 size-full opacity-0"
-        // A draft put back into the form says only "input".
-        onInput={(e) => hear(e.currentTarget.value)}
-        onChange={(e) => hear(e.target.value)}
+        // A draft put back into the form says only "input"; a pick says both, and is told once.
+        onInput={(e) => {
+          heard.current = e.currentTarget.value;
+          hear(e.currentTarget.value);
+        }}
+        onChange={(e) => {
+          if (heard.current !== e.target.value) hear(e.target.value);
+          heard.current = null;
+        }}
       >
         {optional ? <option value="" /> : null}
         {options.map((o) => (

@@ -1,18 +1,12 @@
 /**
- * What Reminder settings sends when a chip or the stepper is tapped (board Sm: no Save button). Pure:
+ * What Reminder settings sends when a day is picked or the stepper is tapped (board Sm: no Save button). Pure:
  * the server actions check every value again.
  */
 
-/** The days after tapping `day`; null when that would leave none, which is not allowed. */
-export function toggleDay(days: readonly number[], day: number): number[] | null {
-  const next = days.includes(day) ? days.filter((d) => d !== day) : [...days, day].sort((a, b) => b - a);
-  return next.length > 0 ? next : null;
-}
-
 /** The form `saveReminderDays` reads. */
-export function leadDaysForm(days: readonly number[]): FormData {
+export function leadDayForm(day: number): FormData {
   const fd = new FormData();
-  for (const d of days) fd.append("leadDays", String(d));
+  fd.set("leadDays", String(day));
   return fd;
 }
 

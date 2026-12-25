@@ -43,8 +43,8 @@ export async function saveSlabRules(_prev: ActionState, fd: FormData): Promise<A
 export async function saveReminderDays(_prev: ActionState, fd: FormData): Promise<ActionState> {
   try {
     await requireUser("owner");
-    const leadDays = cleanLeadDays(fd.getAll("leadDays"));
-    if (leadDays.length === 0) throw new ValidationError("Pick at least one day.");
+    const leadDays = cleanLeadDays(fd.getAll("leadDays")).slice(0, 1);
+    if (leadDays.length === 0) throw new ValidationError("Pick a day from the list.");
     await store({ ...(await savedRules()), leadDays });
     refresh();
     return { ok: true };
