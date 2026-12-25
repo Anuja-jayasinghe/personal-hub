@@ -1,5 +1,3 @@
-import { Search } from "lucide-react";
-import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { PaperDrawing } from "@/components/vehicles/paper-drawing";
 import { UnlessDeleted } from "@/components/shared/undo-toast";
@@ -18,7 +16,6 @@ import {
   isDatedKind,
   kindLabel,
   renewDue,
-  searchPapers,
   type Paper,
   type PaperGroup,
 } from "@/features/vehicles/papers";
@@ -31,8 +28,8 @@ import { formatDate, formatMoney, formatMonth, todayInAppTz } from "@/lib/format
 /**
  * A vehicle's papers (C138, C269, C270): a tile for each kind that has something, drawn from the paper
  * itself, and under them the chosen kind's current and earlier papers. Every paper of the vehicle is
- * here: the files uploaded on this tab and the files on its renewals. `?kind=` picks the kind and `?q=`
- * searches.
+ * here: the files uploaded on this tab and the files on its renewals. `?kind=` picks the kind. A paper is added
+ * with the page's own "+ Add", or here for the chosen kind (C454).
  */
 
 export type DocumentsAccess = { canAdd: boolean; canEdit: boolean; canRenew: boolean; canAddRenewal: boolean };
@@ -58,7 +55,6 @@ export async function DocumentsTab({
   vehicleName,
   namePrefix,
   coverAttachmentId,
-  query,
   kind,
   access,
   askOdometer,
@@ -70,7 +66,6 @@ export async function DocumentsTab({
   /** The vehicle part of document file names (issue #179), for the upload forms' preview. */
   namePrefix: string;
   coverAttachmentId: string | null;
-  query: string;
   /** The category to show on its own (`?kind=`), if any. */
   kind: DocKind | null;
   access: DocumentsAccess;
@@ -100,52 +95,12 @@ export async function DocumentsTab({
     paper,
     href: (k) => `${basePath}?tab=documents${k ? `&kind=${k}` : ""}`,
   };
-  const searching = query.trim() !== "";
   // The chosen paper kind: from the address, else the most urgent one that has something.
   const selected = groups.find((g) => g.kind === kind) ?? glanceGroups(byUrgency(groups))[0];
 
   return (
     <section id="vehicle-documents" tabIndex={-1} aria-label="Documents" className="flex flex-col gap-3.5 outline-none">
-      {papers.length > 2 || paper.can.files || paper.can.records ? (
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          {papers.length > 2 ? (
-            <form method="get" action={basePath} className="flex w-full min-w-0 flex-1 items-center gap-2">
-              <input type="hidden" name="tab" value="documents" />
-              <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-[0.875rem] border bg-card px-4 text-label focus-within:border-primary">
-                <Search aria-hidden className="size-4 shrink-0" />
-                <input
-                  type="search"
-                  name="q"
-                  enterKeyHint="search"
-                  autoComplete="off"
-                  autoCapitalize="none"
-                  defaultValue={query}
-                  placeholder="Search papers"
-                  aria-label={`Search ${vehicleName}’s papers`}
-                  className="w-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-label md:text-sm"
-                />
-              </label>
-              {searching ? (
-                <Link href={ctx.href()} className="hit-44 shrink-0 text-sm text-muted-foreground underline-offset-2 hover:underline">
-                  Clear
-                </Link>
-              ) : null}
-            </form>
-          ) : (
-            <span className="hidden flex-1 sm:block" />
-          )}
-          {/* On a phone it is the last tile instead, when there are tiles (Vh-page-phone). */}
-          <div className={!searching && glanceGroups(groups).length > 0 ? "hidden sm:block" : "flex justify-end sm:block"}>
-            <AddPaperButton ctx={paper} />
-          </div>
-        </div>
-      ) : null}
-
-      {searching ? (
-        <SearchResults ctx={ctx} query={query} found={searchPapers(papers, query, shownDates)} groups={groups} />
-      ) : (
-        <AllPapers ctx={ctx} groups={groups} selected={selected} />
-      )}
+      <AllPapers ctx={ctx} groups={groups} selected={selected} />
     </section>
   );
 }
@@ -153,11 +108,6 @@ export async function DocumentsTab({
 // ---------------------------------------------------------------------------------------------
 // Words for dates and status
 // ---------------------------------------------------------------------------------------------
-
-/** A day as the screen writes it, as a full date and as a month, so search finds "May 2027" too. */
-function shownDates(day: string): string {
-  return `${formatDate(day)} ${formatMonth(monthOf(day))}`;
-}
 
 /** Why a kind that runs out has no current paper: the last renewal had ended when the one after it was deleted (C452), or there is none. */
 function noCurrentWords(g: PaperGroup): string {
@@ -203,7 +153,7 @@ function AllPapers({ ctx, groups, selected }: { ctx: Ctx; groups: PaperGroup[]; 
           }))}
         />
       ) : null}
-      {tiles.length === 0 ? <NothingYet name={ctx.vehicleName} /> : null}
+      {tiles.length === 0 ? <NothingYet ctx={ctx} /> : null}
     </HoldWhileSaving>
   );
 }
@@ -218,8 +168,13 @@ function tileWords(g: PaperGroup, today: string): string {
   return last ? `Ended ${formatDate(last)}` : "On file";
 }
 
-function NothingYet({ name }: { name: string }) {
-  return <p className="px-1 text-sm text-muted-foreground">Nothing has been filed for the {name} yet.</p>;
+function NothingYet({ ctx }: { ctx: Ctx }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <p className="px-1 text-sm text-muted-foreground">Nothing has been filed for the {ctx.vehicleName} yet.</p>
+      <AddPaperButton ctx={ctx.paper} />
+    </div>
+  );
 }
 
 /** Every paper of a kind, newest first: what the viewer can move between. */
@@ -332,25 +287,4 @@ function AddForKind({ ctx, group: g }: { ctx: Ctx; group: PaperGroup }) {
 function TrackIt({ ctx, kind }: { ctx: Ctx; kind: DocKind }) {
   if (!ctx.access.canAddRenewal) return null;
   return <AddPaperButton ctx={ctx.paper} kind={kind} label="Track it" title="Track it" variant="ghost" />;
-}
-
-// ---------------------------------------------------------------------------------------------
-// Search
-// ---------------------------------------------------------------------------------------------
-
-function SearchResults({ ctx, query, found, groups }: { ctx: Ctx; query: string; found: Paper[]; groups: PaperGroup[] }) {
-  const currentKeys = new Set(groups.map((g) => g.current?.key).filter(Boolean));
-  if (found.length === 0) return <p className="text-sm text-muted-foreground">No paper matches “{query}”.</p>;
-  return (
-    <section aria-label="Search results" className="rounded-[1.25rem] border bg-card px-4 py-2 md:px-5">
-      <p className="flex min-h-12 items-center text-[0.9375rem] font-semibold">{found.length === 1 ? "1 paper matches" : `${found.length} papers match`}</p>
-      <ul className="flex flex-col">
-        {found.map((p) => (
-          <UnlessDeleted key={p.key} id={p.renewalId ?? p.key}>
-            <PaperRow ctx={ctx} paper={p} word={kindLabel(p.kind)} siblings={[p]} isCurrent={currentKeys.has(p.key)} />
-          </UnlessDeleted>
-        ))}
-      </ul>
-    </section>
-  );
 }

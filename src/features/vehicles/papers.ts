@@ -406,22 +406,6 @@ export function byUrgency(groups: readonly PaperGroup[]): PaperGroup[] {
   });
 }
 
-/**
- * Papers whose name, kind, dates or file names contain every word of `query` (any case), newest first.
- * `shownDates` adds the dates as the screen writes them ("May 1, 2027", "May 2027"), so they match too.
- */
-export function searchPapers(papers: readonly Paper[], query: string, shownDates: (day: string) => string = () => ""): Paper[] {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [];
-  return papers
-    .filter((p) => {
-      const days = [p.start, p.until, p.dated].filter((d): d is string => Boolean(d));
-      const haystack = [p.name, kindLabel(p.kind), ...days, ...days.map(shownDates), ...p.files.flatMap((f) => [f.fileName, f.title])].filter(Boolean).join(" ").toLowerCase();
-      return words.every((w) => haystack.includes(w));
-    })
-    .sort(newestFirst);
-}
-
 /** A paper's button in the year switcher: its year, or its name where years would not tell papers apart. */
 export function yearLabel(p: Paper, all: readonly Paper[]): string {
   const year = (x: Paper) => (x.until ?? x.dated ?? "").slice(0, 4);

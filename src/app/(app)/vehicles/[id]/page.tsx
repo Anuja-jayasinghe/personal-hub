@@ -29,7 +29,7 @@ import { todayInAppTz } from "@/lib/format";
 import { landOnTab, neighbourTab, redirectAddress, vehicleTabs, type VehicleTab } from "@/features/vehicles/tabs";
 import VehicleDetailLoading from "./loading";
 
-type SearchParams = { tab?: string; q?: string; kind?: string; item?: string };
+type SearchParams = { tab?: string; kind?: string; item?: string };
 
 export const metadata: Metadata = { title: "Vehicle" };
 
@@ -41,7 +41,7 @@ async function VehicleContent({
   searchParams: Promise<SearchParams>;
 }) {
   const access = await requirePage({ area: "vehicles", level: "see" });
-  const [{ id }, { tab, q, kind, item }] = await Promise.all([params, searchParams]);
+  const [{ id }, { tab, kind, item }] = await Promise.all([params, searchParams]);
   const vehicle = await getVehicle(id);
   if (!vehicle) notFound();
   // Documents only for people who may see Vehicle documents (S.8, C114).
@@ -53,7 +53,7 @@ async function VehicleContent({
   // Old links by id move to the plate address, keeping the tab (S.6); an old tab name moves to the Overview, keeping the item.
   const canonical = vehiclePath(vehicle);
   const wrongId = decodeURIComponent(id) !== canonical.slice("/vehicles/".length);
-  const moveTo = redirectAddress({ canonical, wrongId, query: { tab, q, kind, item }, landing });
+  const moveTo = redirectAddress({ canonical, wrongId, query: { tab, kind, item }, landing });
   if (moveTo) redirect(moveTo);
   // The one Add button (V.1a, C147): each choice only for a person who may do it, worked out here on the server.
   const choices = addChoices(access);
@@ -66,8 +66,8 @@ async function VehicleContent({
     listCoverSources([vehicle]).then(coverPreviews),
   ]);
   const { renewals } = records;
-  // Closing a sheet keeps the tab, the search and the category, and drops only the item.
-  const keep = new URLSearchParams(Object.entries({ tab, q, kind }).filter((e): e is [string, string] => typeof e[1] === "string"));
+  // Closing a sheet keeps the tab and the category, and drops only the item.
+  const keep = new URLSearchParams(Object.entries({ tab, kind }).filter((e): e is [string, string] => typeof e[1] === "string"));
   const closeHref = keep.size > 0 ? vehiclePath(vehicle, `?${keep.toString()}`) : vehiclePath(vehicle);
   // Each tab's address, and the neighbours a sideways swipe goes to (touch only; GestureLayer, issue #176).
   const hrefOf = (key: VehicleTab) => (key === "overview" ? vehiclePath(vehicle) : vehiclePath(vehicle, `?tab=${key}`));
@@ -128,7 +128,6 @@ async function VehicleContent({
             vehicleName={vehicle.nickname}
             namePrefix={vehiclePart(vehicle)}
             coverAttachmentId={vehicle.coverAttachmentId}
-            query={q ?? ""}
             kind={isDocKind(kind) ? kind : null}
             access={{
               canAdd: allows(access, "vehicle_documents", "edit"),

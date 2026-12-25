@@ -3,7 +3,7 @@
  *
  * The page has an Overview and, for people who may see Vehicle documents, a Documents tab. It used to have two more,
  * Services and Renewals, and those addresses live on in sent emails, pushes, bookmarks and the owner's habits, so
- * they are accepted forever: `?tab=services` and `?tab=renewals` (with or without `kind` and `q`) land on the Overview,
+ * they are accepted forever: `?tab=services` and `?tab=renewals` (with or without `kind`) land on the Overview,
  * scrolled to the Services card or to the renewal cards, and any other `?tab=` value lands on the Overview too.
  * Pure, so the whole table is testable; the page does the redirect.
  */
@@ -50,7 +50,7 @@ export type TabLanding = {
 
 /**
  * Where an address lands. `tab` is the raw `?tab=` value, `item` the raw `?item=` (kept through every redirect, so a
- * sheet link keeps working); `q` and `kind` only mean something on Documents and are dropped when the old tab goes.
+ * sheet link keeps working); `kind` only means something on Documents and is dropped when the old tab goes.
  */
 export function landOnTab(input: { tab?: string; item?: string }, canSeeDocuments: boolean): TabLanding {
   const raw = (input.tab ?? "").trim().toLowerCase();
@@ -72,7 +72,7 @@ export function landOnTab(input: { tab?: string; item?: string }, canSeeDocument
  * (`/vehicles/cab-1234`), `wrongId` says the request used the id instead (S.6: old links by id move to the plate and
  * keep every part of the query), `query` is what arrived. An old or unknown tab gets the cleaner address of its landing.
  */
-export function redirectAddress(input: { canonical: string; wrongId: boolean; query: { tab?: string; q?: string; kind?: string; item?: string }; landing: TabLanding }): string | null {
+export function redirectAddress(input: { canonical: string; wrongId: boolean; query: { tab?: string; kind?: string; item?: string }; landing: TabLanding }): string | null {
   const { canonical, wrongId, query, landing } = input;
   if (!wrongId && !landing.redirect) return null;
   const params = new URLSearchParams(

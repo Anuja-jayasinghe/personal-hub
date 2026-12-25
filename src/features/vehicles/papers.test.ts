@@ -15,7 +15,6 @@ import {
   paperFromRenewal,
   parseHubName,
   renewDue,
-  searchPapers,
   toneOfDays,
   type PaperFile,
   type RenewalLike,
@@ -288,31 +287,6 @@ describe("urgency order", () => {
   });
 });
 
-describe("searchPapers", () => {
-  const papers = only({
-    renewals: [renewal("i", "Insurance", null, "2026-12-23", { provider: "Sample Insurance Co." })],
-    documents: [file("o", "scan.pdf", { title: "Service invoice 2026-05-01" }), file("b", "CAB-1234_book_2014-02-13.pdf", { title: "Registration book" })],
-  });
-
-  it("matches every word against names, kinds and file names", () => {
-    expect(searchPapers(papers, "sample insurance").map((p) => p.key)).toEqual(["r:i"]);
-    expect(searchPapers(papers, "INVOICE").map((p) => p.key)).toEqual(["d:o"]);
-    expect(searchPapers(papers, "  ")).toEqual([]);
-  });
-
-  it("matches the dates", () => {
-    expect(searchPapers(papers, "2026-12").map((p) => p.key)).toEqual(["r:i"]);
-    expect(searchPapers(papers, "2014").map((p) => p.key)).toEqual(["d:b"]);
-  });
-
-  it("matches the dates as the screen writes them", () => {
-    const shown = (day: string) => (day === "2026-12-23" ? "Dec 23, 2026 Dec 2026" : day === "2014-02-13" ? "Feb 13, 2014 Feb 2014" : "");
-    expect(searchPapers(papers, "dec 2026", shown).map((p) => p.key)).toEqual(["r:i"]);
-    expect(searchPapers(papers, "Feb 2014", shown).map((p) => p.key)).toEqual(["d:b"]);
-    expect(searchPapers(papers, "dec 2026").map((p) => p.key)).toEqual([]);
-  });
-});
-
 describe("at-a-glance tiles (issue #211)", () => {
   const tilesOf = (input: Partial<Parameters<typeof buildPapers>[0]>) => groupPapers(only(input), TODAY);
 
@@ -456,7 +430,7 @@ describe("service invoices in the Documents tab (V.4, C151)", () => {
     expect(papers[0].files.map((f) => f.fileName)).toEqual(["CAB-1234_service_2026-06-14.pdf", "CAB-1234_service_2026-06-14_2.pdf"]);
   });
 
-  it("sorts with the other papers by the service date, newest first, and is found by search", () => {
+  it("sorts with the other papers by the service date, newest first", () => {
     const papers = buildPapers({
       renewals: [],
       renewalFiles: new Map(),
@@ -468,8 +442,6 @@ describe("service invoices in the Documents tab (V.4, C151)", () => {
       ]),
     });
     expect(group(papers, "other").onFile.map((p) => p.name)).toEqual(["Service · Tyres", "Service · Oil change", "Warranty card"]);
-    expect(searchPapers(papers, "oil change").map((p) => p.key)).toEqual(["s:s1"]);
-    expect(searchPapers(papers, "2026-09-02").map((p) => p.key)).toEqual(["s:s2"]);
   });
 
   it("never touches a renewal category, and a blank type still has a title", () => {
