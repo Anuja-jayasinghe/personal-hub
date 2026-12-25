@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DrawnMeter } from "@/components/electricity/drawn-meter";
+import { MeterPair } from "@/components/electricity/meter-pair";
 import { CycleCard } from "@/components/home/cycle-card";
 import { NextUp } from "@/components/home/next-up";
 import { Tiles } from "@/components/home/tiles";
@@ -9,12 +10,12 @@ import { dayStamp, greetingFor } from "@/features/home/home";
 import type { HomeData } from "@/features/home/load";
 import "./home.css";
 
-/** The meters, live one first: side by side on a computer, swiped on a phone with the next one peeking. Each opens Electricity. */
+/** The meters in their fixed order, opening on the live one on a phone. Each opens Electricity. */
 function Meters({ h }: { h: HomeData }) {
   const { limits, data, live } = h.snap;
   const many = h.meters.length > 1;
   return (
-    <section aria-label="The meters" data-no-gesture className={`-mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 [scrollbar-width:none] md:mx-0 md:grid md:overflow-visible md:px-0 ${many ? "md:grid-cols-2 md:gap-5" : ""}`}>
+    <MeterPair liveIndex={Math.max(0, h.meters.findIndex((m) => m.id === live?.meterId))} className={`-mx-1 px-1 md:mx-0 md:px-0 ${many ? "md:grid-cols-2 md:gap-5" : ""}`}>
       {h.meters.map((m) => {
         const limit = limits.meters.find((l) => l.id === m.id);
         return (
@@ -31,7 +32,7 @@ function Meters({ h }: { h: HomeData }) {
           </Link>
         );
       })}
-    </section>
+    </MeterPair>
   );
 }
 
