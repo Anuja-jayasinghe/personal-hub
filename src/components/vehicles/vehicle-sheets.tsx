@@ -8,6 +8,7 @@ import { useCloseItemSheet } from "@/components/vehicles/item-sheet-shell";
 import { BOARD_BUTTON_GREY } from "@/components/vehicles/board-button";
 import { UploadForm } from "@/components/shared/upload-form";
 import { OdometerForm } from "@/components/vehicles/odometer-form";
+import type { OdometerPoint } from "@/features/vehicles/odometer";
 import { RenewalForm } from "@/components/vehicles/renewal-form";
 import { ServiceForm } from "@/components/vehicles/service-form";
 import type { VehicleRenewal, VehicleService } from "@/db/schema";
@@ -136,10 +137,10 @@ export function AddServiceSheet({ vehicleId, vehicleName, serviceTypes, defaultD
   );
 }
 
-export function AddOdometerSheet({ vehicleId, vehicleName, defaultDate }: { vehicleId: string; vehicleName: string; defaultDate: string }) {
+export function AddOdometerSheet({ vehicleId, vehicleName, points, today }: { vehicleId: string; vehicleName: string; points: readonly OdometerPoint[]; today: string }) {
   return (
-    <SheetButton label={<span>+<span className="sr-only"> Add</span> km</span>} plus={false} className={BOARD_BUTTON_GREY} title="Odometer reading" crumb={`/ ${vehicleName} / Odometer`} bare grow description="With the date you read it, so an old number is never mistaken for today's.">
-      {(close) => <OdometerForm action={addOdometerReading} vehicleId={vehicleId} defaultDate={defaultDate} onDone={close} />}
+    <SheetButton label={<span>+<span className="sr-only"> Add</span> km</span>} plus={false} className={BOARD_BUTTON_GREY} title="Odometer reading" crumb={`/ ${vehicleName} / Odometer`} bare grow>
+      {(close) => <OdometerForm action={addOdometerReading} vehicleId={vehicleId} points={points} today={today} onDone={close} />}
     </SheetButton>
   );
 }

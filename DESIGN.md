@@ -36,7 +36,7 @@ The source of truth is [`src/theme/theme.css`](src/theme/theme.css). Use semanti
 | Filling a button while it saves, nothing else (C418) | `#3DDC84` |
 | Late, over | `#FF4D55` |
 
-State colours communicate recorded state only and always appear with text or an icon. On Vehicles the days ring is green over 30 days, orange from 30 and red only when late; the number, name and date beside it stay white and grey (C443). Blue is for the mark and the focus ring, not for actions.
+State colours communicate recorded state only and always appear with text or an icon. On Vehicles the days ring is green over 30 days, orange from 30 and red only when late; the number, name and date beside it stay white and grey (C443). The odometer form writes the km driven in the same green (C451). Blue is for the mark and the focus ring, not for actions.
 
 ## Type and shape
 

@@ -64,7 +64,7 @@ export function OdometerSection({
         </h2>
         {canAdd ? (
           <span className="ml-auto">
-            <AddOdometerSheet vehicleId={vehicleId} vehicleName={vehicleName} defaultDate={today} />
+            <AddOdometerSheet vehicleId={vehicleId} vehicleName={vehicleName} points={points} today={today} />
           </span>
         ) : null}
       </div>
@@ -111,7 +111,7 @@ export function OdometerSection({
               const bad = unfit.has(pointKey(p));
               const since = distance.get(pointKey(p));
               return (
-                <OdometerReadingRow key={pointKey(p)} reading={row} dateLabel={formatDate(p.date)} spare={canEdit}>
+                <OdometerReadingRow key={pointKey(p)} reading={row} points={points} today={today} dateLabel={formatDate(p.date)} spare={canEdit}>
                   <div className="flex items-center gap-3">
                     <SourceMarker source={p.source} unfit={bad} />
                     <span className="sr-only">{SOURCE_NAMES[p.source]}</span>

@@ -13,6 +13,7 @@ import { ServiceForm } from "@/components/vehicles/service-form";
 import type { AddChoices } from "@/features/vehicles/add-menu";
 import { addOdometerReading } from "@/features/vehicles/odometer-actions";
 import { createService } from "@/features/vehicles/service-actions";
+import type { OdometerPoint } from "@/features/vehicles/odometer";
 import type { PaperContext } from "@/features/vehicles/paper-flow";
 import type { OilRules } from "@/features/vehicles/service-logic";
 
@@ -65,6 +66,7 @@ export function VehicleAddMenu({
   serviceTypes,
   defaultDate,
   oil,
+  points,
 }: {
   vehicleId: string;
   vehicleName: string;
@@ -75,6 +77,8 @@ export function VehicleAddMenu({
   /** Today, "YYYY-MM-DD" in the app time zone. */
   defaultDate: string;
   oil: OilRules;
+  /** Every dated km of the vehicle, for the odometer form. */
+  points: readonly OdometerPoint[];
 }) {
   // Two menus (a phone sheet and a desktop popover) sit in the page and CSS shows one; each has its own open state.
   const [phoneOpen, setPhoneOpen] = useState(false);
@@ -136,9 +140,8 @@ export function VehicleAddMenu({
           title="Odometer reading"
           crumb={`/ ${vehicleName} / Odometer`}
           bare
-          description="With the date you read it, so an old number is never mistaken for today's."
         >
-          {(close) => <OdometerForm action={addOdometerReading} vehicleId={vehicleId} defaultDate={defaultDate} onDone={close} />}
+          {(close) => <OdometerForm action={addOdometerReading} vehicleId={vehicleId} points={points} today={defaultDate} onDone={close} />}
         </SheetPanel>
       ) : null}
     </>

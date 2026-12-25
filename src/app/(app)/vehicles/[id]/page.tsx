@@ -103,6 +103,7 @@ async function VehicleContent({
                 serviceTypes={appConfig.vehicles.serviceTypes}
                 defaultDate={today}
                 oil={{ oilChangeMonths: rules.oilChangeMonths, oilChangeKm: rules.oilChangeKm, oilChangeTypes: rules.oilChangeTypes }}
+                points={records.points}
               />
             ) : null}
           </>

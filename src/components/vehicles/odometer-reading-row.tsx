@@ -9,6 +9,7 @@ import { useDeleteSoon, UnlessDeleted } from "@/components/shared/undo-toast";
 import { Button } from "@/components/ui/button";
 import { OdometerForm } from "@/components/vehicles/odometer-form";
 import type { VehicleOdometerReading } from "@/db/schema";
+import type { OdometerPoint } from "@/features/vehicles/odometer";
 import { deleteOdometerReading, updateOdometerReading } from "@/features/vehicles/odometer-actions";
 
 /**
@@ -17,7 +18,7 @@ import { deleteOdometerReading, updateOdometerReading } from "@/features/vehicle
  * sheet: change it, or hold to delete it, with Undo (C350). Service and emission values have no button here: they
  * are edited in their own sheet.
  */
-export function OdometerReadingRow({ reading, dateLabel, spare = false, children }: { reading?: VehicleOdometerReading; dateLabel: string; /** A row with no button keeps its room, so the km of every row line up. */ spare?: boolean; children: ReactNode }) {
+export function OdometerReadingRow({ reading, points, today, dateLabel, spare = false, children }: { reading?: VehicleOdometerReading; /** Every dated km of the vehicle. */ points: readonly OdometerPoint[]; today: string; dateLabel: string; /** A row with no button keeps its room, so the km of every row line up. */ spare?: boolean; children: ReactNode }) {
   const [editing, setEditing] = useState(false);
   const deleteSoon = useDeleteSoon();
   const line = useRef<HTMLDivElement>(null);
@@ -34,10 +35,10 @@ export function OdometerReadingRow({ reading, dateLabel, spare = false, children
         ) : null}
       </div>
       {reading ? (
-        <SheetPanel growFrom={line} open={editing} onOpenChange={setEditing} title={`Reading, ${dateLabel}`} crumb="/ Odometer" bare>
+        <SheetPanel growFrom={line} open={editing} onOpenChange={setEditing} title="Odometer reading" crumb="/ Odometer" bare>
           {(close) => (
             <>
-              <OdometerForm action={updateOdometerReading} reading={reading} onDone={close} />
+              <OdometerForm action={updateOdometerReading} reading={reading} points={points} today={today} onDone={close} />
               <HoldButton
                 label="Hold to delete"
                 seconds={HOLD_SECONDS.undoable}

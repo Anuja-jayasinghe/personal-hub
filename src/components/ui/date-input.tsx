@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "cn";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -202,7 +202,7 @@ type Props = Omit<ComponentProps<"input">, "type" | "value" | "defaultValue" | "
   min?: string;
   max?: string;
   /** Words in place of the plain date, for a date that sits in a line of text; the field then has no icon. */
-  words?: string;
+  words?: ReactNode;
 };
 
 /**
