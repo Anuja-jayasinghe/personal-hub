@@ -247,10 +247,10 @@ describe("the cards", () => {
     const list = cards([renewal("Revenue licence", 268), renewal("Insurance", 1), renewal("Emission test", -3), renewal("Other", 0)]);
     expect(list.filter((c) => c.item).map((c) => c.label)).toEqual(["Emission test, 3 days late", "Other, ends today", "Insurance, 1 day left", "Revenue licence, 268 days left"]);
   });
-  it("the ring is green over 30 days, amber inside 30, red inside 7 or late", () => {
-    const list = cards([renewal("A", 268), renewal("B", 30), renewal("C", 31), renewal("D", 7), renewal("E", 8), renewal("F", -1)]);
+  it("the ring is green over 30 days, orange from 30, red only when late (C443)", () => {
+    const list = cards([renewal("A", 268), renewal("B", 30), renewal("C", 31), renewal("D", 7), renewal("E", 0), renewal("F", -1)]);
     const tone = Object.fromEntries(list.filter((c) => c.item).map((c) => [c.title, c.tone]));
-    expect(tone).toEqual({ A: "ok", B: "soon", C: "ok", D: "overdue", E: "soon", F: "overdue" });
+    expect(tone).toEqual({ A: "ok", B: "soon", C: "ok", D: "soon", E: "soon", F: "overdue" });
   });
   it("show only the current renewal of a type, and no card for a type with no record", () => {
     const old = renewal("Insurance", -10, { renewedAt: new Date("2026-11-01T00:00:00Z") });

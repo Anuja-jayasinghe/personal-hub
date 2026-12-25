@@ -52,7 +52,10 @@ export function VehicleCard({ vehicle, preview, due, watched = false, eager = fa
               </span>
             </span>
           ) : watched && !vehicle.archivedAt ? (
-            <span className="shrink-0 font-mono text-[0.6875rem] text-muted-foreground">all clear</span>
+            <span className="flex shrink-0 items-center gap-2 font-mono text-[0.6875rem] text-muted-foreground">
+              <span aria-hidden className="size-2 rounded-full bg-covered" />
+              all clear
+            </span>
           ) : null}
         </span>
       </Link>

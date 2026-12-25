@@ -222,7 +222,7 @@ describe("current versus earlier", () => {
   });
 
   it("colours days left like the countdown ring, words them plainly and offers Renew inside 30 days", () => {
-    expect([toneOfDays(31), toneOfDays(30), toneOfDays(8), toneOfDays(7), toneOfDays(-2)]).toEqual(["ok", "soon", "soon", "overdue", "overdue"]);
+    expect([toneOfDays(31), toneOfDays(30), toneOfDays(7), toneOfDays(0), toneOfDays(-1)]).toEqual(["ok", "soon", "soon", "soon", "overdue"]);
     expect(daysWords(81)).toBe("81 days left");
     expect(daysWords(1)).toBe("1 day left");
     expect(daysWords(0)).toBe("Ends today");
@@ -370,7 +370,7 @@ describe("at-a-glance tiles (issue #211)", () => {
     const label = (kind: string) => glanceLabel(groups.find((g) => g.kind === kind)!, TODAY);
     expect(label("license")).toEqual({ text: "30 days left", tone: "soon" });
     expect(label("emission")).toEqual({ text: "3 days late", tone: "overdue" });
-    expect(label("insurance")).toEqual({ text: "Ends today", tone: "overdue" });
+    expect(label("insurance")).toEqual({ text: "Ends today", tone: "soon" });
     expect(label("book")).toEqual({ text: "Feb 2014", tone: null });
     expect(label("other")).toEqual({ text: "2 papers", tone: null });
   });
@@ -393,7 +393,7 @@ describe("at-a-glance tiles (issue #211)", () => {
   it("uses singular days, counts books, and falls back to a paper count", () => {
     const days = (iso: string) =>
       glanceLabel(tilesOf({ renewals: [renewal("l", "Revenue licence", null, iso)], renewalFiles: new Map([["l", [file("f", "CAB-1234_license_x.pdf")]]]) }).find((x) => x.kind === "license")!, TODAY);
-    expect(days("2026-11-24")).toEqual({ text: "1 day left", tone: "overdue" });
+    expect(days("2026-11-24")).toEqual({ text: "1 day left", tone: "soon" });
     expect(days("2026-11-22")).toEqual({ text: "1 day late", tone: "overdue" });
 
     const book = (n: number) => tilesOf({ documents: Array.from({ length: n }, (_, i) => file(`b${i}`, `scan${i}.pdf`, { title: "Registration book" })) }).find((x) => x.kind === "book")!;

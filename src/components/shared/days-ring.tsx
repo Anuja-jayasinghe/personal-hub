@@ -1,9 +1,13 @@
+import { toneOfDays } from "@/features/vehicles/papers";
 import { rem } from "@/lib/rem";
+
+/** Good, close and late: the green of the Warranties page, and the hub's orange and red. */
+const TONE = { ok: "var(--covered)", soon: "var(--status-soon)", overdue: "var(--status-overdue)" } as const;
 
 /**
  * A countdown ring (DESIGN.md, Other number pictures; board HVehicleForms): a circle filled for the
- * days left out of `ofDays`, with the number of days in the middle. Grey, white inside 30 days, red
- * only when late (C323).
+ * days left out of `ofDays`, with the number of days in the middle. Green while there is time,
+ * orange from 30 days, a whole red ring only when late; only the ring takes the colour (C443).
  */
 export function DaysRing({
   days,
@@ -26,25 +30,28 @@ export function DaysRing({
   const stroke = bare ? (size * 6) / 64 : size >= 100 ? 8 : 6;
   const r = bare ? (size * 27) / 64 : (size - stroke) / 2 - 2;
   const c = 2 * Math.PI * r;
-  const share = days <= 0 ? 0 : Math.min(1, days / ofDays);
-  const dash = Math.max(days > 0 ? 4 : 0, share * c);
-  const tone = days < 0 ? "var(--status-overdue)" : days <= 30 ? "var(--foreground)" : bare ? "#8a8f98" : "var(--label)";
+  const late = days < 0;
+  const share = late ? 0 : Math.min(1, days / ofDays);
+  const dash = Math.max(4, share * c);
+  const tone = TONE[toneOfDays(days)];
   const shown = days < 0 ? -days : days;
 
   return (
     <svg width={rem(size)} height={rem(size)} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label} className={`shrink-0 ${className}`}>
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--raised)" strokeWidth={stroke} />
-      <circle
-        cx={size / 2}
-        cy={size / 2}
-        r={r}
-        fill="none"
-        stroke={tone}
-        strokeWidth={stroke}
-        strokeLinecap="round"
-        strokeDasharray={`${dash} ${c}`}
-        transform={`rotate(-90 ${size / 2} ${size / 2})`}
-      />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={late ? tone : "var(--raised)"} strokeWidth={stroke} />
+      {late ? null : (
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke={tone}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={`${dash} ${c}`}
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        />
+      )}
       {days > 0 && !bare ? <circle cx={size / 2} cy={stroke / 2 + 2} r={stroke * 0.6} fill={tone} /> : null}
       <text
         x={size / 2}

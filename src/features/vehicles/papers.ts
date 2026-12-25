@@ -280,9 +280,9 @@ export function timelineOf(current: Paper | null, earlier: readonly Paper[]): Ti
   return entries;
 }
 
-/** Green over 30 days, amber inside 30, red inside 7 or past: the same steps as the countdown ring. */
+/** Good over 30 days, close from 30, late only when past (C443): the steps of the countdown ring and every other date on Vehicles. */
 export function toneOfDays(days: number): "ok" | "soon" | "overdue" {
-  return days <= 7 ? "overdue" : days <= 30 ? "soon" : "ok";
+  return days < 0 ? "overdue" : days <= 30 ? "soon" : "ok";
 }
 
 /** Whether "Renew" shows: within RENEW_WITHIN_DAYS of the end, or overdue. */

@@ -32,10 +32,11 @@ The source of truth is [`src/theme/theme.css`](src/theme/theme.css). Use semanti
 | Primary action | `#F0F0F0` with black text |
 | Mark and focus ring | `#4388F5` |
 | Close to a limit, due soon | `#FF9138` |
+| Good for now, on Vehicles' due dates and Warranties (C443) | `#7CD68A` |
 | Filling a button while it saves, nothing else (C418) | `#3DDC84` |
 | Late, over | `#FF4D55` |
 
-State colours communicate recorded state only and always appear with text or an icon. Blue is for the mark and the focus ring, not for actions.
+State colours communicate recorded state only and always appear with text or an icon. On Vehicles the days ring is green over 30 days, orange from 30 and red only when late; the number, name and date beside it stay white and grey (C443). Blue is for the mark and the focus ring, not for actions.
 
 ## Type and shape
 
