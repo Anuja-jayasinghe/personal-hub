@@ -25,6 +25,21 @@ const standingWords = (s: Standing) => (s.left < 0 ? `${units(-s.left)} over` : 
  */
 const FILLS = "xl:h-auto xl:min-h-[17.5rem] xl:flex-1 xl:[@media(min-height:58rem)]:min-h-[14rem]";
 
+/** The marks wait until the chart is on screen, then grow, once (C414): on a phone the charts start below the first view. */
+function growWhenSeen(el: HTMLElement | null) {
+  if (!el) return;
+  const seen = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      el.setAttribute("data-seen", "");
+      seen.disconnect();
+    },
+    { threshold: 0.35 },
+  );
+  seen.observe(el);
+  return () => seen.disconnect();
+}
+
 type Said = { id: string; short: string; mark: ReactNode; used: number | null; note: string; heat: string };
 
 /** The line at the top of a chart: the key to its marks and the figures of what is pointed at, or picked. */
@@ -130,6 +145,7 @@ export function CycleChart({ period, end, meters, liveId, rules, today, heading 
         />
       </div>
       <div
+        ref={growWhenSeen}
         role="group"
         tabIndex={0}
         aria-label={`Units used since ${dayMonthIn(open, today)}. ${label}.${lands === null ? "" : ` ${live!.name} lands at about ${units(lands)} on ${dayMonthIn(end, today)}.`} Left and right arrows go through the readings.`}
@@ -152,24 +168,6 @@ export function CycleChart({ period, end, meters, liveId, rules, today, heading 
             {[rules.low, rules.high].map((limit) => (
               <line key={limit} x1={0} x2={100} y1={y(limit)} y2={y(limit)} stroke="var(--input)" strokeDasharray="3 5" vectorEffect="non-scaling-stroke" />
             ))}
-            {live && lands !== null ? (
-              <line
-                x1={x(now.date)}
-                y1={y(used[live.id])}
-                x2={lands > most ? round(x(now.date) + ((100 - x(now.date)) * (most - used[live.id])) / (lands - used[live.id])) : 100}
-                y2={y(Math.min(lands, most))}
-                stroke={heat(live.id)}
-                strokeWidth={1.4}
-                strokeDasharray="6 5"
-                opacity={0.55}
-                vectorEffect="non-scaling-stroke"
-              />
-            ) : null}
-            <g key={period.month} className="hub-line-in">
-              {[...drawn].reverse().map((m) => (
-                <polyline key={m.id} points={line(m)} fill="none" stroke={heat(m.id)} strokeWidth={2.2} strokeDasharray={m.dash} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-              ))}
-            </g>
           </svg>
           {[rules.low, rules.high].map((limit) => (
             <span key={limit} aria-hidden className="absolute left-0 -translate-y-full pb-0.5 font-mono text-[0.625rem] leading-none text-muted-foreground md:text-[0.6875rem]" style={{ top: `${y(limit)}%` }}>
@@ -178,40 +176,61 @@ export function CycleChart({ period, end, meters, liveId, rules, today, heading 
             </span>
           ))}
           {shown ? <span aria-hidden className="absolute inset-y-0 w-px -translate-x-1/2 bg-foreground/35" style={{ left: `${x(shown.date)}%` }} /> : null}
-          {drawn.flatMap((m) =>
-            m.points.map((d, i) => {
-              const big = d === shown || i === m.points.length - 1;
-              return d.date === open || (d.cells[m.id].added === null && d !== shown) ? null : (
-                <span
-                  key={`${m.id}:${d.date}`}
-                  aria-hidden
-                  className={`absolute -translate-1/2 rounded-full ring-2 ring-card transition-[width,height] duration-150 ${big ? "size-[0.5625rem]" : "size-1.5"}`}
-                  style={{ left: `${x(d.date)}%`, top: `${y(d.cells[m.id].used)}%`, background: heat(m.id) }}
+          {/* Everything that was read, and what comes of it, is uncovered from the first day on. */}
+          <div className="hub-line-in pointer-events-none absolute inset-0">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-0 size-full overflow-visible">
+              {live && lands !== null ? (
+                <line
+                  x1={x(now.date)}
+                  y1={y(used[live.id])}
+                  x2={lands > most ? round(x(now.date) + ((100 - x(now.date)) * (most - used[live.id])) / (lands - used[live.id])) : 100}
+                  y2={y(Math.min(lands, most))}
+                  stroke={heat(live.id)}
+                  strokeWidth={1.4}
+                  strokeDasharray="6 5"
+                  opacity={0.55}
+                  vectorEffect="non-scaling-stroke"
                 />
-              );
-            }),
-          )}
-          {tags.map((m) => (
-            <span key={m.id} aria-hidden className="absolute -translate-y-1/2 pl-2.5 text-[0.6875rem] leading-none whitespace-nowrap text-muted-foreground md:text-xs" style={{ left: `${x(now.date)}%`, top: `${m.y}%` }}>
-              {/* On the card's own black, so a limit's line does not run through the words. */}
-              <span className="rounded-sm bg-card py-0.5">
-                {m.short}{" "}
-                <span className="font-semibold" style={{ color: heat(m.id) }}>
-                  {units(used[m.id])}
+              ) : null}
+              {[...drawn].reverse().map((m) => (
+                <polyline key={m.id} points={line(m)} fill="none" stroke={heat(m.id)} strokeWidth={2.2} strokeDasharray={m.dash} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              ))}
+            </svg>
+            {drawn.flatMap((m) =>
+              m.points.map((d, i) => {
+                const big = d === shown || i === m.points.length - 1;
+                return d.date === open || (d.cells[m.id].added === null && d !== shown) ? null : (
+                  <span
+                    key={`${m.id}:${d.date}`}
+                    aria-hidden
+                    className={`absolute -translate-1/2 rounded-full ring-2 ring-card transition-[width,height] duration-150 ${big ? "size-[0.5625rem]" : "size-1.5"}`}
+                    style={{ left: `${x(d.date)}%`, top: `${y(d.cells[m.id].used)}%`, background: heat(m.id) }}
+                  />
+                );
+              }),
+            )}
+            {tags.map((m) => (
+              <span key={m.id} aria-hidden className="absolute -translate-y-1/2 pl-2.5 text-[0.6875rem] leading-none whitespace-nowrap text-muted-foreground md:text-xs" style={{ left: `${x(now.date)}%`, top: `${m.y}%` }}>
+                {/* On the card's own black, so a limit's line does not run through the words. */}
+                <span className="rounded-sm bg-card py-0.5">
+                  {m.short}{" "}
+                  <span className="font-semibold" style={{ color: heat(m.id) }}>
+                    {units(used[m.id])}
+                  </span>
                 </span>
               </span>
-            </span>
-          ))}
-          {live && lands !== null ? (
-            <>
-              {lands <= most ? <span aria-hidden className="absolute left-full size-[0.4375rem] -translate-1/2 rounded-full border-[1.4px] bg-card" style={{ top: `${y(lands)}%`, borderColor: heat(live.id) }} /> : null}
-              <span aria-hidden className="absolute left-full -translate-y-1/2 pl-2 font-mono text-[0.6875rem] leading-none whitespace-nowrap text-muted-foreground" style={{ top: `${y(Math.min(lands, most))}%`, ...(landsStage === "cool" ? {} : { color: HEAT[landsStage] }) }}>
-                <span className="max-md:hidden">about </span>
-                <span className="md:hidden">~</span>
-                {units(lands)}
-              </span>
-            </>
-          ) : null}
+            ))}
+            {live && lands !== null ? (
+              <>
+                {lands <= most ? <span aria-hidden className="absolute left-full size-[0.4375rem] -translate-1/2 rounded-full border-[1.4px] bg-card" style={{ top: `${y(lands)}%`, borderColor: heat(live.id) }} /> : null}
+                <span aria-hidden className="absolute left-full -translate-y-1/2 pl-2 font-mono text-[0.6875rem] leading-none whitespace-nowrap text-muted-foreground" style={{ top: `${y(Math.min(lands, most))}%`, ...(landsStage === "cool" ? {} : { color: HEAT[landsStage] }) }}>
+                  <span className="max-md:hidden">about </span>
+                  <span className="md:hidden">~</span>
+                  {units(lands)}
+                </span>
+              </>
+            ) : null}
+          </div>
           {days.map((d, i) => (
             <span key={d.date} aria-hidden className="absolute top-full" style={{ left: `${along[i]}%` }}>
               <span className="absolute h-1 w-px -translate-x-1/2 bg-muted-foreground/70" />
@@ -230,7 +249,7 @@ export function CycleChart({ period, end, meters, liveId, rules, today, heading 
 }
 
 /** One meter's bar: how far it got towards its own limit, with what went past it in red. Everything is per cent of `most`. */
-function Bar({ stand, most, index, running }: { stand: Standing | undefined; most: number; index: number; running: boolean }) {
+function Bar({ stand, most, index, running, delay }: { stand: Standing | undefined; most: number; index: number; running: boolean; delay: number }) {
   if (!stand)
     return (
       <span className="relative h-full w-[1.3125rem] md:w-8">
@@ -246,7 +265,7 @@ function Bar({ stand, most, index, running }: { stand: Standing | undefined; mos
   return (
     <span className="relative h-full w-[1.3125rem] md:w-8">
       <span className="absolute inset-x-0 bottom-0 rounded-t-[0.25rem] bg-foreground/6" style={{ height: `${pct(limit)}%` }} />
-      <span className="hub-bar-in absolute inset-0">
+      <span className="hub-bar-in absolute inset-0" style={{ animationDelay: `${delay}ms` }}>
         <span
           className={`absolute inset-x-0 bottom-0 ${over ? "" : "rounded-t-[0.25rem]"} ${running ? "border-[1.5px] border-b-0 border-dashed" : ""}`}
           style={{ height: `${fill}%`, ...(running ? { borderColor: OUTLINES[k] } : { background: SHADES[k] }) }}
@@ -256,13 +275,13 @@ function Bar({ stand, most, index, running }: { stand: Standing | undefined; mos
       </span>
       <span className="absolute -inset-x-px h-[1.5px] bg-muted-foreground" style={{ bottom: `${pct(limit)}%` }} />
       <span
-        className={`absolute inset-x-0 text-center text-[0.625rem] leading-none font-semibold md:text-xs ${inside ? "translate-y-full pt-2" : "pb-1.5"}`}
-        style={{ bottom: `${fill}%`, color: inside && !running ? INKS[k] : "var(--foreground)" }}
+        className={`hub-figure-in absolute inset-x-0 text-center text-[0.625rem] leading-none font-semibold md:text-xs ${inside ? "translate-y-full pt-2" : "pb-1.5"}`}
+        style={{ animationDelay: `${delay + 450}ms`, bottom: `${fill}%`, color: inside && !running ? INKS[k] : "var(--foreground)" }}
       >
         {units(used)}
       </span>
       {over ? (
-        <span className="absolute inset-x-0 pb-2 text-center text-[0.625rem] leading-none font-semibold text-destructive md:text-xs" style={{ bottom: `${pct(used)}%` }}>
+        <span className="hub-figure-in absolute inset-x-0 pb-2 text-center text-[0.625rem] leading-none font-semibold text-destructive md:text-xs" style={{ animationDelay: `${delay + 550}ms`, bottom: `${pct(used)}%` }}>
           +{units(used - limit)}
         </span>
       ) : null}
@@ -292,7 +311,7 @@ export function MonthBars({ periods, from, pick, onPick, meters, rules, monthNam
           })}
         />
       </div>
-      <div className={`flex h-48 items-stretch gap-0.5 md:h-[15.625rem] ${FILLS}`}>
+      <div ref={growWhenSeen} className={`flex h-48 items-stretch gap-0.5 md:h-[15.625rem] ${FILLS}`}>
         {shown.map((p, i) => {
           const stand = standings(p.used, ids, rules);
           const index = from + i;
@@ -310,7 +329,7 @@ export function MonthBars({ periods, from, pick, onPick, meters, rules, monthNam
               <span aria-hidden className="relative w-full flex-1 opacity-75 transition-opacity duration-200 group-hover:opacity-100 group-aria-pressed:opacity-100">
                 <span className="absolute inset-0 flex items-end justify-center gap-[0.1875rem] md:gap-1.5">
                   {meters.map((m, k) => (
-                    <Bar key={m.id} stand={stand[m.id]} most={most} index={k} running={p.running} />
+                    <Bar key={m.id} stand={stand[m.id]} most={most} index={k} running={p.running} delay={i * 70 + k * 35} />
                   ))}
                 </span>
               </span>

@@ -218,17 +218,24 @@
   }
 }
 
-/* The Electricity charts (C413): the lines are drawn from the left and the bars grow, once, when they appear. */
-@media (prefers-reduced-motion: no-preference) {
-  .hub-line-in { animation: hub-line-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-  .hub-bar-in { transform-origin: bottom; animation: hub-bar-in 600ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* The Electricity charts (C413, C414): the lines are uncovered from the first day on, dots and names with them, and the
+   bars grow from the ground one month after the other, their figures last. Once,
+   when the chart comes into view, and the lines again for each month picked. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .hub-line-in { animation: hub-line-in 1100ms cubic-bezier(0.45, 0.05, 0.2, 1) both paused; }
+  .hub-bar-in { transform-origin: bottom; animation: hub-bar-in 750ms cubic-bezier(0.2, 0.9, 0.25, 1) both paused; }
+  .hub-figure-in { animation: hub-figure-in 250ms ease-out both paused; }
+  [data-seen] :is(.hub-line-in, .hub-bar-in, .hub-figure-in) { animation-play-state: running; }
 }
 @keyframes hub-line-in {
-  from { clip-path: inset(-10% 100% -10% 0); }
-  to { clip-path: inset(-10% 0 -10% 0); }
+  from { clip-path: inset(-1rem 100% -1rem -1rem); }
+  to { clip-path: inset(-1rem -7rem -1rem -1rem); }
 }
 @keyframes hub-bar-in {
   from { transform: scaleY(0); }
+}
+@keyframes hub-figure-in {
+  from { opacity: 0; }
 }
 
 /* A list that scrolls inside its card fades at the lower edge while there is more below (C412). A list that fits, and a
