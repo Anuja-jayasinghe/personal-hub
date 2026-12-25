@@ -445,3 +445,13 @@
 }
 @keyframes hub-wake-bar { from { opacity: 0; } }
 @keyframes hub-wake-part { from { opacity: 0; translate: 0 8px; } }
+
+/* Bills are written on paper: no browser arrows in a slip's number fields (C426). */
+#bill-items input[type="number"] {
+  appearance: textfield;
+}
+#bill-items input[type="number"]::-webkit-inner-spin-button,
+#bill-items input[type="number"]::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}

@@ -541,8 +541,9 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
   );
 
   return (
-    <div id="bill-items" className="-mt-3 lg:-mt-2">
-      <div className="grid items-start justify-items-center lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)_minmax(14.375rem,5fr)] lg:gap-x-6 xl:grid-cols-[minmax(0,30.25rem)_minmax(0,19rem)_minmax(15rem,1fr)] xl:gap-x-[1.875rem]">
+    // The same picture, larger, where there is room for it (C426). The drawing is 1140 wide.
+    <div id="bill-items" className="-mt-3 lg:-mt-2 min-[92rem]:[zoom:1.1] min-[100rem]:[zoom:1.2] min-[108rem]:[zoom:1.3]">
+      <div className="grid items-start justify-items-center lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)_minmax(14.375rem,5fr)] lg:gap-x-6 xl:grid-cols-[minmax(0,30.25rem)_minmax(0,19rem)_minmax(15rem,20rem)] xl:justify-between xl:gap-x-[1.875rem]">
         {/* To pay */}
         <div className="flex w-full max-w-[27.5rem] flex-col items-center lg:max-w-[30.25rem]">
           <DotMatrixPrinter className="-mb-2 hidden lg:block" />
