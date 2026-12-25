@@ -50,8 +50,7 @@ function Cheques() {
   );
 }
 
-/** The drawings, also in the small Home of Settings › What Home shows (C462). */
-export const TILE_ART: Record<TileKey, () => React.ReactElement> = { bills: Bills, vehicles: Car, cheques: Cheques };
+const TILE_ART: Record<TileKey, () => React.ReactElement> = { bills: Bills, vehicles: Car, cheques: Cheques };
 const NAME: Record<TileKey, string> = { bills: "Bills", vehicles: "Vehicles", cheques: "Cheques" };
 
 /** A tile per section on a phone (C201, C206): a drawn object and its figure; the name is for screen readers. */

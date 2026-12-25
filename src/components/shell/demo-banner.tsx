@@ -21,7 +21,7 @@ export function DemoBanner({ waiting }: { waiting: boolean }) {
   }, [touched]);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 flex justify-center px-2 md:bottom-6 md:pl-24">
+    <div data-demo-pill className="pointer-events-none fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 flex justify-center px-2 md:bottom-6 md:pl-24">
       <div role="status" className="pointer-events-auto flex h-[2.875rem] max-w-full items-center rounded-full border border-white/30 bg-popover/95 pr-1.5 whitespace-nowrap">
         <button
           type="button"

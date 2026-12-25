@@ -3,7 +3,7 @@ import { getRules } from "@/features/settings/queries";
 import { connection } from "next/server";
 import { cache } from "react";
 import { todayInAppTz } from "@/lib/format";
-import { computeReminders, type ReminderResult } from "./engine";
+import { computeReminders, type ReminderItem, type ReminderResult } from "./engine";
 import { allowsSourceArea } from "@/features/people/access";
 import { loadSources, reminderSources, SOURCE_AREA } from "./sources";
 import { getAccess } from "@/lib/auth";
@@ -12,6 +12,8 @@ export type RemindersData = {
   /** The calendar day used for the calculation, in the app time zone. */
   today: string;
   results: ReminderResult[];
+  /** Every dated item the sources gave, also those too far away to remind yet (Home's turntable in a quiet month, C470). */
+  items: ReminderItem[];
   /** Labels of sources that failed to load; the others still show. */
   failedSources: string[];
 };
@@ -31,7 +33,7 @@ async function loadReminders(): Promise<RemindersData> {
   const { loaded, failedSources } = await loadSources(sources);
   const items = loaded.flatMap((l) => l.items);
 
-  return { today, results: computeReminders(items, today, (await getRules()).leadDays), failedSources };
+  return { today, results: computeReminders(items, today, (await getRules()).leadDays), items, failedSources };
 }
 
 export const getReminders = cache(loadReminders);

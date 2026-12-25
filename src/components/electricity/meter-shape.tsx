@@ -8,7 +8,7 @@ export function MeterShape({ large = false }: { /** As on the Electricity page (
   return (
     <div aria-hidden className={`@container relative mx-auto w-full max-w-[21.875rem] ${large ? "md:max-w-[31rem]" : ""}`}>
       <svg viewBox="0 0 330 330" className="w-full">
-        <path d="M165 0V36" fill="none" stroke="#2E2E2E" strokeWidth={3} />
+        <path d="M165 0V36" fill="none" stroke="#2E2E2E" strokeWidth={3} className="hub-meter-wire" />
         <rect x={12} y={36} width={306} height={268} rx={24} fill="var(--card)" stroke="var(--input)" strokeWidth={1.2} />
         <circle cx={165} cy={36} r={4.5} fill="var(--quiet)" />
         {[95, 143, 191].map((x) => (

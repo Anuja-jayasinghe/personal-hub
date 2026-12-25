@@ -164,8 +164,8 @@ export function DrawnMeter({ name, used, left, reading, live, nearUnits, wireCon
   return (
     <div className={`relative mx-auto w-full ${large ? "max-w-[21.875rem] md:max-w-[31rem]" : "max-w-[21.875rem]"}`}>
       <svg viewBox="0 0 330 330" role="img" aria-label={words} className="w-full">
-        <path d="M165 0V36" fill="none" stroke="#2E2E2E" strokeWidth={3} />
-        {live ? <path d="M165 0V36" fill="none" stroke={heat} strokeWidth={3} strokeDasharray="5 7" className="hub-meter-heat motion-safe:animate-[hub-feed_0.9s_linear_infinite]" /> : null}
+        <path d="M165 0V36" fill="none" stroke="#2E2E2E" strokeWidth={3} className="hub-meter-wire" />
+        {live ? <path d="M165 0V36" fill="none" stroke={heat} strokeWidth={3} strokeDasharray="5 7" className="hub-meter-wire hub-meter-heat motion-safe:animate-[hub-feed_0.9s_linear_infinite]" /> : null}
         <rect x={12} y={36} width={306} height={268} rx={24} fill="var(--card)" stroke="var(--input)" strokeWidth={1.2} />
         <circle cx={165} cy={36} r={4.5} fill={live ? heat : "var(--quiet)"} />
         <text x={30} y={56} fontSize={14} fontWeight={600} fill="var(--foreground)">

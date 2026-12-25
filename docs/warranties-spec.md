@@ -8,7 +8,7 @@ This spec is normative with `CORE_RULES.md` HUB-007 and `docs/access-spec.md`.
 
 Answer one question for each thing in the house: is it still under warranty, and where is the proof. An item and its warranty period, nothing more (C281).
 
-Out of scope: claims, several covers on one item, reminders and notifications (C282), reading receipts automatically, and moving vehicle warranty papers out of Vehicle documents. Warranties are not on Home (C289).
+Out of scope: claims, several covers on one item, reminders and notifications (C282), reading receipts automatically, and moving vehicle warranty papers out of Vehicle documents. On a computer's Home, a warranty the person may see stands on the turntable when it ends within 30 days, or later when little else is due (C470); on a phone Warranties are not on Home (C289).
 
 ## Records
 
