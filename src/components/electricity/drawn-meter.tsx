@@ -15,6 +15,8 @@ export type DrawnMeterProps = {
   nearUnits: number;
   /** A control laid over the supply wire of an idle meter (C218). */
   wireControl?: ReactNode;
+  /** The Electricity page, where the meters are the main thing: they fill their columns from tablet width up (C405). */
+  large?: boolean;
 };
 
 const HEAT: Record<MeterStage, string> = { cool: "var(--foreground)", near: "var(--status-soon)", over: "var(--destructive)" };
@@ -82,7 +84,7 @@ function useDecimalDigit(key: string, live: boolean) {
  * The hub's meter (the redesign's M5a): units used this cycle on the large wheels, a disc that turns on the
  * live meter with a rim that fills towards the limit, and the reading on the register below.
  */
-export function DrawnMeter({ name, used, left, reading, live, nearUnits, wireControl }: DrawnMeterProps) {
+export function DrawnMeter({ name, used, left, reading, live, nearUnits, wireControl, large = false }: DrawnMeterProps) {
   const stage = meterStage(left, nearUnits);
   const heat = HEAT[stage];
   const units = used === null ? 0 : Math.floor(used / 100);
@@ -98,7 +100,7 @@ export function DrawnMeter({ name, used, left, reading, live, nearUnits, wireCon
   const words = `${name}: ${used === null ? "not counting until there is a bill" : `${units} units used this cycle${left === null ? "" : left >= 0 ? `, ${Math.floor(left / 100)} left` : `, ${Math.ceil(-left / 100)} over`}, ${resting ? "resting" : word}`}${reading === null ? "" : `. Latest reading ${Math.floor(reading / 100)}`}${live === true ? ". Live" : live === false ? ". Idle" : ""}.`;
 
   return (
-    <div className="relative mx-auto w-full max-w-[21.875rem]">
+    <div className={`relative mx-auto w-full ${large ? "max-w-[21.875rem] md:max-w-[31rem]" : "max-w-[21.875rem]"}`}>
       <svg viewBox="0 0 330 330" role="img" aria-label={words} className="w-full">
         <path d="M165 0V36" fill="none" stroke="#2E2E2E" strokeWidth={3} />
         {live ? <path d="M165 0V36" fill="none" stroke={heat} strokeWidth={3} strokeDasharray="5 7" className="motion-safe:animate-[hub-feed_0.9s_linear_infinite]" /> : null}

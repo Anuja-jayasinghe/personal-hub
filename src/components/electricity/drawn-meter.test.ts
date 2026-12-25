@@ -33,3 +33,11 @@ describe("the tenths wheel (C404)", () => {
     }
   });
 });
+
+describe("the meter's size (C405)", () => {
+  it("grows from tablet width up only where it is asked to", () => {
+    const meter = (large?: boolean) => renderToStaticMarkup(createElement(DrawnMeter, { name: "A", used: 100, left: 100, reading: 100, live: true, nearUnits: 10, large }));
+    expect(meter(true)).toContain("md:max-w-[31rem]");
+    expect(meter()).not.toContain("31rem");
+  });
+});

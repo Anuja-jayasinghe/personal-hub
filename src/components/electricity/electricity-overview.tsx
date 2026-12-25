@@ -81,6 +81,7 @@ export function ElectricityOverview({
                 live={live ? live.meterId === m.id : null}
                 nearUnits={nearUnits}
                 wireControl={liveControlFor?.(m.id)}
+                large
               />
             </div>
           );

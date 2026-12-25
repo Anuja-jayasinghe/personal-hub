@@ -10,8 +10,8 @@ export default async function ElectricityLoading() {
     <div role="status" aria-label="Loading Electricity" className="flex flex-col gap-3 md:gap-5">
       <PageHeader title="Electricity" stamp={dayStamp(todayInAppTz())} />
       <div className="grid gap-3 md:gap-5 xl:grid-cols-3">
-        <Skeleton className="h-80 rounded-2xl xl:col-span-2" />
-        <Skeleton className="h-80 rounded-2xl" />
+        <Skeleton className="h-80 w-full rounded-2xl md:aspect-[2/1] md:h-auto md:max-h-[31rem] xl:col-span-2" />
+        <Skeleton className="h-80 rounded-2xl xl:h-auto" />
       </div>
       <Skeleton className="h-60 rounded-2xl" />
     </div>
