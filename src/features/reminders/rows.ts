@@ -35,8 +35,8 @@ export function sectionWord(href: string): string {
  */
 export function reminderRow({ item, daysUntil, level }: ReminderResult, today: string) {
   const date = daysUntil < 0 ? dayMonthIn(item.dueDate, today) : dayMonth(item.dueDate);
-  // The amount joins the small line, so the title stays short enough to read at a glance on a phone.
+  // The amount leaves the title, so it reads at a glance; a phone has no room for it at all.
   const { name, amount } = splitAmount(item.title);
-  const meta = [sectionWord(item.href), item.kind === "autopay" ? "autopay" : null, date, amount].filter(Boolean).join(" · ");
-  return { id: item.id, title: name, href: item.href, meta, when: whenWords(daysUntil), icon: iconFor(item.href), level, daysUntil };
+  const meta = [sectionWord(item.href), item.kind === "autopay" ? "autopay" : null, date].filter(Boolean).join(" · ");
+  return { id: item.id, title: name, href: item.href, meta, amount, when: whenWords(daysUntil), icon: iconFor(item.href), level, daysUntil };
 }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getIcon } from "@/components/shell/icons";
-import { dueWords, lineDots, shortDay, WINDOW_DAYS, type UpArea, type UpRow, type UpTone } from "@/features/home/home";
+import { dueWords, lineDots, phoneRows, shortDay, WINDOW_DAYS, type UpArea, type UpRow, type UpTone } from "@/features/home/home";
 
 const ICON: Record<UpArea, string> = { bills: "receipt", vehicles: "car", cheques: "cheque", warranties: "shield", electricity: "zap" };
 const INK: Record<UpTone, string> = { late: "var(--destructive)", soon: "var(--status-soon)", later: "var(--foreground)" };
@@ -39,7 +39,9 @@ function Line({ rows, today }: { rows: readonly UpRow[]; today: string }) {
 }
 
 /** "Next up" (board H, with dates 3 of the dates board): the line, then every date as a row that opens its page. */
-export function NextUp({ rows, today }: { rows: readonly UpRow[]; today: string }) {
+export function NextUp({ rows, today, canSeeAll }: { rows: readonly UpRow[]; today: string; /** The person may open Reminders, where the rest of the rows are. */ canSeeAll: boolean }) {
+  // On a phone a long list would push the tiles off the first screen, so the rest waits in Reminders.
+  const first = canSeeAll ? phoneRows(rows) : rows.length;
   return (
     <section aria-labelledby="next-up" className="rounded-2xl border bg-card px-4 py-3.5">
       <h2 id="next-up" className="text-sm font-semibold">
@@ -54,7 +56,7 @@ export function NextUp({ rows, today }: { rows: readonly UpRow[]; today: string 
             {rows.map((r, i) => {
               const Icon = getIcon(ICON[r.area]);
               return (
-                <li key={r.key} className="home-rise border-t" style={{ animationDelay: `${Math.min(i, 8) * 45}ms` }}>
+                <li key={r.key} className={`home-rise border-t ${i >= first ? "max-md:hidden" : ""}`} style={{ animationDelay: `${Math.min(i, 8) * 45}ms` }}>
                   <Link href={r.href} className="flex min-h-11 items-center gap-3 rounded-md py-1 outline-none hover:bg-raised focus-visible:ring-2 focus-visible:ring-ring">
                     <Icon className={`size-[18px] shrink-0 ${TEXT[r.tone]}`} />
                     <span className="min-w-0 flex-1 text-[13px]">{r.label}</span>
@@ -64,6 +66,12 @@ export function NextUp({ rows, today }: { rows: readonly UpRow[]; today: string 
               );
             })}
           </ul>
+          {rows.length > first ? (
+            <Link href="/reminders" className="flex min-h-11 items-center justify-between rounded-md border-t text-[13px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:hidden">
+              All reminders
+              <span aria-hidden className="font-mono text-xs">{rows.length - first} more ›</span>
+            </Link>
+          ) : null}
         </>
       )}
     </section>

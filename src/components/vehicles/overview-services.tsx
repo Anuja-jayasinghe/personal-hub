@@ -15,8 +15,10 @@ import { SERVICES_ANCHOR } from "@/features/vehicles/tabs";
 export type ServiceRow = {
   id: string;
   title: string;
-  /** Date, odometer and garage, already worded. */
+  /** Date and odometer, already worded. */
   detail: string;
+  /** Shown after `detail` where there is room. */
+  garage: string | null;
   /** The cost, already formatted, or null. */
   cost: string | null;
   href: string;
@@ -51,11 +53,14 @@ export function OverviewServices({ rows, firstShown }: { rows: readonly ServiceR
               <Link
                 href={s.href}
                 scroll={false}
-                className="flex min-h-11 items-start gap-2.5 rounded-md py-4 outline-none hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex min-h-11 items-start gap-2.5 rounded-md py-3 outline-none hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="text-sm font-semibold">{s.title}</span>
-                  <span className="font-mono text-xs text-muted-foreground">{s.detail}</span>
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {s.detail}
+                    {s.garage ? <span className="max-md:hidden"> · {s.garage}</span> : null}
+                  </span>
                 </span>
                 {s.cost ? <span className="shrink-0 font-mono text-[13px] text-muted-foreground">{s.cost}</span> : null}
               </Link>

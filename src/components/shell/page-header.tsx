@@ -58,7 +58,7 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <header className="flex flex-wrap items-start gap-3">
+    <header className={`flex flex-wrap items-start gap-3 ${stamp ? "md:pb-2" : ""}`}>
       {back ? (
         <Link href={back.href} aria-label={`Back to ${back.label}`} className="flex size-11 shrink-0 items-center justify-center rounded-full border bg-card outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring md:hidden">
           <ArrowLeft aria-hidden className="size-4" />
@@ -75,8 +75,8 @@ export function PageHeader({
               <Crumb parent={parent} />
             </div>
           ) : null}
-          {stamp ? <p className="-mb-1 font-mono text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">{stamp}</p> : null}
-          <h1 className={`flex items-center text-2xl font-semibold tracking-tight ${stamp ? "" : "min-h-11 leading-tight"}`}>
+          {stamp ? <p className="-mb-1 font-mono md:-mb-0.5 text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">{stamp}</p> : null}
+          <h1 className={`flex items-center text-2xl font-semibold ${stamp ? "" : "min-h-11 leading-tight"}`}>
             {title}
           </h1>
           {description ? <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">{description}</p> : null}

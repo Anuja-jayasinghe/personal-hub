@@ -67,7 +67,7 @@ export function HomeView({ data: h }: { data: HomeData }) {
       <header className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="font-mono text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">{dayStamp(h.today)}</p>
-          <h1 className="text-2xl font-semibold tracking-tight">{h.settingUp ? "Welcome" : `Good ${greetingFor(h.hour).toLowerCase()}`}</h1>
+          <h1 className="text-2xl font-semibold">{h.settingUp ? "Welcome" : `Good ${greetingFor(h.hour).toLowerCase()}`}</h1>
         </div>
         <HeaderAccount />
       </header>
@@ -87,7 +87,7 @@ export function HomeView({ data: h }: { data: HomeData }) {
             {metered ? <Meters h={h} /> : null}
             {h.hasSections ? (
               <div className={long ? "min-w-0 lg:row-span-2" : "min-w-0"}>
-                <NextUp rows={h.rows} today={h.today} />
+                <NextUp rows={h.rows} today={h.today} canSeeAll={h.canSeeReminders} />
               </div>
             ) : null}
             {long ? chart : null}

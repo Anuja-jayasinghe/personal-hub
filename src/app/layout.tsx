@@ -31,7 +31,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`dark ${fontVariables} h-full antialiased`}>
+    <html lang="en" className={`dark ${fontVariables} h-full`}>
       <body className="min-h-full flex flex-col">
         {/* Keep the provider in the static root. Auth-dependent content has its own Suspense boundaries. */}
         <ClerkProvider appearance={clerkAppearance}>

@@ -15,6 +15,15 @@ export function formatMoney(amount: number): string {
   return moneyFormatter.format(amount);
 }
 
+/** An amount without the currency, for rows that are plainly money (the boards): "31,200", or "31,200.50" when there are cents. */
+export function plainAmount(amount: number): string {
+  const cents = Math.round(amount * 100);
+  return (cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 });
+}
+
+/** The same with the currency: "LKR 13,171". */
+export const shortMoney = (amount: number): string => `${code} ${plainAmount(amount)}`;
+
 /**
  * Formats a date in the app time zone, e.g. "13 Nov 2026". Built from the calendar day, not the locale's own
  * pattern: that pattern changes with the Node version ("Nov 13, 2026" on 26) and could differ from the browser's.

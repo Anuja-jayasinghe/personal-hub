@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ReminderResult } from "@/features/reminders/engine";
-import { billsTile, checkDots, chequesTile, dayStamp, dueWords, greetingFor, lineDots, meterCheckDue, nextUp, setupSteps, vehiclesTile } from "./home";
+import { billsTile, checkDots, chequesTile, dayStamp, dueWords, greetingFor, lineDots, meterCheckDue, nextUp, phoneRows, setupSteps, vehiclesTile } from "./home";
 
 const today = "2026-12-21";
 const reminder = (id: string, href: string, daysUntil: number, dueDate = today) => ({ item: { id, title: id, href, kind: "x", dueDate }, daysUntil }) as unknown as ReminderResult;
@@ -70,6 +70,16 @@ describe("tiles", () => {
     expect(vehiclesTile([])).toEqual({ figure: "All", line: "in date" });
     expect(vehiclesTile(nextUp({ reminders: [reminder("Insurance", "/vehicles/1", 9)], checks: [], today }))).toEqual({ figure: "1 due", line: "Insurance, 9 days" });
     expect(vehiclesTile(nextUp({ reminders: [reminder("Licence", "/vehicles/1", -1)], checks: [], today })).figure).toBe("1 late");
+  });
+
+  it("names the first thing due without the vehicle, so the line fits its tile", () => {
+    expect(vehiclesTile(nextUp({ reminders: [reminder("Insurance · Family car", "/vehicles/1", 9)], checks: [], today })).line).toBe("Insurance, 9 days");
+  });
+
+  it("shows three rows on a phone, and never holds back what is late or due today", () => {
+    const rows = (days: number[]) => nextUp({ reminders: days.map((d, i) => reminder(`r${i}`, "/bills", d)), checks: [], today });
+    expect(phoneRows(rows([1, 2, 3, 4, 5]))).toBe(3);
+    expect(phoneRows(rows([-3, -2, -1, 0, 5]))).toBe(4);
   });
 
   it("counts cheques in hand", () => {
