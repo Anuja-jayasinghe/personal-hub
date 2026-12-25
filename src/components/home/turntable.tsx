@@ -194,6 +194,10 @@ export function Turntable({ things, className = "" }: { things: TurnThing[]; cla
       const thrown = -drag.v * perPixel();
       drag = null;
       if (!press.current.dragged) return;
+      // Only the click that ends this drag is held back, never a later press of a key.
+      setTimeout(() => {
+        press.current.dragged = false;
+      });
       // It comes to rest at the thing nearest to where the throw would have ended.
       const aim = at + thrown * 160;
       const nearest = things.reduce((best, _, i) => (Math.abs(placeFrom(i, aim, places)) < Math.abs(placeFrom(best, aim, places)) ? i : best), 0);
@@ -270,7 +274,7 @@ export function Turntable({ things, className = "" }: { things: TurnThing[]; cla
       </Disc>
       <div className="home-now">
         {shown ? (
-          <Link key={shown.key} href={shown.href} tabIndex={-1} aria-hidden draggable={false} className="home-rise block rounded-lg px-3">
+          <Link key={shown.key} href={shown.href} tabIndex={-1} aria-hidden draggable={false} onClick={(e) => press.current.dragged && e.preventDefault()} className="home-rise block rounded-lg px-3">
             <span className="block truncate text-[1.625rem] leading-tight font-semibold">{shown.name}</span>
             <span className="block truncate font-mono text-[0.8125rem] leading-normal" style={{ color: shown.colour }}>{shown.line}</span>
             <span className="block truncate text-[0.8125rem] leading-normal text-muted-foreground">{shown.sum ?? "\u00a0"}</span>

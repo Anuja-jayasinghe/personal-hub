@@ -44,6 +44,7 @@
   .home-cable { display: block; position: absolute; z-index: 1; left: 50%; bottom: 89.7%; height: calc((5.125rem + 0.109 * var(--m)) * 150 / 130); width: auto; aspect-ratio: 2; translate: -50% 0; overflow: visible; pointer-events: none; }
   /* A narrow window has no room beside the greeting: both cables come from the middle instead. */
   @media (max-width: 69.99rem) { .home-stage .home-cable { scale: -1 1; } }
+  @media (max-width: 53.99rem) { .home-stage .home-meters { margin-top: 1.25rem; } }
   .home-core { transition: stroke 0.8s ease; }
 
   .home-table { container-type: size; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
