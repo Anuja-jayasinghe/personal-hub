@@ -30,7 +30,7 @@ export function VehicleCard({ vehicle, due, watched = false, eager = false, dens
             className="aspect-[16/10] w-full"
             renderClassName="max-w-[42.5rem]"
           />
-          {vehicle.registrationNumber ? <GovPlate registration={vehicle.registrationNumber} height={density === "dense" ? 30 : density === "balanced" ? 34 : 42} className="absolute bottom-4 left-4 origin-bottom-left max-md:bottom-3 max-md:left-3 max-md:scale-[0.72]" /> : null}
+          {vehicle.registrationNumber ? <GovPlate registration={vehicle.registrationNumber} height={density === "dense" ? 30 : density === "balanced" ? 34 : 42} className="absolute bottom-4 left-4 origin-bottom-left max-md:bottom-3 max-md:left-3.5 max-md:scale-[0.905]" /> : null}
         </div>
         <span className={`flex items-center gap-3 ${density === "dense" ? "px-2.5 pt-2.5 pb-3" : density === "balanced" ? "px-3 pt-3 pb-3.5" : "min-h-20 px-5 py-4"}`}>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">

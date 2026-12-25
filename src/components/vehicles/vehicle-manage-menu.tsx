@@ -33,7 +33,7 @@ export function VehicleManageMenu({ vehicle }: { vehicle: Vehicle }) {
       <div className="contents md:hidden">
         <Sheet open={phoneOpen} onOpenChange={setPhoneOpen}>
           <SheetTrigger render={<Button type="button" variant="outline" className={BOARD_BUTTON_GREY} />}>Manage</SheetTrigger>
-          <SheetBody title={vehicle.nickname} crumb={`/ ${vehicle.nickname} / Manage`} close={() => setPhoneOpen(false)}>
+          <SheetBody title={vehicle.nickname} crumb={`/ ${vehicle.nickname} / Manage`} bare close={() => setPhoneOpen(false)}>
             <ManageBody vehicle={vehicle} done={() => setPhoneOpen(false)} />
           </SheetBody>
         </Sheet>

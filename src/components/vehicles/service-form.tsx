@@ -2,11 +2,11 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { sendToStorage } from "@/components/shared/direct-upload";
+import { FileButton } from "@/components/shared/file-button";
 import { labelClass, labelTextClass } from "@/components/shared/form-styles";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { useKeepValuesOnError } from "@/components/shared/use-keep-values-on-error";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { ServiceFields, useOilMarker } from "@/components/vehicles/service-fields";
 import type { VehicleService } from "@/db/schema";
 import { uploadAttachment } from "@/features/shared/actions";
@@ -108,10 +108,10 @@ export function ServiceForm({ action, serviceTypes, vehicleId, service, defaultD
       />
 
       {canAttach && !service ? (
-        <label className={labelClass}>
+        <div className={labelClass}>
           <span className={labelTextClass}>The invoice (optional): a photo, scan or PDF, up to 10 MB</span>
-          <Input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic,application/pdf,.heic" />
-        </label>
+          <FileButton inputRef={fileRef} accept="image/jpeg,image/png,image/webp,image/heic,application/pdf,.heic" />
+        </div>
       ) : null}
 
       {state.error ? (

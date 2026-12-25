@@ -33,7 +33,7 @@ export function OdometerReadingRow({ reading, dateLabel, spare = false, children
         ) : null}
       </div>
       {reading ? (
-        <SheetPanel open={editing} onOpenChange={setEditing} title={`Reading, ${dateLabel}`} crumb="/ Odometer">
+        <SheetPanel open={editing} onOpenChange={setEditing} title={`Reading, ${dateLabel}`} crumb="/ Odometer" bare>
           {(close) => (
             <>
               <OdometerForm action={updateOdometerReading} reading={reading} onDone={close} />

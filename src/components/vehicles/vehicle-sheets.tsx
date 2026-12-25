@@ -23,7 +23,7 @@ import { deleteService, updateService } from "@/features/vehicles/service-action
 /** "Add the invoice" on a service (V.1a, C147): the record's own upload form in a sheet; the hub names the file `PLATE_service_<date>`. */
 export function AddInvoiceSheet({ serviceId, serviceLabel, vehicleName, nameHint }: { serviceId: string; serviceLabel: string; vehicleName: string; nameHint: string }) {
   return (
-    <SheetButton label="Add the invoice" title="Add the invoice" crumb={`/ ${vehicleName} / ${serviceLabel}`} variant="ghost" size="sm">
+    <SheetButton label="Add the invoice" title="Add the invoice" crumb={`/ ${vehicleName} / ${serviceLabel}`} bare variant="ghost" size="sm">
       {(close) => <UploadForm owner={{ ownerType: "vehicle_service", ownerId: serviceId }} nameHint={nameHint} onDone={close} />}
     </SheetButton>
   );
@@ -51,7 +51,7 @@ export function RenewSheet({
   onDone?: () => void;
 }) {
   return (
-    <SheetButton label="Renew" title={`Renew ${renewal.type.toLowerCase()}`} crumb={`/ ${vehicleName} / ${renewal.type}`} variant={variant} size={size} plus={false}>
+    <SheetButton label="Renew" title={`Renew ${renewal.type.toLowerCase()}`} crumb={`/ ${vehicleName} / ${renewal.type}`} bare variant={variant} size={size} plus={false}>
       {(close) => (
         <RenewalForm
           mode="renew"
@@ -92,7 +92,7 @@ function HoldToDelete({ id, text, run, close }: { id: string; text: string; run:
 /** "Edit" in a detail sheet (V.2): the renewal's own edit form in a sheet on top of it. */
 export function EditRenewalSheet({ renewal, vehicleName, types, askOdometer = true, canDelete = false }: { renewal: VehicleRenewal; vehicleName: string; types: readonly string[]; askOdometer?: boolean; canDelete?: boolean }) {
   return (
-    <SheetButton label="Edit" title={`Edit ${renewal.type.toLowerCase()}`} crumb={`/ ${vehicleName} / ${renewal.type}`} variant="outline" size="lg" plus={false}>
+    <SheetButton label="Edit" title={`Edit ${renewal.type.toLowerCase()}`} crumb={`/ ${vehicleName} / ${renewal.type}`} bare variant="outline" size="lg" plus={false}>
       {(close) => (
         <>
           <RenewalForm mode="edit" action={updateRenewal} types={types} renewal={renewal} askOdometer={askOdometer} onDone={close} />
@@ -106,7 +106,7 @@ export function EditRenewalSheet({ renewal, vehicleName, types, askOdometer = tr
 /** "Edit" in a detail sheet (V.2): the service's own edit form in a sheet on top of it. */
 export function EditServiceSheet({ service, vehicleName, serviceTypes, canDelete = false }: { service: VehicleService; vehicleName: string; serviceTypes: readonly string[]; canDelete?: boolean }) {
   return (
-    <SheetButton label="Edit" title={`Edit ${service.serviceType.toLowerCase()}`} crumb={`/ ${vehicleName} / Service`} variant="outline" size="lg" plus={false}>
+    <SheetButton label="Edit" title={`Edit ${service.serviceType.toLowerCase()}`} crumb={`/ ${vehicleName} / Service`} bare variant="outline" size="lg" plus={false}>
       {(close) => (
         <>
           <ServiceForm action={updateService} serviceTypes={serviceTypes} service={service} onDone={close} />
@@ -120,7 +120,7 @@ export function EditServiceSheet({ service, vehicleName, serviceTypes, canDelete
 /** A renewal with no scan yet: the record's own upload form in a sheet; the hub names the file from the renewal (C134). */
 export function AddScanSheet({ renewalId, renewalType, vehicleName, nameHint }: { renewalId: string; renewalType: string; vehicleName: string; nameHint: string }) {
   return (
-    <SheetButton label="Add the scan" title={`Add the ${renewalType.toLowerCase()} scan`} crumb={`/ ${vehicleName} / ${renewalType}`} size="sm">
+    <SheetButton label="Add the scan" title={`Add the ${renewalType.toLowerCase()} scan`} crumb={`/ ${vehicleName} / ${renewalType}`} bare size="sm">
       {(close) => <UploadForm owner={{ ownerType: "vehicle_renewal", ownerId: renewalId }} nameHint={nameHint} onDone={close} />}
     </SheetButton>
   );
@@ -128,7 +128,7 @@ export function AddScanSheet({ renewalId, renewalType, vehicleName, nameHint }: 
 
 export function AddOdometerSheet({ vehicleId, vehicleName, defaultDate }: { vehicleId: string; vehicleName: string; defaultDate: string }) {
   return (
-    <SheetButton label={<span>+<span className="sr-only"> Add</span> km</span>} plus={false} className={BOARD_BUTTON_GREY} title="Odometer reading" crumb={`/ ${vehicleName} / Odometer`} description="With the date you read it, so an old number is never mistaken for today's.">
+    <SheetButton label={<span>+<span className="sr-only"> Add</span> km</span>} plus={false} className={BOARD_BUTTON_GREY} title="Odometer reading" crumb={`/ ${vehicleName} / Odometer`} bare description="With the date you read it, so an old number is never mistaken for today's.">
       {(close) => <OdometerForm action={addOdometerReading} vehicleId={vehicleId} defaultDate={defaultDate} onDone={close} />}
     </SheetButton>
   );

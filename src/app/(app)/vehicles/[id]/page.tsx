@@ -73,7 +73,6 @@ async function VehicleContent({
   });
 
   return (
-    // The page keeps a readable width on a very wide screen (about 2000 px): the content is centred in a 1400 px column.
     <div className="flex w-full flex-col gap-4">
       <PageTopBar
         parent={{ href: "/vehicles", label: "Vehicles" }}
@@ -94,54 +93,57 @@ async function VehicleContent({
           </>
         }
       />
-      <VehicleHero
-        vehicle={vehicle}
-        subtitle={subtitle}
-        typeLabel={type?.label}
-        tabs={
-          // A person who may not see Documents has only the Overview, so no control.
-          tabs.length > 1 ? (
-            <nav aria-label="Vehicle sections" className="grid w-full grid-cols-2 gap-1 rounded-[0.9375rem] border bg-[#0e0e10] p-1 md:w-fit md:min-w-64">
-              {tabs.map((t) => (
-                <Link
-                  key={t.key}
-                  href={hrefOf(t.key)}
-                  aria-current={t.key === current.key ? "page" : undefined}
-                  className={`flex min-h-11 items-center justify-center rounded-[0.6875rem] px-5 text-sm font-semibold transition-colors ${
-                    t.key === current.key ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {t.label}
-                </Link>
-              ))}
-            </nav>
-          ) : null
-        }
-      />
-
-      {/* The tab's content swipes to the neighbouring tab on a touch screen: GestureLayer reads these two attributes (the hero and the tab bar are outside it). */}
-      <div className="flex flex-col gap-6" data-tab-prev={prevTab ? hrefOf(prevTab) : undefined} data-tab-next={nextTab ? hrefOf(nextTab) : undefined} data-tab-prev-label={tabLabel(prevTab) ?? undefined} data-tab-next-label={tabLabel(nextTab) ?? undefined}>
-        {current.key === "overview" ? (
-          <VehicleOverview vehicle={vehicle} rules={rules} paper={paper} choices={choices} canEdit={allows(access, "vehicles", "edit")} />
-        ) : (
-        <DocumentsTab
-          vehicleId={vehicle.id}
-          vehicleName={vehicle.nickname}
-          namePrefix={vehiclePart(vehicle)}
-          coverAttachmentId={vehicle.coverAttachmentId}
-          query={q ?? ""}
-          kind={isDocKind(kind) ? kind : null}
-          access={{
-            canAdd: allows(access, "vehicle_documents", "edit"),
-            canEdit: allows(access, "vehicle_documents", "edit"),
-            canRenew: allows(access, "vehicles", "edit"),
-            canAddRenewal: allows(access, "vehicles", "edit"),
-          }}
-          askOdometer={!vehicle.ignoreEmissionOdometer}
-          basePath={vehiclePath(vehicle)}
-          paper={paper}
+      {/* The same picture, larger, where there is room for it, as on Bills (C426, C432). The drawing is 1140 wide. */}
+      <div className="flex flex-col gap-4 min-[92rem]:[zoom:1.1] min-[100rem]:[zoom:1.15] min-[108rem]:[zoom:1.2]">
+        <VehicleHero
+          vehicle={vehicle}
+          subtitle={subtitle}
+          typeLabel={type?.label}
+          tabs={
+            // A person who may not see Documents has only the Overview, so no control.
+            tabs.length > 1 ? (
+              <nav aria-label="Vehicle sections" className="grid w-full grid-cols-2 gap-1 rounded-[0.9375rem] border bg-[#0e0e10] p-1 md:w-fit md:min-w-64">
+                {tabs.map((t) => (
+                  <Link
+                    key={t.key}
+                    href={hrefOf(t.key)}
+                    aria-current={t.key === current.key ? "page" : undefined}
+                    className={`flex min-h-11 items-center justify-center rounded-[0.6875rem] px-5 text-sm font-semibold transition-colors ${
+                      t.key === current.key ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {t.label}
+                  </Link>
+                ))}
+              </nav>
+            ) : null
+          }
         />
-        )}
+
+        {/* The tab's content swipes to the neighbouring tab on a touch screen: GestureLayer reads these two attributes (the hero and the tab bar are outside it). */}
+        <div className="flex flex-col gap-6" data-tab-prev={prevTab ? hrefOf(prevTab) : undefined} data-tab-next={nextTab ? hrefOf(nextTab) : undefined} data-tab-prev-label={tabLabel(prevTab) ?? undefined} data-tab-next-label={tabLabel(nextTab) ?? undefined}>
+          {current.key === "overview" ? (
+            <VehicleOverview vehicle={vehicle} rules={rules} paper={paper} choices={choices} canEdit={allows(access, "vehicles", "edit")} />
+          ) : (
+          <DocumentsTab
+            vehicleId={vehicle.id}
+            vehicleName={vehicle.nickname}
+            namePrefix={vehiclePart(vehicle)}
+            coverAttachmentId={vehicle.coverAttachmentId}
+            query={q ?? ""}
+            kind={isDocKind(kind) ? kind : null}
+            access={{
+              canAdd: allows(access, "vehicle_documents", "edit"),
+              canEdit: allows(access, "vehicle_documents", "edit"),
+              canRenew: allows(access, "vehicles", "edit"),
+              canAddRenewal: allows(access, "vehicles", "edit"),
+            }}
+            askOdometer={!vehicle.ignoreEmissionOdometer}
+            basePath={vehiclePath(vehicle)}
+            paper={paper}
+          />
+          )}
+        </div>
       </div>
 
       {/* A record's detail sheet, opened by ?item= on any tab (V.2, C149). It looks the record up among THIS vehicle's own rows only. */}

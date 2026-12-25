@@ -1,9 +1,9 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import { FileButton } from "@/components/shared/file-button";
 import { useDirectUpload } from "@/components/shared/direct-upload";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { uploadAttachment } from "@/features/shared/actions";
 import { initialActionState } from "@/features/shared/types";
 import type { OwnerRef } from "@/lib/owners";
@@ -26,7 +26,7 @@ export function UploadForm({ owner, nameHint, onDone, imagesOnly = false }: { ow
       <input type="hidden" name="ownerType" value={owner.ownerType} />
       <input type="hidden" name="ownerId" value={owner.ownerId} />
       <div className="flex flex-wrap items-center gap-2">
-        <Input type="file" name="file" required accept={imagesOnly ? "image/jpeg,image/png,image/webp,image/heic,.heic" : "image/jpeg,image/png,image/webp,image/heic,application/pdf,.heic"} className="max-w-xs" />
+        <FileButton name="file" required label={imagesOnly ? "Take or pick a photo" : undefined} accept={imagesOnly ? "image/jpeg,image/png,image/webp,image/heic,.heic" : "image/jpeg,image/png,image/webp,image/heic,application/pdf,.heic"} className="sm:w-auto sm:min-w-64" />
         <Button type="submit" variant="outline" disabled={sending || saving}>
           {sending || saving ? "Uploading…" : "Upload"}
         </Button>

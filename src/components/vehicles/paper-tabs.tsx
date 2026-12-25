@@ -6,7 +6,7 @@ import { useRef, useState, type ReactNode } from "react";
  * The paper tiles and the chosen kind's papers (C269, C270). Every panel is already on the page, so a
  * press changes it at once; the address keeps `?kind=` for reloading and sharing.
  */
-export function PaperTabs({ items, initial, href }: { items: readonly { kind: string; tile: ReactNode; panel: ReactNode }[]; initial: string | undefined; href: string }) {
+export function PaperTabs({ items, initial, href, add }: { items: readonly { kind: string; tile: ReactNode; panel: ReactNode }[]; initial: string | undefined; href: string; /** Adding a paper, as the last tile on a phone. */ add?: ReactNode }) {
   const [kind, setKind] = useState(initial);
   const panel = useRef<HTMLDivElement>(null);
   const choose = (next: string) => {
@@ -31,6 +31,7 @@ export function PaperTabs({ items, initial, href }: { items: readonly { kind: st
             </button>
           </li>
         ))}
+        {add ? <li className="flex min-w-0 sm:hidden">{add}</li> : null}
       </ul>
       {items.map((item) => (
         <div key={item.kind} ref={item.kind === kind ? panel : undefined} hidden={item.kind !== kind} className="scroll-mb-24">

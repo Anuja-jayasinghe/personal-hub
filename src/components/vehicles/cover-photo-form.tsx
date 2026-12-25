@@ -1,9 +1,9 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import { FileButton } from "@/components/shared/file-button";
 import { useDirectUpload } from "@/components/shared/direct-upload";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { setVehicleCover } from "@/features/vehicles/actions";
 import { initialActionState } from "@/features/shared/types";
 
@@ -23,7 +23,7 @@ export function CoverPhotoForm({ vehicleId, hasCover }: { vehicleId: string; has
     <form ref={formRef} onSubmit={onSubmit} className="flex flex-col gap-2">
       <input type="hidden" name="vehicleId" value={vehicleId} />
       <div className="flex flex-wrap items-center gap-2">
-        <Input type="file" name="file" required accept="image/jpeg,image/png,image/webp" className="max-w-xs" />
+        <FileButton name="file" required label="Take or pick a photo" accept="image/jpeg,image/png,image/webp" className="sm:w-auto sm:min-w-64" />
         <Button type="submit" variant="outline" disabled={sending || saving}>
           {sending || saving ? "Uploading…" : hasCover ? "Replace photo" : "Add photo"}
         </Button>

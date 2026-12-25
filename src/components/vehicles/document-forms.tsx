@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
+import { FileButton } from "@/components/shared/file-button";
 import { useDirectUpload } from "@/components/shared/direct-upload";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/shared/submit-button";
@@ -57,7 +58,7 @@ export function ReplaceFileForm({ id, owner, onDone }: { id: string; owner: { ow
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-2">
       <input type="hidden" name="id" value={id} />
-      <Input type="file" name="file" required aria-label="New file" accept="image/jpeg,image/png,image/webp,image/heic,application/pdf,.heic" />
+      <FileButton name="file" required accept="image/jpeg,image/png,image/webp,image/heic,application/pdf,.heic" />
       <Button type="submit" variant="outline" size="sm" disabled={sending || saving}>
         {sending || saving ? "Replacing…" : "Replace file"}
       </Button>

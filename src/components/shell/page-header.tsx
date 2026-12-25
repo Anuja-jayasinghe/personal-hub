@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronLeft } from "lucide-react";
 import { getAuthState, getFullName } from "@/lib/auth";
 import { allows } from "@/features/people/access";
 import { getIcon } from "@/components/shell/icons";
@@ -107,11 +107,14 @@ export function PageTopBar({ parent, actions }: { parent: { href: string; label:
         {/* With buttons in the row, a phone has no room for the words: a round back button instead. */}
         {actions ? (
           <Link href={parent.href} aria-label={parent.label} className="flex size-11 items-center justify-center rounded-full border bg-card outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring md:hidden">
-            <ArrowLeft aria-hidden className="size-4" />
+            <ChevronLeft aria-hidden className="size-4" />
           </Link>
         ) : null}
         <div className={actions ? "hidden md:block" : undefined}>
-          <Crumb parent={parent} />
+          <Link href={parent.href} className="hit-44 inline-flex items-center gap-1.5 rounded-sm font-mono text-[0.8125rem] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+            <ChevronLeft aria-hidden className="size-3.5" />
+            {parent.label}
+          </Link>
         </div>
       </div>
       {actions}

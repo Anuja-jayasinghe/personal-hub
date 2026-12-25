@@ -133,7 +133,8 @@ export async function DocumentsTab({
           ) : (
             <span className="hidden flex-1 sm:block" />
           )}
-          <div className="flex justify-end sm:block">
+          {/* On a phone it is the last tile instead, when there are tiles (Vh-page-phone). */}
+          <div className={!searching && glanceGroups(groups).length > 0 ? "hidden sm:block" : "flex justify-end sm:block"}>
             <AddPaperButton ctx={paper} />
           </div>
         </div>
@@ -187,6 +188,7 @@ function AllPapers({ ctx, groups, selected }: { ctx: Ctx; groups: PaperGroup[]; 
         <PaperTabs
           key={selected?.kind}
           href={ctx.href()}
+          add={canFill ? <AddPaperButton ctx={ctx.paper} tile /> : null}
           initial={selected?.kind}
           items={tiles.map((g) => ({
             kind: g.kind,
@@ -275,8 +277,10 @@ function PaperRow({ ctx, paper: p, word, siblings, isCurrent = false, index = 0 
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-sm font-semibold">{word}</span>
         {detail ? <span className="truncate text-[0.78125rem] text-muted-foreground">{detail}</span> : null}
+        {/* On a phone the date goes under the words, so neither is cut off. */}
+        <span className={`mt-0.5 font-mono text-[0.6875rem] sm:hidden ${late ? "text-status-overdue" : "text-muted-foreground"}`}>{when}</span>
       </span>
-      <span className={`font-mono text-[0.6875rem] ${late ? "text-status-overdue" : "text-muted-foreground"}`}>{when}</span>
+      <span className={`hidden font-mono text-[0.6875rem] sm:inline ${late ? "text-status-overdue" : "text-muted-foreground"}`}>{when}</span>
       {renew ? <RenewSheet {...renew} /> : null}
       <OpenOrAdd ctx={ctx} paper={p} isCurrent={isCurrent} siblings={siblings} />
     </li>

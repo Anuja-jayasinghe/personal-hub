@@ -106,6 +106,7 @@ export function NewVehicleChecklist({ checklist, ctx, note, readOnly = false }: 
         }}
         title="Add a paper"
         crumb={`/ ${ctx.vehicleName} / New paper`}
+        bare
         description="The file, what it is and its dates. The hub makes the record and names the file."
       >
         {(close) => (kind ? <PaperForm key={kind} ctx={ctx} kind={kind} onDone={close} /> : null)}

@@ -70,7 +70,7 @@ export function ServiceFields({
         </label>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <label className={labelClass}>
           <span className={labelTextClass}>Garage (optional)</span>
           <Input name="garage" maxLength={100} defaultValue={service?.garage ?? ""} />
@@ -79,8 +79,8 @@ export function ServiceFields({
           <span className={labelTextClass}>Cost (optional)</span>
           <Input name="cost" inputMode="decimal" defaultValue={service?.cost ?? ""} placeholder="0.00" />
         </label>
-        <label className={labelClass}>
-          <span className={labelTextClass}>Odometer at service, km (optional)</span>
+        <label className={`${labelClass} max-sm:col-span-2`}>
+          <span className={labelTextClass}>Odometer, km (optional)</span>
           <Input name="odometerKm" inputMode="numeric" defaultValue={service?.odometerKm ?? ""} placeholder="45200" />
         </label>
       </div>

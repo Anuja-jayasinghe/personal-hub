@@ -26,6 +26,7 @@ export function AddPaperButton({
   title = "Add a paper",
   variant = "default",
   plus = true,
+  tile = false,
 }: {
   ctx: PaperContext;
   kind?: PaperKind;
@@ -33,6 +34,8 @@ export function AddPaperButton({
   title?: string;
   variant?: "default" | "outline" | "ghost";
   plus?: boolean;
+  /** The dashed tile after the paper tiles on a phone (Vh-page-phone). */
+  tile?: boolean;
 }) {
   if (!canAddAny(ctx, kind)) return null;
   return (
@@ -40,11 +43,12 @@ export function AddPaperButton({
       label={variant === "default" && plus ? `+ ${label}` : label}
       title={title}
       crumb={`/ ${ctx.vehicleName} / New paper`}
+      bare
       description={DESCRIPTION}
-      variant={variant}
+      variant={tile ? "outline" : variant}
       size={variant === "default" ? "default" : "sm"}
       plus={plus && variant !== "ghost" && variant !== "default"}
-      className={variant === "default" ? BOARD_BUTTON : undefined}
+      className={tile ? "h-auto min-h-[9.375rem] w-full rounded-[1.25rem] border-dashed bg-transparent text-sm font-semibold whitespace-normal pointer-coarse:h-auto dark:bg-transparent" : variant === "default" ? BOARD_BUTTON : undefined}
     >
       {(close) => <PaperForm ctx={ctx} kind={kind} onDone={close} />}
     </SheetButton>
@@ -54,7 +58,7 @@ export function AddPaperButton({
 /** The sheet without a button of its own: the vehicle's Add menu opens it when "A paper" is chosen. */
 export function PaperPanel({ ctx, open, onOpenChange }: { ctx: PaperContext; open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
-    <SheetPanel open={open} onOpenChange={onOpenChange} title="Add a paper" crumb={`/ ${ctx.vehicleName} / New paper`} description={DESCRIPTION}>
+    <SheetPanel open={open} onOpenChange={onOpenChange} title="Add a paper" crumb={`/ ${ctx.vehicleName} / New paper`} bare description={DESCRIPTION}>
       {(close) => <PaperForm ctx={ctx} onDone={close} />}
     </SheetPanel>
   );

@@ -96,7 +96,7 @@ export function VehicleAddMenu({
           <SheetTrigger render={<Button type="button" className={BOARD_BUTTON} />}>
             + Add
           </SheetTrigger>
-          <SheetBody title="What happened?" crumb={crumb} close={() => setPhoneOpen(false)}>
+          <SheetBody title="What happened?" crumb={crumb} bare close={() => setPhoneOpen(false)}>
             <ChoiceList choices={choices} onPick={pick} />
           </SheetBody>
         </Sheet>
@@ -117,7 +117,7 @@ export function VehicleAddMenu({
 
       {choices.paper ? <PaperPanel ctx={paper} open={form === "paper"} onOpenChange={(o) => (o ? setForm("paper") : closeForm())} /> : null}
       {choices.service ? (
-        <SheetPanel open={form === "service"} onOpenChange={(o) => (o ? setForm("service") : closeForm())} title="Add a service" crumb={`/ ${vehicleName} / New service`}>
+        <SheetPanel open={form === "service"} onOpenChange={(o) => (o ? setForm("service") : closeForm())} title="Add a service" crumb={`/ ${vehicleName} / New service`} bare>
           {(close) => (
             <ServiceForm action={createService} serviceTypes={serviceTypes} vehicleId={vehicleId} defaultDate={defaultDate} oil={oil} canAttach={paper.can.files} onDone={close} />
           )}
@@ -129,6 +129,7 @@ export function VehicleAddMenu({
           onOpenChange={(o) => (o ? setForm("reading") : closeForm())}
           title="Odometer reading"
           crumb={`/ ${vehicleName} / Odometer`}
+          bare
           description="With the date you read it, so an old number is never mistaken for today's."
         >
           {(close) => <OdometerForm action={addOdometerReading} vehicleId={vehicleId} defaultDate={defaultDate} onDone={close} />}

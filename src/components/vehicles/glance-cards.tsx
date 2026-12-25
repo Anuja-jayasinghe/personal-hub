@@ -11,7 +11,7 @@ import { itemHref, kmGlanceWords, type GlanceCard } from "@/features/vehicles/ov
 export function GlanceCards({ cards, basePath }: { cards: readonly GlanceCard[]; basePath: string }) {
   if (cards.length === 0) return null;
   return (
-    <section aria-label="At a glance" className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] md:gap-4">
+    <section aria-label="At a glance" className={`grid grid-cols-2 gap-3 md:gap-4 ${cards.length === 4 ? "xl:grid-cols-4" : "md:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]"}`}>
       {cards.map((c) => {
         // A date inside 30 days gets the brighter edge; a late one the red one.
         const edge = c.days !== null && c.days < 0 ? "border-status-overdue/60" : c.days !== null && c.days <= 30 ? "border-foreground/30" : "border-border";

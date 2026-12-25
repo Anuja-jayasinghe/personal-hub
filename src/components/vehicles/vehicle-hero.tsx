@@ -28,7 +28,7 @@ export function VehicleHero({
   const hasPhoto = vehicle.coverAttachmentId !== null;
   return (
     <section aria-label={vehicle.nickname} className={`flex flex-col gap-4 md:grid md:gap-0 md:overflow-hidden md:rounded-[1.25rem] md:border md:bg-card ${hasPhoto ? "md:grid-cols-[minmax(0,1fr)_minmax(0,46%)]" : "md:grid-cols-[clamp(20rem,35%,25rem)_minmax(0,1fr)]"}`}>
-      <div className={`relative overflow-hidden rounded-[1.125rem] md:order-2 md:aspect-auto md:rounded-none ${hasPhoto ? "aspect-[5/4] md:min-h-[21.25rem] 2xl:min-h-[23.75rem]" : "aspect-[16/10] md:aspect-auto md:min-h-[18.75rem] 2xl:min-h-[23.75rem]"}`}>
+      <div className={`relative overflow-hidden rounded-[1.125rem] md:order-2 md:aspect-auto md:rounded-none ${hasPhoto ? "aspect-[5/4] md:min-h-[21.25rem] 2xl:min-h-[20rem]" : "aspect-[16/10] md:aspect-auto md:min-h-[18.75rem]"}`}>
         <VehicleCover vehicle={vehicle} alt={`${vehicle.nickname} photo`} priority position="50% 55%" renderClassName="max-w-[47.5rem]" className="absolute inset-0 size-full" />
       </div>
       <div className="flex min-w-0 flex-col gap-5 md:order-1 md:justify-center md:px-[1.875rem] md:py-[1.625rem]">
