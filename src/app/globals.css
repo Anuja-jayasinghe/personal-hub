@@ -535,3 +535,9 @@ label:has(> [type="file"][data-wrong]) {
     max-height: 4rem;
   }
 }
+
+/* Clerk's account window: no picture to upload, people pick a character of ours instead (C466). The whole row goes, with
+   its "Recommended size" line, which has no name of its own to hide it by. */
+:has(> * > .cl-avatarImageActions) {
+  display: none;
+}

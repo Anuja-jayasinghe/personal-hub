@@ -21,6 +21,7 @@ There is no Add-only level. Existing Add grants are converted to Edit, as explic
 - There is no Tasks and notes permission (C367). Stored `tasks_notes` grants are ignored and not rewritten.
 - Notifications hang from the bell (C461): what is due, for a person with Reminders, and their own devices. The hub's switches, forecast, daily check and send log are Settings › Notifications, rendered and queried only for owners. Settings, reached from More or the profile bubble, is the owners', except What Home shows (below).
 - **What Home shows** (C196, C199, C200): everyone who has been let in chooses which Home tiles they see (Bills, Vehicles, Cheques), listing only what they may see; the meters always show. A shared person reaches it from More on a phone and from the profile bubble on a computer (C465), on a Settings page that holds only this; every other Settings page and the CSV export refuse them. The demo and people waiting for approval have no Settings. What is stored is each person's hidden tiles, so a newly shared section starts shown, and it is removed with the person. It changes only the phone's tiles, never a list of dates (C202), and grants nothing.
+- **Characters** (C466): everyone who has been let in picks their own avatar from the hub's collection. The admin's one is shown to everyone but only an owner can use it; the server refuses it to others. An owner sees people's characters in People and roles.
 - Cheques, including cheque photos and return CRN files, are owner-only.
 
 ## Enforcement

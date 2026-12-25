@@ -47,9 +47,9 @@ export const clerkAppearance = {
     // "Already have an account? Sign in": keep the link on one line and give it a finger-sized tap area.
     footerActionLink: "inline-flex min-h-11 items-center whitespace-nowrap",
     dividerText: "font-mono text-[0.65625rem] tracking-[0.14em] uppercase text-label",
-    // The profile circle at the top right of each page (S.1): 36px, like the other header buttons.
-    userButtonAvatarBox: "size-9",
-    userButtonTrigger: "min-h-11 min-w-11 justify-center",
+    // Everyone has one of the hub's own characters (C466), so the account window never shows the Google picture.
+    // The row that uploads one is hidden in globals.css.
+    userPreviewAvatarContainer: "hidden",
     formFieldLabel: "text-[0.8125rem] font-medium text-muted-foreground",
   },
 } as const;

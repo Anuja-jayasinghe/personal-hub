@@ -2,6 +2,7 @@
 
 import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import { useActionState, useOptimistic, useRef, useState, useTransition, type ReactNode } from "react";
+import { AvatarFace } from "@/components/avatars/avatar-face";
 import { SwitchTrack } from "@/components/settings/switch-track";
 import { HoldButton } from "@/components/shared/hold-button";
 import { HOLD_SECONDS } from "@/components/shared/hold";
@@ -12,6 +13,7 @@ import { useSaveForm } from "@/components/shared/use-save-form";
 import { Input } from "@/components/ui/input";
 import { addPerson, removePerson, setAccess, setPersonNotifications, setPersonStatus } from "@/features/people/actions";
 import { AREAS, EVERYONE, type Area, type Level } from "@/features/people/access";
+import type { AvatarKey } from "@/features/people/avatars";
 import { summariseAccess } from "@/features/people/access-summary";
 import { INVITE_PRESETS, DEFAULT_PRESET, presetFor } from "@/features/people/invite-presets";
 import { resendInvitation, inviteSomeone, withdrawInvitation } from "@/features/people/invitation-actions";
@@ -276,6 +278,8 @@ export type PersonRow = {
   id: string;
   email: string;
   name: string | null;
+  /** Their character; their initials stand in until their first visit. */
+  avatar: AvatarKey | null;
   /** The small line under the name. */
   line: string;
   /** What stands at the end of the row: "4 of 7", "Invited". */
@@ -289,7 +293,7 @@ function initials({ name, email }: PersonRow): string {
   return ((words[0]?.[0] ?? "") + (words[1]?.[0] ?? words[0]?.[1] ?? "")).toUpperCase();
 }
 
-export function PersonMark({ text }: { text: string }) {
+function PersonMark({ text }: { text: string }) {
   return (
     <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full border bg-raised font-mono text-[0.6875rem]">
       {text}
@@ -304,7 +308,7 @@ function PersonSheet({ person, children }: { person: PersonRow; children: (close
   return (
     <>
       <button ref={row} type="button" onClick={() => setOpen(true)} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-md py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <PersonMark text={initials(person)} />
+        {person.avatar ? <AvatarFace avatar={person.avatar} near className="size-9 border" /> : <PersonMark text={initials(person)} />}
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-sm font-medium">{person.name ?? person.email}</span>
           <span className="text-xs text-muted-foreground">{person.line}</span>

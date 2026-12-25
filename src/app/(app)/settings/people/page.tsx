@@ -2,13 +2,16 @@ import { ChevronDown } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { OwnerOnly } from "@/components/settings/owner-only";
-import { ActivePerson, InviteButton, InvitedPerson, PersonMark, RemovePerson, type PersonRow } from "@/components/settings/people";
+import { ActivePerson, InviteButton, InvitedPerson, RemovePerson, type PersonRow } from "@/components/settings/people";
+import { AvatarFace } from "@/components/avatars/avatar-face";
 import { SettingsColumn, SettingsColumns, SettingsSection } from "@/components/settings/settings-ui";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { SettingsPageHeader } from "@/components/settings/settings-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { setPersonStatus } from "@/features/people/actions";
 import { AREAS } from "@/features/people/access";
+import { getAvatar } from "@/features/people/avatar";
+import { ADMIN_AVATAR } from "@/features/people/avatars";
 import { listPeople, type PersonWithAccess } from "@/features/people/queries";
 import { formatDate } from "@/lib/format";
 import { parseAllowedEmails } from "@/lib/allowed-emails";
@@ -28,10 +31,10 @@ function StatusForm({ id, status, label, variant = "outline" }: { id: string; st
 const seen = (person: PersonWithAccess) => (person.lastSeenAt ? `last here ${formatDate(person.lastSeenAt)}` : "has not signed in yet");
 
 function rowOf(person: PersonWithAccess): PersonRow {
-  const { id, email, name, access, invite } = person;
+  const { id, email, name, avatar, access, invite } = person;
   const count = Object.keys(access.grants).length;
-  if (invite) return { id, email, name, grants: access.grants, line: `${invite.ended ? "" : "Invited · "}${invite.opened.toLowerCase()}`, tag: invite.ended ? "Expired" : "" };
-  return { id, email, name, grants: access.grants, line: `${seen(person)}${person.notificationsEnabled ? "" : " · notifications off"}`, tag: count === 0 ? "sees nothing" : `${count} of ${AREAS.length}` };
+  if (invite) return { id, email, name, avatar, grants: access.grants, line: `${invite.ended ? "" : "Invited · "}${invite.opened.toLowerCase()}`, tag: invite.ended ? "Expired" : "" };
+  return { id, email, name, avatar, grants: access.grants, line: `${seen(person)}${person.notificationsEnabled ? "" : " · notifications off"}`, tag: count === 0 ? "sees nothing" : `${count} of ${AREAS.length}` };
 }
 
 /** Someone with no sheet of their own: waiting to be let in, or blocked. */
@@ -51,7 +54,7 @@ function Who({ person, note }: { person: PersonWithAccess; note?: string }) {
 const card = "flex flex-col divide-y divide-raised rounded-2xl border bg-card px-4";
 
 async function PeopleLists() {
-  const all = await listPeople();
+  const [all, mine] = await Promise.all([listPeople(), getAvatar()]);
   const waiting = all.filter((p) => p.status === "pending");
   const invited = all.filter((p) => p.status === "invited" || p.status === "expired");
   const active = all.filter((p) => p.status === "active");
@@ -78,7 +81,7 @@ async function PeopleLists() {
         <SettingsSection label="People" action={<InviteButton />}>
           <ul className={card}>
             <li className="flex min-h-16 items-center gap-3 py-2">
-              <PersonMark text="You" />
+              <AvatarFace avatar={mine ?? ADMIN_AVATAR} near className="size-9 border" />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="text-sm font-medium">You</span>
                 <span className="text-xs break-all text-muted-foreground">{owners.join(", ")}</span>

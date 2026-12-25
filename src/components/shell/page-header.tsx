@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, ChevronLeft } from "lucide-react";
 import { getAuthState, getFullName } from "@/lib/auth";
+import { getAvatar } from "@/features/people/avatar";
 import { Bell } from "@/components/notifications/bell";
 import { ProfileBubble, type Profile } from "@/components/shell/profile-bubble";
 
@@ -12,12 +13,11 @@ import { ProfileBubble, type Profile } from "@/components/shell/profile-bubble";
  */
 export async function HeaderAccount() {
   const state = await getAuthState();
+  const [name, avatar] = await Promise.all([getFullName(), getAvatar()]);
   const profile: Profile | null =
-    state.status === "ok"
-      ? { name: await getFullName(), email: state.email, role: state.access.owner ? "Owner" : "Shared" }
-      : state.status === "pending"
-        ? { name: await getFullName(), email: state.email, role: "Waiting" }
-        : null;
+    avatar && (state.status === "ok" || state.status === "pending")
+      ? { name, avatar, email: state.email, role: state.status === "pending" ? "Waiting" : state.access.owner ? "Owner" : "Shared" }
+      : null;
   return (
     <span className="flex shrink-0 items-center gap-1.5">
       <Bell />
