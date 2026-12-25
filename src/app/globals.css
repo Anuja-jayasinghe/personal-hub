@@ -218,6 +218,28 @@
   }
 }
 
+/* A list that scrolls inside its card fades at the lower edge while there is more below (C412). A list that fits, and a
+   browser without scroll timelines, shows no fade. */
+@property --hub-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.hub-scroll-fade {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--hub-fade)), transparent);
+  animation: hub-scroll-fade linear;
+  animation-timeline: scroll(self);
+}
+@keyframes hub-scroll-fade {
+  from,
+  85% {
+    --hub-fade: 2.5rem;
+  }
+  to {
+    --hub-fade: 0px;
+  }
+}
+
 /* The meter needle is a real reading mapped to a real scale. It settles quickly after a reading update. */
 .meter-needle {
   transform-box: view-box;

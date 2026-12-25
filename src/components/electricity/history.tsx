@@ -351,38 +351,41 @@ export function ElectricityHistory({
           </div>
         ) : null}
         {period.rows.length === 0 ? <p className="border-t py-3 text-sm text-muted-foreground">No readings in this bill month yet.</p> : null}
-        <ul>
-          {period.rows.map((row) => {
-            const editable = canEdit && meters.some((m) => row.cells[m.id]?.id);
-            const cells = (
-              <>
-                <span className="text-left text-[0.8125rem] text-muted-foreground">{row.date === today ? "Today" : dayMonthIn(row.date, today)}</span>
-                {meters.map((m) => {
-                  const c = row.cells[m.id];
-                  return (
-                    <span key={m.id} className="flex items-baseline justify-end gap-2 font-mono tabular-nums">
-                      <span className="text-[0.9375rem]">{c ? whole(c.value) : ""}</span>
-                      <span className="w-[2.125rem] shrink-0 text-right text-[0.6875rem] text-muted-foreground">{c && c.delta !== null ? `+${whole(c.delta)}` : ""}</span>
-                    </span>
-                  );
-                })}
-              </>
-            );
-            return (
-              <li key={row.key} className="border-t">
-                {editable ? (
-                  <button type="button" onClick={() => setEditing(row)} aria-label={`Change the reading of ${dayMonthIn(row.date, today)}`} className="grid min-h-12 w-full items-center gap-2.5 rounded-md md:pointer-fine:min-h-8 outline-none hover:bg-secondary/60 focus-visible:ring-2 focus-visible:ring-ring" style={columns}>
-                    {cells}
-                  </button>
-                ) : (
-                  <div className="grid min-h-12 items-center gap-2.5 md:pointer-fine:min-h-8" style={columns}>
-                    {cells}
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        {/* Beside the meters the card keeps their height: the readings scroll in it, under the bill's row (C412). */}
+        <div className="xl:relative xl:min-h-12 xl:flex-1">
+          <ul key={period.month} aria-label="Readings, newest first" tabIndex={canEdit ? undefined : 0} className="hub-scroll-fade outline-none focus-visible:ring-2 focus-visible:ring-ring xl:absolute xl:inset-0 xl:overflow-y-auto xl:[scrollbar-width:none]">
+            {period.rows.map((row) => {
+              const editable = canEdit && meters.some((m) => row.cells[m.id]?.id);
+              const cells = (
+                <>
+                  <span className="text-left text-[0.8125rem] text-muted-foreground">{row.date === today ? "Today" : dayMonthIn(row.date, today)}</span>
+                  {meters.map((m) => {
+                    const c = row.cells[m.id];
+                    return (
+                      <span key={m.id} className="flex items-baseline justify-end gap-2 font-mono tabular-nums">
+                        <span className="text-[0.9375rem]">{c ? whole(c.value) : ""}</span>
+                        <span className="w-[2.125rem] shrink-0 text-right text-[0.6875rem] text-muted-foreground">{c && c.delta !== null ? `+${whole(c.delta)}` : ""}</span>
+                      </span>
+                    );
+                  })}
+                </>
+              );
+              return (
+                <li key={row.key} className="border-t">
+                  {editable ? (
+                    <button type="button" onClick={() => setEditing(row)} aria-label={`Change the reading of ${dayMonthIn(row.date, today)}`} className="grid min-h-12 w-full items-center gap-2.5 rounded-md md:pointer-fine:min-h-8 outline-none hover:bg-secondary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset" style={columns}>
+                      {cells}
+                    </button>
+                  ) : (
+                    <div className="grid min-h-12 items-center gap-2.5 md:pointer-fine:min-h-8" style={columns}>
+                      {cells}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </section>
 
       <SheetPanel open={editing !== null} onOpenChange={(open) => !open && setEditing(null)} title={editing ? `Reading, ${dayMonthIn(editing.date, today)}` : "Reading"} crumb="/ Electricity / Reading">
