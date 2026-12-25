@@ -6,6 +6,7 @@ import { createContext, Suspense, use, useCallback, useEffect, useRef, useState 
 import { reducedMotion } from "@/components/brand/frames";
 import { DueList } from "@/components/notifications/due-list";
 import { ThisDevice } from "@/components/notifications/this-device";
+import { headerCard } from "@/components/shell/header-card";
 import { getIcon } from "@/components/shell/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { BellData } from "@/features/notifications/bell";
@@ -145,7 +146,7 @@ export function Bell() {
             initialFocus={card}
             aria-label="Notifications"
             style={{ transformOrigin: from?.origin }}
-            className="flex max-h-[min(var(--available-height),44rem)] w-[min(calc(100vw-2rem),25rem)] flex-col overflow-hidden rounded-3xl border border-foreground/17 bg-popover/82 text-popover-foreground shadow-[0_24px_70px_rgb(0_0_0/0.65),inset_0_1px_0_rgb(255_255_255/0.16)] backdrop-blur-[26px] backdrop-saturate-150 outline-none transition-[scale,opacity] duration-[380ms] ease-[cubic-bezier(0.2,0.9,0.2,1)] data-starting-style:scale-[0.2] data-starting-style:opacity-0 data-ending-style:scale-[0.2] data-ending-style:opacity-0 data-ending-style:duration-200 data-ending-style:ease-[cubic-bezier(0.4,0,0.8,0.4)] motion-reduce:transition-opacity motion-reduce:data-starting-style:scale-100 motion-reduce:data-ending-style:scale-100"
+            className={`flex max-h-[min(var(--available-height),44rem)] w-[min(calc(100vw-2rem),25rem)] flex-col overflow-hidden ${headerCard}`}
           >
             <Suspense fallback={<Loading />}>
               <Card data={data} more={more} onMore={setMore} close={close} />
