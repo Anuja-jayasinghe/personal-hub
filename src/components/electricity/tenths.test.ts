@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstTenths, pickTenths } from "./tenths";
+import { pickTenths } from "./tenths";
 
 describe("the tenths digit (C225, C406)", () => {
   it("is 1 to 9, never the old one and never one beside it, whatever the chance", () => {
@@ -21,8 +21,5 @@ describe("the tenths digit (C225, C406)", () => {
     expect(pickTenths(null, [1], false, 0, () => 0).d).toBe(2);
     expect(pickTenths({ d: 0, next: 0 }, [], false, 0, () => 0).d).toBe(1);
     expect(pickTenths(null, [1, 2, 3, 4, 5, 6, 7, 8, 9], false, 0, () => 0).d).toBe(1);
-  });
-  it("differs between meters before the device's digit is known", () => {
-    expect(firstTenths("Old Meter", ["New Meter"])).not.toBe(firstTenths("New Meter", ["Old Meter"]));
   });
 });

@@ -202,6 +202,16 @@
     stroke-dashoffset: -320;
   }
 }
+/* A fresh load (C407): the meters wait blank and white until their wheels count up, so the finished figures are
+   never seen first. If no script comes, they show after 5 s all the same. */
+[data-fresh] .hub-meter-figure { opacity: 0; animation: hub-meter-late 0s 5s forwards; }
+[data-fresh] .hub-meter-heat { stroke: var(--foreground); }
+[data-fresh] .hub-meter-tint { fill: #101010; }
+@keyframes hub-meter-late {
+  to {
+    opacity: 1;
+  }
+}
 @keyframes hub-ring {
   to {
     stroke-dashoffset: 100;

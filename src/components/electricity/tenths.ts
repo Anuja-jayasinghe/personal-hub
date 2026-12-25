@@ -15,8 +15,3 @@ export function pickTenths(held: HeldTenths | null, beside: number[], due: boole
   const from = free.length > 0 ? free : all;
   return { d: from[Math.floor(random() * from.length)], next: now + (60 + random() * 60) * 60_000 };
 }
-
-/** The digit before the device's own is known: different for each meter shown together. */
-export function firstTenths(name: string, beside: string[]): number {
-  return 1 + (([name, ...beside].sort().indexOf(name) * 4 + 2) % 9);
-}

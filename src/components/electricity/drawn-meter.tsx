@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId, useState, type ReactNode } from "react";
-import { meterStage, wheelPositions, type MeterStage } from "@/features/electricity/wheels";
-import { firstTenths, pickTenths, type HeldTenths } from "./tenths";
+import { useId, useLayoutEffect, useState, type ReactNode } from "react";
+import { freshLoadPlayed, isFreshLoad } from "@/components/shell/fresh-load";
+import { meterStage, rollWheels, wheelPositions, type MeterStage } from "@/features/electricity/wheels";
+import { pickTenths, type HeldTenths } from "./tenths";
 
 export type DrawnMeterProps = {
   name: string;
@@ -30,7 +31,7 @@ const WORD: Record<MeterStage, string> = { cool: "room to go", near: "near the l
 const TENTHS_FRAME = "#7A2226";
 
 /** One digit wheel: the window, the strip of digits that rolls to `position`, and its two shadows. */
-function Wheel({ x, y, width, height, step, size, position, fill, ink, edge = "var(--input)" }: { x: number; y: number; width: number; height: number; step: number; size: number; position: number; fill: string; ink: string; edge?: string }) {
+function Wheel({ x, y, width, height, step, size, position, fill, ink, edge = "var(--input)", moves = true, tint = false }: { x: number; y: number; width: number; height: number; step: number; size: number; position: number | null; fill: string; ink: string; edge?: string; moves?: boolean; tint?: boolean }) {
   const clip = useId();
   const centre = x + width / 2;
   const baseline = y + height / 2 + size * 0.36;
@@ -39,9 +40,9 @@ function Wheel({ x, y, width, height, step, size, position, fill, ink, edge = "v
       <clipPath id={clip}>
         <rect x={x} y={y} width={width} height={height} rx={4} />
       </clipPath>
-      <rect x={x} y={y} width={width} height={height} rx={4} fill={fill} stroke={edge} />
+      <rect x={x} y={y} width={width} height={height} rx={4} fill={fill} stroke={edge} className={tint ? "hub-meter-tint" : undefined} />
       <g clipPath={`url(#${clip})`}>
-        <g className="motion-safe:transition-transform motion-safe:duration-1000 motion-safe:ease-[cubic-bezier(.2,.8,.2,1)]" style={{ transform: `translateY(${-position * step}px)` }}>
+        <g className={`hub-meter-figure ${moves ? "motion-safe:transition-transform motion-safe:duration-1000 motion-safe:ease-[cubic-bezier(.2,.8,.2,1)]" : ""}`} style={{ transform: `translateY(${-(position ?? 0) * step}px)`, visibility: position === null ? "hidden" : undefined }}>
           {/* 9 sits above 0 and 0, 1 below 9, so a wheel between digits never shows a gap. */}
           {[-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => (
             <text key={i} x={centre} y={baseline + i * step} fontSize={size} fontWeight={500} textAnchor="middle" fill={ink} className="font-mono">
@@ -71,23 +72,66 @@ function heldTenths(name: string): HeldTenths | null {
  * changed only now and then, when the live meter's page is opened again after an hour or two, or when a
  * meter `beside` it shows the same digit (C406). It is never stored, added up or read aloud.
  */
-function useDecimalDigit(name: string, live: boolean, beside: string[]) {
-  const [digit, setDigit] = useState(() => firstTenths(name, beside));
+function tenthsFor(name: string, live: boolean, beside: string[]): number {
+  const held = heldTenths(name);
+  const now = Date.now();
+  const next = pickTenths(held, beside.flatMap((other) => heldTenths(other)?.d ?? []), live && held !== null && now >= held.next, now);
+  if (next !== held) {
+    try {
+      window.localStorage.setItem(tenthsKey(name), JSON.stringify(next));
+    } catch {}
+  }
+  return next.d;
+}
+
+/** One picture of the wheels on their way. `used` is in hundredths; the register's first wheel is the tenths. */
+type Rolling = { used: number; usedWheels: number[]; readingWheels: number[] };
+const ROLL_MS = 1500;
+
+/**
+ * What the wheels show (C186, C407): on a fresh load they count from the last bill to now, the units used from 0,
+ * and the tenths turn with them. Any other time they simply stand at their figures. `tenths` is null until this
+ * device's digit is known.
+ */
+function useWheels({ name, live, beside, used, reading }: { name: string; live: boolean | null; beside: string[]; used: number | null; reading: number | null }) {
+  const [tenths, setTenths] = useState<number | null>(null);
+  const [rolling, setRolling] = useState<Rolling | null>(null);
   const others = JSON.stringify(beside);
-  useEffect(() => {
-    const held = heldTenths(name);
-    const taken = (JSON.parse(others) as string[]).flatMap((other) => heldTenths(other)?.d ?? []);
-    const now = Date.now();
-    const next = pickTenths(held, taken, live && held !== null && now >= held.next, now);
-    if (next !== held) {
-      try {
-        window.localStorage.setItem(tenthsKey(name), JSON.stringify(next));
-      } catch {}
-    }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the remembered digit only exists in the browser
-    setDigit(next.d);
+  useLayoutEffect(() => {
+    const digit = tenthsFor(name, live === true, JSON.parse(others) as string[]);
+    setTenths(digit);
+    if (!isFreshLoad() || reading === null) return;
+    const units = Math.floor((used ?? 0) / 100);
+    const now = Math.floor(reading / 100);
+    const rollUsed = rollWheels(0, units, 3);
+    const rollReading = rollWheels(Math.max(0, now - units) * 10, now * 10 + digit, 6);
+    const at = (along: number): Rolling => ({ used: units * 100 * along, usedWheels: rollUsed(along), readingWheels: rollReading(along) });
+    setRolling(at(0));
+    let start: number | null = null;
+    let frame = requestAnimationFrame(function step(time) {
+      // Both meters have seen the mark by the first frame.
+      freshLoadPlayed();
+      // The idle meter follows a moment later, as on the board.
+      start ??= time + (live === false ? 140 : 0);
+      const t = Math.min(1, Math.max(0, (time - start) / ROLL_MS));
+      setRolling(t < 1 ? at(1 - (1 - t) ** 3) : null);
+      if (t < 1) frame = requestAnimationFrame(step);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      setRolling(null);
+    };
+    // Only on arrival: figures that change later move by themselves.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name, live, others]);
-  return digit;
+  return { tenths, rolling };
+}
+
+/** Near its limit but the house is on the other meter: nothing to do, so the words say so quietly (C403). */
+function wording(left: number | null, live: boolean | null, nearUnits: number) {
+  const stage = meterStage(left, nearUnits);
+  const resting = live === false && stage === "near" && left !== null;
+  return { stage, resting, word: resting ? `resting · ${Math.floor(left / 100)} left` : WORD[stage] };
 }
 
 /**
@@ -95,25 +139,26 @@ function useDecimalDigit(name: string, live: boolean, beside: string[]) {
  * live meter with a rim that fills towards the limit, and the reading on the register below.
  */
 export function DrawnMeter({ name, used, left, reading, live, nearUnits, wireControl, large = false, beside = [] }: DrawnMeterProps) {
-  const stage = meterStage(left, nearUnits);
+  const { tenths, rolling } = useWheels({ name, live, beside, used, reading });
+  // While the wheels count up, the colour, the rim and the words go with the units shown.
+  const shownUsed = rolling && used !== null ? rolling.used : used;
+  const shownLeft = left === null || used === null || shownUsed === null ? left : left + used - shownUsed;
+  const { stage, word, resting } = wording(shownLeft, live, nearUnits);
+  const final = wording(left, live, nearUnits);
   const heat = HEAT[stage];
   const units = used === null ? 0 : Math.floor(used / 100);
   const limit = used === null || left === null ? null : Math.round((used + left) / 100);
-  // Near its limit but the house is on the other meter: nothing to do, so the words say so quietly (C403).
-  const resting = live === false && stage === "near" && left !== null;
-  const word = resting ? `resting · ${Math.floor(left / 100)} left` : WORD[stage];
-  const share = used === null || left === null || used + left <= 0 ? 0 : Math.min(1, used / (used + left));
-  const decimal = useDecimalDigit(name, live === true, beside);
-  const usedWheels = wheelPositions(units, 3);
-  const readingWheels = wheelPositions(reading === null ? 0 : Math.floor(reading / 100), 5);
+  const share = shownUsed === null || shownLeft === null || shownUsed + shownLeft <= 0 ? 0 : Math.min(1, shownUsed / (shownUsed + shownLeft));
+  const usedWheels = rolling?.usedWheels ?? wheelPositions(units, 3);
+  const [tenthsWheel, ...readingWheels] = rolling?.readingWheels ?? [tenths, ...wheelPositions(reading === null ? 0 : Math.floor(reading / 100), 5)];
   const tag = [live === null ? null : live ? "LIVE" : "IDLE", limit === null ? null : `limit ${limit}`].filter(Boolean).join(" · ");
-  const words = `${name}: ${used === null ? "not counting until there is a bill" : `${units} units used this cycle${left === null ? "" : left >= 0 ? `, ${Math.floor(left / 100)} left` : `, ${Math.ceil(-left / 100)} over`}, ${resting ? "resting" : word}`}${reading === null ? "" : `. Latest reading ${Math.floor(reading / 100)}`}${live === true ? ". Live" : live === false ? ". Idle" : ""}.`;
+  const words = `${name}: ${used === null ? "not counting until there is a bill" : `${units} units used this cycle${left === null ? "" : left >= 0 ? `, ${Math.floor(left / 100)} left` : `, ${Math.ceil(-left / 100)} over`}, ${final.resting ? "resting" : final.word}`}${reading === null ? "" : `. Latest reading ${Math.floor(reading / 100)}`}${live === true ? ". Live" : live === false ? ". Idle" : ""}.`;
 
   return (
     <div className={`relative mx-auto w-full ${large ? "max-w-[21.875rem] md:max-w-[31rem]" : "max-w-[21.875rem]"}`}>
       <svg viewBox="0 0 330 330" role="img" aria-label={words} className="w-full">
         <path d="M165 0V36" fill="none" stroke="#2E2E2E" strokeWidth={3} />
-        {live ? <path d="M165 0V36" fill="none" stroke={heat} strokeWidth={3} strokeDasharray="5 7" className="motion-safe:animate-[hub-feed_0.9s_linear_infinite]" /> : null}
+        {live ? <path d="M165 0V36" fill="none" stroke={heat} strokeWidth={3} strokeDasharray="5 7" className="hub-meter-heat motion-safe:animate-[hub-feed_0.9s_linear_infinite]" /> : null}
         <rect x={12} y={36} width={306} height={268} rx={24} fill="var(--card)" stroke="var(--input)" strokeWidth={1.2} />
         <circle cx={165} cy={36} r={4.5} fill={live ? heat : "var(--quiet)"} />
         <text x={30} y={56} fontSize={14} fontWeight={600} fill="var(--foreground)">
@@ -124,28 +169,28 @@ export function DrawnMeter({ name, used, left, reading, live, nearUnits, wireCon
         </text>
 
         {[2, 1, 0].map((k, i) => (
-          <Wheel key={k} x={95 + i * 48} y={68} width={44} height={56} step={44} size={40} position={usedWheels[k]} fill={TINT[stage]} ink={heat} />
+          <Wheel key={k} x={95 + i * 48} y={68} width={44} height={56} step={44} size={40} position={usedWheels[k]} fill={TINT[stage]} ink={heat} moves={rolling === null} tint />
         ))}
         <text x={165} y={140} fontSize={11} textAnchor="middle" className="font-mono" fill="var(--muted-foreground)">
           {used === null ? "waiting for a bill" : "kWh used this cycle"}
         </text>
 
-        <path d="M55 180V192A110 26 0 0 0 275 192V180" fill="#141414" stroke={heat} strokeWidth={1.6} />
-        <ellipse cx={165} cy={180} rx={110} ry={26} fill="#1B1B1B" stroke={heat} strokeWidth={1.6} />
+        <path className="hub-meter-heat" d="M55 180V192A110 26 0 0 0 275 192V180" fill="#141414" stroke={heat} strokeWidth={1.6} />
+        <ellipse className="hub-meter-heat" cx={165} cy={180} rx={110} ry={26} fill="#1B1B1B" stroke={heat} strokeWidth={1.6} />
         <ellipse cx={165} cy={180} rx={98} ry={20} fill="none" stroke="#2A2A2A" strokeWidth={6} />
-        {share > 0 ? <ellipse cx={165} cy={180} rx={98} ry={20} fill="none" stroke={heat} strokeWidth={6} pathLength={100} strokeDasharray={`${share * 100} 100`} /> : null}
+        {share > 0 ? <ellipse className="hub-meter-figure" cx={165} cy={180} rx={98} ry={20} fill="none" stroke={heat} strokeWidth={6} pathLength={100} strokeDasharray={`${share * 100} 100`} /> : null}
         {/* The mark on the disc's edge: it travels on the live meter. */}
         <path d="M55 187A110 26 0 0 0 275 187" fill="none" stroke="var(--foreground)" strokeWidth={9} strokeDasharray="26 700" strokeDashoffset={-150} className={live ? "motion-safe:animate-[hub-disc_2.4s_linear_infinite]" : undefined} />
         <ellipse cx={165} cy={180} rx={11} ry={3.6} fill="#000" stroke="var(--input)" />
 
         <rect x={61} y={237} width={208} height={50} rx={8} fill="#000" stroke="var(--input)" strokeWidth={1.2} />
         {[4, 3, 2, 1, 0].map((k, i) => (
-          <Wheel key={k} x={67 + i * 31} y={242} width={28} height={40} step={29} size={22} position={readingWheels[k]} fill="#161616" ink="var(--foreground)" />
+          <Wheel key={k} x={67 + i * 31} y={242} width={28} height={40} step={29} size={22} position={readingWheels[k]} fill="#161616" ink="var(--foreground)" moves={rolling === null} />
         ))}
         {/* The tenths sit in a deep red frame, as on a real meter, instead of after a dot (C404). */}
         <rect x={226.5} y={239} width={38} height={46} rx={6} fill={TENTHS_FRAME} />
-        <Wheel x={231.5} y={242} width={28} height={40} step={29} size={22} position={decimal} fill="#161616" ink="var(--foreground)" edge="rgb(0 0 0 / 0.5)" />
-        <text x={165} y={324} fontSize={12} textAnchor="middle" className="font-mono" fill={used === null || resting ? "var(--muted-foreground)" : heat}>
+        <Wheel x={231.5} y={242} width={28} height={40} step={29} size={22} position={tenthsWheel} fill="#161616" ink="var(--foreground)" edge="rgb(0 0 0 / 0.5)" moves={false} />
+        <text x={165} y={324} fontSize={12} textAnchor="middle" className="hub-meter-figure font-mono" fill={used === null || resting ? "var(--muted-foreground)" : heat}>
           {used === null ? "no cycle yet" : word}
         </text>
       </svg>
