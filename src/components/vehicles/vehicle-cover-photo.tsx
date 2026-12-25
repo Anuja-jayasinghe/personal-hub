@@ -3,12 +3,10 @@
 import { useState } from "react";
 
 /** Keep the cover artwork ready underneath the photo until usable image bytes arrive. */
-export function VehicleCoverPhoto({ src, alt, eager, priority, position }: {
+export function VehicleCoverPhoto({ src, alt, eager }: {
   src: string;
   alt: string;
   eager: boolean;
-  priority: boolean;
-  position?: string;
 }) {
   const [failed, setFailed] = useState(false);
   if (failed) return null;
@@ -17,10 +15,8 @@ export function VehicleCoverPhoto({ src, alt, eager, priority, position }: {
     <img
       src={src}
       alt={alt}
-      loading={eager || priority ? "eager" : "lazy"}
-      fetchPriority={priority ? "high" : undefined}
+      loading={eager ? "eager" : "lazy"}
       decoding="async"
-      style={position ? { objectPosition: position } : undefined}
       className="absolute inset-0 h-full w-full object-cover"
       ref={(image) => {
         if (image?.complete && image.naturalWidth === 0) setFailed(true);

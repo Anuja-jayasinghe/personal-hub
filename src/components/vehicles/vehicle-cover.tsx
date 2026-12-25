@@ -10,7 +10,7 @@ import { findVehicleType } from "@/features/vehicles/vehicle-type";
 const STAGE = "bg-[#050505]";
 
 /**
- * The vehicle's cover photo (through the signed-link route); without one, a drawing that looks like
+ * The vehicle's cover photo for the list (its own page has HeroPhoto; through the signed-link route); without one, a drawing that looks like
  * the vehicle (issue #172): the sedan for a car-like type, a superbike, supermoto, commuter bike or
  * scooter picked from the type, make and model (`vehicleLook`), or the type's icon for the rest
  * (bus, three-wheeler...), on the deep stage. The whole drawing always fits its box.
@@ -19,19 +19,13 @@ export function VehicleCover({
   vehicle,
   alt,
   className = "",
-  priority = false,
   eager = false,
-  position,
   renderClassName = "max-w-[31.25rem]",
 }: {
   vehicle: Pick<Vehicle, "id" | "coverAttachmentId" | "vehicleType" | "make" | "model">;
   alt: string;
   className?: string;
-  /** The page's main image (the vehicle hero): load it at once and first, instead of lazily. */
-  priority?: boolean;
   eager?: boolean;
-  /** CSS object-position of a photo, to keep the vehicle in a crop (the owner's photos are portrait). */
-  position?: string;
   /** Size classes of the drawing on its stage (default: as wide as the list's board allows). */
   renderClassName?: string;
 }) {
@@ -52,8 +46,8 @@ export function VehicleCover({
       </div>
       {vehicle.coverAttachmentId ? (
         <VehicleCoverPhoto key={vehicle.coverAttachmentId}
-          src={`/files/${vehicle.coverAttachmentId}?cover=${priority ? "hero" : "card"}`}
-          alt={alt} eager={eager} priority={priority} position={position}
+          src={`/files/${vehicle.coverAttachmentId}?cover=card`}
+          alt={alt} eager={eager}
         />
       ) : null}
     </div>
