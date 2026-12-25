@@ -11,7 +11,7 @@ export default async function ElectricityLoading() {
       <PageHeader title="Electricity" stamp={dayStamp(todayInAppTz())} />
       <div className="grid gap-3 md:gap-5 xl:grid-cols-3">
         <Skeleton className="h-80 w-full rounded-2xl md:aspect-[2/1] md:h-auto md:max-h-[31rem] xl:col-span-2" />
-        <Skeleton className="h-80 rounded-2xl xl:h-auto" />
+        <Skeleton className="h-80 rounded-2xl xl:mt-[min(3.3255rem,10.727%)] xl:h-auto" />
       </div>
       <Skeleton className="h-60 rounded-2xl" />
     </div>

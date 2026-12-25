@@ -313,7 +313,11 @@ export function ElectricityHistory({
         </div>
       </section>
 
-      <section aria-label="Readings" className="flex min-w-0 flex-col rounded-2xl border bg-card px-4 pt-3.5 pb-1 xl:col-span-2 xl:col-start-5 xl:row-start-1">
+      {/* Beside the meters it starts level with their squares, 35.4/330 of a meter's width down (C409). One meter's column is always wider than the meter. */}
+      <section
+        aria-label="Readings"
+        className={`flex min-w-0 flex-col rounded-2xl border bg-card px-4 pt-3.5 pb-1 xl:col-span-2 xl:col-start-5 xl:row-start-1 ${meters.length > 1 ? "xl:mt-[min(3.3255rem,10.727%)]" : "xl:mt-[3.3255rem]"}`}
+      >
         <Stepper pick={pick} last={last} move={move}>
           <h2 className="min-w-[6.75rem] text-center text-sm font-semibold whitespace-nowrap">Readings · {short(period.month)}</h2>
         </Stepper>
