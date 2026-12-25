@@ -85,8 +85,10 @@ function AddMeter() {
   }, [formRef, state]);
   return (
     <form ref={formRef} action={action} onSubmit={onSubmit} className="flex flex-col gap-2 py-3">
-      <div className="flex items-center gap-2">
-        <Input name="name" required maxLength={60} aria-label="New meter name" placeholder="New meter name" className="min-w-0 flex-1" />
+      <div className="flex items-start gap-2">
+        <label className="flex min-w-0 flex-1 flex-col">
+          <Input name="name" required maxLength={60} aria-label="New meter name" placeholder="New meter name" />
+        </label>
         <SubmitButton variant="outline" pendingLabel="Adding…">
           Add
         </SubmitButton>

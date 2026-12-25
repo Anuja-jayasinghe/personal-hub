@@ -1,7 +1,7 @@
 "use client";
 
 import { Pencil } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { HoldButton } from "@/components/shared/hold-button";
 import { HOLD_SECONDS } from "@/components/shared/hold";
 import { SheetPanel } from "@/components/shared/sheet-button";
@@ -20,9 +20,10 @@ import { deleteOdometerReading, updateOdometerReading } from "@/features/vehicle
 export function OdometerReadingRow({ reading, dateLabel, spare = false, children }: { reading?: VehicleOdometerReading; dateLabel: string; /** A row with no button keeps its room, so the km of every row line up. */ spare?: boolean; children: ReactNode }) {
   const [editing, setEditing] = useState(false);
   const deleteSoon = useDeleteSoon();
+  const line = useRef<HTMLDivElement>(null);
   const row = (
     <li className="px-2.5 py-2 md:px-4">
-      <div className="flex items-center gap-2">
+      <div ref={line} className="flex items-center gap-2">
         <div className="min-w-0 flex-1">{children}</div>
         {reading ? (
           <Button type="button" variant="ghost" className="-my-1 size-11 shrink-0 text-muted-foreground md:size-9" aria-label={`Edit the reading from ${dateLabel}`} onClick={() => setEditing(true)}>
@@ -33,7 +34,7 @@ export function OdometerReadingRow({ reading, dateLabel, spare = false, children
         ) : null}
       </div>
       {reading ? (
-        <SheetPanel open={editing} onOpenChange={setEditing} title={`Reading, ${dateLabel}`} crumb="/ Odometer" bare>
+        <SheetPanel growFrom={line} open={editing} onOpenChange={setEditing} title={`Reading, ${dateLabel}`} crumb="/ Odometer" bare>
           {(close) => (
             <>
               <OdometerForm action={updateOdometerReading} reading={reading} onDone={close} />

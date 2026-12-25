@@ -1,7 +1,7 @@
 "use client";
 
 import { FileText, Gauge, Wrench } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { SheetBody, SheetPanel } from "@/components/shared/sheet-button";
 import { BOARD_BUTTON } from "@/components/vehicles/board-button";
 import { Button } from "@/components/ui/button";
@@ -80,8 +80,13 @@ export function VehicleAddMenu({
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [wideOpen, setWideOpen] = useState(false);
   const [form, setForm] = useState<Choice | null>(null);
+  // The form grows out of the button that is on the screen (C436).
+  const phoneButton = useRef<HTMLButtonElement>(null);
+  const wideButton = useRef<HTMLButtonElement>(null);
+  const pressed = useRef<HTMLElement>(null);
 
   const pick = (p: Choice) => {
+    pressed.current = phoneOpen ? phoneButton.current : wideButton.current;
     setPhoneOpen(false);
     setWideOpen(false);
     setForm(p);
@@ -93,7 +98,7 @@ export function VehicleAddMenu({
     <>
       <div className="contents md:hidden">
         <Sheet open={phoneOpen} onOpenChange={setPhoneOpen}>
-          <SheetTrigger render={<Button type="button" className={BOARD_BUTTON} />}>
+          <SheetTrigger ref={phoneButton} render={<Button type="button" className={BOARD_BUTTON} />}>
             + Add
           </SheetTrigger>
           <SheetBody title="What happened?" crumb={crumb} bare close={() => setPhoneOpen(false)}>
@@ -103,7 +108,7 @@ export function VehicleAddMenu({
       </div>
       <div className="hidden md:contents">
         <Popover open={wideOpen} onOpenChange={setWideOpen}>
-          <PopoverTrigger render={<Button type="button" className={BOARD_BUTTON} />}>
+          <PopoverTrigger ref={wideButton} render={<Button type="button" className={BOARD_BUTTON} />}>
             + Add
           </PopoverTrigger>
           <PopoverContent align="end" aria-label="What happened?">
@@ -115,9 +120,9 @@ export function VehicleAddMenu({
         </Popover>
       </div>
 
-      {choices.paper ? <PaperPanel ctx={paper} open={form === "paper"} onOpenChange={(o) => (o ? setForm("paper") : closeForm())} /> : null}
+      {choices.paper ? <PaperPanel growFrom={pressed} ctx={paper} open={form === "paper"} onOpenChange={(o) => (o ? setForm("paper") : closeForm())} /> : null}
       {choices.service ? (
-        <SheetPanel open={form === "service"} onOpenChange={(o) => (o ? setForm("service") : closeForm())} title="Add a service" crumb={`/ ${vehicleName} / New service`} bare>
+        <SheetPanel growFrom={pressed} open={form === "service"} onOpenChange={(o) => (o ? setForm("service") : closeForm())} title="Add a service" crumb={`/ ${vehicleName} / New service`} bare>
           {(close) => (
             <ServiceForm action={createService} serviceTypes={serviceTypes} vehicleId={vehicleId} defaultDate={defaultDate} oil={oil} canAttach={paper.can.files} onDone={close} />
           )}
@@ -125,6 +130,7 @@ export function VehicleAddMenu({
       ) : null}
       {choices.reading ? (
         <SheetPanel
+          growFrom={pressed}
           open={form === "reading"}
           onOpenChange={(o) => (o ? setForm("reading") : closeForm())}
           title="Odometer reading"

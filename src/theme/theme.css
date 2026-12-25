@@ -38,6 +38,8 @@
   --ring: #4388f5;
 
   --destructive: #ff4d55;
+  /* The mark before the words under a wrong field: the red above, as a picture. */
+  --wrong-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff4d55' stroke-width='2.25' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 7v6M12 16.75v.01'/%3E%3C/svg%3E");
 
   /* Brand extras: deepest panels, raised fills, quiet lines. */
   --deepest: #000000;
@@ -115,6 +117,8 @@
   --raised: rgb(0 0 0 / 0.09);
   --label: #5f5f5b;
   --destructive: #b01f27;
+  /* The mark before the words under a wrong field: the red above, as a picture. */
+  --wrong-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b01f27' stroke-width='2.25' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 7v6M12 16.75v.01'/%3E%3C/svg%3E");
   --saved: #1c7c43;
 }
 /* Outlined buttons and fields are clear, so the paper shows through. */

@@ -2,9 +2,10 @@
 
 import { Dialog } from "@base-ui/react/dialog";
 import { Minus, Plus, X } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { PopoverButton } from "@/components/electricity/popover-button";
-import { SubmitButton } from "@/components/shared/submit-button";
+import { HoldButton } from "@/components/shared/hold-button";
+import { HOLD_SECONDS } from "@/components/shared/hold";
 import { buttonVariants } from "@/components/ui/button";
 import { DocumentRenameForm, ReplaceFileForm } from "@/components/vehicles/document-forms";
 import { PaperArt } from "@/components/vehicles/paper-art";
@@ -176,7 +177,7 @@ export function PaperViewer({
                 </button>
               </span>
             ) : null}
-            {sample ? <span className="size-9" /> : <FileMenu file={file} label={label} canEdit={canEdit} pdf={pdf} onGone={goAway} onDelete={remove} />}
+            {sample ? <span className="size-9" /> : <FileMenu file={file} canEdit={canEdit} pdf={pdf} onGone={goAway} onDelete={remove} />}
           </div>
 
             <div
@@ -285,10 +286,11 @@ export function PaperViewer({
 }
 
 /** The file actions, behind ⋯: open, download, share; for people who may edit: replace, rename, delete. */
-function FileMenu({ file, label, canEdit, pdf, onGone, onDelete }: { file: PaperFile; label: string; canEdit: boolean; pdf: boolean; onGone: () => void; onDelete: (fd: FormData) => Promise<void> }) {
+function FileMenu({ file, canEdit, pdf, onGone, onDelete }: { file: PaperFile; canEdit: boolean; pdf: boolean; onGone: () => void; onDelete: (fd: FormData) => Promise<void> }) {
   // Replace and Title are for vehicle papers. A warranty's receipt is changed in its Edit page.
   const owner = file.ownerType === "vehicle" || file.ownerType === "vehicle_renewal" || file.ownerType === "vehicle_service" ? file.ownerType : null;
   const [problem, setProblem] = useState<string | null>(null);
+  const [busy, startTransition] = useTransition();
   /** Downloaded but not yet shared: a slow download outlives the tap that browsers require. */
   const [ready, setReady] = useState<File | null>(null);
   // Sharing hands the file itself to the phone's share sheet, never the private address.
@@ -353,18 +355,21 @@ function FileMenu({ file, label, canEdit, pdf, onGone, onDelete }: { file: Paper
                   <DocumentRenameForm id={file.id} title={file.title ?? ""} />
                 </div>
               ) : null}
-              <form
-                action={async (fd) => {
-                  close();
-                  await onDelete(fd);
-                }}
-                className="border-t pt-3"
-              >
-                <input type="hidden" name="id" value={file.id} />
-                <SubmitButton variant="ghost" size="sm" className="w-full text-status-overdue" confirm={`Delete this ${label.toLowerCase()} file? This cannot be undone.`}>
-                  Delete this file…
-                </SubmitButton>
-              </form>
+              <div className="border-t pt-3">
+                <HoldButton
+                  label="Hold to delete the file"
+                  seconds={HOLD_SECONDS.forGood}
+                  disabled={busy}
+                  onDone={() => {
+                    const fd = new FormData();
+                    fd.set("id", file.id);
+                    startTransition(async () => {
+                      await onDelete(fd);
+                      close();
+                    });
+                  }}
+                />
+              </div>
             </>
           ) : null}
         </div>

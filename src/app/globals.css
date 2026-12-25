@@ -472,3 +472,65 @@
   appearance: none;
   margin: 0;
 }
+
+/* A wrong field in the hub's own way, instead of the browser's bubble (C436; components/shell/field-errors.tsx): the
+   field turns red and nudges once, and its label writes the words under it. A date or a file is the button beside its
+   unseen field. A form's own message, from the server, looks the same. */
+:is(input, select, textarea)[data-wrong]:not([type="date"], [type="file"]),
+span:has(> [type="date"][data-wrong]) > button,
+label:has(> [type="file"][data-wrong]) {
+  border-color: var(--destructive);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 22%, transparent);
+}
+[data-wrong-words]::after,
+p[role="alert"].text-destructive {
+  padding-left: 1.3125rem;
+  color: var(--destructive);
+  background: var(--wrong-mark) 0 0.125rem / 0.9375rem 0.9375rem no-repeat;
+  font-size: 0.8125rem;
+  line-height: 1.1875rem;
+  font-weight: 500;
+}
+[data-wrong-words]::after {
+  content: attr(data-wrong-words);
+  display: block;
+  margin-top: 0.125rem;
+  text-align: left;
+  text-transform: none;
+}
+label:has(> [type="file"][data-wrong]) {
+  flex-wrap: wrap;
+  padding-block: 0.625rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(input, select, textarea)[data-wrong]:not([type="date"], [type="file"]),
+  span:has(> [type="date"][data-wrong]) > button,
+  label:has(> [type="file"][data-wrong]) {
+    animation: hub-nudge 0.32s ease-out;
+  }
+  [data-wrong-words]::after,
+  p[role="alert"].text-destructive {
+    animation: hub-wrong 0.24s ease-out;
+  }
+}
+@keyframes hub-nudge {
+  20% {
+    translate: -4px;
+  }
+  50% {
+    translate: 3px;
+  }
+  80% {
+    translate: -1px;
+  }
+}
+@keyframes hub-wrong {
+  from {
+    opacity: 0;
+    max-height: 0;
+    translate: 0 -0.25rem;
+  }
+  to {
+    max-height: 4rem;
+  }
+}

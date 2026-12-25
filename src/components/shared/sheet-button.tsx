@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { useState, type ReactNode, type RefObject } from "react";
+import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { useSheetDraft } from "@/components/ui/use-sheet-draft";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHandle, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -23,6 +23,7 @@ export function SheetButton({
   variant = "outline",
   size = "default",
   plus = true,
+  grow = false,
   className,
   children,
 }: {
@@ -38,18 +39,21 @@ export function SheetButton({
   variant?: "default" | "outline" | "secondary" | "ghost";
   size?: "default" | "sm" | "lg";
   plus?: boolean;
+  /** The sheet grows out of the button and goes back into it (C419, C436), instead of sliding up. */
+  grow?: boolean;
   /** Extra classes for the button itself. */
   className?: string;
   children: ReactNode | ((close: () => void) => ReactNode);
 }) {
   const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger render={<Button type="button" variant={variant} size={size} className={className} />}>
+      <SheetTrigger ref={button} render={<Button type="button" variant={variant} size={size} className={className} />}>
         {plus ? <Plus aria-hidden /> : null}
         {label}
       </SheetTrigger>
-      <SheetBody title={title} crumb={crumb} description={description} bare={bare} wide={wide} close={() => setOpen(false)}>
+      <SheetBody title={title} crumb={crumb} description={description} bare={bare} wide={wide} growFrom={grow ? button : undefined} close={() => setOpen(false)}>
         {children}
       </SheetBody>
     </Sheet>

@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { FileButton } from "@/components/shared/file-button";
 import { useDirectUpload } from "@/components/shared/direct-upload";
+import { labelClass } from "@/components/shared/form-styles";
 import { SaveButton } from "@/components/shared/save-button";
 import { useSaveForm } from "@/components/shared/use-save-form";
 import { Input } from "@/components/ui/input";
@@ -17,7 +18,9 @@ export function DocumentRenameForm({ id, title }: { id: string; title: string })
   return (
     <form ref={formRef} {...formProps} className="flex flex-col gap-2">
       <input type="hidden" name="id" value={id} />
-      <Input name="title" required maxLength={DOC_TITLE_MAX} defaultValue={title} aria-label="Title" />
+      <label className={labelClass}>
+        <Input name="title" required maxLength={DOC_TITLE_MAX} defaultValue={title} aria-label="Title" />
+      </label>
       <SaveButton type="submit" variant="outline" phase={phase} disabled={!ready} onSaved={finish}>
         Save title
       </SaveButton>

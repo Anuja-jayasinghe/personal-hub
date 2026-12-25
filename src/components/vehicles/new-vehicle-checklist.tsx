@@ -1,7 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { SheetPanel } from "@/components/shared/sheet-button";
 import { PaperArt } from "@/components/vehicles/paper-art";
 import { PaperForm } from "@/components/vehicles/paper-form";
@@ -20,6 +20,7 @@ const mono = "font-mono text-[0.6875rem] tracking-[0.08em] text-label";
 
 export function NewVehicleChecklist({ checklist, ctx, note, readOnly = false }: { checklist: Checklist; ctx: PaperContext; note: string | null; readOnly?: boolean }) {
   const [kind, setKind] = useState<ChecklistKind | null>(null);
+  const pressed = useRef<HTMLElement>(null);
   const { rows, done, total } = checklist;
   const records = ctx.can.records || readOnly;
 
@@ -74,7 +75,10 @@ export function NewVehicleChecklist({ checklist, ctx, note, readOnly = false }: 
               ) : (
                 <button
                   type="button"
-                  onClick={() => setKind(r.kind)}
+                  onClick={(e) => {
+                    pressed.current = e.currentTarget;
+                    setKind(r.kind);
+                  }}
                   aria-label={`Add the ${r.label.toLowerCase()}`}
                   className="flex min-h-14 w-full items-center gap-3 rounded-lg px-0.5 py-1.5 text-left outline-none hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring"
                 >
@@ -100,6 +104,7 @@ export function NewVehicleChecklist({ checklist, ctx, note, readOnly = false }: 
       ) : null}
 
       <SheetPanel
+        growFrom={pressed}
         open={kind !== null}
         onOpenChange={(o) => {
           if (!o) setKind(null);

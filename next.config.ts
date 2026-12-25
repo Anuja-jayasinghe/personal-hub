@@ -28,7 +28,12 @@ const nextConfig: NextConfig = {
   },
   // Notifications became one page (C317); old links, push notifications and emails still open it.
   async redirects() {
-    return [{ source: "/settings/notifications", destination: "/notifications", permanent: false }];
+    return [
+      { source: "/settings/notifications", destination: "/notifications", permanent: false },
+      // Forms now, not pages (C436).
+      { source: "/vehicles/new", destination: "/vehicles", permanent: false },
+      { source: "/vehicles/:id/edit", destination: "/vehicles/:id", permanent: false },
+    ];
   },
   // Security headers on every response, and the service worker's own rules (issue #207, DECISIONS C143).
   async headers() {

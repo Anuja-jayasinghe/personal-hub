@@ -1,21 +1,19 @@
 "use client";
 
 import { Archive, Camera, ChevronLeft, Pencil } from "lucide-react";
-import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { HoldButton } from "@/components/shared/hold-button";
 import { HOLD_SECONDS } from "@/components/shared/hold";
 import { SheetBody } from "@/components/shared/sheet-button";
-import { SubmitButton } from "@/components/shared/submit-button";
 import { useUndoToast } from "@/components/shared/undo-toast";
 import { BOARD_BUTTON_GREY } from "@/components/vehicles/board-button";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetTrigger } from "@/components/ui/sheet";
 import { CoverPhotoForm } from "@/components/vehicles/cover-photo-form";
+import { EditVehiclePanel } from "@/components/vehicles/vehicle-form-sheet";
 import type { Vehicle } from "@/db/schema";
 import { archiveVehicle, deleteVehicle, removeVehicleCover, unarchiveVehicle } from "@/features/vehicles/actions";
-import { vehiclePath } from "@/features/vehicles/plate";
 
 const row = "flex min-h-14 w-full items-center gap-3 rounded-xl px-2 text-left text-sm font-semibold outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring";
 
@@ -28,32 +26,43 @@ export function VehicleManageMenu({ vehicle }: { vehicle: Vehicle }) {
   // Two menus sit in the page and CSS shows one; each has its own open state.
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [wideOpen, setWideOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const phoneButton = useRef<HTMLButtonElement>(null);
+  const wideButton = useRef<HTMLButtonElement>(null);
+  const pressed = useRef<HTMLElement>(null);
+  const edit = () => {
+    pressed.current = phoneOpen ? phoneButton.current : wideButton.current;
+    setPhoneOpen(false);
+    setWideOpen(false);
+    setEditing(true);
+  };
   return (
     <>
       <div className="contents md:hidden">
         <Sheet open={phoneOpen} onOpenChange={setPhoneOpen}>
-          <SheetTrigger render={<Button type="button" variant="outline" className={BOARD_BUTTON_GREY} />}>Manage</SheetTrigger>
+          <SheetTrigger ref={phoneButton} render={<Button type="button" variant="outline" className={BOARD_BUTTON_GREY} />}>Manage</SheetTrigger>
           <SheetBody title={vehicle.nickname} crumb={`/ ${vehicle.nickname} / Manage`} bare close={() => setPhoneOpen(false)}>
-            <ManageBody vehicle={vehicle} done={() => setPhoneOpen(false)} />
+            <ManageBody vehicle={vehicle} done={() => setPhoneOpen(false)} edit={edit} />
           </SheetBody>
         </Sheet>
       </div>
       <div className="hidden md:contents">
         <Popover open={wideOpen} onOpenChange={setWideOpen}>
-          <PopoverTrigger render={<Button type="button" variant="outline" className={BOARD_BUTTON_GREY} />}>Manage</PopoverTrigger>
+          <PopoverTrigger ref={wideButton} render={<Button type="button" variant="outline" className={BOARD_BUTTON_GREY} />}>Manage</PopoverTrigger>
           <PopoverContent align="end" aria-label={`Manage ${vehicle.nickname}`}>
             <div className="flex w-full min-w-72 flex-col gap-1 p-1">
               <p className="px-2 pt-1 font-display text-lg font-semibold">{vehicle.nickname}</p>
-              <ManageBody vehicle={vehicle} done={() => setWideOpen(false)} />
+              <ManageBody vehicle={vehicle} done={() => setWideOpen(false)} edit={edit} />
             </div>
           </PopoverContent>
         </Popover>
       </div>
+      <EditVehiclePanel vehicle={vehicle} open={editing} onOpenChange={setEditing} growFrom={pressed} />
     </>
   );
 }
 
-function ManageBody({ vehicle, done }: { vehicle: Vehicle; done: () => void }) {
+function ManageBody({ vehicle, done, edit }: { vehicle: Vehicle; done: () => void; edit: () => void }) {
   const [view, setView] = useState<"menu" | "photo" | "delete">("menu");
   const [busy, startTransition] = useTransition();
   const showUndo = useUndoToast();
@@ -81,12 +90,17 @@ function ManageBody({ vehicle, done }: { vehicle: Vehicle; done: () => void }) {
         {back("Photo")}
         <CoverPhotoForm vehicleId={vehicle.id} hasCover={vehicle.coverAttachmentId !== null} onDone={done} />
         {vehicle.coverAttachmentId ? (
-          <form action={removeVehicleCover}>
-            <input type="hidden" name="id" value={vehicle.id} />
-            <SubmitButton variant="ghost" size="sm" confirm="Remove the photo?">
-              Remove photo
-            </SubmitButton>
-          </form>
+          <HoldButton
+            label="Hold to remove the photo"
+            doneLabel="Removed"
+            seconds={HOLD_SECONDS.forGood}
+            disabled={busy}
+            className="mt-1"
+            onDone={() => startTransition(async () => {
+              await removeVehicleCover(data());
+              done();
+            })}
+          />
         ) : null}
       </div>
     );
@@ -111,10 +125,10 @@ function ManageBody({ vehicle, done }: { vehicle: Vehicle; done: () => void }) {
         <Camera aria-hidden className="size-5" />
         {vehicle.coverAttachmentId ? "Change the photo" : "Add a photo"}
       </button>
-      <Link href={vehiclePath(vehicle, "/edit")} className={row}>
+      <button type="button" onClick={edit} className={row}>
         <Pencil aria-hidden className="size-5" />
         Edit details
-      </Link>
+      </button>
       {vehicle.archivedAt ? (
         <button type="button" disabled={busy} onClick={() => startTransition(() => unarchiveVehicle(data()))} className={row}>
           <Archive aria-hidden className="size-5" />

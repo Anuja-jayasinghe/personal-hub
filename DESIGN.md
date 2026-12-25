@@ -70,6 +70,8 @@ A vehicle without a photo is drawn as a car, bike or scooter in slate grey, whol
 
 ## Forms, states, and accessibility
 
+- A wrong field turns red, nudges once and says why in one short sentence under it (C436). This is automatic for every form (`components/shell/field-errors.tsx`): use `required`, `min`, `max` and `type`, wrap the field in its `<label>`, and never use the browser's bubbles or `window.confirm`. Saving uses `SaveButton`; deleting uses `HoldButton`.
+- A form opened from a button grows out of it (`grow` on `SheetButton`, `growFrom` on `SheetPanel`).
 - Preserve the existing workflows and server-side authorization. Visual controls must never imply access a person does not have.
 - Labels sit above fields; optional fields say so. Show inline validation and preserve entered values after recoverable errors.
 - Provide deliberate empty, loading, error, disabled, overdue, and complete states. Empty states say what belongs there and offer one useful next action.

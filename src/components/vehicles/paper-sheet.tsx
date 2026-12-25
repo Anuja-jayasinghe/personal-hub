@@ -1,5 +1,6 @@
 "use client";
 
+import type { RefObject } from "react";
 import { SheetButton, SheetPanel } from "@/components/shared/sheet-button";
 import { BOARD_BUTTON } from "@/components/vehicles/board-button";
 import { PaperForm } from "@/components/vehicles/paper-form";
@@ -44,6 +45,7 @@ export function AddPaperButton({
       title={title}
       crumb={`/ ${ctx.vehicleName} / New paper`}
       bare
+      grow
       description={DESCRIPTION}
       variant={tile ? "outline" : variant}
       size={variant === "default" ? "default" : "sm"}
@@ -56,9 +58,9 @@ export function AddPaperButton({
 }
 
 /** The sheet without a button of its own: the vehicle's Add menu opens it when "A paper" is chosen. */
-export function PaperPanel({ ctx, open, onOpenChange }: { ctx: PaperContext; open: boolean; onOpenChange: (open: boolean) => void }) {
+export function PaperPanel({ ctx, open, onOpenChange, growFrom }: { ctx: PaperContext; open: boolean; onOpenChange: (open: boolean) => void; growFrom?: RefObject<HTMLElement | null> }) {
   return (
-    <SheetPanel open={open} onOpenChange={onOpenChange} title="Add a paper" crumb={`/ ${ctx.vehicleName} / New paper`} bare description={DESCRIPTION}>
+    <SheetPanel open={open} onOpenChange={onOpenChange} growFrom={growFrom} title="Add a paper" crumb={`/ ${ctx.vehicleName} / New paper`} bare description={DESCRIPTION}>
       {(close) => <PaperForm ctx={ctx} onDone={close} />}
     </SheetPanel>
   );

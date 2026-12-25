@@ -4,9 +4,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
-import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { BOARD_BUTTON } from "@/components/vehicles/board-button";
+import { AddVehicleButton } from "@/components/vehicles/vehicle-form-sheet";
 import { VehicleCard } from "@/components/vehicles/vehicle-card";
 import { isModuleEnabled } from "@/config/app.config";
 import { countByOwner } from "@/features/reminders/by-owner";
@@ -92,11 +91,7 @@ async function VehiclesContent({
         title="Vehicles"
         actions={
           allows(access, "vehicles", "edit") ? (
-            <Link href="/vehicles/new" aria-label="Add vehicle" className={buttonVariants({ className: BOARD_BUTTON })}>
-              <span>
-                + Add<span className="hidden md:inline"> vehicle</span>
-              </span>
-            </Link>
+            <AddVehicleButton />
           ) : undefined
         }
       />

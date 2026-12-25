@@ -1,7 +1,9 @@
 "use client";
 
+import { useTransition } from "react";
 import { PopoverButton } from "@/components/electricity/popover-button";
-import { SubmitButton } from "@/components/shared/submit-button";
+import { HoldButton } from "@/components/shared/hold-button";
+import { HOLD_SECONDS } from "@/components/shared/hold";
 import { ReplaceFileForm } from "@/components/vehicles/document-forms";
 import { useCloseItemSheet } from "@/components/vehicles/item-sheet-shell";
 import { RenewSheet } from "@/components/vehicles/vehicle-sheets";
@@ -42,21 +44,25 @@ export function RenewalMenu({ renewalId, replaceFileId }: { renewalId: string; r
 
 /** The rare thing on a service behind ⋯: delete its invoice. Deleting the record is in Edit, held (C350). */
 export function ServiceMenu({ deleteFileId }: { deleteFileId: string }) {
+  const [busy, startTransition] = useTransition();
   return (
     <PopoverButton icon="more" ariaLabel="More: delete the invoice" align="end" variant="outline" className="size-12 rounded-xl">
       {(close) => (
-        <form
-          action={async (fd) => {
-            close();
-            await deleteAttachment(fd);
-          }}
-          className="w-72 p-1.5"
-        >
-          <input type="hidden" name="id" value={deleteFileId} />
-          <SubmitButton variant="ghost" size="sm" className="w-full text-status-overdue" confirm="Delete this file? This cannot be undone.">
-            Delete the invoice file…
-          </SubmitButton>
-        </form>
+        <div className="p-1.5">
+          <HoldButton
+            label="Hold to delete the invoice"
+            seconds={HOLD_SECONDS.forGood}
+            disabled={busy}
+            onDone={() => {
+              const fd = new FormData();
+              fd.set("id", deleteFileId);
+              startTransition(async () => {
+                await deleteAttachment(fd);
+                close();
+              });
+            }}
+          />
+        </div>
       )}
     </PopoverButton>
   );
