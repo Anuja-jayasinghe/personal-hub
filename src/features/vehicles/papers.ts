@@ -309,7 +309,7 @@ export function groupPapers(papers: readonly Paper[], today: string): PaperGroup
     }
     if (isDatedKind(kind)) {
       // Only renewals make the current paper and the days, and only one not yet renewed (C46, as the
-      // Overview: renewing A and then deleting the new B leaves nothing current, A under earlier).
+      // Overview: deleting the current one brings the one before it back only while it runs, C452).
       // Uploads of this kind are simply on file.
       const renewals = mine.filter((p) => p.renewalId);
       const [current = null, ...otherActive] = renewals.filter((p) => !p.renewed).sort(currentFirst);

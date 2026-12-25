@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil } from "lucide-react";
 import { HoldButton } from "@/components/shared/hold-button";
 import { HOLD_SECONDS } from "@/components/shared/hold";
 import { SheetButton } from "@/components/shared/sheet-button";
@@ -91,10 +92,16 @@ function HoldToDelete({ id, text, run, close }: { id: string; text: string; run:
   );
 }
 
-/** "Edit" in a detail sheet (V.2): the renewal's own edit form in a sheet on top of it. */
-export function EditRenewalSheet({ renewal, vehicleName, types, askOdometer = true, canDelete = false }: { renewal: VehicleRenewal; vehicleName: string; types: readonly string[]; askOdometer?: boolean; canDelete?: boolean }) {
+/**
+ * The renewal's own edit form, with Hold to delete under it: "Edit" in a detail sheet (V.2), or a quiet pencil at
+ * the end of a row on the Documents tab (`pencil` is what it edits, for a screen reader; C452).
+ */
+export function EditRenewalSheet({ renewal, vehicleName, types, askOdometer = true, canDelete = false, pencil }: { renewal: VehicleRenewal; vehicleName: string; types: readonly string[]; askOdometer?: boolean; canDelete?: boolean; pencil?: string }) {
+  const look = pencil
+    ? ({ label: <><Pencil aria-hidden /><span className="sr-only">{pencil}</span></>, variant: "ghost", size: "default", className: "size-11 shrink-0 px-0 text-muted-foreground md:size-9" } as const)
+    : ({ label: "Edit", variant: "outline", size: "lg" } as const);
   return (
-    <SheetButton label="Edit" title={`Edit ${renewal.type.toLowerCase()}`} crumb={`/ ${vehicleName} / ${renewal.type}`} bare grow variant="outline" size="lg" plus={false}>
+    <SheetButton {...look} title={`Edit ${renewal.type.toLowerCase()}`} crumb={`/ ${vehicleName} / ${renewal.type}`} bare grow plus={false}>
       {(close) => (
         <>
           <RenewalForm mode="edit" action={updateRenewal} types={types} renewal={renewal} askOdometer={askOdometer} onDone={close} />

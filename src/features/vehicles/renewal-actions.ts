@@ -9,9 +9,11 @@ import { deleteAttachmentsOf } from "@/features/shared/cleanup";
 import { toActionState } from "@/features/shared/errors";
 import type { ActionState } from "@/features/shared/types";
 import { idFrom, ValidationError } from "@/features/shared/validation";
-import { markRenewed } from "./renewal-write";
+import { broughtBack } from "./renewal-logic";
+import { markCurrent, markRenewed } from "./renewal-write";
 import { parseRenewal } from "./renewal-validate";
 import { requireUser } from "@/lib/auth";
+import { todayInAppTz } from "@/lib/format";
 
 // Server Actions are public HTTP endpoints, so every input is validated here.
 
@@ -77,10 +79,22 @@ export async function renewRenewal(_prev: ActionState, fd: FormData): Promise<Ac
   }
 }
 
+/** Deletes the record and its files. When it was the current one, the one before it is current again if it still runs (C452). */
 export async function deleteRenewal(fd: FormData): Promise<void> {
   await requireUser({ area: "vehicles", level: "edit" });
   const id = idFrom(fd);
   await deleteAttachmentsOf("vehicle_renewal", id);
-  await db.delete(vehicleRenewals).where(eq(vehicleRenewals.id, id));
+  await db.transaction(async (tx) => {
+    const [row] = await tx.select().from(vehicleRenewals).where(eq(vehicleRenewals.id, id));
+    if (!row) return;
+    // Saving a paper takes the same turn, so a new current one cannot slip in between.
+    await tx.select({ id: vehicles.id }).from(vehicles).where(eq(vehicles.id, row.vehicleId)).for("update");
+    const rows = await tx.select().from(vehicleRenewals).where(eq(vehicleRenewals.vehicleId, row.vehicleId));
+    const deleted = rows.find((r) => r.id === id);
+    if (!deleted) return;
+    await tx.delete(vehicleRenewals).where(eq(vehicleRenewals.id, id));
+    const back = broughtBack(rows, deleted, todayInAppTz());
+    if (back) await markCurrent(tx, back.id);
+  });
   refresh();
 }

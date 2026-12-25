@@ -70,6 +70,7 @@ vi.mock("@/lib/storage", () => ({
 }));
 
 const { preparePaper, savePaper } = await import("./paper-actions");
+const { deleteRenewal } = await import("./renewal-actions");
 
 const OWNER = "owner@example.com";
 const DOCS_ONLY = "docs@example.com";
@@ -684,5 +685,39 @@ describe("what is stored about the file", () => {
     await savePaper({ vehicleId: car.id, ...license(), upload: { path: prepared.path, ownerId: prepared.ownerId } });
     const [f] = await h.db.select().from(attachments).where(and(eq(attachments.ownerType, "vehicle_renewal")));
     expect(f).toMatchObject({ sizeBytes: 2048, mimeType: "image/png", fileName: "TST-1234_license_2028-03-02.png" });
+  });
+});
+
+describe("deleting a paper's record (C452)", () => {
+  const remove = (id: string) => {
+    const fd = new FormData();
+    fd.set("id", id);
+    return deleteRenewal(fd);
+  };
+  const licence = (vehicleId: string, expiryDate: string) => ({ vehicleId, type: "Revenue licence", expiryDate });
+
+  it("a licence added by mistake goes, and the one it replaced is current again", async () => {
+    const [real] = await h.db.insert(vehicleRenewals).values(licence(car.id, "2097-10-04")).returning();
+    expect((await add(license({ startDate: "2097-10-05", expiryDate: "2098-10-04" }), { file: false })).saved).toEqual({ ok: true });
+    const [before, mistake] = await renewals();
+    expect([before.id, before.renewedAt !== null]).toEqual([real.id, true]);
+    await remove(mistake.id);
+    expect((await renewals()).map((r) => [r.id, r.renewedAt])).toEqual([[real.id, null]]);
+  });
+
+  it("leaves an ended one, and another vehicle's, as history", async () => {
+    const past = new Date("2001-01-01T09:00:00Z");
+    await h.db.insert(vehicleRenewals).values([{ ...licence(car.id, "2001-10-04"), renewedAt: past }, { ...licence(otherCar.id, "2097-10-04"), renewedAt: past }]);
+    const [now] = await h.db.insert(vehicleRenewals).values(licence(car.id, "2098-10-04")).returning();
+    await remove(now.id);
+    expect((await renewals()).map((r) => r.renewedAt)).toEqual([past]);
+    expect((await renewals(otherCar.id)).map((r) => r.renewedAt)).toEqual([past]);
+  });
+
+  it("is refused for a person who may only change documents", async () => {
+    const [now] = await h.db.insert(vehicleRenewals).values(licence(car.id, "2098-10-04")).returning();
+    signIn(DOCS_ONLY);
+    await expect(remove(now.id)).rejects.toThrow();
+    expect(await renewals()).toHaveLength(1);
   });
 });

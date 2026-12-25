@@ -7,7 +7,7 @@ import { PaperTabs } from "@/components/vehicles/paper-tabs";
 import { PaperViewer, type RenewProps } from "@/components/vehicles/paper-viewer";
 import { HoldWhileSaving } from "@/components/shared/hold-while-saving";
 import { AddPaperButton } from "@/components/vehicles/paper-sheet";
-import { AddScanSheet, RenewSheet } from "@/components/vehicles/vehicle-sheets";
+import { AddScanSheet, EditRenewalSheet, RenewSheet } from "@/components/vehicles/vehicle-sheets";
 import { appConfig } from "@/config/app.config";
 import type { VehicleRenewal } from "@/db/schema";
 import { docFileName, renewalKind, type DocKind } from "@/features/vehicles/doc-names";
@@ -159,7 +159,7 @@ function shownDates(day: string): string {
   return `${formatDate(day)} ${formatMonth(monthOf(day))}`;
 }
 
-/** Why a kind that runs out has no current paper: the last renewal has been renewed (and the new one removed), or there is none. */
+/** Why a kind that runs out has no current paper: the last renewal had ended when the one after it was deleted (C452), or there is none. */
 function noCurrentWords(g: PaperGroup): string {
   const last = g.earlier[0];
   if (last?.until) return `Nothing current: the last one ended ${formatDate(last.until)}.`;
@@ -284,8 +284,17 @@ function PaperRow({ ctx, paper: p, word, siblings, isCurrent = false, index = 0 
       <span className={`hidden font-mono text-[0.6875rem] sm:inline ${late ? "text-status-overdue" : "text-muted-foreground"}`}>{when}</span>
       {renew ? <RenewSheet {...renew} /> : null}
       <OpenOrAdd ctx={ctx} paper={p} isCurrent={isCurrent} siblings={siblings} />
+      <EditRow ctx={ctx} paper={p} when={when} />
     </li>
   );
+}
+
+/** Changing or deleting the record itself, with or without a scan (C452). A paper with no record is deleted in its viewer; its row keeps the room, so the buttons line up. */
+function EditRow({ ctx, paper: p, when }: { ctx: Ctx; paper: Paper; when: string }) {
+  if (!ctx.access.canRenew || !isDatedKind(p.kind)) return null;
+  const renewal = p.renewalId ? ctx.renewals.get(p.renewalId) : undefined;
+  if (!renewal) return <span aria-hidden className="w-11 shrink-0 md:w-9" />;
+  return <EditRenewalSheet pencil={`Edit or delete ${kindLabel(p.kind).toLowerCase()}, ${when.toLowerCase()}`} canDelete renewal={renewal} vehicleName={ctx.vehicleName} types={ctx.types} askOdometer={ctx.askOdometer} />;
 }
 
 /** "View" for a paper with a file; for a renewal with none yet, adding its scan (for people who may add). */
