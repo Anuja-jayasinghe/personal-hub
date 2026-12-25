@@ -13,9 +13,10 @@ Give the household a dependable view of obligations across two sources:
 
 Electricity bills are listed, paid and changed on the Bills page (C106, C245). Electricity invoices are never part of monthly recurring commitments.
 
-## The page (redesign, C244–C261, C380, C429, C430)
+## The page (redesign, C244–C261, C380, C429, C430, C431)
 
 - **To pay** is one paper: each bill's and subscription's current obligation and every unpaid electricity bill, soonest due first, with the total on top. The total is the sum of the printed lines.
+- **The invoice on a computer** (C431) prints, for up to five bills, the details of each: an electricity bill's readings, units, bill date and account number; another bill's frequency, payment method and the bill (or due date) it settled. A longer month prints short lines. Then the totals: electricity with its units, other bills, the total, and what is left to pay (while something is owed: what was paid this month). "Left to pay" of a past month counts the bills due in it that are still owed; a dash means their amount is not known.
 - **Mark paid** takes one press and offers Undo for six seconds. Only an item's oldest line can be paid.
 - **Paid this month** lists payments dated in the current month, archived items included.
 - **Nothing owed** (C429): this month's paid bills stay on the invoice under an ALL PAID stamp, and Later stands open.
@@ -93,6 +94,8 @@ Keep the payable summary compact: show the total without per-category counts und
 | An unpaid bill belongs to an archived meter | Keep it on the To pay paper, with the opened bill saying the meter is archived; include its amount if known; do not offer Add bill for that meter. |
 | A November bill is paid on 3 Dec | It is listed in December. |
 | A bill due in November is still unpaid in December | It is on the current invoice; November has no ALL PAID stamp. |
+| A past month has two electricity bills and one other, all paid | The computer's invoice prints the details of all three, the totals, Left to pay 0 and the ALL PAID stamp. |
+| A month has six bills | Short lines without details, then the totals. |
 | A recurring bill item is due within the next 31 days | Include its next occurrence once in the payable summary and show its explanatory bill-date/pay-by wording. |
 | A recurring item has multiple old dates due to an overdue schedule | Count the current overdue obligation once per item, not once per elapsed recurrence. |
 | The viewer can see Bills but not Electricity | Do not query electricity data; state that the total covers the sections they can access rather than claiming it covers the whole household. |
@@ -100,7 +103,7 @@ Keep the payable summary compact: show the total without per-category counts und
 ## Implementation map
 
 - Page composition and payable summary: `src/app/(app)/bills/page.tsx`.
-- What is printed on the papers: `src/features/bills/paper.ts`; the papers and printers: `src/components/bills/papers.tsx`, `printers.tsx`.
+- What is printed on the papers: `src/features/bills/paper.ts`, the details under a bill: `print.ts`; the papers and printers: `src/components/bills/papers.tsx`, `printers.tsx`.
 - Scheduled item arithmetic: `src/features/bills/line.ts`, `upcoming.ts`, `schedule.ts`.
 - Electricity unpaid totals: `src/features/electricity/overview.ts` (`unpaidTotal`).
 - Electricity date-based occurrences/reminders: `src/features/bills/electricity.ts`, `src/features/reminders/sources/electricity-bills.ts`.

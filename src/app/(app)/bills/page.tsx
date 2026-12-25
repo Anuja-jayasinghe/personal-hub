@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/shell/page-header";
 import { isModuleEnabled } from "@/config/app.config";
 import { billsPaper } from "@/features/bills/paper";
 import { sortPayments } from "@/features/bills/payments";
+import { linePrints } from "@/features/bills/print";
 import { listBillItems, listPayments } from "@/features/bills/queries";
 import { billDayWording, FREQUENCY_LABELS } from "@/features/bills/schedule";
 import { listAllBills, listMeters } from "@/features/electricity/queries";
@@ -47,6 +48,7 @@ async function BillsContent() {
   const meterById = new Map([...electricityMeters, ...archivedElectricityMeters].map((m) => [m.id, m]));
   const nameOfItem = new Map(items.map((i) => [i.id, i.name]));
   const paper = billsPaper({ items, payments, itemNames: nameOfItem, electricityBills, meters: [...meterById.values()], today });
+  const prints = linePrints({ paper, items, payments, electricityBills, meters: [...meterById.values()], today });
 
   const details: Record<string, LineDetail> = {};
   for (const item of items) {
@@ -114,6 +116,7 @@ async function BillsContent() {
       <BillsPapers
         paper={paper}
         details={details}
+        prints={prints}
         payments={slipPayments}
         today={today}
         can={{ items: canItems, electricity: canElectricity }}

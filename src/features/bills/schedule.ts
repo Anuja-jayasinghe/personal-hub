@@ -65,7 +65,7 @@ function addDaysTo(ymd: string, days: number): string {
   return `${pad(date.getUTCFullYear(), 4)}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
 }
 
-type ScheduledItem = { kind: "bill" | "subscription"; frequency: Frequency; autopay: boolean; anchorDay: number | null };
+export type ScheduledItem = { kind: "bill" | "subscription"; frequency: Frequency; autopay: boolean; anchorDay: number | null };
 
 /**
  * The bill date of the bill that is due by `payBy` (owner, 2026-11-24). A "bill-day item" is a monthly

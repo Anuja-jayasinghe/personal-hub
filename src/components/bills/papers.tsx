@@ -13,6 +13,7 @@ import { useUndoToast } from "@/components/shared/undo-toast";
 import { Button } from "@/components/ui/button";
 import { archiveBillItem, deleteBillItem, deleteBillPayment, markBillItemPaid, unarchiveBillItem } from "@/features/bills/actions";
 import { monthSummary, paperDate, type ArchivedLine, type BillsPaper, type LaterLine, type PaidLine, type PaperLine } from "@/features/bills/paper";
+import type { LinePrint } from "@/features/bills/print";
 import { deleteBill, markBillPaid, markBillUnpaid } from "@/features/electricity/actions";
 import { initialActionState } from "@/features/shared/types";
 import { dayMonthIn, monthOf } from "@/lib/dates";
@@ -34,6 +35,8 @@ type Props = {
   paper: BillsPaper;
   /** By `item:<id>` or `electricity:<id>`. */
   details: Record<string, LineDetail>;
+  /** What the invoice prints under each owed or paid line, by its key. */
+  prints: Record<string, LinePrint>;
   /** Every payment of the listed items, by id. */
   payments: Record<string, SlipPayment>;
   today: string;
@@ -140,6 +143,15 @@ function dueText(line: PaperLine | LaterLine, today: string): { text: string; to
   return { text: `${date} · ${line.autopay ? "autopay, " : ""}${when}`, tone: d <= 7 ? "text-status-soon" : grey };
 }
 
+/** Up to this many bills, the invoice prints the details of each; a longer month is long enough without (C431). */
+const DETAILED = 5;
+
+/** The green lines of the empty paper, each 1.4375rem high. */
+const ruled = "-mx-2 bg-[repeating-linear-gradient(#E2E8DC_0_1.4375rem,transparent_1.4375rem_2.875rem)]";
+
+const sumText = (lines: readonly { cents: number | null }[]) =>
+  amountText(lines.length > 0 && lines.every((l) => l.cents === null) ? null : lines.reduce((total, l) => total + (l.cents ?? 0), 0));
+
 /** The torn edge of the receipt. */
 const torn = "h-2.5 bg-[#F5F4F0] [mask-image:linear-gradient(135deg,#000_25%,transparent_25%),linear-gradient(225deg,#000_25%,transparent_25%)] [mask-size:0.75rem_1.25rem] lg:bg-[#F7F6F2]";
 
@@ -148,9 +160,10 @@ const torn = "h-2.5 bg-[#F5F4F0] [mask-image:linear-gradient(135deg,#000_25%,tra
  * printer, what is paid this month sits on a till receipt. On a phone the two are one receipt. A line opens
  * in the panel beside the papers on a computer, and under the line on a phone. Adding and changing happen
  * on a slip that comes out where the paper was. Past months (C430): on a computer the invoice turns back, on
- * a phone the paid part of the receipt does; the panel sums the month up while no line is open.
+ * a phone the paid part of the receipt does; the panel sums the month up while no line is open. On a computer
+ * the invoice prints like a real one (C431): details under each bill, the totals, then empty ruled paper.
  */
-export function BillsPapers({ paper, details, payments, today, can, see, meters, notes }: Props) {
+export function BillsPapers({ paper, details, prints, payments, today, can, see, meters, notes }: Props) {
   const desktop = useDesktop();
   const [open, setOpen] = useState<string | null>(null);
   /** The slip's content is read from the latest props, so an upload shows at once. */
@@ -531,7 +544,7 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
     );
   };
 
-  const row = (line: AnyLine, sub: string, tone: string, struck = false) => {
+  const row = (line: AnyLine, sub: string, tone: string, struck = false, printed?: string[]) => {
     const expanded = chosen?.key === line.key;
     return (
       <li key={line.key} id={line.anchor ?? undefined} className={`scroll-mt-24 border-b border-dashed border-black/25 lg:-mx-2 ${line.key === justPaid ? "motion-safe:animate-[hub-roll-in_0.6s_ease-out_0.2s_both]" : ""}`}>
@@ -562,6 +575,11 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
               )}
             </span>
             <span className={`mt-0.5 block text-[0.6875rem] ${tone}`}>{sub}</span>
+            {printed?.map((text) => (
+              <span key={text} className="mt-0.5 block text-[0.6875rem] break-words text-[#5F5F5B] uppercase">
+                {text}
+              </span>
+            ))}
           </span>
           <span className={`text-base font-medium tabular-nums lg:text-[0.9375rem] ${struck ? "text-[#5F5F5B] line-through" : ""}`}>{amountText(line.cents)}</span>
         </button>
@@ -596,7 +614,7 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
 
   const laterText = (l: LaterLine) =>
     l.when.state === "finished" ? "DONE" : `${l.when.state === "next" ? "NEXT" : "PAYABLE FROM"} ${paperDate(l.when.date, today).toUpperCase()}`;
-  const paidRow = (l: PaidLine) => row(l, `PAID ${dayMonthIn(l.paidDate, today).toUpperCase()}`, "text-[#5F5F5B]", true);
+  const paidRow = (l: PaidLine, printed?: string[]) => row(l, `PAID ${dayMonthIn(l.paidDate, today).toUpperCase()}`, "text-[#5F5F5B]", true, printed);
   const date = dayMonthIn(today, today).toUpperCase();
   const dashed = "border-b border-dashed border-black/25";
   const rollTab = (name: "paid" | "month", label: string) => (
@@ -607,8 +625,53 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
 
   const archivedGroup = archived.length > 0 ? group("archived", "Archived", String(archived.length), <ul>{archived.map((l) => row(l, "NO REMINDERS", "text-[#5F5F5B]"))}</ul>) : null;
 
+  /** The bills on the invoice: what is owed, or what was paid once nothing is (or in a past month). */
+  const listsPaid = past || allPaid;
+  const onInvoice: readonly (PaperLine | PaidLine)[] = past ? viewed.lines : allPaid ? paid : toPay;
+  const printed = (l: AnyLine) => (desktop && onInvoice.length <= DETAILED ? prints[l.key]?.lines : undefined);
+  const electricityLines = onInvoice.filter((l) => l.kind === "electricity");
+  const otherLines = onInvoice.filter((l) => l.kind !== "electricity");
+  const units = electricityLines.reduce((total, l) => total + (prints[l.key]?.units ?? 0), 0);
+  const leftOfMonth = past ? toPay.filter((l) => l.date !== null && monthOf(l.date) === viewed.month) : toPay;
+  const small = "flex justify-between gap-3 text-[0.6875rem] text-[#5F5F5B]";
+  const totals =
+    desktop && onInvoice.length > 0 ? (
+      <dl aria-label="Totals" className="flex flex-col gap-1.5 pt-4 pb-3 tabular-nums">
+        {electricityLines.length > 0 ? (
+          <div className={small}>
+            <dt>ELECTRICITY{units > 0 ? ` · ${plainAmount(units / 100)} UNITS` : ""}</dt>
+            <dd>{sumText(electricityLines)}</dd>
+          </div>
+        ) : null}
+        {electricityLines.length > 0 && otherLines.length > 0 ? (
+          <div className={small}>
+            <dt>OTHER BILLS</dt>
+            <dd>{sumText(otherLines)}</dd>
+          </div>
+        ) : null}
+        <div className={`flex justify-between gap-3 text-[0.8125rem] font-semibold ${electricityLines.length > 0 ? "border-t border-[#161616] pt-2" : ""}`}>
+          <dt>{listsPaid ? "TOTAL PAID" : "TOTAL TO PAY"}</dt>
+          <dd>{sumText(onInvoice)}</dd>
+        </div>
+        <div className={small}>
+          <dt>{listsPaid ? "LEFT TO PAY" : "PAID THIS MONTH"}</dt>
+          <dd>{sumText(listsPaid ? leftOfMonth : paid)}</dd>
+        </div>
+      </dl>
+    ) : null;
+  /** It comes down once the paper is out: between the totals and the empty lines, or over the bills on a phone. */
+  const stamp = (
+    <span
+      aria-hidden
+      style={{ animationDelay: turned ? "0.5s" : "1.2s" }}
+      className="pointer-events-none absolute top-1/2 left-[41%] lg:top-0 -translate-1/2 -rotate-12 rounded-lg border-[0.1875rem] border-[#2F62B8] px-3 py-1 text-[1.375rem] leading-tight font-bold tracking-[0.12em] whitespace-nowrap text-[#2F62B8] opacity-80 mix-blend-multiply motion-safe:animate-[hub-all-paid_0.32s_cubic-bezier(.5,0,.8,.4)_both] lg:left-1/2 xl:px-4 xl:text-[1.75rem]"
+    >
+      ALL PAID
+    </span>
+  );
+
   const toPayPaper = (
-    <section id="electricity" aria-label={past ? `Paid in ${monthName(viewed.month)} ${viewed.month.slice(0, 4)}` : "To pay"} className="relative scroll-mt-24 bg-[#F5F4F0] px-[1.125rem] pt-4 pb-1 font-mono text-[#161616] motion-safe:animate-[hub-print-down_1.4s_cubic-bezier(.3,.6,.3,1)_both] lg:border-t-2 lg:border-dashed lg:border-black/35 lg:bg-[#EDECE6] lg:px-8 lg:pt-2 lg:pb-3.5">
+    <section id="electricity" aria-label={past ? `Paid in ${monthName(viewed.month)} ${viewed.month.slice(0, 4)}` : "To pay"} className="relative scroll-mt-24 bg-[#F5F4F0] px-[1.125rem] pt-4 pb-1 font-mono text-[#161616] motion-safe:animate-[hub-print-down_1.4s_cubic-bezier(.3,.6,.3,1)_both] lg:border-t-2 lg:border-dashed lg:border-black/35 lg:bg-[#EDECE6] lg:flex lg:min-h-[30rem] lg:flex-col lg:px-8 lg:pt-2">
       <TractorHoles />
       <div className="flex items-center justify-between text-[0.6875rem] text-[#5F5F5B]">
         {desktop ? (
@@ -628,6 +691,12 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
         <span className="text-[2.5rem] leading-none font-medium break-all tabular-nums lg:text-[2.125rem]">{amountText(sum(past ? viewed.lines : toPay))}</span>
         <span className="text-[0.6875rem] text-[#5F5F5B]">{past ? "PAID" : desktop ? "TO PAY" : "LKR"}</span>
       </p>
+      {desktop && onInvoice.length > 0 ? (
+        <p aria-hidden className="flex justify-between border-b border-dashed border-black/40 py-2 text-[0.625rem] tracking-wider text-[#5F5F5B]">
+          <span>BILL</span>
+          <span>LKR</span>
+        </p>
+      ) : null}
       {(past ? [] : notes).map((note) => (
         <p key={note} className="py-2 text-[0.6875rem] text-[#5F5F5B]">
           {note}
@@ -638,30 +707,30 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
       ) : nothingOwed ? (
         <p className={allPaid ? "sr-only" : `${dashed} py-4 text-center text-[0.8125rem]`}>Nothing to pay.</p>
       ) : null}
-      {past && !stamped ? <ul>{viewed.lines.map(paidRow)}</ul> : null}
+      {past && !stamped ? <ul>{viewed.lines.map((l) => paidRow(l, printed(l)))}</ul> : null}
       {stamped ? (
         <div key={past ? viewed.month : "now"} className="relative">
-          <ul aria-label={past ? undefined : "Paid this month"}>{(past ? viewed.lines : paid).map(paidRow)}</ul>
-          {/* The stamp comes down once the paper is out. */}
-          <span
-            aria-hidden
-            style={{ animationDelay: turned ? "0.5s" : "1.2s" }}
-            className="pointer-events-none absolute top-1/2 left-[41%] -translate-1/2 -rotate-12 rounded-lg border-[0.1875rem] border-[#2F62B8] px-3 py-1 text-[1.375rem] leading-tight font-bold tracking-[0.12em] whitespace-nowrap text-[#2F62B8] opacity-80 mix-blend-multiply motion-safe:animate-[hub-all-paid_0.32s_cubic-bezier(.5,0,.8,.4)_both] xl:left-1/2 xl:px-4 xl:text-[1.75rem]"
-          >
-            ALL PAID
-          </span>
+          <ul aria-label={past ? undefined : "Paid this month"}>{(past ? viewed.lines : paid).map((l) => paidRow(l, printed(l)))}</ul>
+          {desktop ? null : stamp}
         </div>
       ) : null}
       {past ? null : (
         <ul className="lg:[&>li:nth-child(odd)]:bg-[#E2E8DC]">
           {toPay.map((l) => {
             const when = whenText(l, today);
-            return row(l, when.text, when.tone);
+            return row(l, when.text, when.tone, false, printed(l));
           })}
         </ul>
       )}
+      {totals}
+      {desktop && stamped ? (
+        <div key={`stamp-${viewed.month}`} className={`relative h-[2.875rem] shrink-0 ${ruled}`}>
+          {stamp}
+        </div>
+      ) : null}
       {!past && later.length > 0 ? group("later", "Later", String(later.length), <ul>{later.map((l) => row(l, laterText(l), "text-[#5F5F5B]"))}</ul>, dashed) : null}
       {desktop && !past ? archivedGroup : null}
+      {desktop ? <div aria-hidden className={`min-h-3.5 flex-1 ${ruled}`} /> : null}
     </section>
   );
 
@@ -756,7 +825,7 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
                       </div>
                       {groups.paid && !paidListed ? (
                         <div key={viewed.month} className="border-t border-dashed border-black/25 motion-safe:animate-[hub-roll-in_0.3s_ease-out]">
-                          {viewed.lines.length > 0 ? <ul>{viewed.lines.map(paidRow)}</ul> : <p className="py-4 text-center text-[0.8125rem]">Nothing was paid in {monthName(viewed.month)}.</p>}
+                          {viewed.lines.length > 0 ? <ul>{viewed.lines.map((l) => paidRow(l))}</ul> : <p className="py-4 text-center text-[0.8125rem]">Nothing was paid in {monthName(viewed.month)}.</p>}
                         </div>
                       ) : null}
                     </div>
