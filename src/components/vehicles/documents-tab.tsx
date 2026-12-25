@@ -180,7 +180,6 @@ function renewFor(ctx: Ctx, p: Paper, isCurrent: boolean): RenewProps | null {
 
 function AllPapers({ ctx, groups, selected }: { ctx: Ctx; groups: PaperGroup[]; selected: PaperGroup | undefined }) {
   const tiles = glanceGroups(groups);
-  const empty = byUrgency(groups).filter((g) => g.status.tone === "none");
   const canFill = ctx.access.canAdd || ctx.access.canAddRenewal;
 
   return (
@@ -204,8 +203,7 @@ function AllPapers({ ctx, groups, selected }: { ctx: Ctx; groups: PaperGroup[]; 
           }))}
         />
       ) : null}
-      {tiles.length === 0 && !canFill ? <NothingYet name={ctx.vehicleName} /> : null}
-      {empty.length > 0 && canFill ? <EmptyRow ctx={ctx} groups={empty} /> : null}
+      {tiles.length === 0 ? <NothingYet name={ctx.vehicleName} /> : null}
     </HoldWhileSaving>
   );
 }
@@ -334,25 +332,6 @@ function AddForKind({ ctx, group: g }: { ctx: Ctx; group: PaperGroup }) {
 function TrackIt({ ctx, kind }: { ctx: Ctx; kind: DocKind }) {
   if (!ctx.access.canAddRenewal) return null;
   return <AddPaperButton ctx={ctx.paper} kind={kind} label="Track it" title="Track it" variant="ghost" />;
-}
-
-/** Categories with nothing in them, in one quiet row: the book and other papers are added here; a kind that runs out is tracked with "Track it". */
-function EmptyRow({ ctx, groups }: { ctx: Ctx; groups: PaperGroup[] }) {
-  return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-[1.125rem] border border-dashed px-4 py-3.5 md:px-5">
-      <span className="font-mono text-[0.6875rem] tracking-[0.08em] text-label uppercase">Nothing yet</span>
-      {groups.map((g) => (
-        <span key={g.kind} className="flex items-center gap-2">
-          <span className="text-sm">{g.label}</span>
-          {isDatedKind(g.kind) ? (
-            ctx.access.canAddRenewal ? <AddPaperButton ctx={ctx.paper} kind={g.kind} label="Track it" title="Track it" variant="outline" plus={false} /> : null
-          ) : (
-            <AddPaperButton ctx={ctx.paper} kind={g.kind} label="Add" variant="outline" />
-          )}
-        </span>
-      ))}
-    </div>
-  );
 }
 
 // ---------------------------------------------------------------------------------------------
