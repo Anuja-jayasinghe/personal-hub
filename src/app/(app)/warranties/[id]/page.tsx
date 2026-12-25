@@ -10,7 +10,8 @@ import { WarrantyItemView } from "@/components/warranties/warranty-item";
 import { isModuleEnabled } from "@/config/app.config";
 import { allows } from "@/features/people/access";
 import { attachmentsByOwner } from "@/features/shared/queries";
-import { kindOf, leadCover, shownLength } from "@/features/warranties/logic";
+import { isSavedKind } from "@/features/warranties/kinds";
+import { leadCover, shownLength } from "@/features/warranties/logic";
 import { getWarranty } from "@/features/warranties/queries";
 import { isDemo, requirePage } from "@/lib/auth";
 import { todayInAppTz } from "@/lib/format";
@@ -47,7 +48,7 @@ async function WarrantyContent({ params, searchParams }: { params: Promise<{ id:
               initial={{
                 id: item.id,
                 name: item.name,
-                kind: kindOf(item.kind),
+                kind: isSavedKind(item.kind) ? item.kind : "other",
                 mode: endsOn && !months ? "end" : "length",
                 purchasedOn: item.purchasedOn ?? "",
                 months: months ? String(months) : "",

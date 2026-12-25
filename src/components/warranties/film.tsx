@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { ART, DEFS } from "@/components/warranties/film-art";
 import { filmEngine } from "@/components/warranties/film-engine";
-import type { Kind } from "@/features/warranties/logic";
+import { ART, DEFS } from "@/components/warranties/item-art";
+import type { Kind } from "@/features/warranties/kinds";
 import { cn } from "@/lib/utils";
 
 /** The drawings' gradients, once per page. It must stay rendered: a hidden one loses them. */

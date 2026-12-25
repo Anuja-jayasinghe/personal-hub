@@ -12,7 +12,8 @@ import { UnlessDeleted } from "@/components/shared/undo-toast";
 import { FilmArt, FilmDefs } from "@/components/warranties/film";
 import { noteTapped } from "@/components/warranties/tapped";
 import { TILE_ART, TILE_LINE, TILE_NAME, tileClass, WALL } from "@/components/warranties/warranty-shape";
-import { kindOf, warrantyLine, warrantyState } from "@/features/warranties/logic";
+import { pictureOf } from "@/features/warranties/kinds";
+import { warrantyLine, warrantyState } from "@/features/warranties/logic";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -35,7 +36,7 @@ function Card({ item, today, i }: { item: Tile; today: string; i: number }) {
           }}
           className={cn(tileClass(soon), "outline-none transition-[border-color,translate] duration-200 hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring motion-safe:hover:-translate-y-0.5")}
         >
-          <FilmArt kind={kindOf(item.kind)} share={share} soon={soon} ended={state === "ended"} film={state === "live" || soon} delay={0.3 + i * 0.09} from={1} className={TILE_ART} />
+          <FilmArt kind={pictureOf(item.kind, item.name)} share={share} soon={soon} ended={state === "ended"} film={state === "live" || soon} delay={0.3 + i * 0.09} from={1} className={TILE_ART} />
           <span className="min-w-0">
             <span className={TILE_NAME}>
               <span className="line-clamp-2 break-words">{item.name}</span>

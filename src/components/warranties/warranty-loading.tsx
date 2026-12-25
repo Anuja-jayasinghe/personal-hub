@@ -11,7 +11,8 @@ import { FilmArt, FilmDefs } from "@/components/warranties/film";
 import { tappedItem } from "@/components/warranties/tapped";
 import { Answer } from "@/components/warranties/warranty-answer";
 import { FACT, FACTS, ITEM, NAME, SIDE, stageClass, TILE_ART, TILE_LINE, TILE_NAME, tileClass, WALL } from "@/components/warranties/warranty-shape";
-import { kindOf, warrantyState } from "@/features/warranties/logic";
+import { pictureOf } from "@/features/warranties/kinds";
+import { warrantyState } from "@/features/warranties/logic";
 import { cn } from "@/lib/utils";
 
 /** The wall while it is read: the tiles' own frames and places. */
@@ -42,7 +43,7 @@ export function ItemLoading() {
     <Shapes label="Loading warranty" told={item !== null} className={cn(ITEM, LARGE_SCREEN_ZOOM)}>
       <FilmDefs />
       <GrowFromTile className={stageClass(soon)}>
-        {item ? <FilmArt kind={kindOf(item.kind)} share={share} soon={soon} ended={state === "ended"} film={state === "live" || soon} className="size-full" /> : <Skeleton className="size-full rounded-2xl" />}
+        {item ? <FilmArt kind={pictureOf(item.kind, item.name)} share={share} soon={soon} ended={state === "ended"} film={state === "live" || soon} className="size-full" /> : <Skeleton className="size-full rounded-2xl" />}
       </GrowFromTile>
       <div className={SIDE}>
         <p className={NAME}>

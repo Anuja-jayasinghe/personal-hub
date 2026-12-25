@@ -23,7 +23,7 @@ export function AddWarranty({ today, chooseVisibility }: { today: string; choose
       className="min-h-11 rounded-[0.875rem]"
     >
       {(close) => (
-        <WarrantyForm today={today} files={[]} chooseVisibility={chooseVisibility} initial={{ name: "", kind: "fridge", mode: "length", purchasedOn: today, months: "12", endsOn: "", seller: "", serialNumber: "", visibility: "private" }} onDone={close} />
+        <WarrantyForm today={today} files={[]} chooseVisibility={chooseVisibility} initial={{ name: "", kind: "other", mode: "length", purchasedOn: today, months: "12", endsOn: "", seller: "", serialNumber: "", visibility: "private" }} onDone={close} />
       )}
     </SheetButton>
   );

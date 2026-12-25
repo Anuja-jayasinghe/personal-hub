@@ -5,20 +5,21 @@ import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { sendToStorage } from "@/components/shared/direct-upload";
 import { SaveButton, type SavePhase } from "@/components/shared/save-button";
 import { Input } from "@/components/ui/input";
-import { ART } from "@/components/warranties/film-art";
 import { FilmArt, FilmDefs } from "@/components/warranties/film";
+import { PicturePicker } from "@/components/warranties/picture-picker";
 import { Answer } from "@/components/warranties/warranty-answer";
 import { deleteAttachment, uploadAttachment } from "@/features/shared/actions";
 import { initialActionState } from "@/features/shared/types";
 import { createWarranty, updateWarranty } from "@/features/warranties/actions";
-import { coverEnd, KIND_LABEL, KINDS, warrantyState, type Kind } from "@/features/warranties/logic";
+import { isSavedKind, pictureOf, savedKind, type SavedKind } from "@/features/warranties/kinds";
+import { coverEnd, warrantyState } from "@/features/warranties/logic";
 import type { Visibility } from "@/features/warranties/validate";
 import { cn } from "@/lib/utils";
 
 export type FormValues = {
   id?: string;
   name: string;
-  kind: Kind;
+  kind: SavedKind;
   mode: "length" | "end";
   purchasedOn: string;
   months: string;
@@ -69,6 +70,7 @@ export function WarrantyForm({ initial, today, files, chooseVisibility, onDone }
   const [removed, setRemoved] = useState<readonly string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [phase, setPhase] = useState<SavePhase>("idle");
+  const [listing, setListing] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const made = useRef(initial.id);
   /** Files already deleted by a save that then stopped halfway. */
@@ -95,6 +97,7 @@ export function WarrantyForm({ initial, today, files, chooseVisibility, onDone }
   const endsOn = v.mode === "end" ? v.endsOn || null : v.purchasedOn && months ? coverEnd(v.purchasedOn, months, null) : null;
   const shown = warrantyState(v.purchasedOn || null, endsOn, today);
   const covered = shown.state === "live" || shown.state === "soon";
+  const picture = pictureOf(v.kind, v.name);
   const kept = files.filter((f) => !removed.includes(f.id));
 
   const save = async (e: FormEvent) => {
@@ -153,32 +156,24 @@ export function WarrantyForm({ initial, today, files, chooseVisibility, onDone }
       {initial.id ? <input type="hidden" name="id" value={initial.id} /> : null}
       <div className="grid items-start gap-3 @3xl:grid-cols-2 @3xl:grid-rows-[auto_1fr] @3xl:gap-x-5 @3xl:gap-y-4">
         {/* It stays in sight on a phone while the dates below it are changed (not on a short screen). */}
-        <div className="sticky top-0 z-10 -mx-4 flex flex-col gap-3 bg-card px-4 pb-1.5 @3xl:static @3xl:mx-0 @3xl:px-0 @3xl:pb-0 [@media(max-height:600px)]:static">
+        <div className="sticky top-0 z-10 -mx-4 flex flex-col gap-3 bg-card px-4 pb-1.5 before:absolute before:inset-x-0 before:bottom-full before:h-4 before:bg-card @3xl:static @3xl:before:hidden @3xl:mx-0 @3xl:px-0 @3xl:pb-0 [@media(max-height:600px)]:static">
           <div className={cn("h-[8.75rem] rounded-3xl border bg-background p-2.5 @3xl:h-[16rem] @3xl:p-4", shown.state === "soon" && "border-status-soon/55 bg-[#120c06]")}>
-            <FilmArt kind={v.kind} share={covered ? shown.share : 0} soon={shown.state === "soon"} ended={shown.state === "ended"} film from={editing ? undefined : 0} className="size-full" />
+            <FilmArt kind={picture} share={covered ? shown.share : 0} soon={shown.state === "soon"} ended={shown.state === "ended"} film from={editing ? undefined : 0} className="size-full" />
           </div>
           <Answer endsOn={endsOn} today={today} />
         </div>
 
         {/* A field reached with the keyboard stops below the drawing, not under it. */}
         <div className="flex min-w-0 flex-col gap-3 @3xl:col-start-2 @3xl:row-span-2 @3xl:row-start-1 [&_:is(input,button)]:scroll-mt-60 @3xl:[&_:is(input,button)]:scroll-mt-0">
-          <fieldset data-no-gesture className="min-w-0">
-            <legend className="sr-only">Kind</legend>
-            <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] @3xl:mx-0 @3xl:grid @3xl:grid-cols-7 @3xl:gap-1.5 @3xl:overflow-visible @3xl:px-0">
-              {KINDS.map((k) => (
-                <label key={k} className={cn("relative flex w-[4.25rem] shrink-0 cursor-pointer flex-col items-center rounded-[0.875rem] border bg-background px-1 py-1.5 text-[0.6875rem] has-checked:border-foreground @3xl:w-auto", focusRing)}>
-                  <input type="radio" name="kind" value={k} checked={v.kind === k} onChange={() => set({ kind: k })} className="sr-only" />
-                  <svg viewBox="0 0 200 150" aria-hidden className="h-10 w-full" dangerouslySetInnerHTML={{ __html: ART[k].draw }} />
-                  {KIND_LABEL[k]}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
           <Field label="Name">
             <Input name="name" required maxLength={120} autoComplete="off" placeholder="What is it?" value={v.name} onChange={(e) => set({ name: e.target.value })} />
           </Field>
 
+          {/* A text field, so an unsaved draft remembers the choice (C370). */}
+          <input name="kind" value={v.kind} onChange={(e) => isSavedKind(e.target.value) && set({ kind: e.target.value })} tabIndex={-1} aria-hidden className="sr-only" />
+          <PicturePicker shown={picture} onPick={(k) => set({ kind: savedKind(k, v.name) })} listing={listing} onListing={setListing} />
+          {/* Out of sight while every picture is listed in its place. */}
+          <div className={listing ? "hidden" : "contents"}>
           <Either
             name="mode"
             legend="How the period is given"
@@ -227,7 +222,7 @@ export function WarrantyForm({ initial, today, files, chooseVisibility, onDone }
               <Input name="serialNumber" maxLength={80} autoComplete="off" autoCapitalize="characters" value={v.serialNumber} onChange={(e) => set({ serialNumber: e.target.value })} />
             </Field>
           </div>
-
+          </div>
         </div>
 
         {/* Under the drawing on a computer, after the fields on a phone. */}

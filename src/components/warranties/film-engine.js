@@ -1,6 +1,6 @@
 // Generated from the approved Warranties board (C279, C288): the film shader and how each film moves.
 // The loop around them is the app's own (#371): nothing runs while no film moves, is on screen, or the page is hidden.
-import { ART } from "./film-art";
+import { ART } from "./item-art";
 
 var FILM_VS = 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }';
 var FILM_FS = [

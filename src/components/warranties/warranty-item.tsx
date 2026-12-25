@@ -18,7 +18,8 @@ import { Answer } from "@/components/warranties/warranty-answer";
 import { FACT, FACTS, ITEM, NAME, PROOF, SIDE, stageClass } from "@/components/warranties/warranty-shape";
 import type { Paper, PaperFile } from "@/features/vehicles/papers";
 import { deleteWarranty } from "@/features/warranties/actions";
-import { kindOf, lengthWords, warrantyState } from "@/features/warranties/logic";
+import { pictureOf } from "@/features/warranties/kinds";
+import { lengthWords, warrantyState } from "@/features/warranties/logic";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -109,7 +110,7 @@ export function WarrantyItemView({
       <FilmDefs />
       <div ref={stage}>
         <GrowFromTile className={stageClass(soon)}>
-          <FilmArt kind={kindOf(item.kind)} share={ripped ? 0 : share} soon={soon} ended={state === "ended"} film={state === "live" || soon} from={fresh ? 0 : undefined} className="size-full" />
+          <FilmArt kind={pictureOf(item.kind, item.name)} share={ripped ? 0 : share} soon={soon} ended={state === "ended"} film={state === "live" || soon} from={fresh ? 0 : undefined} className="size-full" />
         </GrowFromTile>
       </div>
       <div className={SIDE}>
