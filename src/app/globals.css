@@ -92,12 +92,18 @@
        rem grows with it, so the big monitor shows the same page, larger. 100% keeps the text size a browser is set to. */
     font-size: max(100%, 0.8888vw);
     /* The page colour behind everything, so a rubber-band pull at the top or bottom shows the theme and
-       never a white strip; no sideways bounce or swipe-back; a tap flashes a faint blue, not the grey box. */
+       never a white strip; a tap flashes a faint blue, not the grey box. */
     background-color: var(--background);
-    overscroll-behavior-x: none;
     -webkit-tap-highlight-color: color-mix(in srgb, var(--primary) 16%, transparent);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+  }
+  /* Phones and tablets only: no sideways bounce, since a sideways swipe there turns the tabs and the meters. Never on a
+     computer: in Chrome and Edge it also switches off going back with two fingers on the trackpad (C441). */
+  @media (pointer: coarse) {
+    html {
+      overscroll-behavior-x: none;
+    }
   }
   /* No 300 ms wait or double-tap zoom on things you tap (touch-action: manipulation keeps pinch zoom). */
   a,
