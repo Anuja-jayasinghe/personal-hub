@@ -1,3 +1,9 @@
+import type { Checklist } from "@/features/vehicles/checklist";
+import type { PaperContext } from "@/features/vehicles/paper-flow";
+import type { PageOutline } from "@/features/vehicles/page-outline";
+import type { HeroText } from "./hero-words";
+import type { DrawnVehicle } from "./vehicle-drawing";
+
 /**
  * The vehicle photos this tab has already shown (C439). The list's photo is carried into the vehicle's page
  * and back, so nothing is blank or drawn again while the next picture loads. It lives in memory only and is
@@ -5,7 +11,7 @@
  */
 const photos = new Map<string, HTMLImageElement>();
 const coming = new Map<string, Promise<HTMLImageElement>>();
-const byPath = new Map<string, string | null>();
+const byPath = new Map<string, VehicleNote>();
 
 const size = (image: HTMLImageElement) => Math.max(image.naturalWidth, image.naturalHeight);
 
@@ -38,6 +44,19 @@ export function fetchLarge(id: string) {
 }
 export const comingPhoto = (id: string) => coming.get(id) ?? null;
 
-/** Which photo belongs to which page, so its loading screen can show it: null is a vehicle without one. */
-export const noteVehicle = (path: string, photo: string | null) => void byPath.set(path, photo);
-export const photoOn = (path: string) => byPath.get(path);
+/** What the list, or an earlier visit, already knows about a vehicle's page, so its loading screen can show it at once (C444). */
+export type VehicleNote = {
+  /** The photo's id, null for a vehicle without one. */
+  photo: string | null;
+  drawn: DrawnVehicle;
+  words: HeroText;
+  facts: [term: string, value: string | null][];
+  outline: PageOutline;
+  /** The checklist of a vehicle still being set up, and the quiet line of one with nothing recorded. */
+  setup: { checklist: Checklist; ctx: PaperContext; sample: boolean } | null;
+  footnote: string | null;
+  /** What this person's page has: the Documents tab and the buttons. */
+  has: { documents: boolean; manage: boolean; add: boolean; km: boolean };
+};
+export const noteVehicle = (path: string, note: VehicleNote) => void byPath.set(path, note);
+export const noteOn = (path: string) => byPath.get(path);

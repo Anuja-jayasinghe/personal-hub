@@ -3,9 +3,11 @@ import { NewVehicleChecklist } from "@/components/vehicles/new-vehicle-checklist
 import { OverviewServices } from "@/components/vehicles/overview-services";
 import { ScrollToAnchor } from "@/components/vehicles/scroll-to-anchor";
 import { OdometerSection } from "@/components/vehicles/odometer-section";
-import { TILE_ROW } from "@/components/vehicles/hero-shape";
+import { SECOND_TILES, TILES } from "@/components/vehicles/hero-shape";
 import { VehicleDetailsCard, VehicleDetailsTile } from "@/components/vehicles/vehicle-details-card";
 import { appConfig } from "@/config/app.config";
+import { vehicleFacts } from "@/features/vehicles/hero-words";
+import { SERVICES_SHOWN } from "@/features/vehicles/page-outline";
 import type { Vehicle } from "@/db/schema";
 import type { HubRules } from "@/features/settings/rules";
 import type { AddChoices } from "@/features/vehicles/add-menu";
@@ -27,7 +29,6 @@ import { plainAmount, todayInAppTz } from "@/lib/format";
  * the server from the vehicle's own rows; the browser gets plain values. Use inside <Suspense>.
  */
 
-const SERVICES_SHOWN = 3;
 export async function VehicleOverview({
   vehicle,
   rules,
@@ -71,7 +72,7 @@ export async function VehicleOverview({
     askOdometer: paper.askOdometer,
   });
   const { blank, cards, checklist, footnote } = model;
-  const type = findVehicleType(appConfig.vehicles.types, vehicle.vehicleType);
+  const facts = vehicleFacts(vehicle, findVehicleType(appConfig.vehicles.types, vehicle.vehicleType)?.label);
 
   return (
     <div className="flex flex-col gap-3 md:gap-4">
@@ -92,7 +93,7 @@ export async function VehicleOverview({
       )}
 
       {blank ? null : (
-        <div className={`grid gap-3 md:gap-4 lg:grid-cols-2 lg:items-start xl:grid-cols-3 xl:items-stretch ${TILE_ROW}`}>
+        <div className={TILES}>
           <div className="min-w-0">
             <OdometerSection
               vehicleId={vehicle.id}
@@ -106,7 +107,7 @@ export async function VehicleOverview({
             />
           </div>
 
-          <div className="flex min-w-0 flex-col gap-3 md:gap-4 xl:contents">
+          <div className={SECOND_TILES}>
             {model.show.services ? (
               <OverviewServices
                 firstShown={SERVICES_SHOWN}
@@ -132,14 +133,14 @@ export async function VehicleOverview({
                 }))}
               />
             ) : null}
-            <VehicleDetailsTile vehicle={vehicle} typeLabel={type?.label} />
-            <VehicleDetailsCard vehicle={vehicle} typeLabel={type?.label} className="lg:hidden" />
+            <VehicleDetailsTile facts={facts} />
+            <VehicleDetailsCard facts={facts} className="lg:hidden" />
           </div>
         </div>
       )}
 
       {/* A vehicle with nothing recorded has no columns, so its details card stands on its own. */}
-      {blank ? <VehicleDetailsCard vehicle={vehicle} typeLabel={type?.label} /> : null}
+      {blank ? <VehicleDetailsCard facts={facts} /> : null}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { DaysRing } from "@/components/shared/days-ring";
 import { GovPlate } from "@/components/vehicles/gov-plate";
 import { NoteVehicle } from "@/components/vehicles/kept-photo";
+import type { VehicleNote } from "@/components/vehicles/photo-memory";
 import { VehicleCover } from "@/components/vehicles/vehicle-cover";
 import { appConfig } from "@/config/app.config";
 import type { OwnerDue } from "@/features/reminders/by-owner";
@@ -15,12 +16,12 @@ import { findVehicleType } from "@/features/vehicles/vehicle-type";
  * have a real photo; the government-style Sri Lankan plate (C130) sits on the photo; then the name, make / model / year and what
  * is due. Without a photo, a drawing that looks like the vehicle (VehicleCover) or the type's icon.
  */
-export function VehicleCard({ vehicle, preview, due, watched = false, eager = false, density = "few" }: { vehicle: Vehicle; /** The photo's small copy, when it is ready. */ preview?: CoverPreview; due?: OwnerDue; /** It has a date being watched. */ watched?: boolean; eager?: boolean; density?: "few" | "dense"; }) {
+export function VehicleCard({ vehicle, note, preview, due, watched = false, eager = false, density = "few" }: { vehicle: Vehicle; /** What its page's loading screen shows. */ note: VehicleNote; /** The photo's small copy, when it is ready. */ preview?: CoverPreview; due?: OwnerDue; /** It has a date being watched. */ watched?: boolean; eager?: boolean; density?: "few" | "dense"; }) {
   const subtitle = [vehicle.make, vehicle.model, vehicle.year].filter(Boolean).join(" ");
   const type = findVehicleType(appConfig.vehicles.types, vehicle.vehicleType);
   return (
     <li>
-      <NoteVehicle path={vehiclePath(vehicle)} photo={vehicle.coverAttachmentId} />
+      <NoteVehicle path={vehiclePath(vehicle)} note={note} />
       <Link
         href={vehiclePath(vehicle)}
         className="flex h-full flex-col overflow-hidden rounded-[1.25rem] border bg-card text-card-foreground outline-none transition-colors hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring"

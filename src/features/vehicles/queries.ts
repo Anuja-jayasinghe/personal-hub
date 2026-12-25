@@ -127,13 +127,23 @@ export const listOdometerReadings = cache(async (vehicleId: string) => {
     .orderBy(desc(vehicleOdometerReadings.readingDate), desc(vehicleOdometerReadings.createdAt));
 });
 
-/** The vehicles with a date being watched (a renewal, or a service with a next-due date): only these can be "all clear". */
-export async function vehiclesWithDates(): Promise<Set<string>> {
+/** What the list needs from every vehicle's records: which can be "all clear", and what each page will hold (C444). Newest first, as on the page. */
+export async function listAllRecords() {
   await connection();
   const db = await readDb();
-  const [renewals, services] = await Promise.all([
-    db.selectDistinct({ id: vehicleRenewals.vehicleId }).from(vehicleRenewals),
-    db.selectDistinct({ id: vehicleServices.vehicleId }).from(vehicleServices).where(isNotNull(vehicleServices.nextDueDate)),
+  const r = vehicleRenewals;
+  const s = vehicleServices;
+  const o = vehicleOdometerReadings;
+  const [renewals, services, readings] = await Promise.all([
+    db
+      .select({ id: r.id, vehicleId: r.vehicleId, type: r.type, provider: r.provider, startDate: r.startDate, expiryDate: r.expiryDate, amount: r.amount, renewedAt: r.renewedAt, odometerKm: r.odometerKm, createdAt: r.createdAt })
+      .from(r)
+      .orderBy(desc(r.expiryDate), desc(r.createdAt)),
+    db
+      .select({ id: s.id, vehicleId: s.vehicleId, serviceDate: s.serviceDate, serviceType: s.serviceType, garage: s.garage, odometerKm: s.odometerKm, cost: s.cost, nextDueDate: s.nextDueDate, createdAt: s.createdAt })
+      .from(s)
+      .orderBy(desc(s.serviceDate), desc(s.createdAt)),
+    db.select({ id: o.id, vehicleId: o.vehicleId, readingDate: o.readingDate, km: o.km, note: o.note, createdAt: o.createdAt }).from(o),
   ]);
-  return new Set([...renewals, ...services].map((r) => r.id));
+  return { renewals, services, readings };
 }

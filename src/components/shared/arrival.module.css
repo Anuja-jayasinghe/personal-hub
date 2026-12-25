@@ -1,0 +1,159 @@
+/* How a page opens (C349, C444): every value starts as a grey bar in its own place and becomes its words from left
+   to right; nothing else moves. `data-arriving` stands on the page only while it opens (arrival.tsx). */
+.slot {
+  position: relative;
+  max-width: 100%;
+}
+.shape {
+  width: var(--w);
+}
+.shape::after {
+  content: "";
+  position: absolute;
+  inset: var(--inset, 0.14em) 0;
+  border-radius: var(--round, 0.3em);
+  /* One soft light passes over all the bars together: each shows its own part of it (--x, its place on the screen). */
+  background:
+    linear-gradient(to right, transparent, rgb(255 255 255 / 0.07), transparent) 0 0 / 45vw 100% no-repeat,
+    var(--muted);
+  /* No shapes at all when the page comes within 0.2 seconds; when one loading screen takes over from another, they stay. */
+  animation:
+    appear 0.15s 0.2s backwards,
+    pass 1.8s linear var(--light, 0ms) infinite;
+}
+[data-still] .shape::after {
+  animation: pass 1.8s linear var(--light, 0ms) infinite;
+}
+/* The odometer's line lies under this until it is uncovered. */
+.cover {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  [data-arriving="all"] .slot,
+  [data-arriving="values"] .slot:not(.told) {
+    animation: open 0.45s cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i, 0) * 35ms) backwards;
+  }
+  [data-arriving="all"] .slot::after,
+  [data-arriving="values"] .slot:not(.told)::after {
+    content: "";
+    position: absolute;
+    top: var(--inset, 0.14em);
+    bottom: var(--inset, 0.14em);
+    left: 0;
+    width: max(100%, var(--w));
+    border-radius: var(--round, 0.3em);
+    background: var(--muted);
+    pointer-events: none;
+    animation: wipe 0.45s cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i, 0) * 35ms) both;
+  }
+  /* Kept to the right edge: the bar and its words end there. */
+  [data-arriving="all"] .slot.end,
+  [data-arriving="values"] .slot.end:not(.told) {
+    animation-name: open-end;
+  }
+  [data-arriving="all"] .slot.end::after,
+  [data-arriving="values"] .slot.end:not(.told)::after {
+    right: 0;
+    left: auto;
+  }  /* In the middle of its card on a phone: the bar grows and shrinks to both sides. */
+  @media (width < 48rem) {
+    [data-arriving="all"] .slot.mid,
+    [data-arriving="values"] .slot.mid:not(.told) {
+      animation-name: open-mid;
+    }
+    [data-arriving="all"] .slot.mid::after,
+    [data-arriving="values"] .slot.mid:not(.told)::after {
+      left: calc((100% - max(100%, var(--w))) / 2);
+    }
+  }
+  [data-arriving="all"] .soft,
+  [data-arriving="values"] .soft:not(.told) {
+    animation: appear 0.4s ease-out backwards;
+  }
+  /* The ring's grey circle is there from the start; its days fill it. */
+  [data-arriving] .arc {
+    animation: fill 0.8s cubic-bezier(0.3, 0, 0.15, 1) calc(var(--i, 0) * 60ms) backwards;
+  }
+
+  /* What lies further down waits until it is on screen (C414). */
+  .digit {
+    animation: roll 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i, 0) * 60ms) both paused;
+  }
+  .cover {
+    transform-box: fill-box;
+    transform-origin: 100% 50%;
+    animation: uncover 1.1s cubic-bezier(0.45, 0.05, 0.2, 1) both paused;
+  }
+  [data-seen] :is(.digit, .cover) {
+    animation-play-state: running;
+  }
+  [data-seen="still"] :is(.digit, .cover) {
+    animation: none;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pass {
+  from {
+    background-position-x: calc(-45vw - var(--x, 0px)), 0;
+  }
+  to {
+    background-position-x: calc(100vw - var(--x, 0px)), 0;
+  }
+}
+@keyframes open {
+  from {
+    clip-path: inset(var(--inset, 0.14em) calc(100% - var(--w)) var(--inset, 0.14em) 0);
+  }
+  to {
+    clip-path: inset(-0.5rem -10rem -0.5rem 0);
+  }
+}
+@keyframes open-end {
+  from {
+    clip-path: inset(var(--inset, 0.14em) 0 var(--inset, 0.14em) calc(100% - var(--w)));
+  }
+  to {
+    clip-path: inset(-0.5rem 0 -0.5rem -10rem);
+  }
+}
+@keyframes open-mid {
+  from {
+    clip-path: inset(var(--inset, 0.14em) calc((100% - var(--w)) / 2));
+  }
+  to {
+    clip-path: inset(-0.5rem -10rem);
+  }
+}
+@keyframes wipe {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+@keyframes fill {
+  from {
+    stroke-dasharray: 0 1000;
+  }
+}
+@keyframes roll {
+  from {
+    transform: translateY(110%);
+  }
+}
+@keyframes uncover {
+  from {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+}

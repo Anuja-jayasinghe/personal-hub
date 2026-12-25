@@ -1,3 +1,6 @@
+import { Sight } from "@/components/shared/arrival";
+import { cover, Slot } from "@/components/shared/slot";
+import { CHART, CHART_KEY } from "@/components/vehicles/hero-shape";
 import { pointKey, type OdometerPoint, type OdometerSource } from "@/features/vehicles/odometer";
 import { daysBetween } from "@/lib/dates";
 import { formatDate } from "@/lib/format";
@@ -57,14 +60,8 @@ export function OdometerTimeline({ points, unfit }: { points: readonly OdometerP
   const every = Math.ceil(years.length / 9);
   const sources = [...new Set(points.map((p) => p.source))];
 
-  return (
-    <figure className="flex flex-col gap-2 xl:mt-auto xl:group-has-[details[open]]/odometer:hidden" data-no-gesture>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        className="w-full"
-        role="img"
-        aria-label={`Odometer from ${km(lo)} on ${formatDate(first)} to ${km(hi)} on ${formatDate(last)}, ${points.length} values`}
-      >
+  const ground = (
+    <>
         {years.map((t, i) => (
           <g key={t.year}>
             <line x1={t.at} x2={t.at} y1={PAD.top} y2={H - PAD.bottom} stroke="var(--raised)" strokeWidth={1} />
@@ -75,6 +72,18 @@ export function OdometerTimeline({ points, unfit }: { points: readonly OdometerP
           </g>
         ))}
         <line x1={PAD.left} x2={W - PAD.right} y1={H - PAD.bottom} y2={H - PAD.bottom} stroke="var(--raised)" strokeWidth={1} />
+    </>
+  );
+
+  return (
+    <figure className={CHART} data-no-gesture>
+      <Sight><svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="w-full"
+        role="img"
+        aria-label={`Odometer from ${km(lo)} on ${formatDate(first)} to ${km(hi)} on ${formatDate(last)}, ${points.length} values`}
+      >
+        {ground}
         {fitting.length > 1 ? (
           <polyline points={fitting.map((p) => `${x(p.date)},${y(p.km)}`).join(" ")} fill="none" stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
         ) : null}
@@ -87,12 +96,15 @@ export function OdometerTimeline({ points, unfit }: { points: readonly OdometerP
             </g>
           );
         })}
-      </svg>
-      <figcaption className="flex flex-wrap gap-x-4 gap-y-1 xl:gap-x-3 xl:pr-[6.5rem] font-mono text-[0.6875rem] text-label">
+        {/* Uncovered from the first day on, as the Electricity charts are (C414); the ground and the years stay above it. */}
+        <rect className={cover} x={0} y={0} width={W} height={H} fill="var(--card)" />
+        {ground}
+      </svg></Sight>
+      <figcaption className={CHART_KEY}>
         {sources.map((s) => (
           <span key={s} className="flex items-center gap-1.5">
             <SourceMarker source={s} />
-            {SOURCE_NAMES[s]}
+            <Slot w={3.5}>{SOURCE_NAMES[s]}</Slot>
           </span>
         ))}
         {unfit.size > 0 ? (

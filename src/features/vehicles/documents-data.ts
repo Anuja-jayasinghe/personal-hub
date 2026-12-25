@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { Attachment } from "@/db/schema";
 import { attachmentsByOwner } from "@/features/shared/queries";
 import { listRenewals, listServices } from "./queries";
@@ -18,9 +19,15 @@ const toFile = (a: Attachment): PaperFile => ({ id: a.id, ownerType: a.ownerType
  * The kinds of the vehicle's own documents (never the cover photo), for the new-vehicle checklist: one query. Only
  * ask for a person who may add papers as files (the checklist offers nothing else, and nobody else is told what is on file).
  */
-export async function loadDocumentKinds(vehicleId: string, coverAttachmentId: string | null): Promise<DocKind[]> {
-  const own = await attachmentsByOwner("vehicle", [vehicleId]);
-  return (own.get(vehicleId) ?? []).filter((a) => a.id !== coverAttachmentId).map((a) => paperFromDocument(toFile(a)).kind);
+export const loadDocumentKinds = cache(async (vehicleId: string, coverAttachmentId: string | null): Promise<DocKind[]> =>
+  (await loadDocumentKindsOf([{ id: vehicleId, coverAttachmentId }]))(vehicleId),
+);
+
+/** The same for several vehicles, still in one query. */
+export async function loadDocumentKindsOf(vehicles: readonly { id: string; coverAttachmentId: string | null }[]): Promise<(vehicleId: string) => DocKind[]> {
+  const own = vehicles.length === 0 ? null : await attachmentsByOwner("vehicle", vehicles.map((v) => v.id));
+  const covers = new Set(vehicles.map((v) => v.coverAttachmentId));
+  return (vehicleId) => (own?.get(vehicleId) ?? []).filter((a) => !covers.has(a.id)).map((a) => paperFromDocument(toFile(a)).kind);
 }
 
 export async function loadVehiclePapers(vehicleId: string, coverAttachmentId: string | null) {

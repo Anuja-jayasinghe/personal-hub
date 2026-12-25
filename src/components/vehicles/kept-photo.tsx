@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { noteVehicle } from "./photo-memory";
+import { noteVehicle, type VehicleNote } from "./photo-memory";
 
 /** A photo this tab already has, drawn at once: no request, no wait (C439). */
 export function KeptPhoto({ image, alt, className, onDrawn }: { image: HTMLImageElement; alt?: string; className?: string; onDrawn?: (image: HTMLImageElement) => void }) {
@@ -21,8 +21,13 @@ export function KeptPhoto({ image, alt, className, onDrawn }: { image: HTMLImage
   );
 }
 
-/** Tells the vehicle's loading screen which photo to show. Draws nothing. */
-export function NoteVehicle({ path, photo }: { path: string; photo: string | null }) {
-  useEffect(() => noteVehicle(path, photo), [path, photo]);
+/** Tells the vehicle's loading screen what to show. Draws nothing. */
+export function NoteVehicle({ path, note }: { path: string; note: VehicleNote }) {
+  useEffect(() => {
+    noteVehicle(path, note);
+    // Its drawing is ready before the click, as the photo is.
+    if (note.photo === null) void import("./vehicle-drawing");
+    if (note.setup) void import("./new-vehicle-checklist");
+  }, [path, note]);
   return null;
 }

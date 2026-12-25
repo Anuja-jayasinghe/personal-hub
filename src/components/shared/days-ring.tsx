@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+import { arc, soft } from "@/components/shared/slot";
 import { toneOfDays } from "@/features/vehicles/papers";
 import { rem } from "@/lib/rem";
 
@@ -15,6 +17,7 @@ export function DaysRing({
   size = 70,
   label,
   bare = false,
+  i = 0,
   className = "",
 }: {
   days: number;
@@ -23,6 +26,8 @@ export function DaysRing({
   label: string;
   /** Only the number inside, no "DAYS" caption and no leading dot (the Overview's cards and sheets, V.2). A late ring then shows "−N". */
   bare?: boolean;
+  /** Its turn, when several fill one after the other as a page opens (C444). */
+  i?: number;
   /** Extra classes, e.g. a smaller size on a phone (they win over the size attributes). */
   className?: string;
 }) {
@@ -37,14 +42,15 @@ export function DaysRing({
   const shown = days < 0 ? -days : days;
 
   return (
-    <svg width={rem(size)} height={rem(size)} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label} className={`shrink-0 ${className}`}>
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={late ? tone : "var(--raised)"} strokeWidth={stroke} />
+    <svg width={rem(size)} height={rem(size)} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label} className={`shrink-0 ${className}`} style={{ "--i": i } as CSSProperties}>
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={late ? tone : "var(--raised)"} strokeWidth={stroke} className={late ? soft : undefined} />
       {late ? null : (
         <circle
           cx={size / 2}
           cy={size / 2}
           r={r}
           fill="none"
+          className={arc}
           stroke={tone}
           strokeWidth={stroke}
           strokeLinecap="round"
@@ -59,7 +65,7 @@ export function DaysRing({
         textAnchor="middle"
         fontSize={size * (!bare ? 0.3 : (days < 0 ? 1 : 0) + String(shown).length > 3 ? 0.22 : 0.28)}
         fontWeight={bare ? 500 : 600}
-        className={`fill-foreground ${bare ? "font-mono" : "font-display"}`}
+        className={`${soft} fill-foreground ${bare ? "font-mono" : "font-display"}`}
       >
         {bare && days < 0 ? `−${shown}` : shown}
       </text>

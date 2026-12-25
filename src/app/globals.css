@@ -369,11 +369,6 @@
     left: 12%;
   }
 }
-@keyframes hub-digit-roll {
-  from {
-    transform: translateY(110%);
-  }
-}
 
 /* The ALL PAID stamp comes down on the invoice (C429). */
 @keyframes hub-all-paid {

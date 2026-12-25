@@ -1,12 +1,14 @@
 import { isDocKind, vehiclePart } from "@/features/vehicles/doc-names";
 import { allows } from "@/features/people/access";
-import { requirePage } from "@/lib/auth";
+import { isDemo, requirePage } from "@/lib/auth";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Arrival } from "@/components/shared/arrival";
 import { PageTopBar } from "@/components/shell/page-header";
 import { VehicleAddMenu } from "@/components/vehicles/vehicle-add-menu";
 import { VehicleManageMenu } from "@/components/vehicles/vehicle-manage-menu";
-import { heroSubtitle } from "@/features/vehicles/hero-words";
+import { loadOverviewData } from "@/features/vehicles/overview-data";
+import { loadDocumentKinds } from "@/features/vehicles/documents-data";
+import { vehicleNote } from "@/features/vehicles/vehicle-note";
 import { vehiclePath } from "@/features/vehicles/plate";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -14,16 +16,17 @@ import { ItemSheet } from "@/components/vehicles/item-sheet";
 import { VehicleOverview } from "@/components/vehicles/overview";
 import { DocumentsTab } from "@/components/vehicles/documents-tab";
 import { PAGE_ZOOM } from "@/components/vehicles/hero-shape";
+import { NoteVehicle } from "@/components/vehicles/kept-photo";
+import { VehicleTabs } from "@/components/vehicles/vehicle-tabs";
 import { VehicleHero } from "@/components/vehicles/vehicle-hero";
 import { appConfig, isModuleEnabled } from "@/config/app.config";
 import { getRules } from "@/features/settings/queries";
 import { addChoices, hasAddChoice } from "@/features/vehicles/add-menu";
 import { paperContext } from "@/features/vehicles/paper-context";
 import { coverPreviews } from "@/features/vehicles/cover-images";
-import { getVehicle, listCoverSources, listRenewals } from "@/features/vehicles/queries";
+import { getVehicle, listCoverSources } from "@/features/vehicles/queries";
 import { todayInAppTz } from "@/lib/format";
 import { landOnTab, neighbourTab, redirectAddress, vehicleTabs, type VehicleTab } from "@/features/vehicles/tabs";
-import { findVehicleType } from "@/features/vehicles/vehicle-type";
 import VehicleDetailLoading from "./loading";
 
 type SearchParams = { tab?: string; q?: string; kind?: string; item?: string };
@@ -52,11 +55,17 @@ async function VehicleContent({
   const wrongId = decodeURIComponent(id) !== canonical.slice("/vehicles/".length);
   const moveTo = redirectAddress({ canonical, wrongId, query: { tab, q, kind, item }, landing });
   if (moveTo) redirect(moveTo);
-  const subtitle = heroSubtitle(vehicle);
-  const type = findVehicleType(appConfig.vehicles.types, vehicle.vehicleType);
   // The one Add button (V.1a, C147): each choice only for a person who may do it, worked out here on the server.
   const choices = addChoices(access);
-  const [rules, renewals, previews] = await Promise.all([getRules(), listRenewals(vehicle.id), listCoverSources([vehicle]).then(coverPreviews)]);
+  const sample = await isDemo();
+  const [rules, records, documentKinds, previews] = await Promise.all([
+    getRules(),
+    loadOverviewData(vehicle.id, vehicle.ignoreEmissionOdometer),
+    // For the checklist: only for a person who may add papers as files, and only for a vehicle still in use.
+    (sample || allows(access, "vehicle_documents", "edit")) && !vehicle.archivedAt ? loadDocumentKinds(vehicle.id, vehicle.coverAttachmentId) : [],
+    listCoverSources([vehicle]).then(coverPreviews),
+  ]);
+  const { renewals } = records;
   // Closing a sheet keeps the tab, the search and the category, and drops only the item.
   const keep = new URLSearchParams(Object.entries({ tab, q, kind }).filter((e): e is [string, string] => typeof e[1] === "string"));
   const closeHref = keep.size > 0 ? vehiclePath(vehicle, `?${keep.toString()}`) : vehiclePath(vehicle);
@@ -75,8 +84,11 @@ async function VehicleContent({
     renewals,
   });
 
+  const note = vehicleNote({ vehicle, access, rules, today, sample, documentKinds, ...records });
+
   return (
-    <div className="flex w-full flex-col gap-4">
+    <Arrival className="flex w-full flex-col gap-4">
+      <NoteVehicle path={canonical} note={note} />
       <PageTopBar
         parent={{ href: "/vehicles", label: "Vehicles" }}
         actions={
@@ -101,27 +113,8 @@ async function VehicleContent({
         <VehicleHero
           vehicle={vehicle}
           preview={vehicle.coverAttachmentId ? previews.get(vehicle.coverAttachmentId) : undefined}
-          subtitle={subtitle}
-          typeLabel={type?.label}
-          tabs={
-            // A person who may not see Documents has only the Overview, so no control.
-            tabs.length > 1 ? (
-              <nav aria-label="Vehicle sections" className="grid w-full grid-cols-2 gap-1 rounded-[0.9375rem] border bg-[#0e0e10] p-1 md:w-fit md:min-w-64">
-                {tabs.map((t) => (
-                  <Link
-                    key={t.key}
-                    href={hrefOf(t.key)}
-                    aria-current={t.key === current.key ? "page" : undefined}
-                    className={`flex min-h-11 items-center justify-center rounded-[0.6875rem] px-5 text-sm font-semibold transition-colors ${
-                      t.key === current.key ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {t.label}
-                  </Link>
-                ))}
-              </nav>
-            ) : null
-          }
+          words={note.words}
+          tabs={<VehicleTabs tabs={tabs.map((t) => ({ key: t.key, label: t.label, href: hrefOf(t.key), on: t.key === current.key }))} />}
         />
 
         {/* The tab's content swipes to the neighbouring tab on a touch screen: GestureLayer reads these two attributes (the hero and the tab bar are outside it). */}
@@ -154,7 +147,7 @@ async function VehicleContent({
       <Suspense fallback={null}>
         <ItemSheet vehicle={vehicle} itemParam={item} basePath={vehiclePath(vehicle)} closeHref={closeHref} access={access} />
       </Suspense>
-    </div>
+    </Arrival>
   );
 }
 
