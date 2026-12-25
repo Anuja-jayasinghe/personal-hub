@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState, type FormEvent } from "rea
 import { LiveQuestion } from "@/components/electricity/live-question";
 import { MeterBadge } from "@/components/electricity/meter-tone";
 import { SubmitButton } from "@/components/shared/submit-button";
+import { DateInput } from "@/components/ui/date-input";
 import { Input } from "@/components/ui/input";
 import { addReadings } from "@/features/electricity/actions";
 import { cleanKwh, previewReading, unusualRise, wholeUnits } from "@/features/electricity/readings-batch";
@@ -32,7 +33,6 @@ export function BothReadingsForm({ meters, liveId = null, askLive = false, defau
   const [message, setMessage] = useState("");
   // The values already queried as unusual: sending the same ones again saves them (C215).
   const [queried, setQueried] = useState("");
-  const dateRef = useRef<HTMLInputElement>(null);
   const [replaced, setReplaced] = useState<Record<string, boolean>>({});
   const [oldFinal, setOldFinal] = useState<Record<string, string>>({});
   const reviewRef = useRef<HTMLParagraphElement>(null);
@@ -157,28 +157,25 @@ export function BothReadingsForm({ meters, liveId = null, askLive = false, defau
         );
       })}
 
-      {/* The word is the control: it opens the device's own date picker (C227). */}
+      {/* The word is the control: it opens the calendar (C227, C416). */}
       <div className="flex justify-center">
-        <button
-          type="button"
-          aria-label={`Reading date: ${date === defaultDate ? "today" : dayMonthIn(date, defaultDate)}. Change`}
-          onClick={() => {
-            const input = dateRef.current;
-            if (input?.showPicker) input.showPicker();
-            else input?.focus();
+        <DateInput
+          name="readingDate"
+          aria-label="Reading date"
+          required
+          max={defaultDate}
+          value={date}
+          words={date === defaultDate ? "Today" : dayMonthIn(date, defaultDate)}
+          onChange={(e) => {
+            if (!e.target.value) return;
+            setTyped((values) => Object.fromEntries(Object.entries(values).filter(([id, value]) => suggested[id] !== value)));
+            setSuggested({});
+            setReview([]);
+            setDate(e.target.value);
+            setMessage("");
           }}
           className="min-h-11 rounded-full px-4 text-sm font-medium underline decoration-input underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {date === defaultDate ? "Today" : dayMonthIn(date, defaultDate)}
-        </button>
-        <input ref={dateRef} type="date" name="readingDate" required max={defaultDate} value={date} tabIndex={-1} aria-hidden onChange={(e) => {
-          if (!e.target.value) return;
-          setTyped((values) => Object.fromEntries(Object.entries(values).filter(([id, value]) => suggested[id] !== value)));
-          setSuggested({});
-          setReview([]);
-          setDate(e.target.value);
-          setMessage("");
-        }} className="sr-only" />
+        />
       </div>
 
       {message || state.error ? (

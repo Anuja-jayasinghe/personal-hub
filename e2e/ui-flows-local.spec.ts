@@ -86,7 +86,7 @@ test.describe("local signed-in reading and bill flows", () => {
       await slip.getByLabel("This reading").fill("350");
       await slip.getByLabel("Amount, LKR").fill("125.00");
       await slip.getByRole("button", { name: "+ More" }).click();
-      await slip.getByLabel("Issued").fill(issueDate);
+      await slip.locator('input[name="billDate"]').fill(issueDate);
       await slip.getByRole("button", { name: "Add to the bill" }).click();
       await expect(slip).toBeHidden();
 

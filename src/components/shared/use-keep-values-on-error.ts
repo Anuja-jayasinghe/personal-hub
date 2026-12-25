@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { ActionState } from "@/features/shared/types";
+import { RESTORED } from "@/components/ui/date-input";
 import { restoreValues, type FormField } from "./restore-values";
 
 /**
@@ -23,6 +24,7 @@ export function useKeepValuesOnError(state: ActionState) {
     const data = submitted.current;
     if (!state.error || !form || !data) return;
     restoreValues(form.elements as unknown as ArrayLike<FormField>, data);
+    form.dispatchEvent(new Event(RESTORED));
   }, [state]);
 
   return {

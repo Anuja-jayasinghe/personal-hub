@@ -141,7 +141,7 @@ test.describe("sharing with a person who signs in by themselves", () => {
     await sheet.locator('input[type="file"]').setInputFiles({ name: TEST_FILE, mimeType: "application/pdf", buffer: TEST_PDF });
     await sheet.getByRole("button", { name: "Other", exact: true }).click();
     await sheet.getByLabel("What is it called?").fill(TEST_TITLE);
-    await sheet.getByLabel("Date", { exact: true }).fill(TEST_DATE);
+    await sheet.locator('input[name="date"]').fill(TEST_DATE);
     await expect(sheet.getByText(/Saved as .*_test-upload_2000-01-01\.pdf/)).toBeVisible();
     await sheet.getByRole("button", { name: "Save the paper" }).click();
     await expect(sheet).toBeHidden({ timeout: 45_000 });
