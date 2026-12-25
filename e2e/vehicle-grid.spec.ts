@@ -51,4 +51,7 @@ test("vehicle cards stay large for a small fleet, then compact when more are add
   expect(largerFleet).toHaveLength(10);
   expect(largerFleet[0].width).toBeLessThan(smallFleet[0].width);
   expect(largerFleet.every((card) => Math.abs(card.ratio - 1.6) < 0.01)).toBe(true);
+  // Four across on a large screen (C435).
+  await page.setViewportSize({ width: 1800, height: 950 });
+  expect(new Set((await sizes()).map((card) => card.x)).size).toBe(4);
 });

@@ -30,8 +30,15 @@ async function VehicleList({ showArchived }: { showArchived: boolean }) {
   ]);
   // How many reminders each vehicle has (archived vehicles have none: their sources are skipped).
   const due = countByOwner(reminders.results);
-  const density = list.length >= 16 ? "dense" : list.length >= 7 ? "balanced" : "few";
-  const small = list.length > 1 && list.length < 7;
+  const count = list.length;
+  const density = count >= 16 ? "dense" : "few";
+  // Two rows that fill a large screen: two, three or four across, by how many there are (C433, C435).
+  const layout = [
+    "vehicle-grid",
+    count >= 16 ? "vehicle-grid--dense" : count >= 7 ? "vehicle-grid--balanced" : count > 1 ? "vehicle-grid--quad" : "",
+    count === 5 || count === 6 ? "vehicle-grid--trio" : "",
+    count > 2 && count < 16 ? "vehicle-grid--rows" : "",
+  ];
 
   return (
     <>
@@ -46,7 +53,7 @@ async function VehicleList({ showArchived }: { showArchived: boolean }) {
         />
       ) : (
         <div className="@container">
-          <ul className={`vehicle-grid vehicle-grid--${density}${small ? " vehicle-grid--quad" : ""}${small && list.length > 2 ? " vehicle-grid--rows" : ""}${small && list.length > 4 ? " vehicle-grid--trio" : ""}`}>
+          <ul className={layout.filter(Boolean).join(" ")}>
             {list.map((v, index) => (
               <VehicleCard key={v.id} vehicle={v} due={due.get(v.id)} watched={watched.has(v.id)} eager={index < 4} density={density} />
             ))}
