@@ -33,6 +33,7 @@ const nextConfig: NextConfig = {
       // Forms now, not pages (C436).
       { source: "/vehicles/new", destination: "/vehicles", permanent: false },
       { source: "/vehicles/:id/edit", destination: "/vehicles/:id", permanent: false },
+      { source: "/cheques/new", destination: "/cheques", permanent: false },
     ];
   },
   // Security headers on every response, and the service worker's own rules (issue #207, DECISIONS C143).

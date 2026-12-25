@@ -1,13 +1,11 @@
-import { Plus } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { AddCheque } from "@/components/cheques/cheque-form-sheet";
 import { WallLoading } from "@/components/cheques/cheque-loading";
 import { ChequeWall } from "@/components/cheques/cheque-wall";
 import { PageHeader } from "@/components/shell/page-header";
-import { buttonVariants } from "@/components/ui/button";
 import { isModuleEnabled } from "@/config/app.config";
 import { listCheques } from "@/features/cheques/queries";
 import { requirePage } from "@/lib/auth";
@@ -31,14 +29,7 @@ export default function ChequesPage() {
   if (!isModuleEnabled("cheques")) notFound();
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader
-        title="Cheques"
-        actions={
-          <Link href="/cheques/new" className={buttonVariants({ className: "min-h-11 rounded-[0.875rem]" })}>
-            <Plus aria-hidden className="size-4" /> Add
-          </Link>
-        }
-      />
+      <PageHeader title="Cheques" actions={<AddCheque />} />
       <Suspense fallback={<WallLoading />}>
         <Wall />
       </Suspense>

@@ -1,10 +1,10 @@
 "use client";
 
 import { Bell } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
 import { ChequeCaption } from "@/components/cheques/caption";
+import { EditCheque } from "@/components/cheques/cheque-form-sheet";
 import motions from "@/components/cheques/cheque-motion.module.css";
 import { CHEQUE_ZOOM, ITEM, NAME, SIDE, STAGE } from "@/components/cheques/cheque-shape";
 import { noteLeaf, setLanded } from "@/components/cheques/landed";
@@ -13,12 +13,13 @@ import { PhotoPanel, type ChequeFile } from "@/components/cheques/photo-panel";
 import type { WallCheque } from "@/components/cheques/cheque-wall";
 import { Arrival } from "@/components/shared/arrival";
 import { GrowFromTile } from "@/components/shared/grow-from-tile";
+import { HoldWhileSaving } from "@/components/shared/hold-while-saving";
 import { HoldButton } from "@/components/shared/hold-button";
 import { HOLD_SECONDS } from "@/components/shared/hold";
 import { SheetPanel } from "@/components/shared/sheet-button";
 import { SaveButton } from "@/components/shared/save-button";
 import { useDeleteSoon } from "@/components/shared/undo-toast";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { textareaClass } from "@/components/shared/form-styles";
 import { appConfig } from "@/config/app.config";
@@ -283,35 +284,36 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
           <Path cheque={cheque} />
         </div>
         <div style={turn(2)} className={cn("flex flex-wrap gap-2", motions.rise)}>
-          {isBlank && status === "waiting" ? (
-            <>
-              <Act label="Write and deposit" primary disabled={pending} onClick={(e) => open("write", e)} />
-              <Act label="Return to issuer" disabled={pending} onClick={() => to("returned_to_issuer")} />
-              <Act label="Discard or lost" disabled={pending} onClick={(e) => open("lost", e)} />
-            </>
-          ) : null}
-          {isBlank && status !== "waiting" ? <Act label="Restore to held" primary disabled={pending} onClick={() => to("waiting")} /> : null}
-          {!isBlank && status === "waiting" ? (
-            <>
-              {cheque.chequeDate ? (
-                <Act label="Mark deposited" primary disabled={pending} onClick={(e) => open("deposit", e)} />
-              ) : (
-                <Link href={`/cheques/${cheque.id}?edit=1`} className={buttonVariants({ className: "min-h-11 flex-auto rounded-[0.875rem]" })}>
-                  Add the written date first
-                </Link>
-              )}
-              <Act label="Cancel this cheque" disabled={pending} onClick={() => to("cancelled")} />
-            </>
-          ) : null}
-          {status === "deposited" ? (
-            <>
-              <Act label="Realised" primary disabled={pending} onClick={() => to("cleared")} />
-              <Act label="Bounced or unrealised" disabled={pending} onClick={() => to("bounced")} />
-            </>
-          ) : null}
-          {returned ? <Act label="Mark settled" primary disabled={pending} onClick={(e) => open("settle", e)} /> : null}
-          {/* When there is nothing that can be undone (an old record, or dates not kept), it can still go back. */}
-          {!isBlank && status !== "waiting" && !undo?.ok && canMove(status, "waiting", cheque.kind) ? <Act label="Move back to waiting" disabled={pending} onClick={() => to("waiting")} /> : null}
+          {/* The form that adds the date is opened from here, and its button goes once the date is saved. */}
+          <HoldWhileSaving>
+            {isBlank && status === "waiting" ? (
+              <>
+                <Act label="Write and deposit" primary disabled={pending} onClick={(e) => open("write", e)} />
+                <Act label="Return to issuer" disabled={pending} onClick={() => to("returned_to_issuer")} />
+                <Act label="Discard or lost" disabled={pending} onClick={(e) => open("lost", e)} />
+              </>
+            ) : null}
+            {isBlank && status !== "waiting" ? <Act label="Restore to held" primary disabled={pending} onClick={() => to("waiting")} /> : null}
+            {!isBlank && status === "waiting" ? (
+              <>
+                {cheque.chequeDate ? (
+                  <Act label="Mark deposited" primary disabled={pending} onClick={(e) => open("deposit", e)} />
+                ) : (
+                  <EditCheque cheque={cheque}>Add the written date first</EditCheque>
+                )}
+                <Act label="Cancel this cheque" disabled={pending} onClick={() => to("cancelled")} />
+              </>
+            ) : null}
+            {status === "deposited" ? (
+              <>
+                <Act label="Realised" primary disabled={pending} onClick={() => to("cleared")} />
+                <Act label="Bounced or unrealised" disabled={pending} onClick={() => to("bounced")} />
+              </>
+            ) : null}
+            {returned ? <Act label="Mark settled" primary disabled={pending} onClick={(e) => open("settle", e)} /> : null}
+            {/* When there is nothing that can be undone (an old record, or dates not kept), it can still go back. */}
+            {!isBlank && status !== "waiting" && !undo?.ok && canMove(status, "waiting", cheque.kind) ? <Act label="Move back to waiting" disabled={pending} onClick={() => to("waiting")} /> : null}
+          </HoldWhileSaving>
         </div>
         {error && !sheetUp ? (
           <p role="alert" className="text-sm text-destructive">

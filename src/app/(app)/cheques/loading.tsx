@@ -1,3 +1,4 @@
+import { AddCheque } from "@/components/cheques/cheque-form-sheet";
 import { WallLoading } from "@/components/cheques/cheque-loading";
 import { PageHeader } from "@/components/shell/page-header";
 
@@ -5,7 +6,7 @@ import { PageHeader } from "@/components/shell/page-header";
 export default function ChequesLoading() {
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title="Cheques" />
+      <PageHeader title="Cheques" actions={<AddCheque />} />
       <WallLoading />
     </div>
   );

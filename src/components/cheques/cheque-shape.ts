@@ -8,7 +8,8 @@ export const SUMMARY_LABEL = "flex justify-between text-[0.8125rem] text-muted-f
 export const SWITCH = "flex gap-1 rounded-2xl border bg-card p-1";
 export const PART = "flex flex-col gap-2.5";
 export const PART_TITLE = "text-[0.9375rem] font-semibold";
-export const GRID = "grid gap-3 md:grid-cols-2 md:gap-4";
+/** Two across, three on the Mac and the 32" monitor (C456); a laptop keeps two. */
+export const GRID = "grid gap-3 md:grid-cols-2 md:gap-4 min-[108rem]:grid-cols-3";
 export const TILE = "flex h-full min-w-0 flex-col gap-2 rounded-[1.25rem] border bg-card px-2.5 pt-2.5 pb-3";
 export const ITEM = "grid items-start gap-3.5 lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)] lg:gap-5";
 export const STAGE = "min-w-0 rounded-3xl border bg-card p-3.5 md:p-6";

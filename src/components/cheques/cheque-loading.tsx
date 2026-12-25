@@ -31,8 +31,8 @@ export function WallLoading() {
       <div className={PART}>
         <p className={PART_TITLE}>Waiting</p>
         <ul className={GRID}>
-          {[0, 1].map((i) => (
-            <li key={i} className={TILE}>
+          {[0, 1, 2].map((i) => (
+            <li key={i} className={cn(TILE, i === 2 && "hidden min-[108rem]:flex")}>
               <Skeleton className={paper} />
               <span className="px-1 font-mono text-[0.65625rem]"><Slot w={9} /></span>
             </li>

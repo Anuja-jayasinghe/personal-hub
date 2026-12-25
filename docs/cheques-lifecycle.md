@@ -8,7 +8,7 @@ Owner clarifications, 2026-12-08 and 2026-12-09. This is the intended product be
 - An **undated cheque** can be saved without a written date. Record any known issuer, amount, bank, purpose and images; leave unknown fields empty. Do not invent a date to make the form accept it.
 - A **signed blank cheque**, commonly held for insurance or security, can also be saved with a visible **Blank cheque** tag. It may have only the signature and whatever issuer, bank or purpose information is known. Do not invent an amount or deposit date. It remains distinguishable from an ordinary cheque awaiting deposit.
 - The owner may fill in missing information later. A cheque without a usable date does not produce a date-based deposit or stale reminder; any separate custody or review reminder for blank/undated cheques needs its own decision.
-- Each cheque is drawn as a cheque leaf from what is known, with a stamp for where it stands (C294). Tapping it opens its page, which holds the moves, front and back photos, the return document, the history, Undo and hold to delete. Editing is on that page.
+- Each cheque is drawn as a cheque leaf from what is known, with a stamp for where it stands (C294). Tapping it opens its page, which holds the moves, front and back photos, the return document, the history, Undo and hold to delete. Adding (from the list) and editing (from that page) are forms that open over the page (C456).
 - Photos keep their side: removing the front does not turn the back into the front. A side's photo can be replaced; the old one is removed only after the new one is saved.
 
 All cheque records and attached files are owner-only financial data in private storage. A return document must not consume either of the front/back image slots.
