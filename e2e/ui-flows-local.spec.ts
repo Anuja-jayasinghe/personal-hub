@@ -142,7 +142,8 @@ test.describe("local signed-in reading and bill flows", () => {
     await expect(bill).toBeVisible();
     await bill.getByRole("button").first().click();
     await page.getByRole("complementary", { name: "Opened bill" }).getByRole("button", { name: "Mark paid" }).click();
-    await expect(page.getByRole("region", { name: "Paid this month" })).toContainText(BILL);
+    // On the till, or on the stamped invoice when this was the last one owed (C429).
+    await expect(page.locator("#bill-items li").filter({ hasText: BILL }).filter({ hasText: /PAID \d/ }).first()).toBeVisible();
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.evaluate(() => { document.documentElement.style.zoom = "2"; });

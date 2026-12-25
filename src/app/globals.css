@@ -369,6 +369,14 @@
   }
 }
 
+/* The ALL PAID stamp comes down on the invoice (C429). */
+@keyframes hub-all-paid {
+  from {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+
 /* An opened bill unfolds on the phone's receipt (board Bm). */
 @keyframes hub-unfold {
   from {
