@@ -21,8 +21,11 @@ const HEAT: Record<MeterStage, string> = { cool: "var(--foreground)", near: "var
 const TINT: Record<MeterStage, string> = { cool: "#101010", near: "#241205", over: "#2A0A0D" };
 const WORD: Record<MeterStage, string> = { cool: "room to go", near: "near the limit", over: "over the limit" };
 
+/** The old meter's red around the tenths: dark on purpose, so it is never taken for the over-the-limit red. */
+const TENTHS_FRAME = "#7A2226";
+
 /** One digit wheel: the window, the strip of digits that rolls to `position`, and its two shadows. */
-function Wheel({ x, y, width, height, step, size, position, fill, ink }: { x: number; y: number; width: number; height: number; step: number; size: number; position: number; fill: string; ink: string }) {
+function Wheel({ x, y, width, height, step, size, position, fill, ink, edge = "var(--input)" }: { x: number; y: number; width: number; height: number; step: number; size: number; position: number; fill: string; ink: string; edge?: string }) {
   const clip = useId();
   const centre = x + width / 2;
   const baseline = y + height / 2 + size * 0.36;
@@ -31,7 +34,7 @@ function Wheel({ x, y, width, height, step, size, position, fill, ink }: { x: nu
       <clipPath id={clip}>
         <rect x={x} y={y} width={width} height={height} rx={4} />
       </clipPath>
-      <rect x={x} y={y} width={width} height={height} rx={4} fill={fill} stroke="var(--input)" />
+      <rect x={x} y={y} width={width} height={height} rx={4} fill={fill} stroke={edge} />
       <g clipPath={`url(#${clip})`}>
         <g className="motion-safe:transition-transform motion-safe:duration-1000 motion-safe:ease-[cubic-bezier(.2,.8,.2,1)]" style={{ transform: `translateY(${-position * step}px)` }}>
           {/* 9 sits above 0 and 0, 1 below 9, so a wheel between digits never shows a gap. */}
@@ -123,12 +126,13 @@ export function DrawnMeter({ name, used, left, reading, live, nearUnits, wireCon
         <path d="M55 187A110 26 0 0 0 275 187" fill="none" stroke="var(--foreground)" strokeWidth={9} strokeDasharray="26 700" strokeDashoffset={-150} className={live ? "motion-safe:animate-[hub-disc_2.4s_linear_infinite]" : undefined} />
         <ellipse cx={165} cy={180} rx={11} ry={3.6} fill="#000" stroke="var(--input)" />
 
-        <rect x={64.5} y={237} width={201} height={50} rx={8} fill="#000" stroke="var(--input)" strokeWidth={1.2} />
+        <rect x={61} y={237} width={208} height={50} rx={8} fill="#000" stroke="var(--input)" strokeWidth={1.2} />
         {[4, 3, 2, 1, 0].map((k, i) => (
-          <Wheel key={k} x={70.5 + i * 31} y={242} width={28} height={40} step={29} size={22} position={readingWheels[k]} fill="#161616" ink="var(--foreground)" />
+          <Wheel key={k} x={67 + i * 31} y={242} width={28} height={40} step={29} size={22} position={readingWheels[k]} fill="#161616" ink="var(--foreground)" />
         ))}
-        <Wheel x={231.5} y={242} width={28} height={40} step={29} size={22} position={decimal} fill="#D9D9D9" ink="#000" />
-        <circle cx={227} cy={276} r={1.8} fill="var(--foreground)" />
+        {/* The tenths sit in a deep red frame, as on a real meter, instead of after a dot (C404). */}
+        <rect x={226.5} y={239} width={38} height={46} rx={6} fill={TENTHS_FRAME} />
+        <Wheel x={231.5} y={242} width={28} height={40} step={29} size={22} position={decimal} fill="#161616" ink="var(--foreground)" edge="rgb(0 0 0 / 0.5)" />
         <text x={165} y={324} fontSize={12} textAnchor="middle" className="font-mono" fill={used === null || resting ? "var(--muted-foreground)" : heat}>
           {used === null ? "no cycle yet" : word}
         </text>

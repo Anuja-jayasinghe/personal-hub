@@ -22,3 +22,14 @@ describe("the words under a meter (C403)", () => {
     expect(draw(false, -500)).toContain("over the limit</text>");
   });
 });
+
+describe("the tenths wheel (C404)", () => {
+  it("sits in a deep red frame at every stage, with no dot and no light wheel", () => {
+    for (const left of [5000, 500, -500]) {
+      const html = draw(true, left);
+      expect(html.match(/#7A2226/g)).toHaveLength(1);
+      expect(html).not.toContain("#D9D9D9");
+      expect(html).not.toContain('r="1.8"');
+    }
+  });
+});
