@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
+import { HoldWhileSaving } from "@/components/shared/hold-while-saving";
 import { SheetBody } from "@/components/shared/sheet-button";
 import { Sheet } from "@/components/ui/sheet";
 
@@ -35,7 +36,7 @@ export function ItemSheetShell({ title, crumb, closeHref, children }: { title: s
         }}
       >
         <SheetBody title={title} crumb={crumb} close={close}>
-          {children}
+          <HoldWhileSaving>{children}</HoldWhileSaving>
         </SheetBody>
       </Sheet>
     </CloseContext>

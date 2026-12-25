@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { useHoldWhileSaving } from "./hold-while-saving";
 
 export type SavePhase = "idle" | "saving" | "saved";
 
@@ -21,8 +22,9 @@ export function SaveButton({ phase, onSaved, disabled, children, ...props }: Omi
   }, [phase, onSaved]);
 
   const busy = phase !== "idle";
+  useHoldWhileSaving(busy);
   return (
-    <Button size="lg" {...props} disabled={disabled && !busy} aria-disabled={busy || undefined} data-phase={phase} className={`relative w-full overflow-hidden ${busy ? "pointer-events-none" : ""}`}>
+    <Button size="lg" {...props} disabled={disabled && !busy} aria-disabled={busy || undefined} data-phase={phase} className={`relative w-full overflow-hidden ${busy ? "pointer-events-none text-primary-foreground" : ""}`}>
       <span
         aria-hidden
         className="absolute inset-0 origin-left bg-saved motion-reduce:transition-none!"

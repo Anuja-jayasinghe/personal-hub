@@ -2,15 +2,14 @@
 
 import Link from "next/link";
 import { vehiclePath } from "@/features/vehicles/plate";
-import { useActionState } from "react";
+import { useRouter } from "next/navigation";
 import { labelClass, labelTextClass, selectClass } from "@/components/shared/form-styles";
-import { SubmitButton } from "@/components/shared/submit-button";
-import { useKeepValuesOnError } from "@/components/shared/use-keep-values-on-error";
-import { BOARD_BUTTON, BOARD_BUTTON_GREY } from "@/components/vehicles/board-button";
+import { SaveButton } from "@/components/shared/save-button";
+import { useSaveForm } from "@/components/shared/use-save-form";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Vehicle } from "@/db/schema";
-import { initialActionState, type ActionState } from "@/features/shared/types";
+import type { ActionState } from "@/features/shared/types";
 
 type Props = {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
@@ -21,13 +20,28 @@ type Props = {
   vehicle?: Vehicle;
 };
 
-/** Add / edit form for a vehicle. On success the Server Action redirects to the vehicle's page. */
-export function VehicleForm({ action, fuelTypes, vehicleTypes, vehicle }: Props) {
-  const [state, formAction] = useActionState(action, initialActionState);
-  const { formRef, onSubmit } = useKeepValuesOnError(state);
+/** Add / edit form for a vehicle. Once "Saved" has been read it opens the vehicle's page. */
+export function VehicleForm(props: Props) {
+  // A new visit starts with a new form: Next keeps the state of a page that was left.
+  const { bfcacheId } = useRouter();
+  return <Form key={bfcacheId} {...props} />;
+}
+
+function Form({ action, fuelTypes, vehicleTypes, vehicle }: Props) {
+  const router = useRouter();
+  const { formRef, formProps, phase, error, ready, finish } = useSaveForm(action, {
+    editing: Boolean(vehicle),
+    onSaved: ({ path }) => {
+      if (!path) return;
+      // In place of the form, so Back does not return to it. The action itself must not refresh: with a new
+      // plate number this page's own address is gone.
+      router.replace(path);
+      router.refresh();
+    },
+  });
 
   return (
-    <form ref={formRef} action={formAction} onSubmit={onSubmit} className="flex max-w-xl flex-col gap-4">
+    <form ref={formRef} {...formProps} className="flex max-w-xl flex-col gap-4">
       {vehicle ? <input type="hidden" name="id" value={vehicle.id} /> : null}
 
       <label className={labelClass}>
@@ -100,15 +114,17 @@ export function VehicleForm({ action, fuelTypes, vehicleTypes, vehicle }: Props)
         </span>
       </label>
 
-      {state.error ? (
+      {error ? (
         <p role="alert" className="text-sm text-destructive">
-          {state.error}
+          {error}
         </p>
       ) : null}
 
-      <div className="flex flex-wrap gap-2">
-        <SubmitButton pendingLabel="Saving…" className={BOARD_BUTTON}>{vehicle ? "Save changes" : "Add vehicle"}</SubmitButton>
-        <Link href={vehicle ? vehiclePath(vehicle) : "/vehicles"} className={buttonVariants({ variant: "outline", className: BOARD_BUTTON_GREY })}>
+      <div className="grid grid-cols-[3fr_2fr] gap-2">
+        <SaveButton type="submit" phase={phase} disabled={!ready} onSaved={finish}>
+          {vehicle ? "Save changes" : "Add vehicle"}
+        </SaveButton>
+        <Link href={vehicle ? vehiclePath(vehicle) : "/vehicles"} className={buttonVariants({ variant: "outline", size: "lg" })}>
           Cancel
         </Link>
       </div>

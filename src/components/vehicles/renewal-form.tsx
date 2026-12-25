@@ -1,13 +1,13 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useState } from "react";
 import { labelClass, labelTextClass, selectClass } from "@/components/shared/form-styles";
-import { SubmitButton } from "@/components/shared/submit-button";
-import { useKeepValuesOnError } from "@/components/shared/use-keep-values-on-error";
+import { SaveButton } from "@/components/shared/save-button";
+import { useSaveForm } from "@/components/shared/use-save-form";
 import { Input } from "@/components/ui/input";
 import type { VehicleRenewal } from "@/db/schema";
 import { carriesOdometer } from "@/features/vehicles/renewal-validate";
-import { initialActionState, type ActionState } from "@/features/shared/types";
+import type { ActionState } from "@/features/shared/types";
 
 type Props = {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
@@ -24,15 +24,8 @@ type Props = {
 
 /** One form for editing and renewing a renewal (updateRenewal / renewRenewal). */
 export function RenewalForm({ action, types, renewal, mode, askOdometer = true, onDone }: Props) {
-  const [state, formAction] = useActionState(action, initialActionState);
-  const { formRef, onSubmit } = useKeepValuesOnError(state);
-
-  useEffect(() => {
-    if (!state.ok) return;
-    onDone?.();
-  }, [state, onDone]);
-
   const renewing = mode === "renew";
+  const { formRef, formProps, phase, error, ready, finish } = useSaveForm(action, { editing: !renewing, onSaved: onDone });
   // An emission test's certificate prints the odometer on the test day (issue #181).
   const [type, setType] = useState(renewal?.type ?? "");
   // When renewing, the new cover normally starts where the old one ends.
@@ -45,7 +38,7 @@ export function RenewalForm({ action, types, renewal, mode, askOdometer = true, 
   };
 
   return (
-    <form ref={formRef} action={formAction} onSubmit={onSubmit} className="flex flex-col gap-3">
+    <form ref={formRef} {...formProps} className="flex flex-col gap-3">
       <input type="hidden" name="id" value={renewal?.id} />
 
       {mode === "edit" ? (
@@ -95,15 +88,15 @@ export function RenewalForm({ action, types, renewal, mode, askOdometer = true, 
         </label>
       ) : null}
 
-      {state.error ? (
+      {error ? (
         <p role="alert" className="text-sm text-destructive">
-          {state.error}
+          {error}
         </p>
       ) : null}
 
-      <div>
-        <SubmitButton pendingLabel="Saving…">{renewing ? "Renewed" : "Save changes"}</SubmitButton>
-      </div>
+      <SaveButton type="submit" phase={phase} disabled={!ready} onSaved={finish}>
+        {renewing ? "Renewed" : "Save changes"}
+      </SaveButton>
     </form>
   );
 }

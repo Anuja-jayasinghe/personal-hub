@@ -4,6 +4,7 @@ import { Camera, Check, FileText } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { optimizeImageUpload, putToStorage, typeOf } from "@/components/shared/direct-upload";
 import { labelClass, labelTextClass } from "@/components/shared/form-styles";
+import { SaveButton, type SavePhase } from "@/components/shared/save-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ServiceFields, useOilMarker } from "@/components/vehicles/service-fields";
@@ -76,7 +77,8 @@ export function PaperForm({ ctx, kind: preset, onDone }: { ctx: PaperContext; ki
   const [fileProblem, setFileProblem] = useState<string | null>(null);
   useEffect(() => () => void (thumbRef.current && URL.revokeObjectURL(thumbRef.current)), []);
 
-  const [busy, setBusy] = useState(false);
+  const [phase, setPhase] = useState<SavePhase>("idle");
+  const busy = phase !== "idle";
   const [error, setError] = useState<string | null>(null);
   const [offer, setOffer] = useState(false);
   const [hasOdometer, setHasOdometer] = useState(false);
@@ -140,9 +142,10 @@ export function PaperForm({ ctx, kind: preset, onDone }: { ctx: PaperContext; ki
     const fields: Record<string, string> = {};
     for (const [name, value] of new FormData(form).entries()) if (typeof value === "string") fields[name] = value;
     const input: PaperInput = { vehicleId: ctx.vehicleId, kind, fields, attach };
-    setBusy(true);
+    setPhase("saving");
     setError(null);
     setOffer(false);
+    let done = false;
     try {
       let result;
       if (file && can.files) {
@@ -164,11 +167,11 @@ export function PaperForm({ ctx, kind: preset, onDone }: { ctx: PaperContext; ki
         setOffer(result.canAttach === true);
         return;
       }
-      onDone?.();
+      done = true;
     } catch (err) {
       setError(err instanceof Error && err.message.startsWith("The upload") ? err.message : "Something went wrong. Please try again.");
     } finally {
-      setBusy(false);
+      setPhase(done ? "saved" : "idle");
     }
   };
 
@@ -330,9 +333,9 @@ export function PaperForm({ ctx, kind: preset, onDone }: { ctx: PaperContext; ki
         )
       ) : null}
 
-      <Button type="submit" size="lg" className="w-full" disabled={busy || !kind}>
-        {busy ? (file && can.files ? "Uploading…" : "Saving…") : label}
-      </Button>
+      <SaveButton type="submit" phase={phase} disabled={!kind} onSaved={() => onDone?.()}>
+        {label}
+      </SaveButton>
     </form>
   );
 }

@@ -79,7 +79,7 @@ function ManageBody({ vehicle, done }: { vehicle: Vehicle; done: () => void }) {
     return (
       <div className="flex w-full flex-col gap-2">
         {back("Photo")}
-        <CoverPhotoForm vehicleId={vehicle.id} hasCover={vehicle.coverAttachmentId !== null} />
+        <CoverPhotoForm vehicleId={vehicle.id} hasCover={vehicle.coverAttachmentId !== null} onDone={done} />
         {vehicle.coverAttachmentId ? (
           <form action={removeVehicleCover}>
             <input type="hidden" name="id" value={vehicle.id} />

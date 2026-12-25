@@ -4,6 +4,7 @@ import { useActionState, useEffect, useId, useRef, useState, type ReactNode } fr
 import { TractorHoles } from "@/components/bills/printers";
 import { SaveButton, type SavePhase } from "@/components/shared/save-button";
 import { useKeepValuesOnError } from "@/components/shared/use-keep-values-on-error";
+import { written } from "@/components/shared/use-save-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createBillItem, updateBillItem, updateBillPayment } from "@/features/bills/actions";
@@ -68,9 +69,6 @@ function More({ children }: { children: ReactNode }) {
     </>
   );
 }
-
-/** What the form would send, to tell whether anything was changed. */
-const written = (form: HTMLFormElement) => JSON.stringify([...new FormData(form)].map(([name, value]) => [name, String(value).trim()]));
 
 /**
  * A form on the slip: keeps the words after a refused save, closes after a good one. It saves as the

@@ -5,6 +5,7 @@ import { PaperDrawing } from "@/components/vehicles/paper-drawing";
 import { UnlessDeleted } from "@/components/shared/undo-toast";
 import { PaperTabs } from "@/components/vehicles/paper-tabs";
 import { PaperViewer, type RenewProps } from "@/components/vehicles/paper-viewer";
+import { HoldWhileSaving } from "@/components/shared/hold-while-saving";
 import { AddPaperButton } from "@/components/vehicles/paper-sheet";
 import { AddScanSheet, RenewSheet } from "@/components/vehicles/vehicle-sheets";
 import { appConfig } from "@/config/app.config";
@@ -183,7 +184,7 @@ function AllPapers({ ctx, groups, selected }: { ctx: Ctx; groups: PaperGroup[]; 
   const canFill = ctx.access.canAdd || ctx.access.canAddRenewal;
 
   return (
-    <>
+    <HoldWhileSaving>
       {tiles.length > 0 ? (
         <PaperTabs
           key={selected?.kind}
@@ -205,7 +206,7 @@ function AllPapers({ ctx, groups, selected }: { ctx: Ctx; groups: PaperGroup[]; 
       ) : null}
       {tiles.length === 0 && !canFill ? <NothingYet name={ctx.vehicleName} /> : null}
       {empty.length > 0 && canFill ? <EmptyRow ctx={ctx} groups={empty} /> : null}
-    </>
+    </HoldWhileSaving>
   );
 }
 
