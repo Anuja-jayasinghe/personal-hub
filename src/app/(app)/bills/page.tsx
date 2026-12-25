@@ -2,12 +2,10 @@ import { allows } from "@/features/people/access";
 import { requirePage } from "@/lib/auth";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { AddBillButton, BillSlipProvider } from "@/components/bills/add-bill";
 import { BillsPapers, type LineDetail } from "@/components/bills/papers";
 import { AttachmentsPanel } from "@/components/shared/attachments-panel";
 import { PageHeader } from "@/components/shell/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
 import { isModuleEnabled } from "@/config/app.config";
 import { billsPaper } from "@/features/bills/paper";
 import { sortPayments } from "@/features/bills/payments";
@@ -132,12 +130,5 @@ async function BillsContent() {
 
 export default function BillsPage() {
   if (!isModuleEnabled("bills")) notFound();
-
-  return (
-    <>
-      <Suspense fallback={<div role="status" aria-label="Loading bills" className="flex flex-col gap-4"><Skeleton className="h-36 w-full rounded-3xl" /><div className="grid gap-4 lg:grid-cols-2"><Skeleton className="h-56 w-full rounded-2xl" /><Skeleton className="h-56 w-full rounded-2xl" /></div></div>}>
-        <BillsContent />
-      </Suspense>
-    </>
-  );
+  return <BillsContent />; // `loading.tsx` stands in while it reads
 }

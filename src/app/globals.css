@@ -369,6 +369,15 @@
   }
 }
 
+/* An opened bill unfolds on the phone's receipt (board Bm). */
+@keyframes hub-unfold {
+  from {
+    grid-template-rows: 0fr;
+  }
+  to {
+    grid-template-rows: 1fr;
+  }
+}
 @keyframes hub-roll-in {
   from {
     opacity: 0;

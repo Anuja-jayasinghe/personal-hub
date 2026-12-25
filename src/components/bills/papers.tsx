@@ -2,6 +2,7 @@
 
 import { ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { useBillSlip } from "@/components/bills/add-bill";
 import { EveryMonth } from "@/components/bills/every-month";
 import { DotMatrixPrinter, PhonePrinter, ReceiptPrinter, TractorHoles } from "@/components/bills/printers";
@@ -68,6 +69,27 @@ function Filed({ label, count, children }: { label: string; count: number; child
   );
 }
 
+/** The slip tears off and falls (C355, board Bm); the paper that follows must be drawn before `clear` runs. */
+async function tearOff(): Promise<() => void> {
+  const paper = document.querySelector<HTMLElement>("#bill-items [data-paper]");
+  const clip = paper?.parentElement;
+  if (!paper || !clip || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
+  clip.style.overflow = "visible";
+  const fall = paper.animate(
+    [
+      { transform: "none", opacity: 1 },
+      { transform: "translateY(16px) rotate(1.5deg)", opacity: 1, offset: 0.22 },
+      { transform: "translateY(620px) rotate(9deg)", opacity: 0 },
+    ],
+    { duration: 640, easing: "cubic-bezier(.5,0,.8,.6)", fill: "forwards" },
+  );
+  await fall.finished.catch(() => {});
+  return () => {
+    clip.style.overflow = "";
+    fall.cancel();
+  };
+}
+
 const DESKTOP = "(min-width: 1024px)";
 function useDesktop(): boolean {
   return useSyncExternalStore(
@@ -131,7 +153,9 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
   const [open, setOpen] = useState<string | null>(null);
   /** The slip's content is read from the latest props, so an upload shows at once. */
   const { writing, setWriting } = useBillSlip();
-  const [groups, setGroups] = useState({ later: false, earlier: false, paid: false, archived: false, month: false });
+  const [groups, setGroups] = useState({ later: false, earlier: false, paid: false, archived: false });
+  /** On a phone Every month is a sheet of its own (boards Bm). */
+  const [monthSheet, setMonthSheet] = useState(false);
   const [roll, setRoll] = useState<"paid" | "month">("paid");
   const [error, setError] = useState<string | null>(null);
   /** Lines and payments being deleted: hidden while their Undo is still offered. */
@@ -180,6 +204,7 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
     const line = found.to ?? found.later ?? found.paid ?? found.earlier ?? found.archived;
     if (!line) return;
     setWriting(null);
+    setMonthSheet(false);
     setOpen(line.key);
     setGroups((g) => ({ ...g, later: g.later || !!found.later, earlier: g.earlier || !!found.earlier, paid: g.paid || !!found.paid, archived: g.archived || !!found.archived }));
     requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "center" }));
@@ -198,11 +223,15 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
   const chosen = all.find((l) => l.key === open) ?? (desktop ? toPay[0] : undefined);
 
   /** Hides `id` at once and deletes it for good when the Undo message has gone. */
-  const removeSoon = (id: string, text: string, run: () => Promise<void>) => {
-    setWriting(null);
-    setOpen(null);
-    setError(null);
-    setGone((g) => [...g, id]);
+  const removeSoon = async (id: string, text: string, run: () => Promise<void>, tear = false) => {
+    const clear = tear ? await tearOff() : null;
+    flushSync(() => {
+      setWriting(null);
+      setOpen(null);
+      setError(null);
+      setGone((g) => [...g, id]);
+    });
+    clear?.();
     const back = () => setGone((g) => g.filter((x) => x !== id));
     const timer = setTimeout(() => {
       run().catch(() => {
@@ -299,15 +328,15 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
         type: "payment",
         payment,
         footer: (
-          <div className="mt-2 flex flex-col gap-2 font-sans text-sm font-semibold">
+          <div className="mt-2 grid auto-cols-fr grid-flow-col gap-2 font-sans">
             {payment.electricity ? (
-              <button type="button" className="min-h-11 rounded-lg border border-black/40" onClick={() => setWriting({ type: "reading", id: payment.id })}>
+              <Button type="button" variant="outline" size="lg" onClick={() => setWriting({ type: "reading", id: payment.id })}>
                 Change bill
-              </button>
+              </Button>
             ) : null}
-            <button type="button" className="min-h-11 rounded-lg border border-black/40" onClick={() => notPaid(payment.id, payment.name, payment.paidDate, !!payment.electricity)}>
+            <Button type="button" variant="outline" size="lg" onClick={() => notPaid(payment.id, payment.name, payment.paidDate, !!payment.electricity)}>
               Not paid
-            </button>
+            </Button>
           </div>
         ),
       };
@@ -318,7 +347,7 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
       return {
         type: "reading",
         bill,
-        footer: <HoldButton paper label="Hold to delete" seconds={1.2} className="mt-3 font-sans" onDone={() => removeSoon(bill.id, `${bill.name} deleted.`, () => deleteBill(idForm(bill.id)))} />,
+        footer: <HoldButton paper label="Hold to delete" seconds={1.2} className="mt-2 min-h-12 rounded-xl font-sans text-[0.9375rem]" onDone={() => removeSoon(bill.id, `${bill.name} deleted.`, () => deleteBill(idForm(bill.id)), true)} />,
       };
     }
     const detail = details[`item:${writing.id}`];
@@ -328,11 +357,13 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
       type: "item",
       item,
       papers: detail.papers,
+      papersCount: detail.papersCount,
       footer: (
-        <div className="mt-3 flex flex-col gap-2 font-sans">
-          <button
+        <div className="mt-2 grid grid-cols-2 gap-2 font-sans">
+          <Button
             type="button"
-            className="min-h-11 rounded-lg border border-black/40 text-sm font-semibold"
+            variant="outline"
+            size="lg"
             onClick={() =>
               attempt(async () => {
                 await archiveBillItem(idForm(item.id));
@@ -343,8 +374,8 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
             }
           >
             Archive
-          </button>
-          <HoldButton paper label="Hold to delete" seconds={1.2} onDone={() => removeSoon(item.id, `${item.name} deleted.`, () => deleteBillItem(idForm(item.id)))} />
+          </Button>
+          <HoldButton paper label="Hold to delete" seconds={1.2} className="min-h-12 rounded-xl text-[0.9375rem]" onDone={() => removeSoon(item.id, `${item.name} deleted.`, () => deleteBillItem(idForm(item.id)), true)} />
         </div>
       ),
     };
@@ -364,6 +395,17 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
 
     const day = isPaid ? { text: `Paid ${dayMonthIn(line.paidDate, today)}`, tone: "text-muted-foreground" } : isArchived ? { text: "Archived", tone: "text-muted-foreground" } : dueText(line as PaperLine | LaterLine, today);
 
+    const facts = detail?.facts.length ? (
+      <dl className="text-[0.8125rem] max-lg:font-mono max-lg:text-[0.6875rem] max-lg:uppercase">
+        {detail.facts.map(([label, value], i) => (
+          <div key={i} className="flex justify-between gap-3 border-border py-2 max-lg:py-0.5 lg:border-b">
+            <dt className="shrink-0 text-muted-foreground">{label}</dt>
+            <dd className="min-w-0 text-right font-mono break-words">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    ) : null;
+
     return (
       <div className="flex flex-col gap-3 font-sans text-foreground">
         {/* On a phone the line above already says these. */}
@@ -372,6 +414,8 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
           <p className={`mt-1 font-mono text-xs ${day.tone}`}>{day.text}</p>
           <p className="mt-3 font-mono text-[2.125rem] leading-none font-medium tabular-nums">{amountText(line.cents)}</p>
         </div>
+        {/* On a phone they are written on the paper, above the buttons (board Bm). */}
+        {desktop ? null : facts}
         {may ? (
           <div className="flex flex-wrap gap-2">
             {isPaid ? (
@@ -379,7 +423,7 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
                 <Button type="button" variant="outline" size="lg" disabled={pending} onClick={() => notPaid(line.recordId, line.name, line.paidDate, electricity)}>
                   Not paid
                 </Button>
-                <Button type="button" variant="outline" size="lg" className="flex-1" onClick={() => (electricity ? change(line) : editPayment(line.recordId))}>
+                <Button type="button" size="lg" className="flex-1" onClick={() => (electricity ? change(line) : editPayment(line.recordId))}>
                   Change
                 </Button>
               </>
@@ -409,16 +453,7 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
             {error}
           </p>
         ) : null}
-        {detail?.facts.length ? (
-          <dl className="text-[0.8125rem]">
-            {detail.facts.map(([label, value], i) => (
-              <div key={i} className="flex justify-between gap-3 border-b border-border py-2">
-                <dt className="text-muted-foreground">{label}</dt>
-                <dd className="text-right font-mono break-words">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : null}
+        {desktop ? facts : null}
         {/* With nothing filed, only someone who can add a paper needs the row. */}
         {detail?.papers && (detail.papersCount || can.items) ? (
           <Filed label="Papers" count={detail.papersCount ?? 0}>
@@ -476,7 +511,9 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
           </span>
           <span className={`text-base font-medium tabular-nums lg:text-[0.9375rem] ${struck ? "text-[#5F5F5B] line-through" : ""}`}>{amountText(line.cents)}</span>
         </button>
-        {!desktop && expanded && !slip ? <div className="mb-3 rounded-xl bg-background p-3">{panel(line)}</div> : null}
+        {!desktop && expanded && !slip ? <div className="grid motion-safe:animate-[hub-unfold_0.32s_cubic-bezier(.2,.8,.2,1)]">
+            <div className="on-paper min-h-0 overflow-hidden px-1 -mx-1 pb-3.5">{panel(line)}</div>
+          </div> : null}
       </li>
     );
   };
@@ -509,6 +546,8 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
     </button>
   );
 
+  const archivedGroup = archived.length > 0 ? group("archived", "Archived", String(archived.length), <ul>{archived.map((l) => row(l, "NO REMINDERS", "text-[#5F5F5B]"))}</ul>) : null;
+
   const toPayPaper = (
     <section id="electricity" aria-labelledby="to-pay-title" className="relative scroll-mt-24 bg-[#F5F4F0] px-[1.125rem] pt-4 pb-1 font-mono text-[#161616] motion-safe:animate-[hub-print-down_1.4s_cubic-bezier(.3,.6,.3,1)_both] lg:border-t-2 lg:border-dashed lg:border-black/35 lg:bg-[#EDECE6] lg:px-8 lg:pt-2 lg:pb-3.5">
       <TractorHoles />
@@ -536,8 +575,23 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
       </ul>
       {later.length > 0 ? group("later", "Later", String(later.length), <ul>{later.map((l) => row(l, laterText(l), "text-[#5F5F5B]"))}</ul>, dashed) : null}
       {earlier.length > 0 ? group("earlier", "Earlier electricity bills", String(earlier.length), <ul>{earlier.map(paidRow)}</ul>, dashed) : null}
-      {archived.length > 0 ? group("archived", "Archived", String(archived.length), <ul>{archived.map((l) => row(l, "ARCHIVED", "text-[#5F5F5B]"))}</ul>) : null}
+      {desktop ? archivedGroup : null}
     </section>
+  );
+
+  const onMonth = monthSheet && !desktop && see.items;
+  const showMonth = (on: boolean) => {
+    setMonthSheet(on);
+    setOpen(null);
+    window.scrollTo({ top: 0 });
+  };
+  const monthPaper = (
+    <div className="motion-safe:animate-[hub-print-down_0.8s_cubic-bezier(.3,.6,.3,1)_both]">
+      <section aria-label="Every month" className="bg-[#F5F4F0] px-[1.125rem] pt-4 pb-4 font-mono text-[#161616]">
+        <EveryMonth monthly={paper.monthly} paidByMonth={paper.paidByMonth} electricity={see.electricity} date={date} onBack={() => showMonth(false)} />
+      </section>
+      <div aria-hidden className={torn} />
+    </div>
   );
 
   return (
@@ -551,19 +605,19 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
             <PhonePrinter />
           </div>
           <div className="w-[calc(100%-1.5rem)] overflow-hidden lg:w-[90.9%]">
-            <div ref={paperRef} className="scroll-mt-24">
+            <div ref={paperRef} data-paper className="scroll-mt-24">
               {error && (slip || !chosen) ? (
                 <p role="alert" className="bg-[#F5F4F0] px-4 py-2 font-mono text-[0.8125rem] text-[#B01F27]">
                   {error}
                 </p>
               ) : null}
-              {slip ? <BillSlip key={"id" in writing! ? `${writing.type}-${writing.id}` : "new"} slip={slip} today={today} canAddItems={can.items} meters={meters} onClose={closeSlip} /> : toPayPaper}
+              {slip ? <BillSlip key={"id" in writing! ? `${writing.type}-${writing.id}` : "new"} slip={slip} today={today} canAddItems={can.items} meters={meters} onClose={closeSlip} /> : onMonth ? monthPaper : toPayPaper}
             </div>
           </div>
         </div>
 
         {/* Paid this month: the end of the same receipt on a phone, its own till roll on a computer. */}
-        <div className={`flex w-full max-w-[27.5rem] flex-col items-center lg:min-h-[40.625rem] lg:max-w-[19rem] lg:justify-end ${slip && !desktop ? "hidden" : ""}`}>
+        <div className={`-mt-0.5 flex w-full max-w-[27.5rem] flex-col items-center lg:mt-0 lg:min-h-[40.625rem] lg:max-w-[19rem] lg:justify-end ${(slip || onMonth) && !desktop ? "hidden" : ""}`}>
           <div className="w-[calc(100%-1.5rem)] overflow-hidden lg:w-[88.2%]">
             <div className="lg:motion-safe:animate-[hub-print-up_1.4s_cubic-bezier(.3,.6,.3,1)_both]">
               <div aria-hidden className={`hidden rotate-180 lg:block ${torn}`} />
@@ -589,7 +643,13 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
                 ) : (
                   <>
                     {group("paid", "Paid this month", amountText(sum(paid)), <ul>{paid.map(paidRow)}</ul>, dashed)}
-                    {see.items ? group("month", "Every month", amountText(Math.round(paper.monthly.total / 100) * 100), <EveryMonth monthly={paper.monthly} paidByMonth={paper.paidByMonth} electricity={see.electricity} />) : null}
+                    {see.items ? (
+                      <button type="button" onClick={() => showMonth(true)} className={`flex min-h-[3.125rem] w-full items-center justify-between gap-3 text-left text-xs font-medium uppercase outline-none focus-visible:ring-2 focus-visible:ring-black ${archivedGroup ? dashed : ""}`}>
+                        <span>Every month ›</span>
+                        <span className="text-[0.9375rem] tabular-nums">{amountText(Math.round(paper.monthly.total / 100) * 100)}</span>
+                      </button>
+                    ) : null}
+                    {archivedGroup}
                   </>
                 )}
               </section>
