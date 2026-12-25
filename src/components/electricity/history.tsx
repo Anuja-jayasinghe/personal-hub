@@ -63,12 +63,18 @@ function Legend({ lines }: { lines: Line[] }) {
 }
 
 /**
+ * Beside each other on a wide screen, the two charts grow so the page ends level with the menu (C410). On a screen
+ * too short for that the page scrolls and they keep a good height; a tall one lets them give a little to fit.
+ */
+const FILLS = "xl:h-auto xl:min-h-[17.5rem] xl:flex-1 xl:[@media(min-height:58rem)]:min-h-[14rem]";
+
+/**
  * Units used through the picked bill month, a line per meter against the two limits. The lines stretch with
  * the card; the dots and labels are laid over them, so they keep their size on any screen.
  */
 function Chart({ period, lines, liveId, low, high, cycleDays, today }: { period: Period; lines: Line[]; liveId: string | null; low: number; high: number; cycleDays: number; today: string }) {
   const drawn = lines.filter((l) => l.points.length > 1);
-  if (!period.open || drawn.length === 0) return <p className="flex h-40 items-center justify-center text-sm text-muted-foreground md:h-[15.625rem]">Nothing to draw for this month yet.</p>;
+  if (!period.open || drawn.length === 0) return <p className={`flex h-40 items-center justify-center text-sm text-muted-foreground md:h-[15.625rem] ${FILLS}`}>Nothing to draw for this month yet.</p>;
   const open = period.open;
   const end = period.close ?? (daysBetween(open, today) > cycleDays ? today : addDays(open, cycleDays));
   const span = Math.max(1, daysBetween(open, end));
@@ -86,7 +92,7 @@ function Chart({ period, lines, liveId, low, high, cycleDays, today }: { period:
   const reach = last && days > 0 && last.used > 0 ? Math.min(span, (top / last.used) * days) : 0;
 
   return (
-    <div role="img" aria-label={`Units used since ${dayMonthIn(open, today)}: ${label}. Limits ${low / 100} and ${high / 100}. Up to ${dayMonthIn(end, today)}.`} className="relative h-40 md:h-[15.625rem]">
+    <div role="img" aria-label={`Units used since ${dayMonthIn(open, today)}: ${label}. Limits ${low / 100} and ${high / 100}. Up to ${dayMonthIn(end, today)}.`} className={`relative h-40 md:h-[15.625rem] ${FILLS}`}>
       <div className="absolute inset-y-0 right-[1.625rem] left-0">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="size-full overflow-visible">
           {[low, high].map((limit) => (
@@ -248,7 +254,7 @@ export function ElectricityHistory({
   const billDay = period.open && meters.some((m) => period.bill[m.id] !== null) ? period.open : null;
 
   return (
-    <div className="grid grid-cols-1 gap-3 md:gap-5 xl:grid-cols-6">
+    <div className="grid grid-cols-1 gap-3 md:gap-5 xl:flex-1 xl:grid-cols-6 xl:grid-rows-[auto_1fr]">
       <div className="flex min-w-0 flex-col gap-3 md:gap-5 xl:col-span-4 xl:row-start-1">{top}</div>
 
       {/* Swipe for another month (C230). */}
@@ -297,7 +303,8 @@ export function ElectricityHistory({
               onClick={() => setBack(last - from - i)}
               className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1.5 rounded-xl pt-1.5 pb-1 font-mono text-[0.6875rem] text-foreground/45 outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-secondary aria-pressed:text-foreground"
             >
-              <span aria-hidden className={`flex h-24 items-end gap-[0.1875rem] md:h-[13.75rem] ${from + i === pick ? "" : "opacity-45"}`}>
+              <span aria-hidden className={`relative h-24 w-full md:h-[13.75rem] xl:h-auto xl:flex-1 ${from + i === pick ? "" : "opacity-45"}`}>
+                <span className="absolute inset-0 flex items-end justify-center gap-[0.1875rem]">
                 {meters.map((m, k) => (
                   // The month still running is an outline: it is not a bill yet.
                   <span
@@ -306,6 +313,7 @@ export function ElectricityHistory({
                     style={{ height: `${((p.used[m.id] ?? 0) / max) * 100}%`, ...(p.running ? { borderColor: OUTLINES[k % OUTLINES.length] } : { background: SHADES[k % SHADES.length] }) }}
                   />
                 ))}
+                </span>
               </span>
               {short(p.month)}
             </button>

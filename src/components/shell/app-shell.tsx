@@ -45,7 +45,8 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
           grows instead (C400, globals.css), so the big monitor shows the same page. */}
       <main id="main-content" tabIndex={-1} className="flex w-full flex-1 flex-col pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pt-5 md:pr-9 md:pb-10 md:pl-[calc(0.875rem+5rem+1.25rem)]">
         <div className="flex w-full flex-1 flex-col gap-3.5">
-          {children}
+          {/* The page fills the first view, down to the rail's lower end, so the footer only shows on scrolling (C411). */}
+          <div className="flex min-h-[calc(100svh-1.875rem)] w-full flex-col gap-3.5 md:min-h-[calc(100svh-2.125rem)]">{children}</div>
           <Footer />
           {/* Room under the footer for the demo pill. */}
           {isDemoState(state) ? <div aria-hidden className="h-10 shrink-0" /> : null}

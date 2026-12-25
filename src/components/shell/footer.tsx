@@ -16,7 +16,7 @@ function GitHubMark() {
 }
 
 /**
- * A quiet signature at the foot of every page (issue #275): who built it, the version that is live (linked to its
+ * A quiet signature at the foot of every page, out of sight until the page is scrolled (issue #275, C411): who built it, the version that is live (linked to its
  * release notes) and a GitHub link. The same as the SolarEdge dashboard's footer, in the hub's tokens. The version
  * comes from package.json, which release-please keeps current; the page's own bottom padding already clears the
  * phone's bottom bar and the home indicator.

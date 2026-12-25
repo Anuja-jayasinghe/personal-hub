@@ -66,7 +66,7 @@ export default async function ElectricityPage(props: PageProps<"/electricity">) 
   const searchParams = props.searchParams as Promise<Search>;
 
   return (
-    <div className="flex flex-col gap-3 md:gap-5">
+    <div className="flex flex-col gap-3 md:gap-5 xl:flex-1">
       <PageHeader
         title="Electricity"
         stamp={dayStamp(todayInAppTz())}
