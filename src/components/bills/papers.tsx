@@ -258,8 +258,9 @@ export function BillsPapers({ paper, details, payments, today, can, see, meters,
   };
   const turnButton = (by: 1 | -1) => {
     const Icon = by === 1 ? ChevronLeft : ChevronRight;
+    // Only the symbol shows, so keyboard focus colours and thickens it instead of boxing it.
     return (
-      <button type="button" aria-label={by === 1 ? "Month before" : "Month after"} disabled={!months[at + by]} onClick={() => turn(by)} className="grid size-11 shrink-0 place-items-center text-[#161616] outline-none focus-visible:ring-2 focus-visible:ring-black disabled:opacity-25">
+      <button type="button" aria-label={by === 1 ? "Month before" : "Month after"} disabled={!months[at + by]} onClick={() => turn(by)} className="grid size-11 shrink-0 place-items-center text-[#161616] outline-none focus-visible:text-[#2F62B8] focus-visible:[&>svg]:stroke-[4] disabled:opacity-25">
         <Icon aria-hidden className="size-4" strokeWidth={2.4} />
       </button>
     );
