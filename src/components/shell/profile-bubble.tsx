@@ -10,8 +10,6 @@ export type Profile = {
   name: string | null;
   email: string;
   role: "Owner" | "Shared" | "Waiting";
-  /** The hub lets this person in, so they have their own Notifications page. */
-  notifications: boolean;
 };
 
 /** Two letters for the round button: from the name, or else the email address. */
@@ -21,14 +19,13 @@ export function initialsOf(name: string | null, email: string): string {
   return letters.toUpperCase();
 }
 
-const BellIcon = getIcon("bell");
 const SettingsIcon = getIcon("settings");
 const SignOutIcon = getIcon("signout");
 const row = "flex min-h-[2.875rem] w-full items-center gap-3 rounded-xl px-2.5 text-left text-sm outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
  * Your profile bubble, top right on every page (C316, C319): who you are (opening your account), then
- * Notifications, Settings (owners) and Sign out.
+ * Settings (owners) and Sign out. Notifications hang from the bell beside it (C461).
  */
 export function ProfileBubble({ profile }: { profile: Profile }) {
   const clerk = useClerk();
@@ -60,12 +57,6 @@ export function ProfileBubble({ profile }: { profile: Profile }) {
           </span>
           <span className="ml-auto rounded-full border px-2 py-0.5 font-mono text-[0.625rem] tracking-widest text-muted-foreground">{profile.role}</span>
         </button>
-        {profile.notifications ? (
-          <Link href="/notifications" onClick={close} className={row}>
-            <BellIcon className="size-5" />
-            Notifications
-          </Link>
-        ) : null}
         {profile.role === "Owner" ? (
           <Link href="/settings" onClick={close} className={`${row} max-md:hidden`}>
             <SettingsIcon className="size-5" />

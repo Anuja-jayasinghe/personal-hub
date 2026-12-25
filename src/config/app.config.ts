@@ -11,16 +11,6 @@
 
 export type ModuleKey = "vehicles" | "electricity" | "bills" | "cheques" | "warranties";
 
-/** Pages that belong to the app itself rather than to one module (shown under Home in the sidebar). */
-export type SharedPageConfig = {
-  key: string;
-  label: string;
-  /** Short name for the phone bar and desktop rail. */
-  navLabel: string;
-  href: string;
-  icon: string;
-};
-
 export type ModuleConfig = {
   key: ModuleKey;
   label: string;
@@ -157,11 +147,6 @@ export const appConfig = {
     /** The storage allowance the "files stored" line is drawn against: 1 GB on the free Supabase plan. */
     allowanceBytes: 1024 * 1024 * 1024,
   },
-
-  // ---- Shared pages (DECISIONS C35) ------------------------------------------------------------
-  sharedPages: [
-    { key: "reminders", label: "Reminders", navLabel: "Reminders", href: "/reminders", icon: "bell" },
-  ] satisfies SharedPageConfig[],
 
   // ---- Modules (DECISIONS C1): flip `enabled` to show/hide a module in navigation ------------
   modules: [

@@ -9,7 +9,7 @@ import { ELECTRICITY_REMINDER_LEAD_DAYS } from "@/features/electricity/dates";
  * The owner's rules:
  *  - nothing new, nothing sent (no digest, no "all clear", no repeats);
  *  - at most three notices per item, ever: one plan-ahead EMAIL, one act-now PUSH, one PUSH on the
- *    first day overdue; after that the item lives only on the Reminders page;
+ *    first day overdue; after that the item lives only on the bell's list;
  *  - one channel per notice (an email and a push never say the same thing);
  *  - one message per day per channel per person (several items are batched).
  * Pure: no database, clock or env.
@@ -111,7 +111,7 @@ const DATED_EVENTS = {
    * A received cheque waiting to be deposited (issue #178, C158), due on its cheque date. Owners only. The
    * words are only "Cheque" (never an amount, a name, a bank or a number). C139's three: an email a week
    * before, a push on the day it can be deposited, a push on the first day it is overdue. Every day after
-   * that it stays on the Reminders page and Home, as the rule says.
+   * that it stays on the bell's list and Home, as the rule says.
    */
   cheque: {
     verb: "to deposit",

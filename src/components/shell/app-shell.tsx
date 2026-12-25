@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { BellProvider } from "@/components/notifications/bell";
 import { CurrentNavLinks } from "@/components/shell/app-nav";
 import { phoneBarItems, railItems } from "@/components/shell/nav";
 import { NavLinks } from "@/components/shell/nav-links";
@@ -6,6 +7,7 @@ import { DemoBanner } from "@/components/shell/demo-banner";
 import { Arrive } from "@/components/shell/arrive";
 import { Footer } from "@/components/shell/footer";
 import { OfflineBanner } from "@/components/shell/offline-banner";
+import { loadBell } from "@/features/notifications/bell";
 import { navItemVisible } from "@/features/people/access";
 import { getAccess, getAuthState, isDemoState } from "@/lib/auth";
 
@@ -24,6 +26,8 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
   const bar = phoneBarItems().filter(shows);
   const state = await getAuthState();
   return (
+    // Read once for the whole visit and again after every change, never awaited: no page waits for the bell.
+    <BellProvider data={loadBell()}>
     <div data-wake className="flex min-h-svh flex-1 flex-col">
       <a href="#main-content" className="fixed top-3 left-3 z-50 -translate-y-20 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-lg focus:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         Skip to content
@@ -66,5 +70,6 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </nav>
     </div>
+    </BellProvider>
   );
 }

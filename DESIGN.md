@@ -58,7 +58,8 @@ A vehicle without a photo is drawn as a car, bike or scooter in slate grey, whol
 - A date is picked in the hub's own calendar, never the browser's: `<Input type="date">` opens it (C416).
 - A text field with suggestions uses `SuggestInput`, never a `<datalist>`: one tap shows every choice in the calendar's look, the picked one white, and own words stay possible (C447).
 - A field that picks one of a fixed set uses `SelectInput`, never a `<select>`: the same list, without own words (C449).
-- Page headers use one title, optional short explanation, relevant page actions, reminders, and the profile bubble (account, Notifications, Settings on computer, Sign out). Do not repeat the page name in decorative label rows.
+- Page headers use one title, optional short explanation, relevant page actions, the bell, and the profile bubble (account, Settings on computer, Sign out). Do not repeat the page name in decorative label rows.
+- The bell opens a glass card that grows out of it and hangs under it, lined up with the page's right edge (C461): what is late, the next 7 days and the next 30, then this device's switch. The page behind is neither dimmed nor moved. Its red dot shows only while something is late. There is no Reminders or Notifications page.
 - Start with the task’s essential value and action, then supporting records and history. Use responsive columns only where they improve comparison or save scrolling.
 - Lists are the default for records that users compare or manage. Cards are reserved for media, distinct instruments, or grouped actions that benefit from separation.
 

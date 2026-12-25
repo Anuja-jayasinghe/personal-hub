@@ -9,6 +9,7 @@ import Link from "next/link";
 export const SETTINGS_PAGES = [
   { key: "home", href: "/settings/home", label: "What Home shows" },
   { key: "reminders", href: "/settings/reminders", label: "Reminders" },
+  { key: "notifications", href: "/settings/notifications", label: "Notifications" },
   { key: "meters", href: "/settings/meters", label: "Meters and rules" },
   { key: "backup", href: "/settings/backup", label: "Data and backup" },
   { key: "people", href: "/settings/people", label: "People and roles" },

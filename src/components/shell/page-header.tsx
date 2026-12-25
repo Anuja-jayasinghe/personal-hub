@@ -1,34 +1,26 @@
 import Link from "next/link";
 import { ArrowLeft, ChevronLeft } from "lucide-react";
 import { getAuthState, getFullName } from "@/lib/auth";
-import { allows } from "@/features/people/access";
-import { getIcon } from "@/components/shell/icons";
+import { Bell } from "@/components/notifications/bell";
 import { ProfileBubble, type Profile } from "@/components/shell/profile-bubble";
 
-const BellIcon = getIcon("bell");
-
 /**
- * The reminders shortcut and your profile bubble, at the top right of every app page (S.1, C319).
- * Signed-out demo visitors have no bubble. The session is read here directly, with no Suspense of its
+ * The bell, with what is due and this device's switch (C461), and your profile bubble, at the top right of every app
+ * page (S.1, C319). Signed-out demo visitors have no bubble. The session is read here directly, with no Suspense of its
  * own: every page already sits inside the (app) layout's Suspense and gate, which read the same
  * memoised session, so nothing waits twice.
  */
 export async function HeaderAccount() {
   const state = await getAuthState();
-  const canSeeReminders = state.status === "ok" && allows(state.access, "reminders", "see");
   const profile: Profile | null =
     state.status === "ok"
-      ? { name: await getFullName(), email: state.email, role: state.access.owner ? "Owner" : "Shared", notifications: true }
+      ? { name: await getFullName(), email: state.email, role: state.access.owner ? "Owner" : "Shared" }
       : state.status === "pending"
-        ? { name: await getFullName(), email: state.email, role: "Waiting", notifications: false }
+        ? { name: await getFullName(), email: state.email, role: "Waiting" }
         : null;
   return (
     <span className="flex shrink-0 items-center gap-1.5">
-      {canSeeReminders ? (
-        <Link href="/reminders" aria-label="Open reminders" title="Reminders" className="flex size-10 items-center justify-center rounded-full border bg-card outline-none transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11">
-          <BellIcon className="size-5" />
-        </Link>
-      ) : null}
+      <Bell />
       {profile ? <ProfileBubble profile={profile} /> : null}
     </span>
   );

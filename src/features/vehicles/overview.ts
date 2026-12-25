@@ -13,7 +13,7 @@ import { isOilChangeType, latestPerType, type OilRules } from "./service-logic";
  * rule is easy to test. The page loads the rows, works out `today` and the access booleans on the server, and
  * hands the results to dumb components.
  *
- * What lives here: the "Needs you" bar (the reminder engine's own windows, so this page and the Reminders page
+ * What lives here: the "Needs you" bar (the reminder engine's own windows, so this page and the bell's list
  * can never disagree), the at-a-glance cards soonest first, the oil-change km glance (a glance ONLY: nothing
  * reminds by km, C24), the timeline of recent events, and the `?item=` address of a detail sheet.
  */
@@ -232,7 +232,7 @@ type Candidate = {
 };
 
 /**
- * What needs attention on this vehicle, with the same rules as the Reminders page: only a renewal that is the
+ * What needs attention on this vehicle, with the same rules as the bell's list: only a renewal that is the
  * current one of its type (not renewed, C46) and the service whose next-due date is the newest of its cycle (the
  * oil-change types as one cycle, V.1b) count, and an item shows once it is inside its own window (the type's lead
  * days, else the rules' largest). Late items stay until they are dealt with. A type with no record at all never

@@ -61,7 +61,7 @@ Rule status: **Current** means supported by current owner-approved product inten
 | ID | Status | Rule |
 | --- | --- | --- |
 | REM-001 | Current | Reminder dates use the configured app time zone and are derived from active source records. A source supplies a destination link and meaningful item identity. |
-| REM-002 | Current | Notifications are event-driven by the current notification rules: send nothing when there is nothing new, avoid repeats beyond the approved per-item limits, and honor each recipient’s current access and channel settings. C139–C144 supersede the early in-app-only notification decisions. This governs notification delivery, not a navigation shortcut to the Reminders page. |
+| REM-002 | Current | Notifications are event-driven by the current notification rules: send nothing when there is nothing new, avoid repeats beyond the approved per-item limits, and honor each recipient’s current access and channel settings. C139–C144 supersede the early in-app-only notification decisions. This governs notification delivery, not the bell, whose card lists what is due (C461). |
 
 ### Vehicles
 

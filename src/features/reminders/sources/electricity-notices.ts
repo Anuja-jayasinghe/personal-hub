@@ -7,7 +7,7 @@ import type { NoticeSource } from "../engine";
 
 /**
  * Meters near or over their slab limit, and meter readings overdue (Notifications N.4, C142). Events,
- * not due dates: they are never shown on the Reminders page or Home, only read by the notification
+ * not due dates: they are never shown on the bell's list or Home, only read by the notification
  * planner (see `noticeSources`). The daily run passes the real database and the day; a page's own
  * preview passes nothing and reads through `readDb()`. Archived meters are left out.
  */

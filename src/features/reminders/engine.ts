@@ -117,7 +117,7 @@ export type ReminderSource = {
 /**
  * Something that is happening NOW rather than coming due (Notifications N.4, DECISIONS C142): a meter
  * close to its slab limit, a meter reading overdue, someone waiting for sign-up approval. Events are
- * never shown on the Reminders page or Home (those list dated items only): only the notification
+ * never shown on the bell's list or Home (those list dated items only): only the notification
  * planner reads them, from `noticeSources`. Their words are already safe: never an amount, a plate, a
  * document number, free text or a person's name or email.
  */
@@ -143,7 +143,7 @@ export type NoticeEvent = {
   extra?: number;
 };
 
-/** A module's events for the notification planner (never the Reminders page). Register it in sources.ts under `noticeSources`. */
+/** A module's events for the notification planner (never the bell's list). Register it in sources.ts under `noticeSources`. */
 export type NoticeSource = {
   key: string;
   label: string;

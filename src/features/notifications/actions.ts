@@ -173,7 +173,7 @@ export async function sendTestPush(thisEndpointHash: unknown): Promise<ActionSta
       dedupeKey,
       title: `Test from the ${appConfig.name}`,
       body: "Pushes reach this device.",
-      // Everyone's page (C317).
+      // Opens this person's devices under the bell (C461).
       href: "/notifications",
       today: todayIn(appConfig.timeZone, now),
     });

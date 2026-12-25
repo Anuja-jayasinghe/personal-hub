@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OpenBell } from "@/components/notifications/bell";
 import { getIcon } from "@/components/shell/icons";
 import { dueWords, lineDots, phoneRows, shortDay, WINDOW_DAYS, type UpArea, type UpRow, type UpTone } from "@/features/home/home";
 
@@ -39,8 +40,8 @@ function Line({ rows, today }: { rows: readonly UpRow[]; today: string }) {
 }
 
 /** "Next up" (board H, with dates 3 of the dates board): the line, then every date as a row that opens its page. */
-export function NextUp({ rows, today, canSeeAll }: { rows: readonly UpRow[]; today: string; /** The person may open Reminders, where the rest of the rows are. */ canSeeAll: boolean }) {
-  // On a phone a long list would push the tiles off the first screen, so the rest waits in Reminders.
+export function NextUp({ rows, today, canSeeAll }: { rows: readonly UpRow[]; today: string; /** The person has Reminders, so the bell lists the rest of the rows. */ canSeeAll: boolean }) {
+  // On a phone a long list would push the tiles off the first screen, so the rest waits under the bell.
   const first = canSeeAll ? phoneRows(rows) : rows.length;
   return (
     <section aria-labelledby="next-up" className="rounded-2xl border bg-card px-4 py-3.5">
@@ -67,10 +68,10 @@ export function NextUp({ rows, today, canSeeAll }: { rows: readonly UpRow[]; tod
             })}
           </ul>
           {rows.length > first ? (
-            <Link href="/reminders" className="flex min-h-11 items-center justify-between rounded-md border-t text-[0.8125rem] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:hidden">
+            <OpenBell className="flex min-h-11 w-full items-center justify-between rounded-md border-t text-[0.8125rem] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:hidden">
               All reminders
               <span aria-hidden className="font-mono text-xs">{rows.length - first} more ›</span>
-            </Link>
+            </OpenBell>
           ) : null}
         </>
       )}

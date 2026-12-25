@@ -78,9 +78,18 @@ describe("Settings pages", () => {
     expect(source).toMatch(/export const getOwnNotifications = cache\(loadOwnNotifications\);/);
   });
 
-  it("Notifications shows the hub's switches, forecast and send log to owners only (C317)", () => {
-    const source = readFileSync(path.join("src", "app", "(app)", "notifications", "page.tsx"), "utf8");
-    expect(source.match(/<HubNotifications \/>/g)).toHaveLength(1);
-    expect(source).toContain("{access.owner ? <HubNotifications /> : null}");
+  it("the hub's switches, forecast and send log are only on Settings › Notifications, never under the bell (C461)", () => {
+    const sources = readdirSync("src", { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && !f.includes(".test."));
+    const users = sources.filter((f) => readFileSync(path.join("src", f), "utf8").includes("<HubNotifications"));
+    // That page renders everything inside <OwnerOnly>, which the loop above checks.
+    expect(users).toEqual([path.join("app", "(app)", "settings", "notifications", "page.tsx")]);
+  });
+
+  it("the bell reads a person's devices only once they are let in (C461)", () => {
+    const source = readFileSync(path.join("src", "features", "notifications", "bell.ts"), "utf8");
+    const own = source.split("async function own()")[1]?.split(/\n}\n/)[0] ?? "";
+    expect(own.indexOf('.status !== "ok") return null')).toBeGreaterThan(0);
+    expect(own.indexOf('.status !== "ok"')).toBeLessThan(own.indexOf("getOwnNotifications()"));
+    expect(source).toMatch(/!allows\(access, "reminders", "see"\)\) return null;[^]*getReminders\(\)/);
   });
 });

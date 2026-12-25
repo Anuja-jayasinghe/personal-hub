@@ -10,7 +10,7 @@ import { getAccess, getAuthState } from "@/lib/auth";
 export const metadata: Metadata = { title: "More" };
 
 /**
- * The phone's fifth tab (board Sm, C316): the parts that do not fit in the bar, Notifications and
+ * The phone's fifth tab (board Sm, C316): the parts that do not fit in the bar, and
  * Settings (for anyone let in: a shared person finds their Home choice there, C200). Your account and Sign out are in the profile bubble at the top right.
  */
 export default async function MorePage() {
@@ -18,11 +18,6 @@ export default async function MorePage() {
   const access = (await getAccess()) ?? { owner: false as const, grants: {} };
   const signedIn = (await getAuthState()).status === "ok";
   const items = morePageItems().filter((i) => (i.key === "settings" ? signedIn : navItemVisible(access, i.key)));
-  const links = [
-    ...items.filter((i) => i.key !== "settings"),
-    ...(signedIn ? [{ key: "notifications", label: "Notifications", href: "/notifications", icon: "bell" }] : []),
-    ...items.filter((i) => i.key === "settings"),
-  ];
 
   return (
     <>
@@ -30,7 +25,7 @@ export default async function MorePage() {
 
       <nav aria-label="More sections">
         <ul className="divide-y overflow-hidden rounded-[1.25rem] border bg-card">
-          {links.map((p) => {
+          {items.map((p) => {
             const Icon = getIcon(p.icon);
             return (
               <li key={p.key}>

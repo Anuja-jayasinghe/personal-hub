@@ -1,4 +1,4 @@
-/** What the Reminders page showed: enough to tell which rows have gone since. */
+/** What the bell's card showed: enough to tell which rows have gone since. */
 type Shown = { groups: readonly { rows: readonly { id: string; meta: string }[] }[] };
 
 /** A recurring thing can come back under the same id, so the date in `meta` is part of the key. */

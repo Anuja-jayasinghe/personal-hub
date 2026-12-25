@@ -1,6 +1,7 @@
 import "server-only";
 import { getRules } from "@/features/settings/queries";
 import { connection } from "next/server";
+import { cache } from "react";
 import { todayInAppTz } from "@/lib/format";
 import { computeReminders, type ReminderResult } from "./engine";
 import { allowsSourceArea } from "@/features/people/access";
@@ -18,9 +19,9 @@ export type RemindersData = {
 /**
  * Loads every registered source and computes what is due. A source that throws (for example a
  * database hiccup) is reported in `failedSources` instead of blanking the whole list.
- * Request-time only: reads the database and the clock.
+ * Request-time only: reads the database and the clock. Memoised per request: the bell and a page may both ask.
  */
-export async function getReminders(): Promise<RemindersData> {
+async function loadReminders(): Promise<RemindersData> {
   await connection();
   const today = todayInAppTz();
 
@@ -32,3 +33,5 @@ export async function getReminders(): Promise<RemindersData> {
 
   return { today, results: computeReminders(items, today, (await getRules()).leadDays), failedSources };
 }
+
+export const getReminders = cache(loadReminders);
