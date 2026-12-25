@@ -47,7 +47,19 @@ const WORDS: Record<ChequeStatus, string> = {
 /** This part's turn when the page opens. */
 const turn = (i: number) => ({ "--i": i }) as CSSProperties;
 
-type Sheet = "deposit" | "settle" | "write" | "lost";
+/** The moves that need nothing filled in: each says what will happen and asks before it does (C457). */
+const CONFIRM = {
+  returned_to_issuer: { title: "Return to issuer", says: (from: string | null) => `It goes back to ${from || "the issuer"} unused, and moves to Returned or discarded.` },
+  cancelled: { title: "Cancel this cheque", says: () => "It moves to Cancelled and gets no more reminders." },
+  cleared: { title: "Realised", says: () => "The bank paid it. It moves to Done." },
+  bounced: { title: "Bounced or unrealised", says: () => "The bank sent it back. It stays in view until it is settled." },
+  restore: { title: "Restore to held", says: () => "It goes back to Held as security." },
+  waiting: { title: "Move back to waiting", says: () => "It goes back to Waiting, and any deposit day is cleared." },
+};
+type Confirm = keyof typeof CONFIRM;
+const isConfirm = (sheet: Sheet): sheet is Confirm => sheet in CONFIRM;
+
+type Sheet = "deposit" | "settle" | "write" | "lost" | Confirm;
 
 /** The track of where a regular cheque is (not for a cancelled or blank one). */
 function Path({ cheque }: { cheque: WallCheque }) {
@@ -228,6 +240,7 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
     }
     if (sheet === "settle") return to("settled", values);
     if (sheet === "lost") return to("discarded", values);
+    if (sheet && isConfirm(sheet)) return to(sheet === "restore" ? "waiting" : sheet);
   };
 
   const remove = () => {
@@ -255,12 +268,13 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
   const undo = undoneState(cheque);
   const returned = status === "bounced" || status === "unrealised";
   const history = [...cheque.statusHistory].reverse();
-  const SHEET: Record<Sheet, { title: string; cta: string }> = {
+  const SHEET: Record<Exclude<Sheet, Confirm>, { title: string; cta: string }> = {
     deposit: { title: "Mark deposited", cta: "Mark deposited" },
     settle: { title: "Mark settled", cta: "Mark settled" },
     write: { title: "Write and deposit", cta: "Write and deposit" },
     lost: { title: "Discard or lost", cta: "Save" },
   };
+  const words = !sheet ? null : isConfirm(sheet) ? { title: CONFIRM[sheet].title, cta: CONFIRM[sheet].title } : SHEET[sheet];
   const day = (name: string, label: string, min?: string) => (
     <Field label={label}>
       <Input type="date" name={name} required defaultValue={today} min={min} max={today} />
@@ -289,11 +303,11 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
             {isBlank && status === "waiting" ? (
               <>
                 <Act label="Write and deposit" primary disabled={pending} onClick={(e) => open("write", e)} />
-                <Act label="Return to issuer" disabled={pending} onClick={() => to("returned_to_issuer")} />
+                <Act label="Return to issuer" disabled={pending} onClick={(e) => open("returned_to_issuer", e)} />
                 <Act label="Discard or lost" disabled={pending} onClick={(e) => open("lost", e)} />
               </>
             ) : null}
-            {isBlank && status !== "waiting" ? <Act label="Restore to held" primary disabled={pending} onClick={() => to("waiting")} /> : null}
+            {isBlank && status !== "waiting" ? <Act label="Restore to held" primary disabled={pending} onClick={(e) => open("restore", e)} /> : null}
             {!isBlank && status === "waiting" ? (
               <>
                 {cheque.chequeDate ? (
@@ -301,18 +315,18 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
                 ) : (
                   <EditCheque cheque={cheque}>Add the written date first</EditCheque>
                 )}
-                <Act label="Cancel this cheque" disabled={pending} onClick={() => to("cancelled")} />
+                <Act label="Cancel this cheque" disabled={pending} onClick={(e) => open("cancelled", e)} />
               </>
             ) : null}
             {status === "deposited" ? (
               <>
-                <Act label="Realised" primary disabled={pending} onClick={() => to("cleared")} />
-                <Act label="Bounced or unrealised" disabled={pending} onClick={() => to("bounced")} />
+                <Act label="Realised" primary disabled={pending} onClick={(e) => open("cleared", e)} />
+                <Act label="Bounced or unrealised" disabled={pending} onClick={(e) => open("bounced", e)} />
               </>
             ) : null}
             {returned ? <Act label="Mark settled" primary disabled={pending} onClick={(e) => open("settle", e)} /> : null}
             {/* When there is nothing that can be undone (an old record, or dates not kept), it can still go back. */}
-            {!isBlank && status !== "waiting" && !undo?.ok && canMove(status, "waiting", cheque.kind) ? <Act label="Move back to waiting" disabled={pending} onClick={() => to("waiting")} /> : null}
+            {!isBlank && status !== "waiting" && !undo?.ok && canMove(status, "waiting", cheque.kind) ? <Act label="Move back to waiting" disabled={pending} onClick={(e) => open("waiting", e)} /> : null}
           </HoldWhileSaving>
         </div>
         {error && !sheetUp ? (
@@ -355,8 +369,8 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
         </div>
       </div>
 
-      <SheetPanel open={sheetUp} onOpenChange={(next) => !next && closeSheet()} title={sheet ? SHEET[sheet].title : ""} crumb={`/ ${cheque.id} / ${sheet ?? ""}`} bare growFrom={pressed}>
-        {sheet ? (
+      <SheetPanel open={sheetUp} onOpenChange={(next) => !next && closeSheet()} title={words?.title ?? ""} crumb={`/ ${cheque.id} / ${sheet ?? ""}`} bare growFrom={pressed}>
+        {sheet && words ? (
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -366,6 +380,7 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
           >
             {/* Keeps what is typed to this cheque's own sheet. */}
             <input type="hidden" name="id" value={cheque.id} />
+            {isConfirm(sheet) ? <p className="text-[0.8125rem] text-muted-foreground">{CONFIRM[sheet].says(cheque.fromParty)}</p> : null}
             {sheet === "deposit" ? (
               <>
                 <p className="text-[0.8125rem] text-muted-foreground">The day you took it to the bank. It stops the reminders and waits for the bank’s answer.</p>
@@ -411,7 +426,7 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
               </p>
             ) : null}
             <SaveButton type="submit" phase={done ? "saved" : pending ? "saving" : "idle"} onSaved={closeSheet}>
-              {SHEET[sheet].cta}
+              {words.cta}
             </SaveButton>
           </form>
         ) : null}
