@@ -218,6 +218,19 @@
   }
 }
 
+/* The Electricity charts (C413): the lines are drawn from the left and the bars grow, once, when they appear. */
+@media (prefers-reduced-motion: no-preference) {
+  .hub-line-in { animation: hub-line-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .hub-bar-in { transform-origin: bottom; animation: hub-bar-in 600ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+@keyframes hub-line-in {
+  from { clip-path: inset(-10% 100% -10% 0); }
+  to { clip-path: inset(-10% 0 -10% 0); }
+}
+@keyframes hub-bar-in {
+  from { transform: scaleY(0); }
+}
+
 /* A list that scrolls inside its card fades at the lower edge while there is more below (C412). A list that fits, and a
    browser without scroll timelines, shows no fade. */
 @property --hub-fade {
