@@ -116,9 +116,6 @@ export function ElectricityBody({
     today,
   );
 
-  // The live meter first, as on Home: the phone shows one and the edge of the next.
-  const ordered = [...meters].sort((a, b) => Number(live?.meterId === b.id) - Number(live?.meterId === a.id));
-
   return (
     <>
       {meters.length === 0 ? (
@@ -128,7 +125,7 @@ export function ElectricityBody({
         />
       ) : (
         <ElectricityOverview
-          meters={ordered}
+          meters={meters}
           periods={periods}
           data={data}
           limits={showArchived ? { ...limits, advice: null, meters: meters.map((m) => limitFor(m.id)) } : limits}

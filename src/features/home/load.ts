@@ -69,10 +69,8 @@ export async function loadHome() {
   if (seeVehicles) tiles.push({ key: "vehicles", href: "/vehicles", ...vehiclesTile(rows) });
   if (seeCheques) tiles.push({ key: "cheques", href: "/cheques", ...chequesTile(waiting, today) });
 
-  // The live meter first (the phone shows one and the edge of the next).
-  const ordered = [...meters].sort((a, b) => Number(snap.live?.meterId === b.id) - Number(snap.live?.meterId === a.id));
   const period = billPeriods(
-    ordered.map((m) => ({
+    meters.map((m) => ({
       id: m.id,
       bills: bills.filter((b) => b.meterId === m.id).map((b) => ({ billDate: b.billDate, readingDate: b.readingDate, currentReading: wholeUnits(toCents(b.currentReading)), units: toCents(b.units), createdAt: b.createdAt })),
       readings: readings.filter((r) => r.meterId === m.id).map(toReading),
@@ -84,7 +82,7 @@ export async function loadHome() {
     today,
     hour: hourInAppTz(),
     snap,
-    meters: ordered,
+    meters,
     steps,
     settingUp,
     /** Nothing but electricity: the page is filled with the check and the cycle instead. */
@@ -95,7 +93,7 @@ export async function loadHome() {
     period,
     cycleDays: rules.billingCycleDays,
     nearUnits: rules.nearUnits,
-    check: checkDots(ordered.map((m) => (snap.checks.get(m.id)!.state === "known" ? (snap.checks.get(m.id) as { days: number }).days : null)), checkEveryDays),
+    check: checkDots(meters.map((m) => (snap.checks.get(m.id)!.state === "known" ? (snap.checks.get(m.id) as { days: number }).days : null)), checkEveryDays),
     failedSources: reminders.failedSources,
   };
 }

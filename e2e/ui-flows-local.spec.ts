@@ -108,13 +108,8 @@ test.describe("local signed-in reading and bill flows", () => {
       const readings = page.getByRole("dialog", { name: "Read the meters" });
       const typedReading = readings.locator(`input[name="value:${meterId}"]`);
       await typedReading.fill("00351");
-      await readings.getByRole("button", { name: "Save readings" }).click();
-      await expect(readings.getByRole("button", { name: "Confirm and save readings" })).toBeVisible();
-      const suggestion = readings.getByText("Filled from the last reading. Check that it is still correct.").first();
-      await expect(suggestion).toBeVisible();
-      const suggestedField = readings.locator(`input[aria-describedby="${await suggestion.locator("..").getAttribute("id")}"]`);
-      await expect(suggestedField).toBeEditable();
-      await expect(suggestedField).toHaveValue(/^[0-9]+$/);
+      // Another meter is still empty: nothing is filled in for it, and there is no saving yet.
+      await expect(readings.getByRole("button", { name: /^Enter (both readings|every reading)$/ })).toBeDisabled();
       await expect(typedReading).toHaveValue("00351");
       const saved = await sql`select id from electricity_readings where meter_id = ${meterId}`;
       expect(saved).toHaveLength(0);

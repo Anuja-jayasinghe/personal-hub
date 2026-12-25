@@ -46,6 +46,8 @@
   --label: #a1a4a5;
 
   /* State colours, only for limits and due dates: fine is plain white, close is orange, late is red. */
+  /* The fill of a button that is saving (C418), and nothing else: the hub itself has no green. */
+  --saved: #3ddc84;
   --status-ok: #f0f0f0;
   --status-ok-soft: #1e1e20;
   /* "Under warranty" (the approved Warranties board). */

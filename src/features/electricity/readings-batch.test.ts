@@ -28,7 +28,7 @@ describe("parseBatch", () => {
   });
   it("rejects a partial batch and identifies the missing meter", () => {
     const r = parseBatch("2026-11-16", [{ ...A, raw: "123" }, { ...B, raw: undefined }]);
-    expect(r).toEqual({ ok: false, error: "Meter B: enter or confirm the reading." });
+    expect(r).toEqual({ ok: false, error: "Meter B: enter the reading." });
   });
   it("names every meter whose value is not a number", () => {
     const r = parseBatch("2026-11-16", [{ ...A, raw: "x1" }, { ...B, raw: "37429" }]);

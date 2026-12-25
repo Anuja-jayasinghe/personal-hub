@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { useActionState, useCallback, useState, type FormEvent } from "react";
 import { LiveQuestion } from "@/components/electricity/live-question";
-import { SubmitButton } from "@/components/shared/submit-button";
+import { SaveButton, type SavePhase } from "@/components/shared/save-button";
 import { DateInput } from "@/components/ui/date-input";
 import { Input } from "@/components/ui/input";
 import { addReadings } from "@/features/electricity/actions";
@@ -29,26 +29,24 @@ const HEAT = { ok: "var(--foreground)", near: "var(--status-soon)", over: "var(-
 const DIGITS = 5;
 const five = (hundredths: number) => String(Math.floor(hundredths / 100)).padStart(DIGITS, "0");
 
-/** Collect a complete batch and pause for review before saving any suggested reading. */
-export function BothReadingsForm({ meters, rules, liveId = null, askLive = false, defaultDate, onDone }: { meters: MeterForEntry[]; rules: LimitRules; liveId?: string | null; askLive?: boolean; defaultDate: string; onDone?: () => void }) {
-  const [state, formAction] = useActionState(addReadings, initialActionState);
+/** One reading for each meter, all typed by hand and saved together (C418). */
+export function BothReadingsForm({ meters: current, rules, liveId = null, askLive = false, defaultDate, onDone }: { meters: MeterForEntry[]; rules: LimitRules; liveId?: string | null; askLive?: boolean; defaultDate: string; onDone?: () => void }) {
+  const [state, formAction, pending] = useActionState(addReadings, initialActionState);
+  // As they were when the form opened: a save refreshes the page underneath, and the figures must not jump while it says "Saved".
+  const [meters] = useState(current);
   const [typed, setTyped] = useState<Record<string, string>>({});
   const [date, setDate] = useState(defaultDate);
-  const [suggested, setSuggested] = useState<Record<string, string>>({});
-  const [review, setReview] = useState<string[]>([]);
-  const [message, setMessage] = useState("");
+  const [asking, setAsking] = useState(false);
   // The values already queried as unusual: sending the same ones again saves them (C215).
   const [queried, setQueried] = useState("");
   const [replaced, setReplaced] = useState<Record<string, boolean>>({});
   const [oldFinal, setOldFinal] = useState<Record<string, string>>({});
-  const reviewRef = useRef<HTMLParagraphElement>(null);
 
   // With two meters, saving is followed by "which meter is live?" (C217).
   // A back-dated reading says nothing about which meter is live now.
   const ask = askLive && meters.length > 1 && date === defaultDate;
-  useEffect(() => {
-    if (state.ok && !ask) onDone?.();
-  }, [state, ask, onDone]);
+  const saved = useCallback(() => (ask ? setAsking(true) : onDone?.()), [ask, onDone]);
+  const phase: SavePhase = pending ? "saving" : state.ok ? "saved" : "idle";
 
   const rise = (m: MeterForEntry) => {
     const value = cleanKwh(typed[m.id]);
@@ -57,47 +55,22 @@ export function BothReadingsForm({ meters, rules, liveId = null, askLive = false
   const unusual = meters.filter(rise);
   const signature = JSON.stringify([date, unusual.map((m) => typed[m.id])]);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    const missing = meters.filter((m) => !typed[m.id]?.trim());
-    if (missing.length === meters.length) {
-      event.preventDefault();
-      setMessage("Enter at least one meter reading to continue.");
-      return;
-    }
-    const short = meters.find((m) => typed[m.id] && typed[m.id].length < DIGITS);
-    if (short) {
-      event.preventDefault();
-      setMessage(`${short.name} needs all five digits.`);
-      event.currentTarget.querySelector<HTMLInputElement>(`[name="value:${short.id}"]`)?.focus();
-      return;
-    }
-    const invalid = meters.find((m) => {
-      const preview = previewReading(m.lastDate && date >= m.lastDate ? m.lastValue : null, typed[m.id] ?? "");
-      return (preview.state === "lower" && !replaced[m.id]) || preview.state === "invalid";
-    });
-    if (invalid) {
-      event.preventDefault();
-      setMessage(`Check the reading for ${invalid.name}.`);
-      event.currentTarget.querySelector<HTMLInputElement>(`[name="value:${invalid.id}"]`)?.focus();
-      return;
-    }
-    if (missing.length === 0) {
-      if (unusual.length > 0 && queried !== signature) {
-        event.preventDefault();
-        setQueried(signature);
-      }
-      return;
-    }
+  // Every meter is read by hand, so Save waits until each box holds a reading that can be right (C418).
+  const complete = (m: MeterForEntry) => {
+    if (typed[m.id]?.length !== DIGITS) return false;
+    if (replaced[m.id]) return cleanKwh(oldFinal[m.id]) !== null;
+    return previewReading(m.lastDate && date >= m.lastDate ? m.lastValue : null, typed[m.id]).state === "ok";
+  };
+  const filled = meters.every((m) => typed[m.id]?.length === DIGITS);
+  const ready = meters.every(complete);
 
-    event.preventDefault();
-    const suggestions = Object.fromEntries(missing.flatMap((m) =>
-      m.lastValue !== null && m.lastDate && date >= m.lastDate ? [[m.id, five(m.lastValue)]] : [],
-    ));
-    setTyped((values) => ({ ...values, ...suggestions }));
-    setSuggested((values) => ({ ...values, ...suggestions }));
-    setReview(missing.map((m) => m.id));
-    setMessage("");
-    requestAnimationFrame(() => reviewRef.current?.focus());
+  function submit(event: FormEvent<HTMLFormElement>) {
+    if (!ready || phase !== "idle") {
+      event.preventDefault();
+    } else if (unusual.length > 0 && queried !== signature) {
+      event.preventDefault();
+      setQueried(signature);
+    }
   }
 
   // What each meter would stand at with the figures typed so far, and the limit it then works to (C82).
@@ -110,7 +83,6 @@ export function BothReadingsForm({ meters, rules, liveId = null, askLive = false
 
   const type = (m: MeterForEntry, field: HTMLInputElement) => {
     const value = field.value.replace(/\D/g, "").slice(0, DIGITS);
-    setMessage("");
     setTyped((t) => ({ ...t, [m.id]: value }));
     // All five are in: on to the meter that has none yet.
     const next = meters.find((o) => o.id !== m.id && !typed[o.id]);
@@ -119,18 +91,12 @@ export function BothReadingsForm({ meters, rules, liveId = null, askLive = false
     }
   };
 
-  if (state.ok && ask) {
+  if (asking) {
     return <LiveQuestion meters={meters.map((m) => ({ id: m.id, name: m.name, reading: typed[m.id] ?? "" }))} liveId={liveId} date={date} onDone={() => onDone?.()} />;
   }
 
   return (
     <form action={formAction} onSubmit={submit} className="relative flex flex-col gap-3.5">
-      {review.length ? (
-        <p ref={reviewRef} tabIndex={-1} className="rounded-xl border border-status-soon/50 bg-raised p-3 text-sm">
-          <strong className="block">Confirm {meters.filter((m) => review.includes(m.id)).map((m) => m.name).join(", ")}</strong>
-          Check each highlighted meter. Enter any missing reading or edit the suggested value, then confirm and save.
-        </p>
-      ) : null}
       <div className="grid items-stretch gap-3 @lg:grid-cols-2">
       {meters.map((m) => {
         const entry = typed[m.id] ?? "";
@@ -138,12 +104,11 @@ export function BothReadingsForm({ meters, rules, liveId = null, askLive = false
         const preview = previewReading(m.lastDate && date >= m.lastDate ? m.lastValue : null, partial ? "" : entry);
         const before = m.lastValue === null ? null : five(m.lastValue);
         const limit = limits.find((l) => l.id === m.id)!;
-        const isSuggested = suggested[m.id] !== undefined && suggested[m.id] === typed[m.id];
         const hintId = `reading-hint-${m.id}`;
         return (
           <div
             key={m.id}
-            className={`flex min-w-0 flex-col gap-3 rounded-[1.25rem] border bg-background px-3 py-3.5 transition-colors has-[[aria-invalid=true]]:border-destructive md:bg-[#0A0A0A] ${review.includes(m.id) || (rise(m) && queried) ? "border-status-soon" : "has-[[data-reading]:focus]:border-foreground"}`}
+            className={`flex min-w-0 flex-col gap-3 rounded-[1.25rem] border bg-background px-3 py-3.5 transition-colors has-[[aria-invalid=true]]:border-destructive md:bg-[#0A0A0A] ${rise(m) && queried ? "border-status-soon" : "has-[[data-reading]:focus]:border-foreground"}`}
           >
             {/* The field lies unseen over the name, the bar and the windows, so a tap on any of them types (C211). */}
             <div className="group relative flex flex-col gap-3">
@@ -203,8 +168,7 @@ export function BothReadingsForm({ meters, rules, liveId = null, askLive = false
               />
             </div>
             <p id={hintId} aria-live="polite" className="min-h-5 text-[0.8125rem] font-medium">
-              {isSuggested ? <span className="text-status-soon">Filled from the last reading. Check that it is still correct.</span> : null}
-              {!isSuggested && preview.state === "ok" && preview.delta !== null ? (
+              {preview.state === "ok" && preview.delta !== null ? (
                 <span className="text-status-ok">+{formatKwh(preview.delta)} since the last reading</span>
               ) : null}
               {preview.state === "lower" && !replaced[m.id] ? (
@@ -249,25 +213,21 @@ export function BothReadingsForm({ meters, rules, liveId = null, askLive = false
           words={date === defaultDate ? "Today" : dayMonthIn(date, defaultDate)}
           onChange={(e) => {
             if (!e.target.value) return;
-            setTyped((values) => Object.fromEntries(Object.entries(values).filter(([id, value]) => suggested[id] !== value)));
-            setSuggested({});
-            setReview([]);
             setDate(e.target.value);
-            setMessage("");
           }}
           className="min-h-11 rounded-full px-3.5 font-mono text-[0.8125rem] text-muted-foreground hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
       </div>
 
-      {message || state.error ? (
+      {state.error && phase === "idle" ? (
         <p role="alert" className="whitespace-pre-line text-sm text-destructive">
-          {message || state.error}
+          {state.error}
         </p>
       ) : null}
 
-      <SubmitButton pendingLabel="Saving…" size="lg" className="w-full">
-        {queried === signature && unusual.length > 0 ? "Save anyway" : review.length ? "Confirm and save readings" : "Save readings"}
-      </SubmitButton>
+      <SaveButton type="submit" phase={phase} disabled={!ready} onSaved={saved}>
+        {queried === signature && unusual.length > 0 ? "Save anyway" : filled ? "Save readings" : meters.length === 1 ? "Enter the reading" : meters.length === 2 ? "Enter both readings" : "Enter every reading"}
+      </SaveButton>
     </form>
   );
 }

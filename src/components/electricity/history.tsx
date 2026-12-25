@@ -126,7 +126,6 @@ export function ElectricityHistory({
   low,
   high,
   cycleDays,
-  chartOrder,
   nearUnits,
   today,
   canEdit,
@@ -139,8 +138,6 @@ export function ElectricityHistory({
   low: number;
   high: number;
   cycleDays: number;
-  /** The meters' ids in the order the charts keep, whichever is live. */
-  chartOrder: string[];
   /** Units left at which a meter changes colour. */
   nearUnits: number;
   today: string;
@@ -156,9 +153,8 @@ export function ElectricityHistory({
   const from = Math.max(0, Math.min(pick - 3, periods.length - 7));
   const range = period.open ? `${dayMonthIn(period.open, today)} – ${period.close ? dayMonthIn(period.close, today) : "today"}` : period.close ? `Up to ${dayMonthIn(period.close, today)}` : "All readings";
   const columns = { gridTemplateColumns: `4rem repeat(${meters.length}, minmax(0, 1fr))` };
-  const inOrder = chartOrder.flatMap((id) => meters.find((m) => m.id === id) ?? []);
-  const names = shortNames(inOrder.map((m) => m.name));
-  const chartMeters = inOrder.map((m, i) => ({ ...m, short: names[i] }));
+  const names = shortNames(meters.map((m) => m.name));
+  const chartMeters = meters.map((m, i) => ({ ...m, short: names[i] }));
   const rules = { low, high, near: nearUnits * 100 };
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const billDay = period.open && meters.some((m) => period.bill[m.id] !== null) ? period.open : null;

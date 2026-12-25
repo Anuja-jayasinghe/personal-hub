@@ -109,7 +109,6 @@ export function ElectricityOverview({
       low={units.low * 100}
       high={units.high * 100}
       cycleDays={cycleDays}
-      chartOrder={[...meters].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.name.localeCompare(b.name)).map((m) => m.id)}
       nearUnits={nearUnits}
       today={today}
       canEdit={canEdit}

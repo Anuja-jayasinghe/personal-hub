@@ -14,13 +14,14 @@ async function dbFor(from?: Db): Promise<Db> {
 }
 
 /** Active meters, or archived ones, by name. */
+/** The meter added first is always first (on the left), wherever meters are shown, and never moves (C418). The two that came in together go Old, then New. */
 export async function listMeters(archived: boolean, from?: Db) {
   const db = await dbFor(from);
   return db
     .select()
     .from(electricityMeters)
     .where(archived ? isNotNull(electricityMeters.archivedAt) : isNull(electricityMeters.archivedAt))
-    .orderBy(asc(sql`lower(${electricityMeters.name})`));
+    .orderBy(asc(electricityMeters.createdAt), desc(sql`lower(${electricityMeters.name})`));
 }
 
 export async function getMeter(id: string) {

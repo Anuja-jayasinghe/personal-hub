@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { SaveButton } from "@/components/shared/save-button";
 import { Button } from "@/components/ui/button";
 import { switchLiveMeter } from "@/features/electricity/actions";
 
@@ -11,11 +12,12 @@ import { switchLiveMeter } from "@/features/electricity/actions";
 export function LiveQuestion({ meters, liveId, date, onDone }: { meters: { id: string; name: string; reading: string }[]; liveId: string | null; date: string; onDone: () => void }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
   const [pending, startTransition] = useTransition();
 
   const save = () =>
     startTransition(async () => {
-      if (!picked) return;
+      if (!picked || saved) return;
       if (picked !== liveId) {
         const fd = new FormData();
         fd.set("meterId", picked);
@@ -26,7 +28,7 @@ export function LiveQuestion({ meters, liveId, date, onDone }: { meters: { id: s
           return;
         }
       }
-      onDone();
+      setSaved(true);
     });
 
   return (
@@ -46,10 +48,10 @@ export function LiveQuestion({ meters, liveId, date, onDone }: { meters: { id: s
           {error}
         </p>
       ) : null}
-      <Button size="lg" className="w-full" disabled={!picked || pending} onClick={save}>
-        {pending ? "Saving…" : "Save"}
-      </Button>
-      <Button variant="ghost" onClick={onDone}>
+      <SaveButton type="button" phase={saved ? "saved" : pending ? "saving" : "idle"} disabled={!picked} onClick={save} onSaved={onDone}>
+        Save
+      </SaveButton>
+      <Button variant="ghost" disabled={pending || saved} onClick={onDone}>
         Not now
       </Button>
     </div>
