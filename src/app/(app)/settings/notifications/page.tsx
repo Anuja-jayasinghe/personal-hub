@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { HubNotifications } from "@/components/settings/hub-notifications";
 import { OwnerOnly } from "@/components/settings/owner-only";
 import { SettingsPageHeader } from "@/components/settings/settings-header";
-import { SettingsColumns } from "@/components/settings/settings-ui";
 
 export const metadata: Metadata = { title: "Notification settings" };
 
@@ -13,9 +12,7 @@ export default function NotificationSettingsPage() {
     <OwnerOnly>
       <>
         <SettingsPageHeader title="Notifications" />
-        <SettingsColumns>
-          <HubNotifications />
-        </SettingsColumns>
+        <HubNotifications />
       </>
     </OwnerOnly>
   );

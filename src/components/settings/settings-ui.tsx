@@ -1,4 +1,8 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
+import { Arrival } from "@/components/shared/arrival";
+import motions from "@/components/shared/rise.module.css";
+import { cn } from "@/lib/utils";
 
 /**
  * Building blocks of the Settings pages (R.6; boards HSettings, HSettingsMore): a section with a mono
@@ -17,25 +21,48 @@ export const SETTINGS_PAGES = [
 
 export type SettingsSummaries = Partial<Record<(typeof SETTINGS_PAGES)[number]["key"], string>>;
 
-/** `titled`: on a phone the page title already says `label`, so the heading shows only on a computer. */
-export function SettingsSection({ label, note, titled = false, children }: { label: string; note?: React.ReactNode; titled?: boolean; children: React.ReactNode }) {
+/**
+ * `titled`: on a phone the page title already says `label`, so the heading shows only on a computer.
+ * `action`: a button beside the heading, such as "+ Add".
+ */
+export function SettingsSection({ label, note, titled = false, action, children }: { label: string; note?: React.ReactNode; titled?: boolean; action?: React.ReactNode; children: React.ReactNode }) {
+  const heading = <h2 className={`text-[0.9375rem] font-semibold ${titled ? "max-md:hidden" : ""}`}>{label}</h2>;
   return (
     <section aria-label={label} className="flex flex-col gap-2.5">
-      <h2 className={`text-[0.9375rem] font-semibold ${titled ? "max-md:hidden" : ""}`}>{label}</h2>
+      {action ? (
+        <div className="flex items-center justify-between gap-3">
+          {heading}
+          {action}
+        </div>
+      ) : (
+        heading
+      )}
       {note ? <p className="text-[0.78125rem] leading-snug text-muted-foreground">{note}</p> : null}
       {children}
     </section>
   );
 }
 
-/** A section's page is one column beside the list (board Sm). */
+/**
+ * A section's page (C462): two columns beside the list where there is room for two, what you set on the left and
+ * what it does on the right; one column on a phone and a small window. The columns rise in as the page opens.
+ */
 export function SettingsColumns({ children }: { children: React.ReactNode }) {
-  return <div className="flex min-w-0 flex-col gap-6">{children}</div>;
+  return <Arrival className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-2 xl:items-start">{children}</Arrival>;
 }
 
-/** A group of sections inside SettingsColumns. */
-export function SettingsColumn({ children }: { children: React.ReactNode }) {
-  return <div className="flex min-w-0 flex-col gap-6">{children}</div>;
+/** A group of sections inside SettingsColumns; `second` is the one that comes in after. */
+export function SettingsColumn({ second = false, className, children }: { second?: boolean; className?: string; children: React.ReactNode }) {
+  return (
+    <div style={{ "--i": second ? 2 : 0 } as CSSProperties} className={cn("flex min-w-0 flex-col gap-6", motions.rise, className)}>
+      {children}
+    </div>
+  );
+}
+
+/** Around what a skeleton gives way to: it becomes clear instead of jumping in. */
+export function Settle({ children }: { children: React.ReactNode }) {
+  return <div className="flex flex-col gap-6 motion-safe:transition-opacity motion-safe:duration-300 motion-safe:starting:opacity-0">{children}</div>;
 }
 
 /** A card holding rows, each separated by a thin line. */

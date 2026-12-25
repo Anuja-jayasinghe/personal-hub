@@ -2,7 +2,7 @@ import { ChevronDown } from "lucide-react";
 import { Suspense } from "react";
 import { ChannelRows, ComingUpLine, MonthStrip, RecentList } from "@/components/settings/notifications";
 import { EmailRow } from "@/components/settings/notifications-email";
-import { SettingsSection } from "@/components/settings/settings-ui";
+import { SettingsColumn, SettingsColumns, SettingsSection, Settle } from "@/components/settings/settings-ui";
 import { Skeleton } from "@/components/ui/skeleton";
 import { appConfig } from "@/config/app.config";
 import { getEmailStatus } from "@/features/notifications/email-settings";
@@ -95,23 +95,35 @@ async function Recent() {
  */
 export function HubNotifications() {
   return (
-    <>
-      <SettingsSection label="The hub: channels">
-        <Suspense fallback={<Skeleton className="h-28 rounded-2xl" />}>
-          <Channels />
+    <SettingsColumns>
+      <SettingsColumn>
+        <SettingsSection label="What the hub sends">
+          <Suspense fallback={<Skeleton className="h-28 rounded-2xl" />}>
+            <Settle>
+              <Channels />
+            </Settle>
+          </Suspense>
+        </SettingsSection>
+        <Suspense fallback={<Skeleton className="h-32 rounded-2xl" />}>
+          <Settle>
+            <DailyCheck />
+          </Settle>
         </Suspense>
-      </SettingsSection>
-      <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
-        <ComingUp />
-      </Suspense>
-      <Suspense fallback={<Skeleton className="h-32 rounded-2xl" />}>
-        <DailyCheck />
-      </Suspense>
-      <SettingsSection label="Recently sent" note="Accepted means the push service took it. Your iPhone decides whether it shows.">
-        <Suspense fallback={<Skeleton className="h-40 rounded-2xl" />}>
-          <Recent />
+      </SettingsColumn>
+      <SettingsColumn second>
+        <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
+          <Settle>
+            <ComingUp />
+          </Settle>
         </Suspense>
-      </SettingsSection>
-    </>
+        <SettingsSection label="Recently sent" note="Accepted means the push service took it. Your iPhone decides whether it shows.">
+          <Suspense fallback={<Skeleton className="h-40 rounded-2xl" />}>
+            <Settle>
+              <Recent />
+            </Settle>
+          </Suspense>
+        </SettingsSection>
+      </SettingsColumn>
+    </SettingsColumns>
   );
 }

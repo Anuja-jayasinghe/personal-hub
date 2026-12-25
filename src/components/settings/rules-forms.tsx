@@ -4,10 +4,12 @@ import { Minus, Plus } from "lucide-react";
 import { useOptimistic, useState, useTransition } from "react";
 import { SaveButton } from "@/components/shared/save-button";
 import { useSaveForm } from "@/components/shared/use-save-form";
+import { DaysPicture, SlabPicture } from "@/components/settings/rules-pictures";
+import { SettingsColumn, SettingsColumns, SettingsSection } from "@/components/settings/settings-ui";
 import { initialActionState } from "@/features/shared/types";
 import { saveOilRules, saveReminderDays, saveSlabRules } from "@/features/settings/actions";
 import { leadDaysForm, oilMonthsForm, toggleDay } from "@/features/settings/reminder-forms";
-import { LEAD_DAY_CHOICES, OIL_LIMITS, RULE_LIMITS, type HubRules } from "@/features/settings/rules";
+import { LEAD_DAY_CHOICES, OIL_LIMITS, RULE_LIMITS, type HubRules, type SlabInput } from "@/features/settings/rules";
 
 function Problem({ error }: { error?: string }) {
   return error ? (
@@ -17,7 +19,10 @@ function Problem({ error }: { error?: string }) {
   ) : null;
 }
 
-/** −, the number in Geist, + (DESIGN.md "Steppers"); also typeable. Sends its value under `name`. */
+/** The two round-cornered buttons of every stepper here. */
+const STEP_BUTTON = "flex size-11 items-center justify-center rounded-xl border bg-raised outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40";
+
+/** −, the number in Geist, + (DESIGN.md "Steppers"); also typeable. Sends its value under `name`; `onValue` hears every change. */
 function Stepper({
   name,
   label,
@@ -25,6 +30,7 @@ function Stepper({
   unit,
   initial,
   step: size = 1,
+  onValue,
 }: {
   name: keyof typeof RULE_LIMITS | keyof typeof OIL_LIMITS;
   label: string;
@@ -33,13 +39,16 @@ function Stepper({
   initial: number;
   /** How much one tap of − or + changes the number. */
   step?: number;
+  onValue?: (value: string) => void;
 }) {
   const { min, max } = name in RULE_LIMITS ? RULE_LIMITS[name as keyof typeof RULE_LIMITS] : OIL_LIMITS[name as keyof typeof OIL_LIMITS];
-  const [value, setValue] = useState(String(initial));
+  const [value, setOwn] = useState(String(initial));
+  const setValue = (next: string) => {
+    setOwn(next);
+    onValue?.(next);
+  };
   const n = Number(value);
   const step = (d: number) => setValue(String(Math.min(max, Math.max(min, (Number.isFinite(n) ? n : initial) + d * size))));
-  const btn =
-    "flex size-11 items-center justify-center rounded-lg border bg-background text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40";
   return (
     <div className="flex min-h-16 items-center gap-2 py-2">
       <label htmlFor={`rule-${name}`} className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -47,7 +56,7 @@ function Stepper({
         <span className="text-[0.78125rem] text-muted-foreground">{hint}</span>
       </label>
       <div className="flex shrink-0 items-center gap-1.5">
-        <button type="button" className={btn} onClick={() => step(-1)} disabled={n <= min} aria-label={`${label}: one less`}>
+        <button type="button" className={STEP_BUTTON} onClick={() => step(-1)} disabled={n <= min} aria-label={`${label}: one less`}>
           <Minus className="size-4" aria-hidden />
         </button>
         <span className="flex w-[4.5rem] flex-col items-center">
@@ -61,7 +70,7 @@ function Stepper({
         />
           <span className="font-mono text-[0.625rem] tracking-[0.12em] text-label uppercase">{unit}</span>
         </span>
-        <button type="button" className={btn} onClick={() => step(1)} disabled={n >= max} aria-label={`${label}: one more`}>
+        <button type="button" className={STEP_BUTTON} onClick={() => step(1)} disabled={n >= max} aria-label={`${label}: one more`}>
           <Plus className="size-4" aria-hidden />
         </button>
       </div>
@@ -69,17 +78,47 @@ function Stepper({
   );
 }
 
+type SlabKey = keyof typeof RULE_LIMITS;
+
+/**
+ * Meters and rules (S.2b, C107, C462): the meters and the slab rule, and beside them a picture of the rule that
+ * follows every tap, saved or not. A number that is being typed and makes no sense yet keeps its last good one there.
+ */
+export function SlabRules({ rules, meters }: { rules: HubRules; meters: React.ReactNode }) {
+  const [picture, setPicture] = useState<SlabInput>(rules);
+  const follow = (key: SlabKey, value: string) => {
+    const n = Number(value);
+    if (value !== "" && n >= RULE_LIMITS[key].min && n <= RULE_LIMITS[key].max) setPicture((now) => ({ ...now, [key]: n }));
+  };
+  return (
+    <SettingsColumns>
+      <SettingsColumn>
+        {meters}
+        <SettingsSection label="The slab rule" note="The pace, the warnings, the meter checks and the reminders all follow these numbers.">
+          <SlabRulesForm rules={rules} onValue={follow} />
+        </SettingsSection>
+      </SettingsColumn>
+      {/* Stays in view beside the steppers, which are longer than a laptop is high. */}
+      <SettingsColumn second className="xl:sticky xl:top-7">
+        <SettingsSection label="How it works">
+          <SlabPicture rules={picture} />
+        </SettingsSection>
+      </SettingsColumn>
+    </SettingsColumns>
+  );
+}
+
 /** The slab rule and the meter rhythm, editable (S.2b, C107; board HSettingsMore). */
-export function SlabRulesForm({ rules }: { rules: HubRules }) {
+function SlabRulesForm({ rules, onValue }: { rules: HubRules; onValue: (key: SlabKey, value: string) => void }) {
   const { formRef, formProps, phase, error, ready, finish } = useSaveForm(saveSlabRules, { editing: true, stays: true });
   return (
     <form ref={formRef} {...formProps} className="flex flex-col gap-3">
       <div className="flex flex-col divide-y divide-raised rounded-2xl border bg-card px-4">
-        <Stepper name="lowUnits" label="Low slab" hint="one meter stays at or under this" unit="units" initial={rules.lowUnits} />
-        <Stepper name="highUnits" label="High slab" hint="the other may run up to this" unit="units" initial={rules.highUnits} />
-        <Stepper name="nearUnits" label="Warn when this close" hint="units left before a slab" unit="units" initial={rules.nearUnits} />
-        <Stepper name="checkEveryDays" label="Read each meter every" hint="when Home and Reminders ask for a reading" unit="days" initial={rules.checkEveryDays} />
-        <Stepper name="billingCycleDays" label="Billing cycle" hint="days between bills, for the pace" unit="days" initial={rules.billingCycleDays} />
+        <Stepper name="lowUnits" label="Low slab" hint="one meter stays at or under this" unit="units" initial={rules.lowUnits} onValue={(v) => onValue("lowUnits", v)} />
+        <Stepper name="highUnits" label="High slab" hint="the other may run up to this" unit="units" initial={rules.highUnits} onValue={(v) => onValue("highUnits", v)} />
+        <Stepper name="nearUnits" label="Warn when this close" hint="units left before a slab" unit="units" initial={rules.nearUnits} onValue={(v) => onValue("nearUnits", v)} />
+        <Stepper name="checkEveryDays" label="Read each meter every" hint="when the hub asks for a reading" unit="days" initial={rules.checkEveryDays} onValue={(v) => onValue("checkEveryDays", v)} />
+        <Stepper name="billingCycleDays" label="Billing cycle" hint="days between bills, for the pace" unit="days" initial={rules.billingCycleDays} onValue={(v) => onValue("billingCycleDays", v)} />
       </div>
       <Problem error={error} />
       <SaveButton type="submit" phase={phase} disabled={!ready} onSaved={finish}>
@@ -96,7 +135,7 @@ const chip = "min-h-11 rounded-xl border px-4 font-mono text-[0.8125rem] font-me
  * beside the date and which service types count are not on the board and are rarely changed, so they stay
  * folded under it with their own Save.
  */
-export function OilChangeForm({ rules }: { rules: HubRules }) {
+function OilChangeForm({ rules }: { rules: HubRules }) {
   const { min, max } = OIL_LIMITS.oilChangeMonths;
   const [months, setOptimistic] = useOptimistic(rules.oilChangeMonths);
   const [monthsError, setMonthsError] = useState<string>();
@@ -118,19 +157,17 @@ export function OilChangeForm({ rules }: { rules: HubRules }) {
       setMonthsError(res.ok ? undefined : (res.error ?? "Could not save."));
     });
 
-  const btn =
-    "flex size-11 items-center justify-center rounded-xl border bg-raised outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40";
   return (
     <div className="flex flex-col divide-y divide-raised rounded-2xl border bg-card px-4">
       <div className="flex min-h-16 items-center gap-3">
         <span className="min-w-0 flex-1 text-sm">Every</span>
-        <button type="button" className={btn} onClick={() => step(-1)} disabled={months <= min} aria-label="Every: one month less">
+        <button type="button" className={STEP_BUTTON} onClick={() => step(-1)} disabled={months <= min} aria-label="Every: one month less">
           <Minus className="size-4" aria-hidden />
         </button>
         <span aria-live="polite" className="min-w-20 text-center font-mono text-sm font-medium tabular-nums">
           {months} {months === 1 ? "month" : "months"}
         </span>
-        <button type="button" className={btn} onClick={() => step(1)} disabled={months >= max} aria-label="Every: one month more">
+        <button type="button" className={STEP_BUTTON} onClick={() => step(1)} disabled={months >= max} aria-label="Every: one month more">
           <Plus className="size-4" aria-hidden />
         </button>
       </div>
@@ -171,9 +208,30 @@ export function OilChangeForm({ rules }: { rules: HubRules }) {
 
 const dayLabel = (d: number) => (d === 0 ? "On the day" : d === 1 ? "1 day" : `${d} days`);
 
-/** Which days before a due date things show up in Reminders and on Home (C107; board Sm). Each tap saves. */
-export function ReminderDaysForm({ rules }: { rules: HubRules }) {
-  const [picked, setOptimistic] = useOptimistic(rules.leadDays);
+/** Settings › Reminders (C107, C147, C462): the days, the oil change, and the days on a date in the calendar. */
+export function ReminderRules({ rules, today, titled }: { rules: HubRules; today: string; titled?: boolean }) {
+  const [picked, setPicked] = useOptimistic(rules.leadDays);
+  return (
+    <SettingsColumns>
+      <SettingsColumn>
+        <SettingsSection label="Reminders" titled={titled} note="How many days before a due date something is flagged. It is always flagged on the day, and stays until done.">
+          <ReminderDaysForm picked={picked} setPicked={setPicked} />
+        </SettingsSection>
+        <SettingsSection label="Engine oil change" note="Dates only: the odometer never sets a reminder.">
+          <OilChangeForm rules={rules} />
+        </SettingsSection>
+      </SettingsColumn>
+      <SettingsColumn second>
+        <SettingsSection label="On a real date">
+          <DaysPicture picked={picked} today={today} />
+        </SettingsSection>
+      </SettingsColumn>
+    </SettingsColumns>
+  );
+}
+
+/** Which days before a due date things show up under the bell and on Home (C107; board Sm). Each tap saves. */
+function ReminderDaysForm({ picked, setPicked }: { picked: readonly number[]; setPicked: (days: number[]) => void }) {
   const [error, setError] = useState<string>();
   const [, startTransition] = useTransition();
   const toggle = (d: number) => {
@@ -183,7 +241,7 @@ export function ReminderDaysForm({ rules }: { rules: HubRules }) {
       return;
     }
     startTransition(async () => {
-      setOptimistic(next);
+      setPicked(next);
       const res = await saveReminderDays(initialActionState, leadDaysForm(next)).catch(() => ({ ok: false, error: undefined }));
       setError(res.ok ? undefined : (res.error ?? "Could not save."));
     });

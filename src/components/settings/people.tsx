@@ -1,22 +1,28 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { ChevronDown, ChevronRight, Plus } from "lucide-react";
+import { useActionState, useOptimistic, useRef, useState, useTransition, type ReactNode } from "react";
+import { SwitchTrack } from "@/components/settings/switch-track";
+import { HoldButton } from "@/components/shared/hold-button";
+import { HOLD_SECONDS } from "@/components/shared/hold";
 import { SaveButton } from "@/components/shared/save-button";
+import { SheetButton, SheetPanel } from "@/components/shared/sheet-button";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { useSaveForm } from "@/components/shared/use-save-form";
 import { Input } from "@/components/ui/input";
-import { addPerson, setAccess } from "@/features/people/actions";
+import { addPerson, removePerson, setAccess, setPersonNotifications, setPersonStatus } from "@/features/people/actions";
 import { AREAS, EVERYONE, type Area, type Level } from "@/features/people/access";
 import { summariseAccess } from "@/features/people/access-summary";
 import { INVITE_PRESETS, DEFAULT_PRESET, presetFor } from "@/features/people/invite-presets";
 import { resendInvitation, inviteSomeone, withdrawInvitation } from "@/features/people/invitation-actions";
+import type { InviteView } from "@/features/people/invite-status";
 import { initialActionState } from "@/features/shared/types";
 
 /** Add someone by email, without sending anything (S.8, C114): they can use the hub once they sign in, seeing only what you give them. */
-export function AddPersonForm() {
+function AddPersonForm() {
   const { formRef, formProps, state, phase, error, finish } = useSaveForm(addPerson, { stays: "empty" });
   return (
-    <form ref={formRef} {...formProps} className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
+    <form ref={formRef} {...formProps} className="flex flex-col gap-3">
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] sm:items-end">
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="text-muted-foreground">Their email address</span>
@@ -110,7 +116,7 @@ const withLevel = (levels: Partial<Record<Area, Level>>, area: Area, value: Leve
 };
 
 /** One person's access: a tap saves that section straight away. */
-export function AccessGrid({ personId, grants }: { personId: string; grants: Partial<Record<Area, Level>> }) {
+function AccessGrid({ personId, grants }: { personId: string; grants: Partial<Record<Area, Level>> }) {
   const [levels, setLevels] = useState<Partial<Record<Area, Level>>>(grants);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -138,7 +144,7 @@ export function AccessGrid({ personId, grants }: { personId: string; grants: Par
  * BEFORE sending, from a few presets, with the full grid tucked away under "Customise access". The words
  * under the presets say, in plain language, exactly what the person will get.
  */
-export function InviteForm() {
+function InviteForm() {
   // After a saved invitation the form is ready for the next person (the access choice stays).
   const { formRef, formProps, state, phase, error, finish } = useSaveForm(inviteSomeone, { stays: "empty" });
   const [levels, setLevels] = useState<Partial<Record<Area, Level>>>(DEFAULT_PRESET.grants);
@@ -146,7 +152,7 @@ export function InviteForm() {
   const summary = summariseAccess(levels);
 
   return (
-    <form ref={formRef} {...formProps} className="flex flex-col gap-4 rounded-2xl border bg-card p-4">
+    <form ref={formRef} {...formProps} className="flex flex-col gap-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="text-muted-foreground">Their email address</span>
@@ -197,9 +203,8 @@ export function InviteForm() {
 
       <details className="group rounded-xl border border-border bg-deepest/40 px-3 dark:border-raised">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-          <span>Customise access</span>
-          <span className="text-xs text-primary group-open:hidden">Open</span>
-          <span className="hidden text-xs text-muted-foreground group-open:inline">Close</span>
+          Customise access
+          <ChevronDown aria-hidden className="size-4 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none" />
         </summary>
         <div className="pb-2">
           <AccessLevelsGrid levels={levels} onChoose={(area, value) => setLevels((l) => withLevel(l, area, value))} />
@@ -229,37 +234,197 @@ export function InviteForm() {
   );
 }
 
-/**
- * Resend and Withdraw for a waiting invitation (issue #236). Resend is disabled while the cooldown or the
- * cap says no, and says why. Withdraw asks first and deletes the placeholder, nothing else.
- */
-export function InviteActions({ personId, label, canResend, resendNote, ended }: { personId: string; label: string; canResend: boolean; resendNote: string | null; ended: boolean }) {
-  const [resent, resend] = useActionState(resendInvitation, initialActionState);
-  const [withdrawn, withdraw] = useActionState(withdrawInvitation, initialActionState);
-  const message = resent.error ?? withdrawn.error ?? resent.notice ?? null;
-  const failed = Boolean(resent.error ?? withdrawn.error);
+/** "+ Invite" beside the people (C462): the invitation, and under it the quiet way without an email. */
+export function InviteButton() {
   return (
-    <div className="flex w-full flex-col gap-1.5">
-      <div className="flex flex-wrap items-center gap-2">
+    <SheetButton
+      label={
+        <>
+          <Plus aria-hidden className="size-4" /> Invite<span className="sr-only"> someone</span>
+        </>
+      }
+      title="Invite someone"
+      crumb="/ People / Invite"
+      bare
+      grow
+      plus={false}
+      variant="default"
+      className="min-h-11 rounded-[0.875rem]"
+    >
+      <div className="flex flex-col gap-5">
+        <InviteForm />
+        <details className="group/add border-t border-raised">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-sm text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+            Add without an email
+            <ChevronDown aria-hidden className="size-4 transition-transform group-open/add:rotate-180 motion-reduce:transition-none" />
+          </summary>
+          <AddPersonForm />
+        </details>
+      </div>
+    </SheetButton>
+  );
+}
+
+const dataOf = (id: string, more: Record<string, string> = {}) => {
+  const fd = new FormData();
+  for (const [name, value] of Object.entries({ id, ...more })) fd.set(name, value);
+  return fd;
+};
+
+/** What a row of the list needs of a person. */
+export type PersonRow = {
+  id: string;
+  email: string;
+  name: string | null;
+  /** The small line under the name. */
+  line: string;
+  /** What stands at the end of the row: "4 of 7", "Invited". */
+  tag: string;
+  grants: Partial<Record<Area, Level>>;
+};
+
+/** Two letters for the round mark: from the name, or from the address. */
+function initials({ name, email }: PersonRow): string {
+  const words = (name ?? email.split("@")[0]).split(/[\s._-]+/).filter(Boolean);
+  return ((words[0]?.[0] ?? "") + (words[1]?.[0] ?? words[0]?.[1] ?? "")).toUpperCase();
+}
+
+export function PersonMark({ text }: { text: string }) {
+  return (
+    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full border bg-raised font-mono text-[0.6875rem]">
+      {text}
+    </span>
+  );
+}
+
+/** One person: the whole row opens their sheet, which grows out of it (C462). */
+function PersonSheet({ person, children }: { person: PersonRow; children: (close: () => void) => ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const row = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <button ref={row} type="button" onClick={() => setOpen(true)} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-md py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <PersonMark text={initials(person)} />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-sm font-medium">{person.name ?? person.email}</span>
+          <span className="text-xs text-muted-foreground">{person.line}</span>
+        </span>
+        <span className="shrink-0 font-mono text-[0.6875rem] text-muted-foreground">{person.tag}</span>
+        <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+      </button>
+      <SheetPanel open={open} onOpenChange={setOpen} title={person.name ?? person.email} crumb={`/ People / ${person.id}`} bare growFrom={row}>
+        {(close) => (
+          <div className="flex flex-col gap-4">
+            {person.name ? <p className="-mt-3 text-[0.8125rem] break-all text-muted-foreground">{person.email}</p> : null}
+            {children(close)}
+          </div>
+        )}
+      </SheetPanel>
+    </>
+  );
+}
+
+/** Someone who is in: what they may see, their notifications (N.5, C144), and at the foot Block and Remove. */
+export function ActivePerson({ person, notifications, devices }: { person: PersonRow; notifications: boolean; devices: number }) {
+  const [on, setOn] = useOptimistic(notifications);
+  const [busy, startTransition] = useTransition();
+  return (
+    <PersonSheet person={person}>
+      {(close) => (
+        <>
+          <AccessGrid personId={person.id} grants={person.grants} />
+          <button
+            type="button"
+            role="switch"
+            aria-checked={on}
+            disabled={busy}
+            onClick={() =>
+              startTransition(async () => {
+                setOn(!on);
+                await setPersonNotifications(dataOf(person.id, { enabled: String(!on) }));
+              })
+            }
+            className="flex min-h-14 items-center gap-3 border-y border-raised py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="text-sm font-semibold">Notifications</span>
+              <span className="text-xs text-muted-foreground">
+                Pushes only, for what they can see. {devices === 0 ? "No device yet." : `${devices} ${devices === 1 ? "device" : "devices"}.`}
+              </span>
+            </span>
+            <SwitchTrack on={on} />
+          </button>
+          <HoldButton label="Hold to block" doneLabel="Blocked" seconds={HOLD_SECONDS.undoable} disabled={busy} onDone={() => startTransition(async () => { await setPersonStatus(dataOf(person.id, { status: "blocked" })); close(); })} />
+          <RemovePerson id={person.id} close={close} />
+        </>
+      )}
+    </PersonSheet>
+  );
+}
+
+/** Remove: they and their access go; signing in again puts them back among those who wait. */
+export function RemovePerson({ id, close }: { id: string; close?: () => void }) {
+  const [busy, startTransition] = useTransition();
+  return (
+    <div className="flex flex-col gap-2">
+      <HoldButton label="Hold to remove" doneLabel="Removed" seconds={HOLD_SECONDS.forGood} disabled={busy} className="border-status-overdue/45" onDone={() => startTransition(async () => { await removePerson(dataOf(id)); close?.(); })} />
+      <p className="text-xs text-muted-foreground">Removing takes their access with it. If they sign in again they wait for your approval.</p>
+    </div>
+  );
+}
+
+/** Someone invited who has not signed up (issue #236): Resend on the row; how it stands, their access and Withdraw in the sheet. */
+export function InvitedPerson({ person, invite }: { person: PersonRow; invite: InviteView }) {
+  const [resent, resend] = useActionState(resendInvitation, initialActionState);
+  const [withdrawn, setWithdrawn] = useState<string>();
+  const [busy, startTransition] = useTransition();
+  return (
+    <div className="flex flex-col">
+      <div className="flex items-center gap-2">
+        <PersonSheet person={person}>
+          {(close) => (
+            <>
+              <p className="text-[0.8125rem] text-muted-foreground">
+                {invite.line} · {invite.opened}
+              </p>
+              <AccessGrid personId={person.id} grants={person.grants} />
+              <HoldButton
+                label="Hold to withdraw"
+                doneLabel="Withdrawn"
+                seconds={HOLD_SECONDS.undoable}
+                disabled={busy}
+                className="border-status-overdue/45"
+                onDone={() =>
+                  startTransition(async () => {
+                    const res = await withdrawInvitation(initialActionState, dataOf(person.id));
+                    if (res.ok) close();
+                    else setWithdrawn(res.error ?? "Could not withdraw it.");
+                  })
+                }
+              />
+              {withdrawn ? (
+                <p role="alert" className="text-sm text-status-overdue">
+                  {withdrawn}
+                </p>
+              ) : (
+                <p className="text-xs text-muted-foreground">Withdrawing deletes the invitation. Nothing was shared yet.</p>
+              )}
+            </>
+          )}
+        </PersonSheet>
         <form action={resend}>
-          <input type="hidden" name="id" value={personId} />
-          <SubmitButton variant={ended ? "default" : "outline"} className="h-11 sm:h-8" pendingLabel="Sending…" disabled={!canResend}>
+          <input type="hidden" name="id" value={person.id} />
+          <SubmitButton variant={invite.ended ? "default" : "outline"} pendingLabel="Sending…" disabled={!invite.canResend}>
             Resend
           </SubmitButton>
         </form>
-        <form action={withdraw}>
-          <input type="hidden" name="id" value={personId} />
-          <SubmitButton variant="ghost" className="h-11 text-status-overdue sm:h-8" confirm={`Withdraw the invitation for ${label}? It is deleted, and nothing was shared.`}>
-            Withdraw
-          </SubmitButton>
-        </form>
       </div>
-      {message ? (
-        <p role={failed ? "alert" : "status"} className={`text-xs ${failed ? "text-status-overdue" : "text-status-ok"}`}>
-          {message}
+      {resent.error ?? resent.notice ? (
+        <p role={resent.error ? "alert" : "status"} className={`pb-3 text-xs ${resent.error ? "text-status-overdue" : "text-status-ok"}`}>
+          {resent.error ?? resent.notice}
         </p>
-      ) : !canResend && resendNote ? (
-        <p className="text-xs text-muted-foreground">{resendNote}</p>
+      ) : !invite.canResend && invite.resendNote ? (
+        <p className="pb-3 text-xs text-muted-foreground">{invite.resendNote}</p>
       ) : null}
     </div>
   );

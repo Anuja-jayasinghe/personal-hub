@@ -50,7 +50,8 @@ function Cheques() {
   );
 }
 
-const ART: Record<TileKey, () => React.ReactElement> = { bills: Bills, vehicles: Car, cheques: Cheques };
+/** The drawings, also in the small Home of Settings › What Home shows (C462). */
+export const TILE_ART: Record<TileKey, () => React.ReactElement> = { bills: Bills, vehicles: Car, cheques: Cheques };
 const NAME: Record<TileKey, string> = { bills: "Bills", vehicles: "Vehicles", cheques: "Cheques" };
 
 /** A tile per section on a phone (C201, C206): a drawn object and its figure; the name is for screen readers. */
@@ -59,7 +60,7 @@ export function Tiles({ tiles }: { tiles: readonly HomeTile[] }) {
   return (
     <ul aria-label="Your sections" className="flex flex-wrap gap-2 md:hidden">
       {tiles.map((t) => {
-        const Art = ART[t.key];
+        const Art = TILE_ART[t.key];
         return (
           <li key={t.key} className="grow basis-[calc(50%-0.5rem)]">
             <InView className="h-full">

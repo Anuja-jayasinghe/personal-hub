@@ -11,11 +11,13 @@ type Props = {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   /** Pass an existing meter to edit it. */
   meter?: ElectricityMeter;
+  /** Runs once "Saved" has been read: closes the sheet the form is in. */
+  onDone?: () => void;
 };
 
 /** Add / edit form for a meter (createMeter / updateMeter). */
-export function MeterForm({ action, meter }: Props) {
-  const { formRef, formProps, phase, error, ready, finish } = useSaveForm(action, { editing: Boolean(meter), stays: meter ? true : "empty" });
+export function MeterForm({ action, meter, onDone }: Props) {
+  const { formRef, formProps, phase, error, ready, finish } = useSaveForm(action, { editing: Boolean(meter), stays: meter ? true : "empty", onSaved: onDone });
 
   return (
     <form ref={formRef} {...formProps} className="flex flex-col gap-3">
