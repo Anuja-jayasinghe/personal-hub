@@ -57,10 +57,11 @@ export async function GET(request: Request, ctx: RouteContext<"/files/[id]">) {
       return new Response("Not found", { status: 404, headers: noStore });
     }
 
-    // Cover replacements receive a new attachment ID. Revalidate against the caller's
-    // current access before the browser can reuse locally stored bytes.
+    // A replaced cover gets a new attachment ID, so a kept copy is never the wrong photo. The owner allows this
+    // browser to reuse it for one hour without asking (C440); after that the caller's current access is checked again.
+    // No `Vary: Cookie`: the sign-in cookie changes every minute, and Safari would then never reuse the copy.
     const etag = `"cover-v1-${id}-${cover}"`;
-    const headers = { "Cache-Control": "private, no-cache", ETag: etag, Vary: "Cookie" };
+    const headers = { "Cache-Control": "private, max-age=3600", ETag: etag };
     if (request.headers.get("if-none-match") === etag) {
       return new Response(null, { status: 304, headers });
     }
