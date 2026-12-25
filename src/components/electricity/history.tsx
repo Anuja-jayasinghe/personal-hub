@@ -47,7 +47,10 @@ function EditReading({ row, meters, today, onDone }: { row: PeriodRow; meters: H
   const showUndo = useUndoToast();
   // Held here, so the boxes keep what was typed while the button says "Saved", and after a save that failed.
   const [date, setDate] = useState(row.date);
-  const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(meters.map((m) => [m.id, row.cells[m.id]?.id ? whole(row.cells[m.id].value) : ""])));
+  const stored = (meterId: string) => (row.cells[meterId]?.id ? whole(row.cells[meterId].value) : "");
+  const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(meters.map((m) => [m.id, stored(m.id)])));
+  // Nothing to save until something differs from what is stored (C425).
+  const changed = date !== row.date || meters.some((m) => values[m.id].trim() !== stored(m.id));
 
   const bringBack = async (deleted: DeletedReading[]) => {
     const res = await restoreReadings(deleted);
@@ -102,7 +105,7 @@ function EditReading({ row, meters, today, onDone }: { row: PeriodRow; meters: H
             {state.error || error}
           </p>
         ) : null}
-        <SaveButton type="submit" phase={phase} disabled={deleting} onSaved={onDone}>
+        <SaveButton type="submit" phase={phase} disabled={deleting || !changed} onSaved={onDone}>
           Save
         </SaveButton>
       </form>
