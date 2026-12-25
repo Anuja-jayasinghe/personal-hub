@@ -1,13 +1,12 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { useActionState, useCallback, useRef, useState, useTransition, type ReactNode } from "react";
 import { CycleChart, MonthBars } from "@/components/electricity/charts";
 import { HoldButton } from "@/components/shared/hold-button";
 import { HOLD_SECONDS } from "@/components/shared/hold";
 import { SheetPanel } from "@/components/shared/sheet-button";
-import { SubmitButton } from "@/components/shared/submit-button";
-import { useKeepValuesOnError } from "@/components/shared/use-keep-values-on-error";
+import { SaveButton, type SavePhase } from "@/components/shared/save-button";
 import { useUndoToast } from "@/components/shared/undo-toast";
 import { Input } from "@/components/ui/input";
 import { deleteReadingRow, restoreReadings, updateReadingRow, type DeletedReading } from "@/features/electricity/actions";
@@ -41,17 +40,15 @@ function Stepper({ pick, last, move, children }: { pick: number; last: number; m
 
 /** Both meters' figures for one day, in one sheet (C350): change them, or hold to delete them. */
 function EditReading({ row, meters, today, onDone }: { row: PeriodRow; meters: HistoryMeter[]; today: string; onDone: () => void }) {
-  const [state, action] = useActionState(updateReadingRow, initialActionState);
-  const { formRef, onSubmit } = useKeepValuesOnError(state);
+  const [state, action, saving] = useActionState(updateReadingRow, initialActionState);
+  const phase: SavePhase = saving ? "saving" : state.ok ? "saved" : "idle";
   const [deleting, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const showUndo = useUndoToast();
   const edited = meters.flatMap((m) => (row.cells[m.id]?.id ? [{ ...m, cell: row.cells[m.id] }] : []));
-  const [replaced, setReplaced] = useState<Record<string, boolean>>(() => Object.fromEntries(edited.map((e) => [e.cell.id!, e.cell.replacedFinal !== null])));
-
-  useEffect(() => {
-    if (state.ok) onDone();
-  }, [state, onDone]);
+  // Held here, so the boxes keep what was typed while the button says "Saved", and after a save that failed.
+  const [date, setDate] = useState(row.date);
+  const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(edited.map((e) => [e.cell.id!, whole(e.cell.value)])));
 
   const bringBack = async (deleted: DeletedReading[]) => {
     const res = await restoreReadings(deleted);
@@ -75,40 +72,30 @@ function EditReading({ row, meters, today, onDone }: { row: PeriodRow; meters: H
 
   return (
     <div className="flex flex-col gap-3">
-      <form ref={formRef} action={action} onSubmit={onSubmit} className="flex flex-col gap-3">
+      <form action={action} onSubmit={(e) => phase !== "idle" && e.preventDefault()} className="flex flex-col gap-3">
         <label className="flex flex-col gap-1 text-sm">
           <span className="text-muted-foreground">Date</span>
-          <Input type="date" name="readingDate" required max={today} defaultValue={row.date} className="h-11" />
+          <Input type="date" name="readingDate" required max={today} value={date} onChange={(e) => setDate(e.target.value)} className="h-11" />
         </label>
         {edited.map((e) => (
           <div key={e.cell.id} className="flex flex-col gap-2">
             <input type="hidden" name="id" value={e.cell.id!} />
             <label className="flex flex-col gap-1 text-sm">
               <span className="text-muted-foreground">{e.name}, kWh</span>
-              <Input name={`value:${e.cell.id}`} inputMode="numeric" autoComplete="off" maxLength={6} required defaultValue={whole(e.cell.value)} className="h-14 font-mono text-2xl font-semibold tabular-nums" />
+              <Input name={`value:${e.cell.id}`} inputMode="numeric" autoComplete="off" maxLength={6} required value={values[e.cell.id!]} onChange={(ev) => setValues((v) => ({ ...v, [e.cell.id!]: ev.target.value }))} className="h-14 font-mono text-2xl font-semibold tabular-nums" />
             </label>
-            <label className="flex min-h-11 items-center gap-2 text-sm">
-              <input type="checkbox" name={`replaced:${e.cell.id}`} checked={replaced[e.cell.id!] ?? false} onChange={(ev) => setReplaced((v) => ({ ...v, [e.cell.id!]: ev.target.checked }))} className="size-4" />
-              Meter replaced
-            </label>
-            {replaced[e.cell.id!] ? (
-              <label className="flex flex-col gap-1 text-sm">
-                <span className="text-muted-foreground">Old meter&apos;s final reading</span>
-                <Input name={`replacedFinal:${e.cell.id}`} inputMode="numeric" autoComplete="off" maxLength={6} required defaultValue={e.cell.replacedFinal === null ? "" : whole(e.cell.replacedFinal)} className="h-11 max-w-40 font-mono tabular-nums" />
-              </label>
-            ) : null}
           </div>
         ))}
-        {state.error || error ? (
+        {phase === "idle" && (state.error || error) ? (
           <p role="alert" className="text-sm text-destructive">
             {state.error || error}
           </p>
         ) : null}
-        <SubmitButton pendingLabel="Saving…" size="lg" className="w-full">
+        <SaveButton type="submit" phase={phase} disabled={deleting} onSaved={onDone}>
           Save
-        </SubmitButton>
+        </SaveButton>
       </form>
-      <HoldButton label="Hold to delete" seconds={HOLD_SECONDS.undoable} onDone={remove} disabled={deleting} />
+      <HoldButton label="Hold to delete" seconds={HOLD_SECONDS.undoable} onDone={remove} disabled={deleting || phase !== "idle"} />
     </div>
   );
 }
@@ -150,6 +137,7 @@ export function ElectricityHistory({
   const [editing, setEditing] = useState<PeriodRow | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const pressed = useRef<HTMLButtonElement>(null);
+  const closeEdit = useCallback(() => setEditOpen(false), []);
   const pick = Math.max(0, last - back);
   const period = periods[pick];
   const move = (by: number) => setBack(last - Math.max(0, Math.min(last, pick + by)));
@@ -288,7 +276,7 @@ export function ElectricityHistory({
       </section>
 
       <SheetPanel open={editOpen} onOpenChange={setEditOpen} growFrom={pressed} title={editing ? `Reading, ${dayMonthIn(editing.date, today)}` : "Reading"} crumb="/ Electricity / Reading">
-        {editing ? <EditReading key={editing.key} row={editing} meters={meters} today={today} onDone={() => setEditOpen(false)} /> : null}
+        {editing ? <EditReading key={editing.key} row={editing} meters={meters} today={today} onDone={closeEdit} /> : null}
       </SheetPanel>
     </div>
   );

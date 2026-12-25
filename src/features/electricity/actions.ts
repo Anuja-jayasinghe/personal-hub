@@ -183,12 +183,11 @@ export async function updateReadingRow(_prev: ActionState, fd: FormData): Promis
         readingDate: text("readingDate"),
         value: text(`value:${row.id}`),
         note: row.note ?? "",
-        replaced: text(`replaced:${row.id}`),
-        replacedFinalValue: text(`replacedFinal:${row.id}`),
       });
       if (!parsed.ok) throw new ValidationError(parsed.error);
       if (parsed.value.readingDate > todayInAppTz()) throw new ValidationError("Reading date cannot be in the future.");
-      const values = keptIfSame(row, parsed.value);
+      // The form does not offer "Meter replaced" (C420): a swap recorded when the reading was taken stays as it is.
+      const values = keptIfSame(row, { ...parsed.value, replacedFinalValue: row.replacedFinalValue });
       const fit = checkReadingFits(others.filter((r) => r.meterId === row.meterId && !ids.includes(r.id)).map(toReading), {
         date: values.readingDate,
         value: toReading({ ...row, ...values }).value,

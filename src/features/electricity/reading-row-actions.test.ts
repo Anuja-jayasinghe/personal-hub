@@ -76,3 +76,20 @@ it("edits, deletes and brings back the first of two readings on one day", async 
   expect(await restoreReadings(deleted!)).toEqual({ ok: true });
   expect(await db.select().from(electricityReadings)).toHaveLength(2);
 }, 60_000);
+
+it("keeps a recorded meter swap when that reading is changed (C420)", async () => {
+  const { db, client } = await makeTestDb();
+  state.db = db;
+  onTestFinished(() => client.close());
+  const [a] = await db.insert(electricityMeters).values({ name: "A" }).returning();
+  await db.insert(electricityReadings).values({ meterId: a.id, readingDate: "2026-01-01", value: "900" });
+  const [swap] = await db.insert(electricityReadings).values({ meterId: a.id, readingDate: "2026-01-05", value: "5", replacedFinalValue: "950" }).returning();
+
+  const form = new FormData();
+  form.set("readingDate", "2026-01-05");
+  form.append("id", swap.id);
+  form.set(`value:${swap.id}`, "7");
+  expect(await updateReadingRow({ ok: false }, form)).toEqual({ ok: true });
+  const [after] = (await db.select().from(electricityReadings)).filter((r) => r.id === swap.id);
+  expect(after).toMatchObject({ value: "7.00", replacedFinalValue: "950.00" });
+}, 60_000);
