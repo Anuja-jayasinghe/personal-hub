@@ -66,7 +66,7 @@ A vehicle without a photo is drawn as a car, bike or scooter in slate grey, whol
 - Electricity meters use a real scale with a labeled reading, units used, current limit, live/idle state, and last-read date. Mark the 120 and 180 limits without relying on color alone. The needle follows the underlying reading and uses a short easing transition.
 - Charts use the existing calculations and include a readable text summary, clear units, period boundaries, and missing-data states. Never invent values, infer an unknown reading, or present a forecast as a measurement.
 - Page titles carry no icon.
-- Animation explains a data change or state transition. No ambient motion, glowing effects, or repeated entrance animations. Two exceptions: the meters count up to their figures when the hub is opened or fully refreshed, once per load (C186, C407); on an ordinary refresh only the units used and the tenths spin, in 0.6 seconds (C408). And the Electricity charts grow into place when they come into view (C414). Respect `prefers-reduced-motion`.
+- Animation explains a data change or state transition. No ambient motion, glowing effects, or repeated entrance animations. Two exceptions: the meters count up to their figures when the hub is opened or fully refreshed, once per load (C186, C407); on an ordinary refresh only the units used and the tenths spin, in 0.6 seconds (C408). And the Electricity charts grow into place when they come into view (C414). The form for changing a reading grows out of the row that was pressed and goes back into it (C419). Respect `prefers-reduced-motion`.
 
 ## Forms, states, and accessibility
 

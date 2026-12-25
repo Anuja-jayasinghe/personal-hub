@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, type RefObject } from "react";
 import { useSheetDraft } from "@/components/ui/use-sheet-draft";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHandle, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -63,6 +63,7 @@ export function SheetPanel({
   title,
   crumb,
   description,
+  growFrom,
   children,
 }: {
   open: boolean;
@@ -70,11 +71,13 @@ export function SheetPanel({
   title: string;
   crumb: string;
   description?: string;
+  /** What was pressed to open it, when it should grow out of that (C419). */
+  growFrom?: RefObject<HTMLElement | null>;
   children: ReactNode | ((close: () => void) => ReactNode);
 }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetBody title={title} crumb={crumb} description={description} close={() => onOpenChange(false)}>
+      <SheetBody title={title} crumb={crumb} description={description} growFrom={growFrom} close={() => onOpenChange(false)}>
         {children}
       </SheetBody>
     </Sheet>
@@ -87,6 +90,7 @@ export function SheetBody({
   crumb,
   description,
   bare = false,
+  growFrom,
   close,
   children,
 }: {
@@ -94,6 +98,7 @@ export function SheetBody({
   crumb: string;
   description?: string;
   bare?: boolean;
+  growFrom?: RefObject<HTMLElement | null>;
   close: () => void;
   children: ReactNode | ((close: () => void) => ReactNode);
 }) {
@@ -101,6 +106,7 @@ export function SheetBody({
   return (
     <SheetContent
       side="bottom"
+      growFrom={growFrom}
       className={`mx-auto max-h-[92svh] w-full max-w-xl gap-0 overflow-y-auto overscroll-contain rounded-t-[1.75rem] border-x-0 border-t border-border bg-card px-4 pt-2.5 pb-[calc(1.75rem+env(safe-area-inset-bottom))] md:my-auto md:max-h-[86svh] md:max-w-2xl md:rounded-[1.75rem] md:border md:px-8 md:pt-7 md:pb-8 md:data-[side=bottom]:top-0 md:data-[side=bottom]:h-fit md:data-[side=bottom]:bottom-0 ${bare ? "md:px-5 md:pt-3 md:pb-5 [&>[data-slot=sheet-close]]:top-[1.4375rem] md:[&>[data-slot=sheet-close]]:top-2 md:[&>[data-slot=sheet-close]]:right-2.5" : ""}`}
     >
       <SheetHandle />

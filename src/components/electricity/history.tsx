@@ -146,7 +146,10 @@ export function ElectricityHistory({
   const last = periods.length - 1;
   // Counted back from the newest, so a new bill keeps "now" picked.
   const [back, setBack] = useState(0);
+  // The row stays while the form shrinks back into it, so the form is not emptied on its way out (C419).
   const [editing, setEditing] = useState<PeriodRow | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
+  const pressed = useRef<HTMLButtonElement>(null);
   const pick = Math.max(0, last - back);
   const period = periods[pick];
   const move = (by: number) => setBack(last - Math.max(0, Math.min(last, pick + by)));
@@ -265,7 +268,11 @@ export function ElectricityHistory({
               return (
                 <li key={row.key} className="border-t">
                   {editable ? (
-                    <button type="button" onClick={() => setEditing(row)} aria-label={`Change the reading of ${dayMonthIn(row.date, today)}`} className="grid min-h-12 w-full items-center gap-2.5 rounded-md md:pointer-fine:min-h-8 outline-none hover:bg-secondary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset" style={columns}>
+                    <button type="button" onClick={(e) => {
+                        pressed.current = e.currentTarget;
+                        setEditing(row);
+                        setEditOpen(true);
+                      }} aria-label={`Change the reading of ${dayMonthIn(row.date, today)}`} className="grid min-h-12 w-full items-center gap-2.5 rounded-md md:pointer-fine:min-h-8 outline-none hover:bg-secondary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset" style={columns}>
                       {cells}
                     </button>
                   ) : (
@@ -280,8 +287,8 @@ export function ElectricityHistory({
         </div>
       </section>
 
-      <SheetPanel open={editing !== null} onOpenChange={(open) => !open && setEditing(null)} title={editing ? `Reading, ${dayMonthIn(editing.date, today)}` : "Reading"} crumb="/ Electricity / Reading">
-        {editing ? <EditReading key={editing.key} row={editing} meters={meters} today={today} onDone={() => setEditing(null)} /> : null}
+      <SheetPanel open={editOpen} onOpenChange={setEditOpen} growFrom={pressed} title={editing ? `Reading, ${dayMonthIn(editing.date, today)}` : "Reading"} crumb="/ Electricity / Reading">
+        {editing ? <EditReading key={editing.key} row={editing} meters={meters} today={today} onDone={() => setEditOpen(false)} /> : null}
       </SheetPanel>
     </div>
   );
