@@ -160,7 +160,7 @@ export async function addReadings(_prev: ActionState, fd: FormData): Promise<Act
   }
 }
 
-/** One row of the Readings list, both meters at once: saved together or not at all (C350). */
+/** One row of the Readings list, both meters at once: saved together or not at all (C350). A meter not read that day can be filled in (C422). */
 export async function updateReadingRow(_prev: ActionState, fd: FormData): Promise<ActionState> {
   try {
     await requireUser({ area: "electricity_readings", level: "edit" });
@@ -171,7 +171,10 @@ export async function updateReadingRow(_prev: ActionState, fd: FormData): Promis
       const v = fd.get(key);
       return typeof v === "string" ? v : undefined;
     };
-    const others = await db.select().from(electricityReadings).where(inArray(electricityReadings.meterId, rows.map((r) => r.meterId)));
+    const meters = await db.select({ id: electricityMeters.id, name: electricityMeters.name }).from(electricityMeters);
+    const nameOf = (id: string) => meters.find((m) => m.id === id)?.name ?? "Meter";
+    const missing = meters.filter((m) => !rows.some((r) => r.meterId === m.id) && text(`add:${m.id}`)?.trim());
+    const others = await db.select().from(electricityReadings).where(inArray(electricityReadings.meterId, [...rows.map((r) => r.meterId), ...missing.map((m) => m.id)]));
     const changes: { id: string; values: ReturnType<typeof keptIfSame> }[] = [];
     for (const row of rows) {
       const parsed = parseReading({
@@ -188,11 +191,25 @@ export async function updateReadingRow(_prev: ActionState, fd: FormData): Promis
         replacedFinal: toReading({ ...row, ...values }).replacedFinal,
         createdAt: row.createdAt,
       });
-      if (!fit.ok) throw new ValidationError(fit.error);
+      if (!fit.ok) throw new ValidationError(`${nameOf(row.meterId)}: ${fit.error}`);
       changes.push({ id: row.id, values });
+    }
+    const added: (typeof electricityReadings.$inferInsert)[] = [];
+    for (const m of missing) {
+      const parsed = parseReading({ readingDate: text("readingDate"), value: text(`add:${m.id}`) });
+      if (!parsed.ok) throw new ValidationError(`${m.name}: ${parsed.error}`);
+      const fit = checkReadingFits(others.filter((r) => r.meterId === m.id).map(toReading), {
+        date: parsed.value.readingDate,
+        value: toCents(parsed.value.value),
+        replacedFinal: null,
+        createdAt: new Date(),
+      });
+      if (!fit.ok) throw new ValidationError(`${m.name}: ${fit.error}`);
+      added.push({ meterId: m.id, ...parsed.value, source: "manual" });
     }
     await db.transaction(async (tx) => {
       for (const c of changes) await tx.update(electricityReadings).set(c.values).where(eq(electricityReadings.id, c.id));
+      if (added.length > 0) await tx.insert(electricityReadings).values(added);
     });
     refresh();
     return { ok: true };

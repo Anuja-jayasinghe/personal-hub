@@ -45,10 +45,9 @@ function EditReading({ row, meters, today, onDone }: { row: PeriodRow; meters: H
   const [deleting, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const showUndo = useUndoToast();
-  const edited = meters.flatMap((m) => (row.cells[m.id]?.id ? [{ ...m, cell: row.cells[m.id] }] : []));
   // Held here, so the boxes keep what was typed while the button says "Saved", and after a save that failed.
   const [date, setDate] = useState(row.date);
-  const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(edited.map((e) => [e.cell.id!, whole(e.cell.value)])));
+  const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(meters.map((m) => [m.id, row.cells[m.id]?.id ? whole(row.cells[m.id].value) : ""])));
 
   const bringBack = async (deleted: DeletedReading[]) => {
     const res = await restoreReadings(deleted);
@@ -59,7 +58,7 @@ function EditReading({ row, meters, today, onDone }: { row: PeriodRow; meters: H
   const remove = () =>
     startTransition(async () => {
       const fd = new FormData();
-      for (const e of edited) fd.append("id", e.cell.id!);
+      for (const m of meters) if (row.cells[m.id]?.id) fd.append("id", row.cells[m.id].id!);
       const res = await deleteReadingRow(fd);
       if (!res.ok || !res.deleted) {
         setError(res.error ?? "Could not delete it.");
@@ -77,15 +76,27 @@ function EditReading({ row, meters, today, onDone }: { row: PeriodRow; meters: H
           <span className="text-muted-foreground">Date</span>
           <Input type="date" name="readingDate" required max={today} value={date} onChange={(e) => setDate(e.target.value)} className="h-11" />
         </label>
-        {edited.map((e) => (
-          <div key={e.cell.id} className="flex flex-col gap-2">
-            <input type="hidden" name="id" value={e.cell.id!} />
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground">{e.name}, kWh</span>
-              <Input name={`value:${e.cell.id}`} inputMode="numeric" autoComplete="off" maxLength={6} required value={values[e.cell.id!]} onChange={(ev) => setValues((v) => ({ ...v, [e.cell.id!]: ev.target.value }))} className="h-14 font-mono text-2xl font-semibold tabular-nums" />
+        {/* Always every meter (C422): one that was not read that day has an empty box, and may stay empty. */}
+        {meters.map((m) => {
+          const cell = row.cells[m.id];
+          return (
+            <label key={m.id} className="flex flex-col gap-1 text-sm">
+              <span className="text-muted-foreground">{m.name}, kWh</span>
+              {cell?.id ? <input type="hidden" name="id" value={cell.id} /> : null}
+              <Input
+                name={cell?.id ? `value:${cell.id}` : `add:${m.id}`}
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={6}
+                required={Boolean(cell?.id)}
+                placeholder={cell ? `${whole(cell.value)} on the bill` : "Not read that day"}
+                value={values[m.id]}
+                onChange={(e) => setValues((v) => ({ ...v, [m.id]: e.target.value }))}
+                className="h-14 font-mono text-2xl font-semibold tabular-nums placeholder:font-sans placeholder:text-sm placeholder:font-normal"
+              />
             </label>
-          </div>
-        ))}
+          );
+        })}
         {phase === "idle" && (state.error || error) ? (
           <p role="alert" className="text-sm text-destructive">
             {state.error || error}
