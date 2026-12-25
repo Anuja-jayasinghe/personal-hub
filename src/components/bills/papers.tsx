@@ -671,7 +671,7 @@ export function BillsPapers({ paper, details, prints, payments, today, can, see,
   );
 
   const toPayPaper = (
-    <section id="electricity" aria-label={past ? `Paid in ${monthName(viewed.month)} ${viewed.month.slice(0, 4)}` : "To pay"} className="relative scroll-mt-24 bg-[#F5F4F0] px-[1.125rem] pt-4 pb-1 font-mono text-[#161616] motion-safe:animate-[hub-print-down_1.4s_cubic-bezier(.3,.6,.3,1)_both] lg:border-t-2 lg:border-dashed lg:border-black/35 lg:bg-[#EDECE6] lg:flex lg:min-h-[30rem] lg:flex-col lg:px-8 lg:pt-2">
+    <section id="electricity" aria-label={past ? `Paid in ${monthName(viewed.month)} ${viewed.month.slice(0, 4)}` : "To pay"} className="relative scroll-mt-24 bg-[#F5F4F0] px-[1.125rem] pt-4 pb-1 font-mono text-[#161616] lg:border-t-2 lg:motion-safe:animate-[hub-print-down_1.4s_cubic-bezier(.3,.6,.3,1)_both] lg:border-dashed lg:border-black/35 lg:bg-[#EDECE6] lg:flex lg:min-h-[30rem] lg:flex-col lg:px-8 lg:pt-2">
       <TractorHoles />
       <div className="flex items-center justify-between text-[0.6875rem] text-[#5F5F5B]">
         {desktop ? (
@@ -752,6 +752,41 @@ export function BillsPapers({ paper, details, prints, payments, today, can, see,
     setOpen(null);
     window.scrollTo({ top: 0 });
   };
+  /** The end of the phone's receipt: what was paid, month by month. It is on the same paper, so it prints with it. */
+  const phonePaid = (
+    <div className="-mt-0.5 lg:hidden">
+      <section aria-label="Paid this month" className="bg-[#F5F4F0] px-[1.125rem] pb-3 font-mono text-[#161616]">
+        <div className={dashed}>
+          <div className="flex min-h-[3.125rem] items-center text-xs font-medium uppercase">
+            <span className="-ml-3.5">{turnButton(1)}</span>
+            {paidListed ? (
+              <span aria-live="polite">{paidLabel}</span>
+            ) : (
+              <button type="button" aria-expanded={groups.paid} onClick={() => setGroups((g) => ({ ...g, paid: !g.paid }))} className="min-h-11 uppercase outline-none focus-visible:ring-2 focus-visible:ring-black">
+                {paidLabel} {groups.paid ? "▴" : "▾"}
+              </button>
+            )}
+            {turnButton(-1)}
+            <span className="ml-auto text-[0.9375rem] tabular-nums">{amountText(sum(viewed.lines))}</span>
+          </div>
+          {groups.paid && !paidListed ? (
+            <div key={viewed.month} className="border-t border-dashed border-black/25 motion-safe:animate-[hub-roll-in_0.3s_ease-out]">
+              {viewed.lines.length > 0 ? <ul>{viewed.lines.map((l) => paidRow(l))}</ul> : <p className="py-4 text-center text-[0.8125rem]">Nothing was paid in {monthName(viewed.month)}.</p>}
+            </div>
+          ) : null}
+        </div>
+        {see.items ? (
+          <button type="button" onClick={() => showMonth(true)} className={`flex min-h-[3.125rem] w-full items-center justify-between gap-3 text-left text-xs font-medium uppercase outline-none focus-visible:ring-2 focus-visible:ring-black ${archivedGroup ? dashed : ""}`}>
+            <span>Every month ›</span>
+            <span className="text-[0.9375rem] tabular-nums">{amountText(Math.round(paper.monthly.total / 100) * 100)}</span>
+          </button>
+        ) : null}
+        {archivedGroup}
+      </section>
+      <div aria-hidden className={`-mt-px ${torn}`} />
+    </div>
+  );
+
   const monthPaper = (
     <div className="motion-safe:animate-[hub-print-down_0.8s_cubic-bezier(.3,.6,.3,1)_both]">
       <section aria-label="Every month" className="bg-[#F5F4F0] px-[1.125rem] pt-4 pb-4 font-mono text-[#161616]">
@@ -778,17 +813,24 @@ export function BillsPapers({ paper, details, prints, payments, today, can, see,
                   {error}
                 </p>
               ) : null}
-              {slip ? <BillSlip key={"id" in writing! ? `${writing.type}-${writing.id}` : "new"} slip={slip} today={today} canAddItems={can.items} meters={meters} onClose={closeSlip} /> : onMonth ? monthPaper : toPayPaper}
+              {slip ? <BillSlip key={"id" in writing! ? `${writing.type}-${writing.id}` : "new"} slip={slip} today={today} canAddItems={can.items} meters={meters} onClose={closeSlip} /> : onMonth ? (
+                monthPaper
+              ) : (
+                <div className="max-lg:motion-safe:animate-[hub-print-down_1.4s_cubic-bezier(.3,.6,.3,1)_both]">
+                  {toPayPaper}
+                  {desktop ? null : phonePaid}
+                </div>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Paid this month: the end of the same receipt on a phone, its own till roll on a computer. */}
-        <div className={`-mt-0.5 flex w-full max-w-[27.5rem] flex-col items-center lg:mt-0 lg:min-h-[40.625rem] lg:max-w-[19rem] lg:justify-end ${(slip || onMonth) && !desktop ? "hidden" : ""}`}>
-          <div className="w-[calc(100%-1.5rem)] overflow-hidden lg:w-[88.2%]">
-            <div className="lg:motion-safe:animate-[hub-print-up_1.4s_cubic-bezier(.3,.6,.3,1)_both]">
-              <div aria-hidden className={`hidden rotate-180 lg:block ${torn}`} />
-              <section aria-label="Paid this month" className="bg-[#F5F4F0] px-[1.125rem] pb-3 font-mono text-[#161616] lg:bg-[#F7F6F2] lg:px-4 lg:pt-3 lg:pb-5">
+        {/* What was paid, on a till roll of its own: only on a computer. */}
+        <div className="hidden min-h-[40.625rem] w-full max-w-[19rem] flex-col items-center justify-end lg:flex">
+          <div className="w-[88.2%] overflow-hidden">
+            <div className="motion-safe:animate-[hub-print-up_1.4s_cubic-bezier(.3,.6,.3,1)_both]">
+              <div aria-hidden className={`rotate-180 ${torn}`} />
+              <section aria-label="Paid this month" className="bg-[#F7F6F2] px-4 pt-3 pb-5 font-mono text-[#161616]">
                 {desktop ? (
                   <>
                     <div className="flex border-b border-dashed border-black/40">
@@ -808,41 +850,11 @@ export function BillsPapers({ paper, details, prints, payments, today, can, see,
                       <EveryMonth monthly={paper.monthly} paidByMonth={paper.paidByMonth} electricity={see.electricity} />
                     )}
                   </>
-                ) : (
-                  <>
-                    <div className={dashed}>
-                      <div className="flex min-h-[3.125rem] items-center text-xs font-medium uppercase">
-                        <span className="-ml-3.5">{turnButton(1)}</span>
-                        {paidListed ? (
-                          <span aria-live="polite">{paidLabel}</span>
-                        ) : (
-                          <button type="button" aria-expanded={groups.paid} onClick={() => setGroups((g) => ({ ...g, paid: !g.paid }))} className="min-h-11 uppercase outline-none focus-visible:ring-2 focus-visible:ring-black">
-                            {paidLabel} {groups.paid ? "▴" : "▾"}
-                          </button>
-                        )}
-                        {turnButton(-1)}
-                        <span className="ml-auto text-[0.9375rem] tabular-nums">{amountText(sum(viewed.lines))}</span>
-                      </div>
-                      {groups.paid && !paidListed ? (
-                        <div key={viewed.month} className="border-t border-dashed border-black/25 motion-safe:animate-[hub-roll-in_0.3s_ease-out]">
-                          {viewed.lines.length > 0 ? <ul>{viewed.lines.map((l) => paidRow(l))}</ul> : <p className="py-4 text-center text-[0.8125rem]">Nothing was paid in {monthName(viewed.month)}.</p>}
-                        </div>
-                      ) : null}
-                    </div>
-                    {see.items ? (
-                      <button type="button" onClick={() => showMonth(true)} className={`flex min-h-[3.125rem] w-full items-center justify-between gap-3 text-left text-xs font-medium uppercase outline-none focus-visible:ring-2 focus-visible:ring-black ${archivedGroup ? dashed : ""}`}>
-                        <span>Every month ›</span>
-                        <span className="text-[0.9375rem] tabular-nums">{amountText(Math.round(paper.monthly.total / 100) * 100)}</span>
-                      </button>
-                    ) : null}
-                    {archivedGroup}
-                  </>
-                )}
+                ) : null}
               </section>
             </div>
-            <div aria-hidden className={`lg:hidden ${torn}`} />
           </div>
-          <ReceiptPrinter className="-mt-3 hidden lg:block" />
+          <ReceiptPrinter className="-mt-3" />
         </div>
 
         {/* The opened line, on a computer. */}
