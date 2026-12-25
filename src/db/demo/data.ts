@@ -203,14 +203,14 @@ export function demoRows(today: string): Rows {
   );
   // The last number is an emission test's test-day odometer (issue #181), in line with the readings below.
   const renewals: [number, string, string, string, number, number, number | null][] = [
-    [1, DEMO_VEHICLES.car, "Revenue license", "Divisional Secretariat", 42, 3_200, null],
+    [1, DEMO_VEHICLES.car, "Revenue licence", "Divisional Secretariat", 42, 3_200, null],
     [2, DEMO_VEHICLES.car, "Insurance", "Sample Insurance Co.", 9, 58_000, null],
     [3, DEMO_VEHICLES.car, "Emission test", "Sample Testing Centre", 120, 1_800, 77_150],
-    [4, DEMO_VEHICLES.bike, "Revenue license", "Divisional Secretariat", 25, 1_200, null],
+    [4, DEMO_VEHICLES.bike, "Revenue licence", "Divisional Secretariat", 25, 1_200, null],
     [5, DEMO_VEHICLES.bike, "Insurance", "Sample Insurance Co.", 200, 9_400, null],
     [6, DEMO_VEHICLES.bike, "Emission test", "Sample Testing Centre", 60, 640, 27_600],
     // The scooter's fresh set: all far from running out.
-    [12, DEMO_VEHICLES.scooter, "Revenue license", "Divisional Secretariat", 310, 900, null],
+    [12, DEMO_VEHICLES.scooter, "Revenue licence", "Divisional Secretariat", 310, 900, null],
     [13, DEMO_VEHICLES.scooter, "Insurance", "Sample Insurance Co.", 340, 7_200, null],
     [14, DEMO_VEHICLES.scooter, "Emission test", "Sample Testing Centre", 280, 500, 3_600],
   ];
@@ -222,11 +222,11 @@ export function demoRows(today: string): Rows {
   // timeline shows a gap.
   const earlier: [number, string, string, string, string, string, number][] = [
     // n, vehicle, type, provider, start, expiry, amount
-    [7, DEMO_VEHICLES.car, "Revenue license", "Divisional Secretariat", addDays(today, 42 - 730), addDays(today, 42 - 366), 3_000],
-    [8, DEMO_VEHICLES.car, "Revenue license", "Divisional Secretariat", addDays(today, 42 - 1460 - 730), addDays(today, 42 - 1460 - 366), 2_400],
+    [7, DEMO_VEHICLES.car, "Revenue licence", "Divisional Secretariat", addDays(today, 42 - 730), addDays(today, 42 - 366), 3_000],
+    [8, DEMO_VEHICLES.car, "Revenue licence", "Divisional Secretariat", addDays(today, 42 - 1460 - 730), addDays(today, 42 - 1460 - 366), 2_400],
     [9, DEMO_VEHICLES.car, "Insurance", "Sample Insurance Co.", addDays(today, 9 - 730), addDays(today, 9 - 366), 54_500],
     [10, DEMO_VEHICLES.car, "Emission test", "Sample Testing Centre", addDays(today, 120 - 730), addDays(today, 120 - 366), 1_600],
-    [11, DEMO_VEHICLES.bike, "Revenue license", "Divisional Secretariat", addDays(today, 25 - 730), addDays(today, 25 - 366), 1_100],
+    [11, DEMO_VEHICLES.bike, "Revenue licence", "Divisional Secretariat", addDays(today, 25 - 730), addDays(today, 25 - 366), 1_100],
   ];
   for (const [n, vehicleId, type, provider, startDate, expiryDate, amount] of earlier) {
     rows.vehicleRenewals.push({ id: demoId(8, n), vehicleId, type, provider, startDate, expiryDate, amount: money(amount), renewedAt: new Date(`${expiryDate}T09:00:00Z`) });
@@ -235,7 +235,7 @@ export function demoRows(today: string): Rows {
   // Named the way the hub names them (C134): plate, kind, date.
   const plateOf = (vehicleId: string) => (vehicleId === DEMO_VEHICLES.car ? "DEM-1234" : vehicleId === DEMO_VEHICLES.scooter ? "DM-2468" : "DM-5678");
   const renewalOf = (n: number) => rows.vehicleRenewals.find((r) => r.id === demoId(8, n))!;
-  const kindOf: Record<string, string> = { "Revenue license": "license", Insurance: "insurance", "Emission test": "emission" };
+  const kindOf: Record<string, string> = { "Revenue licence": "license", Insurance: "insurance", "Emission test": "emission" };
   const papers: [number, number, string, number, number][] = [
     // n, renewal n, mime type, size in KB, days after the renewal's start it was added
     [1, 1, "application/pdf", 556, 2],

@@ -48,7 +48,7 @@ const ITEMS: Record<string, ReminderItem[]> = {
   "vehicle-renewals": [
     item("renewal:r1", "renewal", tomorrow, "Insurance", "Silver car", "/vehicles/v1"),
     // Inside its 30 day window: an owner gets the plan-ahead EMAIL; a person never does.
-    item("renewal:r2", "renewal", addDays(TODAY, 20), "Revenue license", "Blue bike", "/vehicles/v2"),
+    item("renewal:r2", "renewal", addDays(TODAY, 20), "Revenue licence", "Blue bike", "/vehicles/v2"),
   ],
   "bill-items": [item("bill-item:b1", "bill", tomorrow, "Water bill", undefined, "/bills")],
   "electricity-bills": [item("electricity-bill:e1", "bill", tomorrow, "Electricity bill", "Main house", "/bills")],

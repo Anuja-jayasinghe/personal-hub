@@ -35,7 +35,7 @@ describe("currentRenewals", () => {
 
   it("each vehicle and type has its own current record; type compares ignoring case", () => {
     const ins = ren({ type: "Insurance", expiryDate: "2027-01-01" });
-    const lic = ren({ type: "Revenue license", expiryDate: "2026-12-01" });
+    const lic = ren({ type: "Revenue licence", expiryDate: "2026-12-01" });
     const otherCar = ren({ vehicleId: "v2", type: "Insurance", expiryDate: "2026-06-01" });
     const insAgain = ren({ type: " insurance ", expiryDate: "2027-06-01" });
     const ids = currentRenewals([ins, lic, otherCar, insAgain]).map((r) => r.id).sort();
@@ -47,9 +47,9 @@ describe("placeRenewal (V.1b, C148)", () => {
   let k = 0;
   const row = (over: Partial<PlacedRow> & Pick<PlacedRow, "expiryDate">): PlacedRow => {
     k++;
-    return { id: `p${k}`, type: "Revenue license", startDate: null, renewedAt: null, createdAt: new Date(2026, 0, 1, 0, 0, k), ...over };
+    return { id: `p${k}`, type: "Revenue licence", startDate: null, renewedAt: null, createdAt: new Date(2026, 0, 1, 0, 0, k), ...over };
   };
-  const incoming = (over: Partial<{ type: string; startDate: string | null; expiryDate: string }> = {}) => ({ type: "Revenue license", startDate: "2027-03-03", expiryDate: "2028-03-02", ...over });
+  const incoming = (over: Partial<{ type: string; startDate: string | null; expiryDate: string }> = {}) => ({ type: "Revenue licence", startDate: "2027-03-03", expiryDate: "2028-03-02", ...over });
 
   it("with nothing saved the new record is simply current and nothing is renewed", () => {
     expect(placeRenewal([], incoming())).toEqual({ kind: "current", renew: [], renewedOn: "2027-03-03" });
@@ -75,7 +75,7 @@ describe("placeRenewal (V.1b, C148)", () => {
   });
 
   it("matches the type ignoring case and spacing", () => {
-    const old = row({ type: "  revenue   LICENSE", expiryDate: "2027-03-02" });
+    const old = row({ type: "  revenue   LICENCE", expiryDate: "2027-03-02" });
     expect(placeRenewal([old], incoming())).toMatchObject({ kind: "current", renew: [old] });
   });
 

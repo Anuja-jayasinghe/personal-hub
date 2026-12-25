@@ -161,7 +161,7 @@ function shownDates(day: string): string {
 function noCurrentWords(g: PaperGroup): string {
   const last = g.earlier[0];
   if (last?.until) return `Nothing current: the last one ended ${formatDate(last.until)}.`;
-  return g.onFile.length ? "No renewal for this yet, so no days are counted." : `No ${g.kind === "license" ? "license" : g.label.toLowerCase()} yet.`;
+  return g.onFile.length ? "No renewal for this yet, so no days are counted." : `No ${g.kind === "license" ? "licence" : g.label.toLowerCase()} yet.`;
 }
 
 /** The renew form's data, when "Renew" applies: the current renewal, inside 30 days of its end or overdue, for someone who may edit Vehicles. */

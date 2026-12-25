@@ -69,7 +69,7 @@ Rule status: **Current** means supported by current owner-approved product inten
 | ID | Status | Rule |
 | --- | --- | --- |
 | VEH-001 | Current | Service reminders are date-based. Odometer values are history and validation context only; the system does not issue kilometre-based reminders. |
-| VEH-002 | Current | Renewing a license, insurance, or emission record creates a new dated record and preserves the previous record as history. |
+| VEH-002 | Current | Renewing a licence, insurance, or emission record creates a new dated record and preserves the previous record as history. |
 | VEH-003 | Current | Archived vehicles and superseded renewal records do not produce active vehicle reminders. Do not remove their retained history as a side effect. |
 | VEH-004 | Current | Keep vehicle photos proportional and uncropped unless the owner chooses a crop. Responsive grids may change card size and count per row, but must not stretch the image or individual cards to fill a short row. |
 

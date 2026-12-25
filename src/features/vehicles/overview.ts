@@ -325,7 +325,7 @@ export type GlanceCard = {
   tone: "ok" | "soon" | "overdue" | null;
   /** The oil card only: km driven since, of the rule's km, and how full its bar is (0 to 1). */
   km: { driven: number; of: number; share: number } | null;
-  /** The accessible name: "Revenue license, 268 days left". */
+  /** The accessible name: "Revenue licence, 268 days left". */
   label: string;
 };
 

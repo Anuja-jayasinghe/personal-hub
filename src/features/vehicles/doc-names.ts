@@ -13,7 +13,7 @@ export type DocKind = "book" | "license" | "emission" | "insurance" | "other";
 /** What the Documents upload asks: the kind of paper, and which date goes in its name. */
 export const DOC_KINDS: readonly { key: DocKind; label: string; dateLabel: string }[] = [
   { key: "book", label: "Registration book", dateLabel: "Printed on" },
-  { key: "license", label: "Revenue license", dateLabel: "Valid until" },
+  { key: "license", label: "Revenue licence", dateLabel: "Valid until" },
   { key: "emission", label: "Emission test", dateLabel: "Valid until" },
   { key: "insurance", label: "Insurance", dateLabel: "Valid until" },
   { key: "other", label: "Other", dateLabel: "Date" },

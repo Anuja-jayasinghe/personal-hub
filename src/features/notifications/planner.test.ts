@@ -136,7 +136,7 @@ describe("rule 3: one channel per notice", () => {
 
 describe("rule 4: one message per day per channel per recipient", () => {
   it("batches several emails into one", () => {
-    const items = [renewal(addDays(TODAY, 30)), renewal(addDays(TODAY, 20), "renewal:r2", "Blue bike", "Revenue license"), service(addDays(TODAY, 14))];
+    const items = [renewal(addDays(TODAY, 30)), renewal(addDays(TODAY, 20), "renewal:r2", "Blue bike", "Revenue licence"), service(addDays(TODAY, 14))];
     const plan = planNotifications({ recipient: "owner@example.com", items, today: TODAY, usedKeys: none });
     expect(plan.messages).toHaveLength(1);
     expect(plan.messages[0]).toMatchObject({ recipient: "owner@example.com", channel: "email", title: "hub · 3 things coming up", href: "/reminders" });
@@ -296,7 +296,7 @@ describe("rule 5: budget with normal data", () => {
     const items: ReminderItem[] = [
       // Five vehicles, three renewals each, spread over the year: two fall in or near this month.
       renewal("2026-12-18", "renewal:a", "Silver car", "Insurance"),
-      renewal("2027-01-08", "renewal:b", "Blue bike", "Revenue license"),
+      renewal("2027-01-08", "renewal:b", "Blue bike", "Revenue licence"),
       renewal("2027-04-02", "renewal:c", "Red scooter", "Emission test"),
       service("2026-12-27", "service:a"),
       // Two meters with the same billing day, and the next cycle.

@@ -26,7 +26,7 @@ const NEITHER: PaperCan = { records: false, files: false };
 
 const OPTS: ParseOptions = {
   today: "2026-11-24",
-  renewalTypes: ["Revenue license", "Insurance", "Emission test"],
+  renewalTypes: ["Revenue licence", "Insurance", "Emission test"],
   ignoreEmissionOdometer: false,
   oil: { oilChangeMonths: 6, oilChangeTypes: ["Oil change", "Full service"] },
 };
@@ -57,7 +57,7 @@ describe("what each person can do with each kind", () => {
   });
 
   it("lists the chips in the owner's order", () => {
-    expect(kindsFor(BOTH).map((k) => k.label)).toEqual(["Revenue license", "Insurance", "Emission test", "Registration book", "Service invoice", "Other"]);
+    expect(kindsFor(BOTH).map((k) => k.label)).toEqual(["Revenue licence", "Insurance", "Emission test", "Registration book", "Service invoice", "Other"]);
   });
 
   it("needs a file only when the file is all that is saved", () => {
@@ -109,8 +109,8 @@ describe("the dates the sheet fills in", () => {
 
 describe("prefilling from the last record of each kind", () => {
   const renewals = [
-    { type: "Revenue license", provider: "Old Council", startDate: "2024-03-03", expiryDate: "2025-03-02" },
-    { type: "Revenue license", provider: "Test Council", startDate: "2025-03-03", expiryDate: "2026-03-02" },
+    { type: "Revenue licence", provider: "Old Council", startDate: "2024-03-03", expiryDate: "2025-03-02" },
+    { type: "Revenue licence", provider: "Test Council", startDate: "2025-03-03", expiryDate: "2026-03-02" },
     { type: "Insurance", provider: "Test Insurer", startDate: "2026-01-01", expiryDate: "2026-06-30" },
     { type: "Insurance", provider: null, startDate: null, expiryDate: "2025-12-31" },
     { type: "Parking permit", provider: "Nobody", startDate: null, expiryDate: "2030-01-01" },
@@ -149,9 +149,9 @@ describe("reading each kind", () => {
     return r.error;
   };
 
-  it("reads a revenue license as a renewal of its type, named by its end date", () => {
+  it("reads a revenue licence as a renewal of its type, named by its end date", () => {
     const v = ok("license", BOTH, { provider: "Test Council", startDate: "2026-03-03", expiryDate: "2027-03-02", amount: "1,540.00" });
-    expect(v).toMatchObject({ mode: "renewal", kind: "license", nameKind: "license", nameDate: "2027-03-02", renewal: { type: "Revenue license", provider: "Test Council", amount: "1540.00" } });
+    expect(v).toMatchObject({ mode: "renewal", kind: "license", nameKind: "license", nameDate: "2027-03-02", renewal: { type: "Revenue licence", provider: "Test Council", amount: "1540.00" } });
   });
 
   it("reads insurance and an emission test the same way", () => {
@@ -223,7 +223,7 @@ describe("reading each kind", () => {
 
   it("saves a person with only documents as an on-file document of that kind, dated by its end, with no record", () => {
     const v = ok("license", DOCS, { expiryDate: "2027-03-02", provider: "Ignored", amount: "999" });
-    expect(v).toEqual({ mode: "document", doc: { kind: "license", date: "2027-03-02", title: "Revenue license until 2027-03-02" }, nameKind: "license", nameDate: "2027-03-02" });
+    expect(v).toEqual({ mode: "document", doc: { kind: "license", date: "2027-03-02", title: "Revenue licence until 2027-03-02" }, nameKind: "license", nameDate: "2027-03-02" });
     expect(ok("service", DOCS, { serviceDate: "2026-06-14", serviceType: "ignored" })).toMatchObject({ mode: "document", doc: { kind: "other", title: "Service invoice", date: "2026-06-14" }, nameKind: "service-invoice" });
     expect(bad("license", DOCS, { startDate: "2026-03-03" })).toMatch(/Give the document/);
   });
@@ -243,18 +243,18 @@ describe("the words", () => {
   });
 
   it("says which paper is already saved", () => {
-    expect(twinMessage("license", "4 Oct 2026", true)).toBe("A license ending 4 Oct 2026 is already saved with its scan.");
+    expect(twinMessage("license", "4 Oct 2026", true)).toBe("A licence ending 4 Oct 2026 is already saved with its scan.");
     expect(twinMessage("insurance", "4 Oct 2026", false)).toBe("An insurance ending 4 Oct 2026 is already saved, without its scan.");
   });
 
   it("lists only what saving really does for this person", () => {
     expect(savingLines("license", BOTH, { hasFile: true, hasPrevious: true })).toEqual([
-      "The license record is made, with this file on it",
-      "The last license is marked renewed",
+      "The licence record is made, with this file on it",
+      "The last licence is marked renewed",
       "Reminders and notices follow the new end date",
       "It shows in Documents and on the timeline",
     ]);
-    expect(savingLines("license", RECORDS, { hasFile: true })).toEqual(["The license record is made, with no scan yet", "Reminders and notices follow the new end date"]);
+    expect(savingLines("license", RECORDS, { hasFile: true })).toEqual(["The licence record is made, with no scan yet", "Reminders and notices follow the new end date"]);
     expect(savingLines("license", DOCS, { hasFile: true })).toEqual(["The file is kept with the vehicle's papers, as a paper on file", "It shows under Documents"]);
     expect(savingLines("service", BOTH, { hasFile: true, hasOdometer: true, markerDateText: "14 Dec" })).toEqual([
       "The service is recorded, with the invoice on it",
