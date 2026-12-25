@@ -4,6 +4,7 @@ import { CurrentNavLinks } from "@/components/shell/app-nav";
 import { phoneBarItems, railItems } from "@/components/shell/nav";
 import { NavLinks } from "@/components/shell/nav-links";
 import { DemoBanner } from "@/components/shell/demo-banner";
+import { HUB_MARK_PATH, HUB_MARK_VIEWBOX } from "@/components/brand/hub-mark-path";
 import { Arrive } from "@/components/shell/arrive";
 import { Footer } from "@/components/shell/footer";
 import { OfflineBanner } from "@/components/shell/offline-banner";
@@ -29,7 +30,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
   return (
     // Read once for the whole visit and again after every change, never awaited: no page waits for the bell.
     <BellProvider data={loadBell()}>
-    <div data-wake className="flex min-h-svh flex-1 flex-col">
+    <div data-wake="held" className="flex min-h-svh flex-1 flex-col">
       <a href="#main-content" className="fixed top-3 left-3 z-50 -translate-y-20 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-lg focus:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         Skip to content
       </a>
@@ -60,6 +61,10 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
 
       {isDemoState(state) ? <DemoBanner waiting={state.status === "pending"} /> : null}
       <OfflineBanner raised={isDemoState(state)} />
+      {/* The opening mark, where the loader had it, until the flight takes it from there (C472). */}
+      <div aria-hidden className="hub-hold">
+        <svg viewBox={HUB_MARK_VIEWBOX} width="6.25rem" height="8rem"><path d={HUB_MARK_PATH} fillRule="evenodd" /></svg>
+      </div>
       <Arrive />
 
       {/* Phone: a floating glass pill, clear of the home indicator. */}

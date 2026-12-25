@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { HomeLoading } from "@/components/home/home-loading";
 import { SETTINGS_PAGES } from "@/components/settings/settings-ui";
 import { Shapes } from "@/components/shared/arrival";
 import { LARGE_SCREEN_ZOOM } from "@/components/shared/large-screen";
@@ -46,9 +47,13 @@ function SettingsShape({ path }: { path: string }) {
   );
 }
 
-/** For a page with no loading screen of its own: Settings (its frame waits for who is looking), or a quiet outline. */
+/**
+ * What stands here before the page itself has come: Home's own frame, which is what shows under the opening mark as it
+ * flies to the menu; Settings (its frame waits for who is looking); or a quiet outline.
+ */
 export function PageShape() {
   const path = usePathname();
+  if (path === "/") return <HomeLoading account={<span className="h-11" />} />;
   if (path === "/settings" || path.startsWith("/settings/")) return <SettingsShape path={path} />;
   return (
     <Shapes label="Loading page" told={false} className="flex flex-col gap-3.5">

@@ -447,6 +447,43 @@
   [data-wake] > main > div > :nth-child(3) { animation-delay: 0.045s; }
   [data-wake] > main > div > :nth-child(4) { animation-delay: 0.068s; }
 }
+/* The opening mark stands on the page, where the loader had it, until the flight takes it from there (C472). Only
+   when the loader was seen: --hub-opened becomes 1 once a computer has waited 0.6 seconds, a phone 0.3. The endless
+   transition keeps the value the page came with, so that a mark never appears later. A script that is very late
+   finds it faded out, and the menu's own mark there instead. */
+@property --hub-opened {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.hub-hold { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  body { animation: hub-opened 1ms 0.3s both; }
+  [data-wake="held"] > .hub-hold {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    fill: #e8f1ff;
+    opacity: var(--hub-opened);
+    transition: opacity 99999s;
+    animation: hub-hold-out 0.2s 0.8s forwards;
+  }
+  [data-wake="held"] [data-hub-home] {
+    opacity: calc(1 - var(--hub-opened));
+    transition: opacity 99999s;
+    animation: hub-hold-in 0.2s 0.8s forwards;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (pointer: fine) {
+  body { animation-delay: 0.6s; }
+}
+@keyframes hub-opened { from { --hub-opened: 0; } to { --hub-opened: 1; } }
+@keyframes hub-hold-out { to { opacity: 0; } }
+@keyframes hub-hold-in { to { opacity: 1; } }
 @keyframes hub-wake-bar { from { opacity: 0; } }
 @keyframes hub-wake-part { from { opacity: 0; translate: 0 8px; } }
 
