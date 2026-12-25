@@ -227,6 +227,11 @@
   .hub-figure-in { animation: hub-figure-in 250ms ease-out both paused; }
   [data-seen] :is(.hub-line-in, .hub-bar-in, .hub-figure-in) { animation-play-state: running; }
 }
+/* What is pointed at in the cycle chart (C415): the ring runs along the line from one reading
+   to the next, and the bubble goes with it. */
+@media (prefers-reduced-motion: no-preference) {
+  .hub-glide { transition: left 140ms ease-out, top 140ms ease-out, translate 140ms ease-out; }
+}
 @keyframes hub-line-in {
   from { clip-path: inset(-1rem 100% -1rem -1rem); }
   to { clip-path: inset(-1rem -7rem -1rem -1rem); }

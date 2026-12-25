@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { labelled, landing, readDays, standings, type Standing } from "@/features/electricity/charts";
 import type { LimitRules } from "@/features/electricity/limits";
 import type { Period } from "@/features/electricity/periods";
@@ -45,7 +45,7 @@ type Said = { id: string; short: string; mark: ReactNode; used: number | null; n
 /** The line at the top of a chart: the key to its marks and the figures of what is pointed at, or picked. */
 function Says({ when, rows }: { when: string; rows: Said[] }) {
   return (
-    <p aria-live="polite" className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 md:gap-x-4 text-xs text-muted-foreground">
+    <p className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 md:gap-x-4 text-xs text-muted-foreground">
       <span className="font-mono">{when}</span>
       {rows.map((r) => (
         <span key={r.id} className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
@@ -131,17 +131,29 @@ export function CycleChart({ period, end, meters, liveId, rules, today, heading 
   const label = drawn.map((m) => `${m.name} ${units(used[m.id])} units, ${standingWords(stand[m.id])}`).join("; ");
   const line = (m: (typeof drawn)[number]) => m.points.map((d) => `${x(d.date)},${y(d.cells[m.id].used)}`).join(" ");
 
+  // What is pointed at (C415): a ring on each line and one bubble for both meters, above the higher ring, or beside it
+  // where there is no room above.
+  const said = shown
+    ? drawn.flatMap((m) => {
+        const cell = shown.cells[m.id];
+        if (!cell) return [];
+        return [{ ...m, y: y(cell.used), used: units(cell.used), note: shown.date === open ? "bill" : cell.added === null ? "not read" : `+${units(cell.added)}` }];
+      })
+    : [];
+  const px = shown ? x(shown.date) : 0;
+  const py = Math.min(100, ...said.map((m) => m.y));
+  const beside = py < 34;
+  const bubble = beside
+    ? { left: `${px}%`, top: `${py}%`, translate: px > 50 ? "calc(-100% - 0.875rem) -0.75rem" : "0.875rem -0.75rem" }
+    : { left: `${px}%`, top: `${py}%`, translate: `${px < 18 ? "-0.5rem" : px > 82 ? "calc(-100% + 0.5rem)" : "-50%"} calc(-100% - 0.875rem)` };
+
   return (
     <>
       <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between md:gap-4">
         {heading}
         <Says
-          when={shown ? dayMonthIn(shown.date, today) : period.running ? "Now" : "Final"}
-          rows={drawn.map((m) => {
-            const cell = shown ? shown.cells[m.id] : undefined;
-            const note = !shown ? standingWords(stand[m.id]) : shown.date === open ? "bill" : !cell || cell.added === null ? "not read" : `+${units(cell.added)}`;
-            return { id: m.id, short: m.short, mark: <LineKey heat={heat(m.id)} dash={m.dash} />, used: shown ? (cell?.used ?? null) : used[m.id], note, heat: shown ? HEAT.cool : heat(m.id) };
-          })}
+          when={period.running ? "Now" : "Final"}
+          rows={drawn.map((m) => ({ id: m.id, short: m.short, mark: <LineKey heat={heat(m.id)} dash={m.dash} />, used: used[m.id], note: standingWords(stand[m.id]), heat: heat(m.id) }))}
         />
       </div>
       <div
@@ -175,7 +187,7 @@ export function CycleChart({ period, end, meters, liveId, rules, today, heading 
               {limit === rules.high && meters.length > 1 ? ", one meter only" : ""}
             </span>
           ))}
-          {shown ? <span aria-hidden className="absolute inset-y-0 w-px -translate-x-1/2 bg-foreground/35" style={{ left: `${x(shown.date)}%` }} /> : null}
+          {shown ? <span aria-hidden className="hub-glide absolute inset-y-0 border-l border-dashed border-foreground/45" style={{ left: `${x(shown.date)}%` }} /> : null}
           {/* Everything that was read, and what comes of it, is uncovered from the first day on. */}
           <div className="hub-line-in pointer-events-none absolute inset-0">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-0 size-full overflow-visible">
@@ -198,12 +210,12 @@ export function CycleChart({ period, end, meters, liveId, rules, today, heading 
             </svg>
             {drawn.flatMap((m) =>
               m.points.map((d, i) => {
-                const big = d === shown || i === m.points.length - 1;
-                return d.date === open || (d.cells[m.id].added === null && d !== shown) ? null : (
+                const big = i === m.points.length - 1;
+                return d.date === open || d.cells[m.id].added === null ? null : (
                   <span
                     key={`${m.id}:${d.date}`}
                     aria-hidden
-                    className={`absolute -translate-1/2 rounded-full ring-2 ring-card transition-[width,height] duration-150 ${big ? "size-[0.5625rem]" : "size-1.5"}`}
+                    className={`absolute -translate-1/2 rounded-full ring-2 ring-card ${big ? "size-[0.5625rem]" : "size-1.5"}`}
                     style={{ left: `${x(d.date)}%`, top: `${y(d.cells[m.id].used)}%`, background: heat(m.id) }}
                   />
                 );
@@ -231,6 +243,23 @@ export function CycleChart({ period, end, meters, liveId, rules, today, heading 
               </>
             ) : null}
           </div>
+          {said.map((m) => (
+            <span key={m.id} aria-hidden className="hub-glide pointer-events-none absolute size-[0.6875rem] -translate-1/2 rounded-full border-[2.5px] bg-card" style={{ left: `${px}%`, top: `${m.y}%`, borderColor: heat(m.id) }} />
+          ))}
+          {said.length > 0 ? (
+            <span aria-hidden className="hub-glide pointer-events-none absolute z-10 grid grid-cols-[auto_auto_auto] items-baseline gap-x-2 gap-y-1.5 rounded-lg border border-input bg-popover px-2.5 py-2 text-xs leading-none whitespace-nowrap text-muted-foreground shadow-lg shadow-black/50" style={bubble}>
+              {said.map((m) => (
+                <Fragment key={m.id}>
+                  <span>{m.short}</span>
+                  <span className="text-right font-mono font-semibold text-foreground">{m.used}</span>
+                  <span className="font-mono">{m.note}</span>
+                </Fragment>
+              ))}
+            </span>
+          ) : null}
+          <span aria-live="polite" className="sr-only">
+            {shown ? `${dayMonthIn(shown.date, today)}: ${said.map((m) => `${m.name} ${m.used} units, ${m.note}`).join("; ")}` : ""}
+          </span>
           {days.map((d, i) => (
             <span key={d.date} aria-hidden className="absolute top-full" style={{ left: `${along[i]}%` }}>
               <span className="absolute h-1 w-px -translate-x-1/2 bg-muted-foreground/70" />
