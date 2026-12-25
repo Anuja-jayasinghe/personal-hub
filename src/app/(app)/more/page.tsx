@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { Arrival } from "@/components/shared/arrival";
+import { KeepShown } from "@/components/shared/last-shown";
+import { Slot, soft } from "@/components/shared/slot";
 import { getIcon } from "@/components/shell/icons";
+import { MORE_LIST, MORE_ROW } from "@/components/shell/more-shape";
 import { morePageItems } from "@/components/shell/nav";
 import { PageHeader } from "@/components/shell/page-header";
 import { navItemVisible } from "@/features/people/access";
@@ -23,22 +27,25 @@ export default async function MorePage() {
     <>
       <PageHeader title="More" />
 
-      <nav aria-label="More sections">
-        <ul className="divide-y overflow-hidden rounded-[1.25rem] border bg-card">
-          {items.map((p) => {
-            const Icon = getIcon(p.icon);
-            return (
-              <li key={p.key}>
-                <Link href={p.href} className="flex min-h-[3.625rem] items-center gap-3.5 px-4 outline-none hover:bg-raised focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
-                  <Icon className="size-5" aria-hidden />
-                  <span className="flex-1 text-[0.9375rem] font-medium">{p.label}</span>
-                  <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+      <KeepShown list="more" count={items.length} />
+      <Arrival>
+        <nav aria-label="More sections">
+          <ul className={MORE_LIST}>
+            {items.map((p, i) => {
+              const Icon = getIcon(p.icon);
+              return (
+                <li key={p.key}>
+                  <Link href={p.href} className={`${MORE_ROW} outline-none hover:bg-raised focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset`}>
+                    <Icon className={`size-5 ${soft}`} aria-hidden />
+                    <span className="flex-1 text-[0.9375rem] font-medium"><Slot w={5} i={i}>{p.label}</Slot></span>
+                    <ChevronRight className={`size-4 text-muted-foreground ${soft}`} aria-hidden />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </Arrival>
     </>
   );
 }

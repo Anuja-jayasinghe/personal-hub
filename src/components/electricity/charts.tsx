@@ -2,6 +2,7 @@
 
 import { Fragment, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { CHART_HEAD, PLOT, PLOT_AREA } from "@/components/electricity/history-shape";
+import { Slot } from "@/components/shared/slot";
 import { labelled, landing, readDays, standings, type Standing } from "@/features/electricity/charts";
 import type { LimitRules } from "@/features/electricity/limits";
 import type { Period } from "@/features/electricity/periods";
@@ -41,9 +42,9 @@ type Said = { id: string; short: string; mark: ReactNode; used: number | null; n
 function Says({ when, rows }: { when: string; rows: Said[] }) {
   return (
     <p className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 md:gap-x-4 text-xs text-muted-foreground">
-      <span className="font-mono">{when}</span>
-      {rows.map((r) => (
-        <span key={r.id} className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
+      <span className="font-mono"><Slot w={3}>{when}</Slot></span>
+      {rows.map((r, i) => (
+        <Slot key={r.id} w={7} i={i + 1} className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
           <span aria-hidden className="self-center">
             {r.mark}
           </span>
@@ -52,7 +53,7 @@ function Says({ when, rows }: { when: string; rows: Said[] }) {
           <span className="font-mono md:min-w-[3.25rem]" style={r.heat === HEAT.cool ? undefined : { color: r.heat }}>
             {r.note}
           </span>
-        </span>
+        </Slot>
       ))}
     </p>
   );

@@ -6,7 +6,7 @@ import { BackupStatus, StorageLine } from "@/components/settings/backup-panels";
 import { HubFacts } from "@/components/settings/settings-sections";
 import { SettingsColumn, SettingsColumns, SettingsSection } from "@/components/settings/settings-ui";
 import { SettingsPageHeader } from "@/components/settings/settings-header";
-import { Skeleton } from "@/components/ui/skeleton";
+import { SectionShape } from "@/components/settings/settings-shape";
 import { appConfig } from "@/config/app.config";
 import { EXPORTS, type ExportKey } from "@/features/settings/exports";
 import { newestLocalBackup, storageUsed } from "@/features/settings/queries";
@@ -39,12 +39,12 @@ export default function DataAndBackupPage() {
         <SettingsColumns>
           <SettingsColumn>
             <SettingsSection label="Backups">
-              <Suspense fallback={<Skeleton className="h-32 rounded-2xl" />}>
+              <Suspense fallback={<SectionShape rows={2} />}>
                 <BackupPanel />
               </Suspense>
             </SettingsSection>
             <SettingsSection label="Files stored">
-              <Suspense fallback={<Skeleton className="h-28 rounded-2xl" />}>
+              <Suspense fallback={<SectionShape rows={2} />}>
                 <StoragePanel />
               </Suspense>
             </SettingsSection>

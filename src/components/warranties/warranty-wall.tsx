@@ -6,6 +6,7 @@ import { useRef, type CSSProperties } from "react";
 import { Arrival } from "@/components/shared/arrival";
 import { useGlideBack } from "@/components/shared/glide-back";
 import { rememberTile } from "@/components/shared/grow-from-tile";
+import { Slot } from "@/components/shared/slot";
 import { LARGE_SCREEN_ZOOM } from "@/components/shared/large-screen";
 import motions from "@/components/shared/rise.module.css";
 import { UnlessDeleted } from "@/components/shared/undo-toast";
@@ -26,7 +27,7 @@ function Card({ item, today, i }: { item: Tile; today: string; i: number }) {
   const soon = state === "soon";
   return (
     <UnlessDeleted id={item.id}>
-      <li ref={ref} className={cn("flex min-w-0", motions.rise)} style={{ "--i": Math.min(i, 12) } as CSSProperties}>
+      <li ref={ref} className={cn("flex min-w-0", motions.rise, motions.framed)} style={{ "--i": Math.min(i, 12) } as CSSProperties}>
         <Link
           href={`/warranties/${item.id}`}
           data-tile
@@ -36,13 +37,15 @@ function Card({ item, today, i }: { item: Tile; today: string; i: number }) {
           }}
           className={cn(tileClass(soon), "outline-none transition-[border-color,translate] duration-200 hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring motion-safe:hover:-translate-y-0.5")}
         >
-          <FilmArt kind={pictureOf(item.kind, item.name)} share={share} soon={soon} ended={state === "ended"} film={state === "live" || soon} delay={0.3 + i * 0.09} from={1} className={TILE_ART} />
+          <FilmArt kind={pictureOf(item.kind, item.name)} share={share} soon={soon} ended={state === "ended"} film={state === "live" || soon} delay={0.3 + i * 0.09} from={1} className={cn(TILE_ART, motions.within)} />
           <span className="min-w-0">
             <span className={TILE_NAME}>
-              <span className="line-clamp-2 break-words">{item.name}</span>
+              <Slot w={7} i={Math.min(i, 12)} className="line-clamp-2 min-w-0 break-words">{item.name}</Slot>
               {item.isPrivate ? <Lock aria-label="Private" className="size-3.5 shrink-0 text-muted-foreground" /> : null}
             </span>
-            <span className={cn(TILE_LINE, soon ? "text-status-soon" : "text-muted-foreground")}>{warrantyLine(item.endsOn, today, formatDate)}</span>
+            <span className={cn(TILE_LINE, soon ? "text-status-soon" : "text-muted-foreground")}>
+              <Slot w={6} i={Math.min(i, 12)} className="block w-fit max-w-full truncate">{warrantyLine(item.endsOn, today, formatDate)}</Slot>
+            </span>
           </span>
         </Link>
       </li>

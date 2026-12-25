@@ -4,7 +4,7 @@ import { OwnerOnly } from "@/components/settings/owner-only";
 import { SlabRules } from "@/components/settings/rules-forms";
 import { MeterList } from "@/components/settings/meter-list";
 import { SettingsPageHeader } from "@/components/settings/settings-header";
-import { Skeleton } from "@/components/ui/skeleton";
+import { SectionShape } from "@/components/settings/settings-shape";
 import { currentLive } from "@/features/electricity/live";
 import { listLiveSwitches, listMeters } from "@/features/electricity/queries";
 import { getRules } from "@/features/settings/queries";
@@ -23,7 +23,7 @@ async function MetersAndRules() {
     <SlabRules
       rules={await getRules()}
       meters={
-        <Suspense fallback={<Skeleton className="h-28 rounded-2xl" />}>
+        <Suspense fallback={<SectionShape rows={2} />}>
           <Meters />
         </Suspense>
       }
@@ -43,7 +43,7 @@ export default function MetersAndRulesPage() {
       <>
         <SettingsPageHeader title="Meters and rules" />
 
-        <Suspense fallback={<Skeleton className="h-96 rounded-2xl xl:mr-[calc(50%+0.75rem)]" />}>
+        <Suspense fallback={<SectionShape rows={6} className="xl:mr-[calc(50%+0.75rem)]" />}>
           <MetersAndRules />
         </Suspense>
       </>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { noteVehicle, type VehicleNote } from "./photo-memory";
+import { keepTiles, noteVehicle, type VehicleNote, type VehicleTile } from "./photo-memory";
 
 /** A photo this tab already has, drawn at once: no request, no wait (C439). */
 export function KeptPhoto({ image, alt, className, onDrawn }: { image: HTMLImageElement; alt?: string; className?: string; onDrawn?: (image: HTMLImageElement) => void }) {
@@ -29,5 +29,11 @@ export function NoteVehicle({ path, note }: { path: string; note: VehicleNote })
     if (note.photo === null) void import("./vehicle-drawing");
     if (note.setup) void import("./new-vehicle-checklist");
   }, [path, note]);
+  return null;
+}
+
+/** Tells the list's own loading screen what it showed. Draws nothing. */
+export function KeepTiles({ tiles }: { tiles: VehicleTile[] }) {
+  useEffect(() => keepTiles(tiles), [tiles]);
   return null;
 }

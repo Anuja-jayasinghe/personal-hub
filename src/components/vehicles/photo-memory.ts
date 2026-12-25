@@ -60,3 +60,10 @@ export type VehicleNote = {
 };
 export const noteVehicle = (path: string, note: VehicleNote) => void byPath.set(path, note);
 export const noteOn = (path: string) => byPath.get(path);
+
+/** What a card of the list says about its vehicle, but for what is due. */
+export type VehicleTile = { photo: string | null; drawn: DrawnVehicle; name: string; plate: string | null; line: string };
+let lastTiles: VehicleTile[] | null = null;
+/** The list this tab showed last (not the archived ones), so that it stands there at once the next time. */
+export const keepTiles = (tiles: VehicleTile[]) => void (lastTiles = tiles);
+export const keptTiles = () => lastTiles;

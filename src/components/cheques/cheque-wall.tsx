@@ -5,14 +5,16 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ChequeCaption } from "@/components/cheques/caption";
 import motion from "@/components/shared/rise.module.css";
-import { GRID, PART, PART_TITLE, SUMMARY, SUMMARY_LABEL, SWITCH, TILE, WALL } from "@/components/cheques/cheque-shape";
+import { BIG, GRID, PART, PART_TITLE, SUMMARY, SUMMARY_LABEL, SWITCH, TILE, WALL } from "@/components/cheques/cheque-shape";
 import { noteTapped, nothingLanding, takeLanded, takeTabSwitch } from "@/components/cheques/landed";
 import { ChequeLeaf } from "@/components/cheques/leaf";
 import { Total } from "@/components/cheques/total";
 import { Arrival } from "@/components/shared/arrival";
 import { useGlideBack } from "@/components/shared/glide-back";
 import { LARGE_SCREEN_ZOOM } from "@/components/shared/large-screen";
+import { KeepShown } from "@/components/shared/last-shown";
 import { rememberTile } from "@/components/shared/grow-from-tile";
+import { Slot } from "@/components/shared/slot";
 import { UnlessDeleted } from "@/components/shared/undo-toast";
 import { appConfig } from "@/config/app.config";
 import { lookOf, type Look, type Section } from "@/features/cheques/logic";
@@ -65,7 +67,7 @@ function Card({ row, i }: { row: Seen; i: number }) {
   useGlideBack(c.id, ref, "svg", nothingLanding);
   return (
     <UnlessDeleted id={c.id}>
-      <li ref={ref} id={`cheque-${c.id}`} style={turn(i)} className={`min-w-0 scroll-mt-24 ${motion.rise}`}>
+      <li ref={ref} id={`cheque-${c.id}`} style={turn(i)} className={`min-w-0 scroll-mt-24 ${motion.rise} ${motion.framed}`}>
         <Link
           href={`/cheques/${c.id}`}
           data-tile
@@ -75,8 +77,12 @@ function Card({ row, i }: { row: Seen; i: number }) {
           }}
           className={`${TILE} outline-none transition-[border-color,translate] duration-200 hover:border-input focus-visible:ring-2 focus-visible:ring-ring motion-safe:hover:-translate-y-0.5`}
         >
-          <ChequeLeaf cheque={c} look={look} seed={c.id.charCodeAt(0)} />
-          <ChequeCaption text={look.text} tone={look.tone} className="px-1" />
+          <span className={`block ${motion.within}`}>
+            <ChequeLeaf cheque={c} look={look} seed={c.id.charCodeAt(0)} />
+          </span>
+          <Slot w={9} i={i} className="mx-1 block w-fit">
+            <ChequeCaption text={look.text} tone={look.tone} />
+          </Slot>
         </Link>
       </li>
     </UnlessDeleted>
@@ -97,9 +103,12 @@ function Part({ title, rows, note, first }: { title: string; rows: Seen[]; note?
   if (!rows.length) return null;
   return (
     <section className={PART}>
-      <h2 style={turn(Math.min(first, 12))} className={`${PART_TITLE} ${motion.rise}`}>
+      {/* The first part's title stood on the loading screen already. */}
+      <h2 style={turn(Math.min(first, 12))} className={`${PART_TITLE} ${motion.rise} ${first === 1 && title === "Waiting" ? motion.framed : ""}`}>
         {title}
-        <Count n={rows.length} />
+        <span className={motion.within}>
+          <Count n={rows.length} />
+        </span>
       </h2>
       {note ? <p className="max-w-2xl text-[0.78125rem] leading-relaxed text-muted-foreground">{note}</p> : null}
       <Grid rows={rows} first={first + 1} />
@@ -151,13 +160,18 @@ export function ChequeWall({ cheques, today }: { cheques: WallCheque[]; today: s
 
   return (
     <Arrival className={cn(WALL, LARGE_SCREEN_ZOOM)}>
+      <KeepShown list="cheques" count={waiting.length} />
       <div className={SUMMARY}>
         <span className={SUMMARY_LABEL}>
           Awaiting deposit
-          <b className={`font-mono font-medium ${motion.rise}`}>{waiting.length === 1 ? "1 cheque" : `${waiting.length} cheques`}</b>
+          <b className="font-mono font-medium">
+            <Slot w={4.5} end>{waiting.length === 1 ? "1 cheque" : `${waiting.length} cheques`}</Slot>
+          </b>
         </span>
-        <span className={motion.rise}><Total cents={waiting.reduce((sum, r) => sum + toCents(r.c.amount ?? "0"), 0)} /></span>
-        <span className={`text-[0.8125rem] text-muted-foreground ${motion.rise}`}>{line || "Nothing waiting."}</span>
+        <span className={BIG}>
+          <Slot w={14} i={1}><Total cents={waiting.reduce((sum, r) => sum + toCents(r.c.amount ?? "0"), 0)} /></Slot>
+        </span>
+        <span className="text-[0.8125rem] text-muted-foreground"><Slot w={16} i={2}>{line || "Nothing waiting."}</Slot></span>
       </div>
 
       <div className={SWITCH}>

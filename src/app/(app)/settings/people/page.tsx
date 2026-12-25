@@ -7,7 +7,7 @@ import { AvatarFace } from "@/components/avatars/avatar-face";
 import { SettingsColumn, SettingsColumns, SettingsSection } from "@/components/settings/settings-ui";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { SettingsPageHeader } from "@/components/settings/settings-header";
-import { Skeleton } from "@/components/ui/skeleton";
+import { SectionShape } from "@/components/settings/settings-shape";
 import { setPersonStatus } from "@/features/people/actions";
 import { AREAS } from "@/features/people/access";
 import { getAvatar } from "@/features/people/avatar";
@@ -142,7 +142,7 @@ export default function PeoplePage() {
     <OwnerOnly>
       <>
         <SettingsPageHeader title="People and roles" />
-        <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
+        <Suspense fallback={<SectionShape label="People" rows={3} className="xl:mr-[calc(50%+0.75rem)]" />}>
           <PeopleLists />
         </Suspense>
       </>

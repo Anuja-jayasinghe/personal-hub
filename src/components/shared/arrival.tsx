@@ -24,7 +24,7 @@ export function Shapes({ label, told, className, children }: { label: string; to
         const since = now - shapes.until < SAME ? shapes.since : now;
         if (el && now - since > SHOWN) el.dataset.still = "";
         el?.style.setProperty("--light", `${Math.round(since - now) % 1800}ms`);
-        el?.querySelectorAll<HTMLElement>(`.${styles.shape}`).forEach((bar) => bar.style.setProperty("--x", `${Math.round(bar.getBoundingClientRect().left)}px`));
+        el?.querySelectorAll<HTMLElement>(`.${styles.shape}, .${styles.block}`).forEach((bar) => bar.style.setProperty("--x", `${Math.round(bar.getBoundingClientRect().left)}px`));
         return () => {
           shapes = { since, until: performance.now(), told };
         };

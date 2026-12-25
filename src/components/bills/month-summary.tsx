@@ -1,5 +1,6 @@
 "use client";
 
+import { Arrival } from "@/components/shared/arrival";
 import { Slot } from "@/components/shared/slot";
 import { useNow } from "@/components/shared/use-now";
 import type { MonthSummary } from "@/features/bills/paper";
@@ -20,38 +21,42 @@ export function MonthSummaryCard({ month, running, summary, split, next, today, 
     [year === today.slice(0, 4) ? `${year} so far` : `All of ${year}`, summary.yearCents],
   ];
   return (
-    <aside aria-label="Summary" className={CARD}>
-      <h2 className="text-[1.0625rem] leading-snug font-semibold">
-        {monthName(month)}
-        {year === today.slice(0, 4) ? "" : ` ${year}`}
-      </h2>
-      <p className="mt-1 font-mono text-xs text-muted-foreground">{running ? "Paid so far" : "Paid"}</p>
-      <p className="mt-3 font-mono text-[2.125rem] leading-none font-medium tabular-nums">{money(summary.cents)}</p>
-      {before ? (
-        <p className="mt-2 text-[0.8125rem] text-muted-foreground">
-          {change === 0 ? "The same as" : `${Math.abs(change).toLocaleString("en-US")} ${change < 0 ? "less" : "more"} than`} {monthName(before.month)}
-        </p>
-      ) : null}
-      <dl className="mt-3 text-[0.8125rem]">
-        {rows.map(([label, cents]) => (
-          <div key={label} className={ROW}>
-            <dt className="text-muted-foreground">{label}</dt>
-            <dd className="font-mono tabular-nums">{money(cents)}</dd>
-          </div>
-        ))}
-      </dl>
-      {next ? (
-        <>
-          <h3 className="mt-4 text-xs text-muted-foreground">Next to pay</h3>
-          <button type="button" onClick={() => onOpen(next.key)} className="-mx-2 mt-1 flex min-h-11 w-[calc(100%+1rem)] items-center justify-between gap-3 rounded-lg px-2 py-1 text-left text-[0.8125rem] outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
-            <span className="min-w-0">
-              <span className="line-clamp-2 break-words">{next.name}</span>
-              <span className={`mt-0.5 block font-mono text-xs ${next.day.tone}`}>{next.day.text}</span>
-            </span>
-            <span className="font-mono tabular-nums">{next.cents === null ? "—" : money(next.cents)}</span>
-          </button>
-        </>
-      ) : null}
+    <aside aria-label="Summary" className="w-full self-start">
+      <Arrival className={CARD}>
+        <h2 className="text-[1.0625rem] leading-snug font-semibold">
+          {monthName(month)}
+          {year === today.slice(0, 4) ? "" : ` ${year}`}
+        </h2>
+        <p className="mt-1 font-mono text-xs text-muted-foreground">{running ? "Paid so far" : "Paid"}</p>
+        <p className="mt-3 font-mono text-[2.125rem] leading-none font-medium tabular-nums"><Slot w={7.5}>{money(summary.cents)}</Slot></p>
+        {before ? (
+          <p className="mt-2 text-[0.8125rem] text-muted-foreground">
+            <Slot w={10} i={1}>
+              {change === 0 ? "The same as" : `${Math.abs(change).toLocaleString("en-US")} ${change < 0 ? "less" : "more"} than`} {monthName(before.month)}
+            </Slot>
+          </p>
+        ) : null}
+        <dl className="mt-3 text-[0.8125rem]">
+          {rows.map(([label, cents], i) => (
+            <div key={label} className={ROW}>
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd className="font-mono tabular-nums"><Slot w={3.5} end i={i + 2}>{money(cents)}</Slot></dd>
+            </div>
+          ))}
+        </dl>
+        {next ? (
+          <>
+            <h3 className="mt-4 text-xs text-muted-foreground">Next to pay</h3>
+            <button type="button" onClick={() => onOpen(next.key)} className="-mx-2 mt-1 flex min-h-11 w-[calc(100%+1rem)] items-center justify-between gap-3 rounded-lg px-2 py-1 text-left text-[0.8125rem] outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
+              <span className="min-w-0">
+                <Slot w={7} i={6} className="line-clamp-2 w-fit break-words">{next.name}</Slot>
+                <span className={`mt-0.5 block font-mono text-xs ${next.day.tone}`}><Slot w={4.5} i={6}>{next.day.text}</Slot></span>
+              </span>
+              <span className="font-mono tabular-nums"><Slot w={3.5} end i={6}>{next.cents === null ? "—" : money(next.cents)}</Slot></span>
+            </button>
+          </>
+        ) : null}
+      </Arrival>
     </aside>
   );
 }

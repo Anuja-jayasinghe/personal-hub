@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { AddCheque } from "@/components/cheques/cheque-form-sheet";
 import { ChequeWall } from "@/components/cheques/cheque-wall";
 import { FirstAddButton, FirstAddProvider } from "@/components/shared/first-add";
+import { KeepShown } from "@/components/shared/last-shown";
 import { EmptyPage } from "@/components/shell/empty-page";
 import { PageHeader } from "@/components/shell/page-header";
 import { isModuleEnabled } from "@/config/app.config";
@@ -30,7 +31,10 @@ async function Wall() {
           />
         </div>
       ) : (
-        <EmptyPage kind="cheques" title="No cheques yet" hint="Add a cheque you were given, and the hub reminds you when to deposit it." action={<FirstAddButton>Add a cheque</FirstAddButton>} />
+        <>
+          <KeepShown list="cheques" count={0} />
+          <EmptyPage kind="cheques" title="No cheques yet" hint="Add a cheque you were given, and the hub reminds you when to deposit it." action={<FirstAddButton>Add a cheque</FirstAddButton>} />
+        </>
       )}
     </FirstAddProvider>
   );

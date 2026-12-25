@@ -32,6 +32,7 @@ function Head({ children }: { children: ReactNode }) {
 }
 
 const says = "flex min-w-0 items-baseline gap-x-3 text-xs md:gap-x-4";
+const figure = "inline-block font-mono text-[0.8125rem]";
 const COLUMNS = readingColumns(2);
 const ROWS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
@@ -54,7 +55,7 @@ export function ElectricityLoading({ read }: { /** "Read the meters" under the m
       <div className={CYCLE_CARD}>
         <div className={CHART_HEAD}>
           <Head><span className="min-w-[7.125rem] text-center"><Slot w={6} /></span></Head>
-          <p className={says}><Slot w={3} /><Slot w={7} /><Slot w={7} /></p>
+          <p className={says}><Slot w={3} /><Slot w={7} className={figure} /><Slot w={7} className={figure} /></p>
         </div>
         <div className={`relative ${PLOT}`}><div className={PLOT_AREA} /></div>
       </div>
@@ -62,7 +63,7 @@ export function ElectricityLoading({ read }: { /** "Read the meters" under the m
       <div className={MONTHS_CARD}>
         <div className={`${CHART_HEAD} px-1`}>
           <Head><span className="min-w-20 text-center">Bill months</span></Head>
-          <p className={says}><Slot w={4.5} /><Slot w={6} /><Slot w={6} /></p>
+          <p className={says}><Slot w={4.5} /><Slot w={6} className={figure} /><Slot w={6} className={figure} /></p>
         </div>
         <div className={PLOT} />
       </div>

@@ -1,6 +1,7 @@
 /* How the Cheques and Warranties pages open (C300, C444). After a loading screen everything is already in its place and
    only becomes clear, and what the loading screen already said (`known`) just stays; when the page comes at once, its
-   parts rise in one after another. `data-arriving` is set by arrival.tsx. */
+   parts rise in one after another. A tile's frame (`framed`) was already drawn by the loading screen, so it stays
+   and only what is in it (`within`) becomes clear. `data-arriving` is set by arrival.tsx. */
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   [data-arriving] .rise {
     animation: rise 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i, 0) * 40ms) backwards;
@@ -8,8 +9,12 @@
   :is([data-arriving="all"], [data-arriving="values"]) .rise {
     animation: clear 0.4s ease-out calc(var(--i, 0) * 40ms) backwards;
   }
-  [data-arriving="values"] .known {
+  [data-arriving="values"] .known,
+  :is([data-arriving="all"], [data-arriving="values"]) .framed {
     animation: none;
+  }
+  :is([data-arriving="all"], [data-arriving="values"]) .framed .within {
+    animation: clear 0.4s ease-out calc(var(--i, 0) * 40ms) backwards;
   }
 }
 @keyframes rise {

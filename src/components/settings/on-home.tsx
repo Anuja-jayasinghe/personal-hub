@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { HomeTileChoices } from "@/components/settings/home-tiles";
 import { LARGE_SCREEN_ZOOM } from "@/components/shared/large-screen";
-import { Skeleton } from "@/components/ui/skeleton";
+import { SectionShape } from "@/components/settings/settings-shape";
 import { getHiddenTiles } from "@/features/home/choices";
 import { tileChoices } from "@/features/home/tiles";
 import { getAuthState } from "@/lib/auth";
@@ -20,7 +20,7 @@ async function Choices({ titled }: { titled?: boolean }) {
 /** Settings › What Home shows (C199, C200; boards Sm): which tiles Home shows for the person looking. */
 export function OnHome({ titled }: { titled?: boolean }) {
   return (
-    <Suspense fallback={<Skeleton className="h-48 rounded-2xl xl:mr-[calc(50%+0.75rem)]" />}>
+    <Suspense fallback={<SectionShape label="What Home shows" rows={4} className="xl:mr-[calc(50%+0.75rem)]" />}>
       <Choices titled={titled} />
     </Suspense>
   );

@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { BikeRender } from "@/components/vehicles/bike-render";
 import { CarRender } from "@/components/vehicles/car-render";
 import { VehicleTypeIcon } from "@/components/vehicles/vehicle-icons";
@@ -15,7 +16,9 @@ export type DrawnVehicle = Pick<Vehicle, "id" | "vehicleType" | "make" | "model"
  */
 export default function VehicleDrawing({ vehicle, renderClassName = "max-w-[31.25rem]" }: { vehicle: DrawnVehicle; /** Size classes of the drawing on its stage. */ renderClassName?: string }) {
   const look = vehicleLook(vehicle);
-  const idPrefix = `render-${vehicle.id}`;
+  // Each drawing has its own names: the page left behind and the loading screen stay in the document, hidden, and
+  // a colour named the same there would leave this one without paint.
+  const idPrefix = `${useId()}-${vehicle.id}`;
   const type = findVehicleType(appConfig.vehicles.types, vehicle.vehicleType);
   return (
     <div className={`absolute inset-0 flex items-center justify-center ${look.family === "icon" ? "text-muted-foreground" : ""}`} aria-hidden>

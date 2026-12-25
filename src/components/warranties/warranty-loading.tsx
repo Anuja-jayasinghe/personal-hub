@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Shapes } from "@/components/shared/arrival";
 import { GrowFromTile } from "@/components/shared/grow-from-tile";
 import { LARGE_SCREEN_ZOOM } from "@/components/shared/large-screen";
+import { useLastShown } from "@/components/shared/last-shown";
 import { Slot } from "@/components/shared/slot";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FilmArt, FilmDefs } from "@/components/warranties/film";
@@ -15,13 +16,15 @@ import { pictureOf } from "@/features/warranties/kinds";
 import { warrantyState } from "@/features/warranties/logic";
 import { cn } from "@/lib/utils";
 
-/** The wall while it is read: the tiles' own frames and places. */
+/** The wall while it is read: as many tiles as last time, in their own frames and places. */
 export function WallLoading() {
+  const last = useLastShown("warranties");
+  if (last === 0) return null;
   return (
     <Shapes label="Loading warranties" told={false} className={LARGE_SCREEN_ZOOM}>
       <ul className={WALL}>
-        {[0, 1, 2].map((i) => (
-          <li key={i} className={cn(tileClass(false), i === 2 && "hidden md:flex")}>
+        {Array.from({ length: last ?? 3 }, (_, i) => (
+          <li key={i} className={cn(tileClass(false), last === null && i === 2 && "hidden md:flex")}>
             <Skeleton className={cn(TILE_ART, "rounded-xl")} />
             <span className="min-w-0">
               <span className={TILE_NAME}><Slot w={7} /></span>

@@ -160,25 +160,11 @@
     opacity: 1;
   }
 }
-/* Loading shapes wait 0.2 s, so a fast page shows none (C348). */
-@keyframes hub-appear {
-  from {
-    opacity: 0;
-  }
-}
 /* A receipt that was just added drops into its place (C286). */
 @keyframes hub-slip {
   from {
     transform: translateY(-1.625rem) rotate(19deg);
     opacity: 0;
-  }
-}
-@keyframes hub-shimmer {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(100%);
   }
 }
 

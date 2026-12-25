@@ -9,6 +9,7 @@ import { HoldButton } from "@/components/shared/hold-button";
 import { HOLD_SECONDS } from "@/components/shared/hold";
 import { LARGE_SCREEN_ZOOM } from "@/components/shared/large-screen";
 import motions from "@/components/shared/rise.module.css";
+import { Slot } from "@/components/shared/slot";
 import { useDeleteSoon } from "@/components/shared/undo-toast";
 import { PaperViewer } from "@/components/vehicles/paper-viewer";
 import { AddReceipt } from "@/components/warranties/add-receipt";
@@ -122,11 +123,11 @@ export function WarrantyItemView({
           <Answer endsOn={item.endsOn} today={today} />
         </div>
         {facts.length > 0 ? (
-          <dl style={turn(2)} className={cn(FACTS, motions.rise)}>
-            {facts.map(([term, value]) => (
+          <dl style={turn(2)} className={cn(FACTS, motions.rise, motions.framed)}>
+            {facts.map(([term, value], i) => (
               <div key={term} className={FACT}>
-                <dt className="text-muted-foreground">{term}</dt>
-                <dd className="min-w-0 text-right font-mono font-medium break-words">{value}</dd>
+                <dt className="text-muted-foreground"><Slot w={5} i={i}>{term}</Slot></dt>
+                <dd className="min-w-0 text-right font-mono font-medium break-words"><Slot w={7 + i} i={i} end>{value}</Slot></dd>
               </div>
             ))}
           </dl>

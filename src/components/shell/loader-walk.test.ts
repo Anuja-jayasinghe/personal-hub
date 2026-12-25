@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { LIGHT_EDGES, LIGHT_POINTS } from "@/components/brand/logo-light";
 import { frameRule, loaderFrames } from "./loader-frames";
@@ -32,6 +33,12 @@ describe("the loader's timing", () => {
 
   it("matches the committed stylesheet", async () => {
     await expect(loaderFrames(walk)).toMatchFileSnapshot("./loader-frames.css");
+  });
+
+  it("is the only one to say how the light walks: a second set of the same name would win and stop it", () => {
+    const own = [...loaderFrames(walk).matchAll(/@keyframes ([\w-]+)/g)].map((m) => m[1]);
+    const other = readFileSync(new URL("./opening-loader.css", import.meta.url), "utf8");
+    for (const name of own) expect(other).not.toMatch(new RegExp(`@keyframes ${name}\\b(?!-)`));
   });
 
   it("names the joint and line animations it writes", () => {

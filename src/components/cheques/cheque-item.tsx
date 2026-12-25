@@ -279,7 +279,7 @@ export function ChequeItem({ cheque, photos, document, today, fresh }: { cheque:
       </GrowFromTile>
 
       <div className={SIDE}>
-        <div className={motions.rise}>
+        <div className={cn(motions.rise, motions.known)}>
           <h1 className={NAME}>{cheque.fromParty || "Cheque"}</h1>
           <ChequeCaption text={look.text} tone={look.tone} className="mt-2 text-[0.71875rem]" />
         </div>

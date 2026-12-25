@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { ChannelRows, ComingUpLine, MonthStrip, RecentList } from "@/components/settings/notifications";
 import { EmailRow } from "@/components/settings/notifications-email";
 import { SettingsColumn, SettingsColumns, SettingsSection, Settle } from "@/components/settings/settings-ui";
-import { Skeleton } from "@/components/ui/skeleton";
+import { SectionShape } from "@/components/settings/settings-shape";
 import { appConfig } from "@/config/app.config";
 import { getEmailStatus } from "@/features/notifications/email-settings";
 import { getComingUp, getNotificationRunHealth, getPushSetup, listRecentNotifications } from "@/features/notifications/queries";
@@ -98,26 +98,26 @@ export function HubNotifications() {
     <SettingsColumns>
       <SettingsColumn>
         <SettingsSection label="What the hub sends">
-          <Suspense fallback={<Skeleton className="h-28 rounded-2xl" />}>
+          <Suspense fallback={<SectionShape rows={2} />}>
             <Settle>
               <Channels />
             </Settle>
           </Suspense>
         </SettingsSection>
-        <Suspense fallback={<Skeleton className="h-32 rounded-2xl" />}>
+        <Suspense fallback={<SectionShape label="Daily check" rows={3} />}>
           <Settle>
             <DailyCheck />
           </Settle>
         </Suspense>
       </SettingsColumn>
       <SettingsColumn second>
-        <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
+        <Suspense fallback={<SectionShape label="Coming up" rows={4} />}>
           <Settle>
             <ComingUp />
           </Settle>
         </Suspense>
         <SettingsSection label="Recently sent" note="Accepted means the push service took it. Your iPhone decides whether it shows.">
-          <Suspense fallback={<Skeleton className="h-40 rounded-2xl" />}>
+          <Suspense fallback={<SectionShape rows={3} />}>
             <Settle>
               <Recent />
             </Settle>

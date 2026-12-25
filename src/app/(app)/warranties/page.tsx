@@ -3,10 +3,10 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { FirstAddButton, FirstAddProvider } from "@/components/shared/first-add";
+import { KeepShown } from "@/components/shared/last-shown";
 import { EmptyPage } from "@/components/shell/empty-page";
 import { PageHeader } from "@/components/shell/page-header";
 import { AddWarranty } from "@/components/warranties/warranty-form-sheet";
-import { WallLoading } from "@/components/warranties/warranty-loading";
 import { WarrantyWall } from "@/components/warranties/warranty-wall";
 import { isModuleEnabled } from "@/config/app.config";
 import { allows } from "@/features/people/access";
@@ -14,6 +14,7 @@ import { leadCover } from "@/features/warranties/logic";
 import { listWarranties } from "@/features/warranties/queries";
 import { requirePage } from "@/lib/auth";
 import { todayInAppTz } from "@/lib/format";
+import WarrantiesLoading from "./loading";
 
 export const metadata: Metadata = { title: "Warranties" };
 
@@ -28,6 +29,7 @@ async function WarrantiesContent() {
   return (
     <FirstAddProvider empty={items.length === 0}>
       <PageHeader title="Warranties" actions={add} />
+      <KeepShown list="warranties" count={items.length} />
       {items.length > 0 ? (
         <WarrantyWall
           today={today}
@@ -48,14 +50,7 @@ async function WarrantiesContent() {
 export default function WarrantiesPage() {
   if (!isModuleEnabled("warranties")) notFound();
   return (
-    <Suspense
-      fallback={
-        <>
-          <PageHeader title="Warranties" actions={<span className="min-h-11" />} />
-          <WallLoading />
-        </>
-      }
-    >
+    <Suspense fallback={<WarrantiesLoading />}>
       <WarrantiesContent />
     </Suspense>
   );

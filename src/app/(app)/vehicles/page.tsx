@@ -3,15 +3,21 @@ import { isDemo, requirePage } from "@/lib/auth";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Arrival } from "@/components/shared/arrival";
 import { FirstAddButton, FirstAddProvider } from "@/components/shared/first-add";
+import { KeepShown } from "@/components/shared/last-shown";
 import { EmptyPage } from "@/components/shell/empty-page";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import { AddVehicleButton } from "@/components/vehicles/vehicle-form-sheet";
+import { densityOf, vehicleGrid } from "@/components/vehicles/grid-shape";
+import { KeepTiles } from "@/components/vehicles/kept-photo";
+import type { VehicleTile } from "@/components/vehicles/photo-memory";
 import { VehicleCard } from "@/components/vehicles/vehicle-card";
-import { isModuleEnabled } from "@/config/app.config";
+import { appConfig, isModuleEnabled } from "@/config/app.config";
 import { getRules } from "@/features/settings/queries";
 import { loadDocumentKindsOf } from "@/features/vehicles/documents-data";
 import { vehicleNote } from "@/features/vehicles/vehicle-note";
+import { findVehicleType } from "@/features/vehicles/vehicle-type";
 import { todayInAppTz } from "@/lib/format";
 import { countByOwner } from "@/features/reminders/by-owner";
 import { getReminders } from "@/features/reminders/load";
@@ -51,19 +57,24 @@ async function VehicleList({ showArchived, access }: { showArchived: boolean; ac
     const own = <T extends { vehicleId: string }>(rows: T[]) => rows.filter((row) => row.vehicleId === vehicle.id);
     return vehicleNote({ vehicle, access, rules, today, sample, documentKinds: kindsOf(vehicle.id), renewals: own(records.renewals), services: own(records.services), readings: own(records.readings) });
   };
-  const count = list.length;
-  const density = count >= 16 ? "dense" : "few";
-  // Two rows that fill a large screen: two, three or four across, by how many there are (C433, C435).
-  const layout = [
-    "vehicle-grid",
-    count >= 16 ? "vehicle-grid--dense" : count >= 7 ? "vehicle-grid--balanced" : count > 1 ? "vehicle-grid--quad" : "",
-    count === 5 || count === 6 ? "vehicle-grid--trio" : "",
-    count > 2 && count < 16 ? "vehicle-grid--rows" : "",
-  ];
+  const tiles = list.map((v): VehicleTile => ({
+    photo: v.coverAttachmentId,
+    drawn: { id: v.id, vehicleType: v.vehicleType, make: v.make, model: v.model },
+    name: v.nickname,
+    plate: v.registrationNumber,
+    line: `${[v.make, v.model, v.year].filter(Boolean).join(" ") || (findVehicleType(appConfig.vehicles.types, v.vehicleType)?.label ?? "")}${v.archivedAt ? " · archived" : ""}`,
+  }));
+  const density = densityOf(list.length);
 
   return (
     <FirstAddProvider empty={list.length === 0 && !showArchived}>
       <PageHeader title="Vehicles" actions={allows(access, "vehicles", "edit") ? <AddVehicleButton /> : undefined} />
+      {showArchived ? null : (
+        <>
+          <KeepShown list="vehicles" count={list.length} />
+          <KeepTiles tiles={tiles} />
+        </>
+      )}
       {list.length === 0 ? (
         showArchived ? (
           <EmptyState title="No archived vehicles" hint="Vehicles you archive (for example when sold) show up here." />
@@ -76,13 +87,13 @@ async function VehicleList({ showArchived, access }: { showArchived: boolean; ac
           />
         )
       ) : (
-        <div className="@container">
-          <ul className={layout.filter(Boolean).join(" ")}>
+        <Arrival className="@container">
+          <ul className={vehicleGrid(list.length)}>
             {list.map((v, index) => (
-              <VehicleCard key={v.id} vehicle={v} note={noteOf(v)} preview={v.coverAttachmentId ? previews.get(v.coverAttachmentId) : undefined} due={due.get(v.id)} watched={watched.has(v.id)} eager={index < 4} density={density} />
+              <VehicleCard key={v.id} vehicle={v} tile={tiles[index]} i={index} note={noteOf(v)} preview={v.coverAttachmentId ? previews.get(v.coverAttachmentId) : undefined} due={due.get(v.id)} watched={watched.has(v.id)} eager={index < 4} density={density} />
             ))}
           </ul>
-        </div>
+        </Arrival>
       )}
       {showArchived ? (
         <Link

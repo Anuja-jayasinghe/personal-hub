@@ -12,6 +12,10 @@
   position: absolute;
   inset: var(--inset, 0.14em) 0;
   border-radius: var(--round, 0.3em);
+}
+/* The place of a picture still to come (ui/skeleton.tsx) is lit by the same light. */
+.shape::after,
+.block {
   /* One soft light passes over all the bars together: each shows its own part of it (--x, its place on the screen). */
   background:
     linear-gradient(to right, transparent, rgb(255 255 255 / 0.07), transparent) 0 0 / 45vw 100% no-repeat,
@@ -21,7 +25,8 @@
     appear 0.15s 0.2s backwards,
     pass 1.8s linear var(--light, 0ms) infinite;
 }
-[data-still] .shape::after {
+[data-still] .shape::after,
+[data-still] .block {
   animation: pass 1.8s linear var(--light, 0ms) infinite;
 }
 /* The odometer's line lies under this until it is uncovered. */
