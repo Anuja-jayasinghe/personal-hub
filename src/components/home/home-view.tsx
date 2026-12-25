@@ -26,6 +26,7 @@ function Meters({ h }: { h: HomeData }) {
               reading={data.get(m.id)!.readingRows[0]?.value ?? null}
               live={live ? live.meterId === m.id : null}
               nearUnits={h.nearUnits}
+              beside={h.meters.filter((o) => o.id !== m.id).map((o) => o.name)}
             />
           </Link>
         );

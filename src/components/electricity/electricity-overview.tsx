@@ -82,6 +82,7 @@ export function ElectricityOverview({
                 nearUnits={nearUnits}
                 wireControl={liveControlFor?.(m.id)}
                 large
+                beside={meters.filter((o) => o.id !== m.id).map((o) => o.name)}
               />
             </div>
           );

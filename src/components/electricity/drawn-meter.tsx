@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { meterStage, wheelPositions, type MeterStage } from "@/features/electricity/wheels";
+import { firstTenths, pickTenths, type HeldTenths } from "./tenths";
 
 export type DrawnMeterProps = {
   name: string;
@@ -17,6 +18,8 @@ export type DrawnMeterProps = {
   wireControl?: ReactNode;
   /** The Electricity page, where the meters are the main thing: they fill their columns from tablet width up (C405). */
   large?: boolean;
+  /** The names of the meters shown with this one: their tenths digits always differ (C406). */
+  beside?: string[];
 };
 
 const HEAT: Record<MeterStage, string> = { cool: "var(--foreground)", near: "var(--status-soon)", over: "var(--destructive)" };
@@ -53,30 +56,37 @@ function Wheel({ x, y, width, height, step, size, position, fill, ink, edge = "v
   );
 }
 
+const tenthsKey = (name: string) => `hub-meter-decimal:${name}`;
+
+function heldTenths(name: string): HeldTenths | null {
+  try {
+    return JSON.parse(window.localStorage.getItem(tenthsKey(name)) ?? "null");
+  } catch {
+    return null;
+  }
+}
+
 /**
  * The decorative decimal wheel (C213, C225): a random digit from 1 to 9, remembered on this device and
- * changed only now and then, when the live meter's page is opened again after an hour or two. It is never
- * stored, added up or read aloud.
+ * changed only now and then, when the live meter's page is opened again after an hour or two, or when a
+ * meter `beside` it shows the same digit (C406). It is never stored, added up or read aloud.
  */
-function useDecimalDigit(key: string, live: boolean) {
-  const [digit, setDigit] = useState(1);
+function useDecimalDigit(name: string, live: boolean, beside: string[]) {
+  const [digit, setDigit] = useState(() => firstTenths(name, beside));
+  const others = JSON.stringify(beside);
   useEffect(() => {
-    let held: { d: number; next: number } | null = null;
-    try {
-      held = JSON.parse(window.localStorage.getItem(key) ?? "null");
-    } catch {}
-    const good = held !== null && held.d >= 1 && held.d <= 9;
-    if (!good || (live && Date.now() >= held!.next)) {
-      let d = 1 + Math.floor(Math.random() * 9);
-      if (good && d === held!.d) d = (d % 9) + 1;
-      held = { d, next: Date.now() + (60 + Math.random() * 60) * 60_000 };
+    const held = heldTenths(name);
+    const taken = (JSON.parse(others) as string[]).flatMap((other) => heldTenths(other)?.d ?? []);
+    const now = Date.now();
+    const next = pickTenths(held, taken, live && held !== null && now >= held.next, now);
+    if (next !== held) {
       try {
-        window.localStorage.setItem(key, JSON.stringify(held));
+        window.localStorage.setItem(tenthsKey(name), JSON.stringify(next));
       } catch {}
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the remembered digit only exists in the browser
-    setDigit(held!.d);
-  }, [key, live]);
+    setDigit(next.d);
+  }, [name, live, others]);
   return digit;
 }
 
@@ -84,7 +94,7 @@ function useDecimalDigit(key: string, live: boolean) {
  * The hub's meter (the redesign's M5a): units used this cycle on the large wheels, a disc that turns on the
  * live meter with a rim that fills towards the limit, and the reading on the register below.
  */
-export function DrawnMeter({ name, used, left, reading, live, nearUnits, wireControl, large = false }: DrawnMeterProps) {
+export function DrawnMeter({ name, used, left, reading, live, nearUnits, wireControl, large = false, beside = [] }: DrawnMeterProps) {
   const stage = meterStage(left, nearUnits);
   const heat = HEAT[stage];
   const units = used === null ? 0 : Math.floor(used / 100);
@@ -93,7 +103,7 @@ export function DrawnMeter({ name, used, left, reading, live, nearUnits, wireCon
   const resting = live === false && stage === "near" && left !== null;
   const word = resting ? `resting · ${Math.floor(left / 100)} left` : WORD[stage];
   const share = used === null || left === null || used + left <= 0 ? 0 : Math.min(1, used / (used + left));
-  const decimal = useDecimalDigit(`hub-meter-decimal:${name}`, live === true);
+  const decimal = useDecimalDigit(name, live === true, beside);
   const usedWheels = wheelPositions(units, 3);
   const readingWheels = wheelPositions(reading === null ? 0 : Math.floor(reading / 100), 5);
   const tag = [live === null ? null : live ? "LIVE" : "IDLE", limit === null ? null : `limit ${limit}`].filter(Boolean).join(" · ");
