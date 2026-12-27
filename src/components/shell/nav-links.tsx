@@ -13,6 +13,9 @@ export function NavLinks({ items, pathname, variant }: { items: NavItem[]; pathn
   return items.map((item) => {
     const Icon = getIcon(item.icon);
     const current = pathname !== null && isCurrent(item, pathname);
+    // At Home the living mark alone says so (C399): no tile, no hover tile, and on the rail no focus ring, where the
+    // name tag still answers the keyboard. With reduced motion the mark is still, so there the tile stays.
+    const markOnly = current && item.key === "home";
     return (
       <Link
         key={item.key}
@@ -21,9 +24,10 @@ export function NavLinks({ items, pathname, variant }: { items: NavItem[]; pathn
         aria-current={current ? "page" : undefined}
         title={variant === "bar" ? item.label : undefined}
         className={cn(
-          "group relative flex size-[52px] shrink-0 items-center justify-center text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+          "group relative flex size-[52px] shrink-0 items-center justify-center text-foreground outline-none transition-colors",
+          !(markOnly && variant === "rail") && "focus-visible:ring-2 focus-visible:ring-ring",
           variant === "rail" ? "rounded-2xl" : "h-12 rounded-full",
-          current ? "bg-foreground/12" : "hover:bg-foreground/6",
+          markOnly ? "motion-reduce:bg-foreground/12" : current ? "bg-foreground/12" : "hover:bg-foreground/6",
         )}
       >
         {item.key === "home" ? <LivingLogo size={variant === "rail" ? 34 : 26} atHome={pathname === "/"} /> : <Icon aria-hidden className="size-6 shrink-0" />}

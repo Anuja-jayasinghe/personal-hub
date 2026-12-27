@@ -50,7 +50,7 @@ A vehicle without a photo is drawn as a car, bike or scooter in slate grey, whol
 
 ## Layout and navigation
 
-- Desktop: a floating, rounded, icon-only rail; the mark on top is Home, then Electricity, Bills, Vehicles, Cheques, Warranties. Settings is in the profile bubble (C319). Phone: a floating glass pill with Home, Electricity, Bills, Vehicles, More. The mark carries a moving light only at Home, and on hover on a computer; it is still with reduced motion (C344, C345).
+- Desktop: a floating, rounded, icon-only rail; the mark on top is Home, then Electricity, Bills, Vehicles, Cheques, Warranties. Settings is in the profile bubble (C319). Phone: a floating glass pill with Home, Electricity, Bills, Vehicles, More. The mark carries a moving light only at Home, and on hover on a computer; it is still with reduced motion (C344, C345). At Home the moving mark alone shows where you are, with no tile behind it; with reduced motion the tile stays (C399).
 - Phone: retain a five-item bottom bar; put the most frequently used pages first and keep the current destination visibly selected.
 - Page headers use one title, optional short explanation, relevant page actions, reminders, and the profile bubble (account, Notifications, Settings on computer, Sign out). Do not repeat the page name in decorative label rows.
 - Start with the task’s essential value and action, then supporting records and history. Use responsive columns only where they improve comparison or save scrolling.
