@@ -18,11 +18,12 @@ describe("reminderRow (board Rm-n)", () => {
   it("says the year of something late from another year", () => {
     expect(reminderRow(result("/bills", "2025-12-20", -367), "2026-12-22").meta).toBe("Bills · 20 Dec 2025");
   });
-  it("moves the amount from the title to the small line", () => {
+  it("takes the amount out of the title", () => {
     const r = result("/bills", "2026-12-27", 4);
     const row = reminderRow({ ...r, item: { ...r.item, title: `Water · ${formatMoney(1150)}` } }, "2026-12-23");
     expect(row.title).toBe("Water");
-    expect(row.meta).toBe(`Bills · 27 Dec · ${formatMoney(1150)}`);
+    expect(row.meta).toBe("Bills · 27 Dec");
+    expect(row.amount).toBe(formatMoney(1150));
   });
 
   it("keeps saying a bill pays itself", () => {

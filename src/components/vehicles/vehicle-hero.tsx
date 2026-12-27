@@ -28,7 +28,7 @@ export function VehicleHero({
   const hasPhoto = vehicle.coverAttachmentId !== null;
   return (
     <section aria-label={vehicle.nickname} className={`flex flex-col gap-4 md:grid md:gap-0 md:overflow-hidden md:rounded-[20px] md:border md:bg-card ${hasPhoto ? "md:grid-cols-[minmax(0,1fr)_minmax(0,46%)]" : "md:grid-cols-[clamp(20rem,35%,25rem)_minmax(0,1fr)]"}`}>
-      <div className={`relative overflow-hidden rounded-[18px] md:order-2 md:aspect-auto md:rounded-none ${hasPhoto ? "aspect-[5/4] md:min-h-[340px] xl:min-h-[380px]" : "aspect-[16/10] md:min-h-[340px] xl:min-h-[380px]"}`}>
+      <div className={`relative overflow-hidden rounded-[18px] md:order-2 md:aspect-auto md:rounded-none ${hasPhoto ? "aspect-[5/4] md:min-h-[340px] 2xl:min-h-[380px]" : "aspect-[16/10] md:aspect-auto md:min-h-[300px] 2xl:min-h-[380px]"}`}>
         <VehicleCover vehicle={vehicle} alt={`${vehicle.nickname} photo`} priority position="50% 55%" renderClassName="max-w-[760px]" className="absolute inset-0 size-full" />
       </div>
       <div className="flex min-w-0 flex-col gap-5 md:order-1 md:justify-center md:px-[30px] md:py-[26px]">
@@ -40,7 +40,7 @@ export function VehicleHero({
         <div className="flex items-end gap-2.5 md:items-center">
           <div className="min-w-0 flex-1">
             {eyebrow ? <p className="mb-1.5 hidden font-mono text-[11px] tracking-[0.1em] text-label uppercase md:block">{eyebrow}</p> : null}
-            <h1 className="font-display text-2xl leading-[1.1] font-semibold tracking-tight break-words md:text-[42px]">{vehicle.nickname}</h1>
+            <h1 className="font-display text-2xl leading-[1.1] font-semibold break-words md:text-[42px]">{vehicle.nickname}</h1>
             {subtitle ? <p className="mt-1 font-mono text-[11px] text-muted-foreground uppercase md:font-sans md:text-sm md:normal-case">{subtitle}</p> : null}
           </div>
           {plate ? <GovPlate registration={plate} height={36} className="md:hidden" /> : null}

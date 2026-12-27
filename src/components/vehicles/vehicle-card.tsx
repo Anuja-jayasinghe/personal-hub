@@ -34,7 +34,7 @@ export function VehicleCard({ vehicle, due, watched = false, eager = false, dens
         </div>
         <span className={`flex items-center gap-3 ${density === "dense" ? "px-2.5 pt-2.5 pb-3" : density === "balanced" ? "px-3 pt-3 pb-3.5" : "min-h-20 px-5 py-4"}`}>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className={`truncate font-display font-semibold tracking-tight ${density === "dense" ? "text-[15px]" : density === "balanced" ? "text-[17px]" : "text-xl"}`}>{vehicle.nickname}</span>
+            <span className={`truncate font-display font-semibold ${density === "dense" ? "text-[15px]" : density === "balanced" ? "text-[17px]" : "text-xl"}`}>{vehicle.nickname}</span>
             <span className={`truncate font-mono text-label uppercase ${density === "dense" ? "text-[10px]" : density === "balanced" ? "text-[11px]" : "text-xs"}`}>
               {subtitle || type?.label}
               {vehicle.archivedAt ? " · archived" : ""}

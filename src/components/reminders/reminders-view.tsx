@@ -16,6 +16,8 @@ export type ReminderRow = {
   href: string;
   /** Where it comes from and its date: "Vehicles · 31 Dec". */
   meta: string;
+  /** "LKR 1,150.00", shown after `meta` where there is room. */
+  amount: string | null;
   /** How soon, in words: "2 days late", "Today", "In 3 days". */
   when: string;
   icon: string;
@@ -202,7 +204,10 @@ export function RemindersView({ who, complete, empty, ...current }: Shown & { wh
                           <Icon aria-hidden className="size-[18px] shrink-0 text-muted-foreground" />
                           <span className="min-w-0 flex-1">
                             <span className="block text-[14.5px] leading-snug font-semibold break-words">{r.title}</span>
-                            <span className="line-clamp-2 font-mono text-[11px] text-muted-foreground uppercase">{r.meta}</span>
+                            <span className="line-clamp-2 font-mono text-[11px] text-muted-foreground uppercase">
+                              {r.meta}
+                              {r.amount ? <span className="max-md:hidden"> · {r.amount}</span> : null}
+                            </span>
                           </span>
                           <span className={`shrink-0 font-mono text-[10.5px] font-medium tracking-[0.09em] uppercase ${r.level === "overdue" ? "text-status-overdue" : r.level === "upcoming" ? "text-muted-foreground" : ""}`}>{r.when}</span>
                         </Link>

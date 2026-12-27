@@ -15,7 +15,7 @@ import { getReminders } from "@/features/reminders/load";
 import { getRules } from "@/features/settings/queries";
 import { getAccess } from "@/lib/auth";
 import { toCents } from "@/lib/decimal";
-import { formatMoney, hourInAppTz } from "@/lib/format";
+import { hourInAppTz, shortMoney } from "@/lib/format";
 
 export type HomeTile = TileText & { key: TileKey; href: string };
 
@@ -64,7 +64,7 @@ export async function loadHome() {
   if (seeItems || seeElectricityBills) {
     // The Bills page's own "to pay", over only the parts this person may see.
     const paper = billsPaper({ items, payments: [], itemNames: new Map(), electricityBills: seeElectricityBills ? bills : [], meters, today });
-    tiles.push({ key: "bills", href: "/bills", ...billsTile({ cents: paper.toPayCents, count: paper.toPay.length, withoutAmount: paper.withoutAmount }, (c) => formatMoney(c / 100)) });
+    tiles.push({ key: "bills", href: "/bills", ...billsTile({ cents: paper.toPayCents, count: paper.toPay.length, withoutAmount: paper.withoutAmount }, (c) => shortMoney(c / 100)) });
   }
   if (seeVehicles) tiles.push({ key: "vehicles", href: "/vehicles", ...vehiclesTile(rows) });
   if (seeCheques) tiles.push({ key: "cheques", href: "/cheques", ...chequesTile(waiting, today) });
@@ -90,6 +90,7 @@ export async function loadHome() {
     /** Nothing but electricity: the page is filled with the check and the cycle instead. */
     hasSections: seeItems || seeElectricityBills || seeVehicles || seeCheques,
     rows,
+    canSeeReminders: allows(access, "reminders", "see"),
     tiles: tiles.filter((t) => !hidden.includes(t.key)),
     period,
     cycleDays: rules.billingCycleDays,

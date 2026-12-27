@@ -71,6 +71,11 @@ export function nextUp(input: {
   return rows.sort((a, b) => a.daysUntil - b.daysUntil || a.label.localeCompare(b.label));
 }
 
+/** How many rows a phone shows before "All reminders" (board H-p4s). Nothing late or due today is ever held back. */
+export function phoneRows(rows: readonly UpRow[]): number {
+  return Math.max(3, rows.filter((r) => r.daysUntil <= 0).length);
+}
+
 export type LineDot = { day: number; tone: UpTone; text: string | null };
 
 /**
@@ -124,7 +129,7 @@ export function vehiclesTile(rows: readonly UpRow[]): TileText {
   if (mine.length === 0) return { figure: "All", line: "in date" };
   const late = mine.filter((r) => r.daysUntil < 0).length;
   const first = mine[0];
-  return { figure: late > 0 ? `${late} late` : `${mine.length} due`, line: `${first.label}, ${dueWords(first.daysUntil)}` };
+  return { figure: late > 0 ? `${late} late` : `${mine.length} due`, line: `${first.label.split(" · ")[0]}, ${dueWords(first.daysUntil)}` };
 }
 
 /**

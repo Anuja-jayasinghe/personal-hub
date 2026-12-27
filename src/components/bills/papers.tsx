@@ -14,7 +14,7 @@ import { paperDate, type ArchivedLine, type BillsPaper, type LaterLine, type Pai
 import { deleteBill, markBillPaid, markBillUnpaid } from "@/features/electricity/actions";
 import { initialActionState } from "@/features/shared/types";
 import { dayMonthIn, monthOf } from "@/lib/dates";
-import { formatMonth } from "@/lib/format";
+import { formatMonth, plainAmount } from "@/lib/format";
 
 /** What the opened line shows and changes, built on the server. */
 export type LineDetail = {
@@ -45,7 +45,7 @@ type Props = {
 type AnyLine = PaperLine | LaterLine | PaidLine | ArchivedLine;
 
 const amountText = (cents: number | null) =>
-  cents === null ? "—" : (cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 });
+  cents === null ? "—" : plainAmount(cents / 100);
 
 /** The bolt after an electricity bill's name (boards Bl, Bm); the name already says it. */
 const Bolt = () => (
