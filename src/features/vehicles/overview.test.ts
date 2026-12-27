@@ -166,7 +166,7 @@ describe("Needs you", () => {
   });
   it("lists a renewal inside its window and an overdue one, most urgent first", () => {
     const soon = renewal("Insurance", 20);
-    const late = renewal("Revenue license", -3);
+    const late = renewal("Revenue licence", -3);
     const far = renewal("Emission test", 200);
     const r = input({ renewals: [soon, far, late] });
     expect(r.needs.map((x) => x.item.id)).toEqual([late.id, soon.id]);
@@ -219,17 +219,17 @@ describe("Needs you", () => {
   it("mixes oil, a renewal and another service in one list, soonest first", () => {
     const oil = service("Oil change", 160, { nextDueDate: addDays(TODAY, 12) });
     const tyres = service("Tyres", 100, { nextDueDate: addDays(TODAY, 1) });
-    const lic = renewal("Revenue license", 25);
+    const lic = renewal("Revenue licence", 25);
     const ins = renewal("Insurance", -2);
     const r = input({ services: [oil, tyres], renewals: [lic, ins] });
     expect(r.needs.map((x) => [x.what, x.days])).toEqual([["renewal", -2], ["service", 1], ["oil", 12], ["renewal", 25]]);
     expect(r.needs[1].title).toBe("Tyres due 25 Nov");
   });
   it("all clear says what is next, soonest first", () => {
-    const r = input({ renewals: [renewal("Emission test", 292), renewal("Revenue license", 268)] });
+    const r = input({ renewals: [renewal("Emission test", 292), renewal("Revenue licence", 268)] });
     expect(r.needs).toHaveLength(0);
-    expect(r.next).toEqual({ words: "the revenue license", days: 268 });
-    expect(nextUpWords(r.next!)).toBe("Next up: the revenue license, in 268 days.");
+    expect(r.next).toEqual({ words: "the revenue licence", days: 268 });
+    expect(nextUpWords(r.next!)).toBe("Next up: the revenue licence, in 268 days.");
   });
   it("a day left is singular", () => expect(nextUpWords({ words: "the insurance", days: 1 })).toBe("Next up: the insurance, in 1 day."));
 });
@@ -240,12 +240,12 @@ describe("the cards", () => {
 
   it("come soonest first, late ones before everything", () => {
     const s = service("Oil change", 160, { nextDueDate: addDays(TODAY, 20) });
-    const list = cards([renewal("Insurance", 143), renewal("Revenue license", 303), renewal("Emission test", -4)], [s]);
-    expect(list.map((c) => c.title)).toEqual(["Emission test", "Oil change", "Insurance", "Revenue license"]);
+    const list = cards([renewal("Insurance", 143), renewal("Revenue licence", 303), renewal("Emission test", -4)], [s]);
+    expect(list.map((c) => c.title)).toEqual(["Emission test", "Oil change", "Insurance", "Revenue licence"]);
   });
   it("name the days for a screen reader", () => {
-    const list = cards([renewal("Revenue license", 268), renewal("Insurance", 1), renewal("Emission test", -3), renewal("Other", 0)]);
-    expect(list.filter((c) => c.item).map((c) => c.label)).toEqual(["Emission test, 3 days late", "Other, ends today", "Insurance, 1 day left", "Revenue license, 268 days left"]);
+    const list = cards([renewal("Revenue licence", 268), renewal("Insurance", 1), renewal("Emission test", -3), renewal("Other", 0)]);
+    expect(list.filter((c) => c.item).map((c) => c.label)).toEqual(["Emission test, 3 days late", "Other, ends today", "Insurance, 1 day left", "Revenue licence, 268 days left"]);
   });
   it("the ring is green over 30 days, amber inside 30, red inside 7 or late", () => {
     const list = cards([renewal("A", 268), renewal("B", 30), renewal("C", 31), renewal("D", 7), renewal("E", 8), renewal("F", -1)]);
@@ -256,7 +256,7 @@ describe("the cards", () => {
     const old = renewal("Insurance", -10, { renewedAt: new Date("2026-11-01T00:00:00Z") });
     const list = cards([old, renewal("Insurance", 300)]);
     expect(list.filter((c) => c.title === "Insurance")).toHaveLength(1);
-    expect(list.some((c) => c.title === "Revenue license")).toBe(false);
+    expect(list.some((c) => c.title === "Revenue licence")).toBe(false);
   });
   it("the oil card shows days, the date and the km glance with a bar", () => {
     const s = service("Oil change", 160, { odometerKm: 31_200, nextDueDate: addDays(TODAY, 20) });
@@ -312,7 +312,7 @@ describe("the timeline", () => {
     expect(list.find((e) => e.date === addDays(TODAY, -400))!.dateLabel).toMatch(/2025$/);
   });
   it("dates a renewal with no start by the day it was entered", () => {
-    const r = renewal("Revenue license", 100, { startDate: null, createdAt: new Date("2026-05-10T20:00:00Z") });
+    const r = renewal("Revenue licence", 100, { startDate: null, createdAt: new Date("2026-05-10T20:00:00Z") });
     const [e] = buildTimeline({ today: TODAY, timeZone: "Asia/Colombo", renewals: [r], services: [], readings: [] });
     expect(e.date).toBe("2026-05-11"); // 01:30 the next morning in Colombo
   });

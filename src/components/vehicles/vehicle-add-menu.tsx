@@ -22,7 +22,7 @@ type Choice = "paper" | "service" | "reading";
 const OPTIONS: { key: Choice; title: string; hint: string; icon: ReactNode }[] = [
   { key: "service", title: "A service", hint: "Oil change, repairs", icon: <Wrench aria-hidden className="size-5" /> },
   { key: "reading", title: "An odometer reading", hint: "Today's km, with its date", icon: <Gauge aria-hidden className="size-5" /> },
-  { key: "paper", title: "A paper", hint: "License, insurance, emission test, invoice", icon: <FileText aria-hidden className="size-5" /> },
+  { key: "paper", title: "A paper", hint: "Licence, insurance, emission test, invoice", icon: <FileText aria-hidden className="size-5" /> },
 ];
 
 /** The choices this person may use, one button each; picking one hands over to the parent, which opens its form. */

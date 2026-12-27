@@ -64,7 +64,7 @@ export const OVERDUE_WINDOW_DAYS = 7;
 export const EVENT_WINDOW_DAYS = 7;
 
 const DATED_EVENTS = {
-  /** Revenue license, insurance, emission test. The overdue push only if still current (the source lists only current renewals). */
+  /** Revenue licence, insurance, emission test. The overdue push only if still current (the source lists only current renewals). */
   renewal: {
     verb: "ends",
     past: "has ended",

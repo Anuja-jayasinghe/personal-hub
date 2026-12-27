@@ -17,7 +17,7 @@ const SEE_ONLY: PaperCan = { records: false, files: false };
 const renewal = (over: Partial<OverviewRenewal> = {}): OverviewRenewal => ({
   id: "r1",
   vehicleId: "v1",
-  type: "Revenue license",
+  type: "Revenue licence",
   provider: null,
   startDate: "2026-02-01",
   expiryDate: "2027-01-31",

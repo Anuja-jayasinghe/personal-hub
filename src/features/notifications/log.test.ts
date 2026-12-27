@@ -41,7 +41,7 @@ beforeAll(async () => {
 const TODAY = "2026-11-23";
 const items: ReminderItem[] = [
   { id: "renewal:r1", title: "Insurance · Silver car", dueDate: "2026-12-23", href: "/vehicles/v1", kind: "renewal", notice: { what: "Insurance", who: "Silver car" } },
-  { id: "renewal:r2", title: "Revenue license · Blue bike", dueDate: "2026-12-13", href: "/vehicles/v2", kind: "renewal", notice: { what: "Revenue license", who: "Blue bike" } },
+  { id: "renewal:r2", title: "Revenue licence · Blue bike", dueDate: "2026-12-13", href: "/vehicles/v2", kind: "renewal", notice: { what: "Revenue licence", who: "Blue bike" } },
 ];
 
 function emailFor(recipient: string): Message {

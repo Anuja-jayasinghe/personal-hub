@@ -13,13 +13,13 @@ const base: { can: PaperCan; renewalTypes: string[]; documentKinds: DocKind[]; a
 describe("the new-vehicle checklist", () => {
   it("lists the four rows in the designed order for a vehicle with nothing", () => {
     const c = newVehicleChecklist(base)!;
-    expect(c.rows.map((r) => r.label)).toEqual(["Registration book", "Revenue license", "Insurance", "Emission test"]);
+    expect(c.rows.map((r) => r.label)).toEqual(["Registration book", "Revenue licence", "Insurance", "Emission test"]);
     expect(c).toMatchObject({ done: 0, total: 4 });
     expect(c.rows.every((r) => !r.done)).toBe(true);
   });
 
   it("ticks a renewal kind when a record of it exists, even an old expired or renewed one", () => {
-    const c = newVehicleChecklist({ ...base, renewalTypes: ["Revenue license", "Insurance"] })!;
+    const c = newVehicleChecklist({ ...base, renewalTypes: ["Revenue licence", "Insurance"] })!;
     expect(c.rows.map((r) => [r.kind, r.done])).toEqual([
       ["book", false],
       ["license", true],
@@ -41,7 +41,7 @@ describe("the new-vehicle checklist", () => {
   });
 
   it("ticks the book only from a book document, never from a renewal", () => {
-    expect(newVehicleChecklist({ ...base, renewalTypes: ["Revenue license"] })!.rows[0].done).toBe(false);
+    expect(newVehicleChecklist({ ...base, renewalTypes: ["Revenue licence"] })!.rows[0].done).toBe(false);
     expect(newVehicleChecklist({ ...base, documentKinds: ["book"] })!.rows[0].done).toBe(true);
     expect(newVehicleChecklist({ ...base, documentKinds: ["other", "insurance"] })!.rows[0].done).toBe(false);
   });
@@ -52,11 +52,11 @@ describe("the new-vehicle checklist", () => {
   });
 
   it("disappears once every row is done: no complete state", () => {
-    expect(newVehicleChecklist({ ...base, renewalTypes: ["Revenue license", "Insurance", "Emission test"], documentKinds: ["book"] })).toBeNull();
+    expect(newVehicleChecklist({ ...base, renewalTypes: ["Revenue licence", "Insurance", "Emission test"], documentKinds: ["book"] })).toBeNull();
   });
 
   it("stays while any one row is missing", () => {
-    const c = newVehicleChecklist({ ...base, renewalTypes: ["Revenue license", "Insurance", "Emission test"] })!;
+    const c = newVehicleChecklist({ ...base, renewalTypes: ["Revenue licence", "Insurance", "Emission test"] })!;
     expect(c).toMatchObject({ done: 3, total: 4 });
   });
 
@@ -67,7 +67,7 @@ describe("the new-vehicle checklist", () => {
   });
 
   it("a records-only person is finished after the three renewals, whatever the book says", () => {
-    expect(newVehicleChecklist({ ...base, can: RECORDS_ONLY, renewalTypes: ["Revenue license", "Insurance", "Emission test"] })).toBeNull();
+    expect(newVehicleChecklist({ ...base, can: RECORDS_ONLY, renewalTypes: ["Revenue licence", "Insurance", "Emission test"] })).toBeNull();
   });
 
   it("a person who may only add files sees all four rows, and a kept file of a renewal kind ticks it", () => {

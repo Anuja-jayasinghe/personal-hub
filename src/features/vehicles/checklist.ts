@@ -24,7 +24,7 @@ export type ChecklistKind = "book" | "license" | "insurance" | "emission";
 /** In the order of the owner-approved design. */
 export const CHECKLIST_KINDS: readonly { key: ChecklistKind; label: string }[] = [
   { key: "book", label: "Registration book" },
-  { key: "license", label: "Revenue license" },
+  { key: "license", label: "Revenue licence" },
   { key: "insurance", label: "Insurance" },
   { key: "emission", label: "Emission test" },
 ];
@@ -54,7 +54,7 @@ export function hintFor(kind: ChecklistKind, mode: "record" | "document", askOdo
 
 export function newVehicleChecklist(input: {
   can: PaperCan;
-  /** The type of each of the vehicle's renewals, current or old ("Revenue license"). */
+  /** The type of each of the vehicle's renewals, current or old ("Revenue licence"). */
   renewalTypes: readonly string[];
   /** The kinds of the vehicle's own documents (not the cover photo). Only needed when `can.files`; leave empty otherwise. */
   documentKinds: readonly DocKind[];

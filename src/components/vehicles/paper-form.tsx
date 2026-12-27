@@ -40,7 +40,7 @@ const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "a
 const MAX_BYTES = 10 * 1024 * 1024;
 
 const COPY: Record<RenewalPaperKind, { provider: string; from: string; amount: string; noNumber: string; noun: string }> = {
-  license: { provider: "Council or office (optional)", from: "Valid from", amount: "Amount paid (optional)", noNumber: "No license number to type: it is on the scan.", noun: "license" },
+  license: { provider: "Council or office (optional)", from: "Valid from", amount: "Amount paid (optional)", noNumber: "No licence number to type: it is on the scan.", noun: "licence" },
   insurance: { provider: "Insurer (optional)", from: "Valid from", amount: "Premium (optional)", noNumber: "No policy number to type: it is on the scan.", noun: "insurance" },
   emission: { provider: "Test centre (optional)", from: "Test date (valid from)", amount: "Fee (optional)", noNumber: "No certificate number to type: it is on the scan.", noun: "emission test" },
 };

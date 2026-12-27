@@ -121,7 +121,7 @@ export const appConfig = {
      * it to warn earlier for one type, e.g. { label: "Insurance", leadDays: [60, 30, 14, 7, 1, 0] }.
      */
     renewalTypes: [
-      { label: "Revenue license" },
+      { label: "Revenue licence" },
       { label: "Insurance" },
       { label: "Emission test" },
     ] as readonly { label: string; leadDays?: readonly number[] }[],

@@ -158,7 +158,7 @@ describe("a license makes its record and puts its file on it", () => {
     const { prepared, saved } = await add(license());
     expect(saved).toEqual({ ok: true });
     const [r] = await renewals();
-    expect(r).toMatchObject({ type: "Revenue license", provider: "Test Council", startDate: "2027-03-03", expiryDate: "2028-03-02", renewedAt: null });
+    expect(r).toMatchObject({ type: "Revenue licence", provider: "Test Council", startDate: "2027-03-03", expiryDate: "2028-03-02", renewedAt: null });
     expect(prepared?.ok && prepared.ownerId).toBe(r.id);
     const [f] = await files();
     expect(f).toMatchObject({ ownerType: "vehicle_renewal", ownerId: r.id, fileName: "TST-1234_license_2028-03-02.pdf", mimeType: "application/pdf", sizeBytes: 1000, title: null });
@@ -175,7 +175,7 @@ describe("a license makes its record and puts its file on it", () => {
   });
 
   it("marks the license it replaces as renewed from the new start day, as Renew does", async () => {
-    const [old] = await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue license", startDate: "2026-03-03", expiryDate: "2027-03-02" }).returning();
+    const [old] = await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue licence", startDate: "2026-03-03", expiryDate: "2027-03-02" }).returning();
     expect((await add(license())).saved).toEqual({ ok: true });
     const rows = await renewals();
     expect(rows.map((r) => [r.id === old.id, r.expiryDate, r.renewedAt?.toISOString() ?? null])).toEqual([
@@ -185,7 +185,7 @@ describe("a license makes its record and puts its file on it", () => {
   });
 
   it("with no start date renews the old one 'now' (the existing behaviour)", async () => {
-    await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue license", expiryDate: "2027-03-02" });
+    await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue licence", expiryDate: "2027-03-02" });
     const before = Date.now();
     expect((await add(license({ startDate: "" }))).saved).toEqual({ ok: true });
     const [old, fresh] = await renewals();
@@ -196,7 +196,7 @@ describe("a license makes its record and puts its file on it", () => {
   it("leaves other kinds and other vehicles alone", async () => {
     await h.db.insert(vehicleRenewals).values([
       { vehicleId: car.id, type: "Insurance", expiryDate: "2027-03-02" },
-      { vehicleId: otherCar.id, type: "Revenue license", expiryDate: "2027-03-02" },
+      { vehicleId: otherCar.id, type: "Revenue licence", expiryDate: "2027-03-02" },
     ]);
     await add(license());
     const all = await h.db.select().from(vehicleRenewals);
@@ -204,7 +204,7 @@ describe("a license makes its record and puts its file on it", () => {
   });
 
   it("an older paper being added is stored already renewed, from the start of the next later record", async () => {
-    await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue license", startDate: "2027-03-03", expiryDate: "2028-03-02" });
+    await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue licence", startDate: "2027-03-03", expiryDate: "2028-03-02" });
     const { saved } = await add(license({ startDate: "2025-03-03", expiryDate: "2026-03-02" }));
     expect(saved).toEqual({ ok: true });
     const rows = await renewals();
@@ -217,7 +217,7 @@ describe("a license makes its record and puts its file on it", () => {
   });
 
   it("keeps an older paper's days when the next later record has no start: renewed now", async () => {
-    await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue license", expiryDate: "2028-03-02" });
+    await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue licence", expiryDate: "2028-03-02" });
     await add(license({ startDate: "", expiryDate: "2026-03-02" }));
     const [history] = await renewals();
     expect(history.expiryDate).toBe("2026-03-02");
@@ -344,7 +344,7 @@ describe("it is all or nothing", () => {
   });
 
   it("a failing database step rolls everything back and removes the object: no record, the old one still current", async () => {
-    await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue license", startDate: "2026-03-03", expiryDate: "2027-03-02" });
+    await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue licence", startDate: "2026-03-03", expiryDate: "2027-03-02" });
     const before = await snapshot();
     // Storage reports a size the database cannot store, so the last write of the transaction fails, after the
     // new record was written and the old one marked renewed.
@@ -413,7 +413,7 @@ describe("who may do what", () => {
     expect((await add(license())).saved).toEqual({ ok: true });
     expect(await renewals()).toEqual([]);
     const [f] = await files();
-    expect(f).toMatchObject({ ownerType: "vehicle", ownerId: car.id, fileName: "TST-1234_license_2028-03-02.pdf", title: "Revenue license until 2028-03-02" });
+    expect(f).toMatchObject({ ownerType: "vehicle", ownerId: car.id, fileName: "TST-1234_license_2028-03-02.pdf", title: "Revenue licence until 2028-03-02" });
     // A service invoice is kept as an Other paper, and no service is made.
     expect((await add({ kind: "service", fields: { serviceDate: "2026-06-14", serviceType: "Oil change" } })).saved).toEqual({ ok: true });
     expect(await services()).toEqual([]);
@@ -537,7 +537,7 @@ describe("a person cannot reach more than their grants by crafting the request",
 
   it("taking another record's id as the new record's id fails whole: nothing is renewed, the object is removed", async () => {
     const [theirs] = await h.db.insert(vehicleRenewals).values({ vehicleId: otherCar.id, type: "Insurance", expiryDate: "2027-01-01" }).returning();
-    await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue license", startDate: "2026-03-03", expiryDate: "2027-03-02" });
+    await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue licence", startDate: "2026-03-03", expiryDate: "2027-03-02" });
     const crafted = `vehicle_renewal/${theirs.id}/${crypto.randomUUID()}-x.pdf`;
     h.objects.set(crafted, { size: 1000, contentType: "application/pdf" });
     const before = { ...(await snapshot()), objects: [] as string[] };
@@ -549,7 +549,7 @@ describe("a person cannot reach more than their grants by crafting the request",
   });
 
   it("a record's twin on another vehicle is not a twin", async () => {
-    await h.db.insert(vehicleRenewals).values({ vehicleId: otherCar.id, type: "Revenue license", expiryDate: "2028-03-02" });
+    await h.db.insert(vehicleRenewals).values({ vehicleId: otherCar.id, type: "Revenue licence", expiryDate: "2028-03-02" });
     const { saved } = await add(license());
     expect(saved).toEqual({ ok: true });
     expect(await renewals()).toHaveLength(1);
@@ -558,7 +558,7 @@ describe("a person cannot reach more than their grants by crafting the request",
   });
 
   it("the attach flag cannot choose which record gets the file: the server finds the twin on this vehicle", async () => {
-    const [theirs] = await h.db.insert(vehicleRenewals).values({ vehicleId: otherCar.id, type: "Revenue license", expiryDate: "2030-01-01" }).returning();
+    const [theirs] = await h.db.insert(vehicleRenewals).values({ vehicleId: otherCar.id, type: "Revenue licence", expiryDate: "2030-01-01" }).returning();
     const { saved } = await add({ ...license(), attach: true });
     expect(saved).toEqual({ ok: true });
     expect((await files()).map((f) => f.ownerId)).not.toContain(theirs.id);
@@ -568,9 +568,9 @@ describe("a person cannot reach more than their grants by crafting the request",
 
 describe("no duplicates", () => {
   it("offers to attach the file to the same-day record that has none, and then does, without a new record", async () => {
-    const [twin] = await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue license", startDate: "2027-03-03", expiryDate: "2028-03-02" }).returning();
+    const [twin] = await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue licence", startDate: "2027-03-03", expiryDate: "2028-03-02" }).returning();
     const first = await add(license());
-    expect(first.prepared).toEqual({ ok: false, error: "A license ending 2 Mar 2028 is already saved, without its scan.", canAttach: true });
+    expect(first.prepared).toEqual({ ok: false, error: "A licence ending 2 Mar 2028 is already saved, without its scan.", canAttach: true });
     expect(h.signed).toEqual([]);
     expect(await files()).toEqual([]);
 
@@ -583,19 +583,19 @@ describe("no duplicates", () => {
   });
 
   it("attaching to the twin does not renew anything or change the record", async () => {
-    const [older] = await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue license", startDate: "2026-03-03", expiryDate: "2027-03-02" }).returning();
-    const [twin] = await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue license", provider: "Kept", startDate: "2027-03-03", expiryDate: "2028-03-02" }).returning();
+    const [older] = await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue licence", startDate: "2026-03-03", expiryDate: "2027-03-02" }).returning();
+    const [twin] = await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue licence", provider: "Kept", startDate: "2027-03-03", expiryDate: "2028-03-02" }).returning();
     await add({ ...license({ provider: "Changed" }), attach: true });
     const rows = await renewals();
     expect(rows.map((r) => [r.id, r.provider, r.renewedAt])).toEqual([[older.id, null, null], [twin.id, "Kept", null]]);
   });
 
   it("refuses when the same-day record already has its scan, and uploads nothing", async () => {
-    const [twin] = await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue license", expiryDate: "2028-03-02" }).returning();
+    const [twin] = await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue licence", expiryDate: "2028-03-02" }).returning();
     await h.db.insert(attachments).values({ ownerType: "vehicle_renewal", ownerId: twin.id, storagePath: `vehicle_renewal/${twin.id}/x`, fileName: "a.pdf", mimeType: "application/pdf", sizeBytes: 1 });
     for (const attach of [false, true]) {
       const { prepared } = await add({ ...license(), attach });
-      expect(prepared).toEqual({ ok: false, error: "A license ending 2 Mar 2028 is already saved with its scan." });
+      expect(prepared).toEqual({ ok: false, error: "A licence ending 2 Mar 2028 is already saved with its scan." });
     }
     expect(h.signed).toEqual([]);
     expect(await renewals()).toHaveLength(1);
@@ -603,17 +603,17 @@ describe("no duplicates", () => {
   });
 
   it("refuses a record with no file when one already exists, with or without its scan", async () => {
-    const [twin] = await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue license", expiryDate: "2028-03-02" }).returning();
-    expect((await add(license(), { file: false })).saved).toEqual({ ok: false, error: "A license ending 2 Mar 2028 is already saved, without its scan." });
+    const [twin] = await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue licence", expiryDate: "2028-03-02" }).returning();
+    expect((await add(license(), { file: false })).saved).toEqual({ ok: false, error: "A licence ending 2 Mar 2028 is already saved, without its scan." });
     await h.db.insert(attachments).values({ ownerType: "vehicle_renewal", ownerId: twin.id, storagePath: `vehicle_renewal/${twin.id}/x`, fileName: "a.pdf", mimeType: "application/pdf", sizeBytes: 1 });
-    expect((await add(license(), { file: false })).saved).toEqual({ ok: false, error: "A license ending 2 Mar 2028 is already saved with its scan." });
+    expect((await add(license(), { file: false })).saved).toEqual({ ok: false, error: "A licence ending 2 Mar 2028 is already saved with its scan." });
     expect(await renewals()).toHaveLength(1);
   });
 
   it("a person who may only add records is told it exists and cannot attach", async () => {
     signIn(RECORDS_ONLY);
-    await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue license", expiryDate: "2028-03-02" });
-    expect((await add({ ...license(), attach: true }, { file: false })).saved).toEqual({ ok: false, error: "A license ending 2 Mar 2028 is already saved, without its scan." });
+    await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue licence", expiryDate: "2028-03-02" });
+    expect((await add({ ...license(), attach: true }, { file: false })).saved).toEqual({ ok: false, error: "A licence ending 2 Mar 2028 is already saved, without its scan." });
     expect(await files()).toEqual([]);
   });
 
@@ -623,7 +623,7 @@ describe("no duplicates", () => {
     h.objects.set(prepared.path, { size: 1000, contentType: "application/pdf" });
     // Meanwhile somebody else saves the same license... after the check in planPaper would not see it; here before, so
     // savePaper's own check sees it first. Either way: one record only, and no object left.
-    await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue license", expiryDate: "2028-03-02" });
+    await h.db.insert(vehicleRenewals).values({ vehicleId: car.id, type: "Revenue licence", expiryDate: "2028-03-02" });
     const saved = await savePaper({ vehicleId: car.id, ...license(), upload: { path: prepared.path, ownerId: prepared.ownerId } });
     expect(saved).toMatchObject({ ok: false, canAttach: true });
     expect(await renewals()).toHaveLength(1);
@@ -634,7 +634,7 @@ describe("no duplicates", () => {
   it("a different kind or a different end date is not a twin", async () => {
     await h.db.insert(vehicleRenewals).values([
       { vehicleId: car.id, type: "Insurance", expiryDate: "2028-03-02" },
-      { vehicleId: car.id, type: "Revenue license", expiryDate: "2028-03-01" },
+      { vehicleId: car.id, type: "Revenue licence", expiryDate: "2028-03-01" },
     ]);
     expect((await add(license())).saved).toEqual({ ok: true });
     expect(await renewals()).toHaveLength(3);

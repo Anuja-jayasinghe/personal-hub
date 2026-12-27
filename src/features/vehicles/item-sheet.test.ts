@@ -40,9 +40,9 @@ const file = (ownerId: string, name = "TEST-1_license_2027-01-01.pdf"): SheetFil
 
 describe("a renewal's sheet", () => {
   const build = (access: ReturnType<typeof sheetAccess>, o: { sample?: boolean; withFile?: boolean; expiresIn?: number } = {}) => {
-    const r = renewal("Revenue license", o.expiresIn ?? 100);
-    const old = renewal("Revenue license", -265, { renewedAt: new Date("2026-01-01T00:00:00Z") });
-    const older = renewal("Revenue license", -630, { renewedAt: new Date("2025-01-01T00:00:00Z") });
+    const r = renewal("Revenue licence", o.expiresIn ?? 100);
+    const old = renewal("Revenue licence", -265, { renewedAt: new Date("2026-01-01T00:00:00Z") });
+    const older = renewal("Revenue licence", -630, { renewedAt: new Date("2025-01-01T00:00:00Z") });
     const other = renewal("Insurance", -265);
     const files = o.withFile === false ? [] : [file(r.id)];
     return { r, old, older, model: renewalSheet({ renewal: r, renewals: [r, old, older, other], files, today: TODAY, access, sample: o.sample ?? false }) };

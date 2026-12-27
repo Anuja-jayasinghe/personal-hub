@@ -1,10 +1,20 @@
-import { check, date, index, integer, numeric, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { check, customType, date, index, integer, numeric, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { createdAt, updatedAt } from "./_columns";
 import { vehicles } from "./vehicles";
 
 /**
- * Renewals that expire (Phase 1.3): revenue license, insurance, emission test. The type is
+ * The app says "Revenue licence" (C398), while saved records keep the older "Revenue license": the column translates
+ * both ways. So no record had to be rewritten, and versions before and after the change read the same rows.
+ */
+const renewalType = customType<{ data: string; driverData: string }>({
+  dataType: () => "text",
+  fromDriver: (saved) => (saved === "Revenue license" ? "Revenue licence" : saved),
+  toDriver: (type) => (type === "Revenue licence" ? "Revenue license" : type),
+});
+
+/**
+ * Renewals that expire (Phase 1.3): revenue licence, insurance, emission test. The type is
  * validated against the list in app.config.ts rather than a database check, so adding a type
  * needs no migration. Documents hang off a renewal as attachments with owner type
  * "vehicle_renewal".
@@ -21,7 +31,7 @@ export const vehicleRenewals = pgTable(
     vehicleId: uuid("vehicle_id")
       .notNull()
       .references(() => vehicles.id, { onDelete: "cascade" }),
-    type: text("type").notNull(),
+    type: renewalType("type").notNull(),
     provider: text("provider"),
     /**
      * UNUSED since issue #189: the policy, licence or certificate number is on the attached scan, so the

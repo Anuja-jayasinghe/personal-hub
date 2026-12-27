@@ -91,7 +91,7 @@ describe("categorising a paper", () => {
   });
 
   it("maps renewal types to their category", () => {
-    expect(kindOfRenewalType("Revenue license")).toBe("license");
+    expect(kindOfRenewalType("Revenue licence")).toBe("license");
     expect(kindOfRenewalType("Insurance")).toBe("insurance");
     expect(kindOfRenewalType("Emission test")).toBe("emission");
     expect(kindOfRenewalType("Fitness certificate")).toBe("other");
@@ -113,7 +113,7 @@ describe("renewal files in their category", () => {
 
   it("joins a Documents upload only to a renewal of the same kind and valid-until", () => {
     const papers = only({
-      renewals: [renewal("r1", "Revenue license", "2026-02-13", "2027-02-12")],
+      renewals: [renewal("r1", "Revenue licence", "2026-02-13", "2027-02-12")],
       documents: [file("same", "CAB-1234_license_2027-02-12.pdf"), file("date", "CAB-1234_license_2026-02-12.pdf"), file("kind", "CAB-1234_insurance_2027-02-12.pdf")],
     });
     expect(papers.find((p) => p.renewalId === "r1")?.files.map((f) => f.id)).toEqual(["same"]);
@@ -138,9 +138,9 @@ describe("current versus earlier", () => {
   it("takes the renewal in force as current and keeps the rest newest first", () => {
     const papers = only({
       renewals: [
-        renewal("old", "Revenue license", "2014-02-13", "2015-02-12", { renewedAt: new Date("2015-02-10") }),
-        renewal("now", "Revenue license", "2026-02-13", "2027-02-12"),
-        renewal("mid", "Revenue license", "2025-02-13", "2026-02-12", { renewedAt: new Date("2026-02-10") }),
+        renewal("old", "Revenue licence", "2014-02-13", "2015-02-12", { renewedAt: new Date("2015-02-10") }),
+        renewal("now", "Revenue licence", "2026-02-13", "2027-02-12"),
+        renewal("mid", "Revenue licence", "2025-02-13", "2026-02-12", { renewedAt: new Date("2026-02-10") }),
       ],
     });
     const license = group(papers, "license");
@@ -235,10 +235,10 @@ describe("current versus earlier", () => {
 describe("gaps between papers", () => {
   const papers = only({
     renewals: [
-      renewal("a", "Revenue license", "2026-02-13", "2027-02-12"),
-      renewal("b", "Revenue license", "2025-02-13", "2026-02-12", { renewedAt: new Date() }),
-      renewal("c", "Revenue license", "2022-02-13", "2025-02-12", { renewedAt: new Date() }),
-      renewal("d", "Revenue license", "2014-02-13", "2015-02-12", { renewedAt: new Date() }),
+      renewal("a", "Revenue licence", "2026-02-13", "2027-02-12"),
+      renewal("b", "Revenue licence", "2025-02-13", "2026-02-12", { renewedAt: new Date() }),
+      renewal("c", "Revenue licence", "2022-02-13", "2025-02-12", { renewedAt: new Date() }),
+      renewal("d", "Revenue licence", "2014-02-13", "2015-02-12", { renewedAt: new Date() }),
     ],
   });
 
@@ -265,7 +265,7 @@ describe("gaps between papers", () => {
 describe("urgency order", () => {
   it("puts the soonest expiry first, then the book, then other papers, then empty categories", () => {
     const papers = only({
-      renewals: [renewal("l", "Revenue license", null, "2027-02-12"), renewal("i", "Insurance", null, "2026-12-23"), renewal("late", "Emission test", null, "2026-11-20")],
+      renewals: [renewal("l", "Revenue licence", null, "2027-02-12"), renewal("i", "Insurance", null, "2026-12-23"), renewal("late", "Emission test", null, "2026-11-20")],
       documents: [file("b", "CAB-1234_book_2014-02-13.pdf"), file("o", "CAB-1234_service-invoice_2026-05-01.pdf")],
     });
     expect(byUrgency(groupPapers(papers, TODAY)).map((g) => g.kind)).toEqual(["emission", "insurance", "license", "book", "other"]);
@@ -321,7 +321,7 @@ describe("at-a-glance tiles (issue #211)", () => {
     expect(glanceGroups(groups).map((g) => g.kind)).toEqual(["book", "insurance"]);
     expect(glanceGroups(tilesOf({}))).toEqual([]);
     const all = tilesOf({
-      renewals: [renewal("l", "Revenue license", null, "2027-02-12"), renewal("i", "Insurance", null, "2027-05-01"), renewal("e", "Emission test", null, "2027-03-05")],
+      renewals: [renewal("l", "Revenue licence", null, "2027-02-12"), renewal("i", "Insurance", null, "2027-05-01"), renewal("e", "Emission test", null, "2027-03-05")],
       documents: [file("b", "CAB-1234_book_2014-02-13.pdf"), file("o", "CAB-1234_service-invoice_2026-05-01.pdf")],
     });
     expect(glanceGroups(all).map((g) => g.kind)).toEqual(["book", "license", "emission", "insurance", "other"]);
@@ -329,7 +329,7 @@ describe("at-a-glance tiles (issue #211)", () => {
 
   it("opens the current paper, and with none current the newest one on file", () => {
     const groups = tilesOf({
-      renewals: [renewal("old", "Revenue license", null, "2026-01-31", { renewedAt: new Date("2026-01-30") })],
+      renewals: [renewal("old", "Revenue licence", null, "2026-01-31", { renewedAt: new Date("2026-01-30") })],
       documents: [
         file("b1", "CAB-1234_book_2010-01-01.pdf"),
         file("b2", "CAB-1234_book_2014-02-13.pdf"),
@@ -345,7 +345,7 @@ describe("at-a-glance tiles (issue #211)", () => {
     expect(target("license")).toBe("r:old"); // only an earlier one: the newest of those
     expect(target("emission")).toBeUndefined();
 
-    const current = tilesOf({ renewals: [renewal("n", "Revenue license", null, "2027-02-12"), renewal("o", "Revenue license", null, "2026-02-12", { renewedAt: new Date("2026-02-01") })] });
+    const current = tilesOf({ renewals: [renewal("n", "Revenue licence", null, "2027-02-12"), renewal("o", "Revenue licence", null, "2026-02-12", { renewedAt: new Date("2026-02-01") })] });
     expect(glanceTarget(current.find((g) => g.kind === "license")!)?.key).toBe("r:n");
   });
 
@@ -359,7 +359,7 @@ describe("at-a-glance tiles (issue #211)", () => {
 
   it("labels with real information only", () => {
     const groups = tilesOf({
-      renewals: [renewal("l", "Revenue license", null, "2026-12-23"), renewal("e", "Emission test", null, "2026-11-20"), renewal("i", "Insurance", null, "2026-11-23")],
+      renewals: [renewal("l", "Revenue licence", null, "2026-12-23"), renewal("e", "Emission test", null, "2026-11-20"), renewal("i", "Insurance", null, "2026-11-23")],
       renewalFiles: new Map([
         ["l", [file("fl", "CAB-1234_license_2026-12-23.pdf")]],
         ["e", [file("fe", "CAB-1234_emission_2026-11-20.pdf")]],
@@ -392,7 +392,7 @@ describe("at-a-glance tiles (issue #211)", () => {
 
   it("uses singular days, counts books, and falls back to a paper count", () => {
     const days = (iso: string) =>
-      glanceLabel(tilesOf({ renewals: [renewal("l", "Revenue license", null, iso)], renewalFiles: new Map([["l", [file("f", "CAB-1234_license_x.pdf")]]]) }).find((x) => x.kind === "license")!, TODAY);
+      glanceLabel(tilesOf({ renewals: [renewal("l", "Revenue licence", null, iso)], renewalFiles: new Map([["l", [file("f", "CAB-1234_license_x.pdf")]]]) }).find((x) => x.kind === "license")!, TODAY);
     expect(days("2026-11-24")).toEqual({ text: "1 day left", tone: "overdue" });
     expect(days("2026-11-22")).toEqual({ text: "1 day late", tone: "overdue" });
 
