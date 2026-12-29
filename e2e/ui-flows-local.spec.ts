@@ -107,10 +107,10 @@ test.describe("local signed-in reading and bill flows", () => {
       await page.goto("/electricity");
       await page.getByRole("button", { name: "Read the meters" }).click();
       const readings = page.getByRole("dialog", { name: "Read the meters" });
-      const typedReading = readings.locator(`input[name="value:${meterId}"]`);
+      const typedReading = readings.locator(`[id="reading-${meterId}"]`);
       await typedReading.fill("00351");
       // With the TEST meter there are three: nothing is filled in then (C477), so there is no saving yet.
-      await expect(readings.getByRole("button", { name: /^Enter (both readings|every reading)$/ })).toBeDisabled();
+      await expect(readings.getByRole("button", { name: /^Enter (a reading|both readings|every reading)$/ })).toBeDisabled();
       await expect(typedReading).toHaveValue("00351");
       const saved = await sql`select id from electricity_readings where meter_id = ${meterId}`;
       expect(saved).toHaveLength(0);
@@ -126,7 +126,7 @@ test.describe("local signed-in reading and bill flows", () => {
     await page.goto("/electricity");
     await page.getByRole("button", { name: "Read the meters" }).click();
     const readingSheet = page.getByRole("dialog", { name: "Read the meters" });
-    await readingSheet.locator('input[name^="value:"]').first().fill("00001");
+    await readingSheet.locator("input[data-reading]").first().fill("00001");
     await expect(readingSheet.getByText(/Lower than the last reading/)).toBeVisible();
     await readingSheet.getByRole("button", { name: "Close" }).click();
     await expect(page.getByRole("button", { name: "Read the meters" })).toBeFocused();

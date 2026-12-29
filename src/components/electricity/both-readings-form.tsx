@@ -1,13 +1,13 @@
 "use client";
 
 import { useActionState, useCallback, useState, type FormEvent } from "react";
-import { cursorAtEnd, DIGITS, DigitWindows } from "@/components/electricity/digit-windows";
+import { cursorAtEnd, DIGITS, digitsLeft, DigitWindows } from "@/components/electricity/digit-windows";
 import { LiveQuestion } from "@/components/electricity/live-question";
 import { SaveButton, type SavePhase } from "@/components/shared/save-button";
 import { DateInput } from "@/components/ui/date-input";
 import { addReadings } from "@/features/electricity/actions";
 import { computeLimits, type LimitRules } from "@/features/electricity/limits";
-import { carriedOver, cleanKwh, previewReading, unusualRise, wholeUnits } from "@/features/electricity/readings-batch";
+import { carriedOver, cleanKwh, fullReading, givenDigits, keptDigits, previewReading, rolledOver, unusualRise, wholeUnits } from "@/features/electricity/readings-batch";
 import { formatKwh } from "@/features/electricity/usage";
 import { initialActionState } from "@/features/shared/types";
 import { dayMonthIn } from "@/lib/dates";
@@ -32,8 +32,12 @@ export function BothReadingsForm({ meters: current, rules, liveId = null, askLiv
   const [state, formAction, pending] = useActionState(addReadings, initialActionState);
   // As they were when the form opened: a save refreshes the page underneath, and the figures must not jump while it says "Saved".
   const [meters] = useState(current);
-  const [typed, setTyped] = useState<Record<string, string>>({});
+  // What was pressed: the last three digits, or all five (C478). `typed` is the reading it stands for.
+  const [keyed, setKeyed] = useState<Record<string, string>>({});
   const [date, setDate] = useState(defaultDate);
+  const given = (m: MeterForEntry) => givenDigits(m, date, defaultDate);
+  const full = (m: MeterForEntry, digits: string) => fullReading(digits, m.lastValue, given(m));
+  const typed: Record<string, string> = Object.fromEntries(meters.map((m) => [m.id, full(m, keyed[m.id] ?? "")]));
   const [asking, setAsking] = useState(false);
   // The values already queried as unusual: sending the same ones again saves them (C215).
   const [queried, setQueried] = useState("");
@@ -82,19 +86,20 @@ export function BothReadingsForm({ meters: current, rules, liveId = null, askLiv
   const limits = computeLimits(meters.map((m) => ({ id: m.id, used: usedNow(m), dailyAverage: null, projected: null })), rules).meters;
 
   const type = (m: MeterForEntry, field: HTMLInputElement) => {
-    const value = field.value.replace(/\D/g, "").slice(0, DIGITS);
-    setTyped((t) => ({ ...t, [m.id]: value }));
+    const digits = keptDigits(field.value, m.lastValue, given(m));
+    const value = full(m, digits);
+    setKeyed((t) => ({ ...t, [m.id]: digits }));
     // The other meter takes its last reading: nothing more to type.
     if (carriedOver(meters, { ...typed, [m.id]: value }, date, defaultDate)) return;
-    // All five are in: on to the meter that has none yet.
+    // All are in: on to the meter that has none yet.
     const next = meters.find((o) => o.id !== m.id && !typed[o.id]);
     if (value.length === DIGITS && (typed[m.id] ?? "").length < DIGITS && next && document.activeElement === field) {
-      field.form?.querySelector<HTMLInputElement>(`[name="value:${next.id}"]`)?.focus({ preventScroll: true });
+      field.form?.querySelector<HTMLInputElement>(`#${CSS.escape(`reading-${next.id}`)}`)?.focus({ preventScroll: true });
     }
   };
 
   if (asking) {
-    return <LiveQuestion meters={meters.map((m) => ({ id: m.id, name: m.name, reading: readingOf(m) }))} carried={carried && state.id ? { meterId: carried.id, readingId: state.id } : null} liveId={liveId} date={date} onDone={() => onDone?.()} />;
+    return <LiveQuestion meters={meters.map((m) => ({ id: m.id, name: m.name, reading: readingOf(m), given: given(m), lastDate: m.lastDate }))} carried={carried && state.id ? { meterId: carried.id, readingId: state.id } : null} liveId={liveId} date={date} onDone={() => onDone?.()} />;
   }
 
   return (
@@ -106,12 +111,16 @@ export function BothReadingsForm({ meters: current, rules, liveId = null, askLiv
         const preview = previewReading(m.lastDate && date >= m.lastDate ? m.lastValue : null, partial ? "" : entry);
         const before = m.lastValue === null ? null : five(m.lastValue);
         const limit = limits.find((l) => l.id === m.id)!;
+        const digits = keyed[m.id] ?? "";
+        // Someone typing all five has the first two in their own boxes as well.
+        const own = digits.length > DIGITS - given(m) ? 0 : given(m);
+        const turned = rise(m) && rolledOver(digits, m.lastValue, given(m));
         const isCarried = carried?.id === m.id;
         const hintId = `reading-hint-${m.id}`;
         return (
           <div
             key={m.id}
-            className={`flex min-w-0 flex-col gap-3 rounded-[1.25rem] border bg-background px-3 py-3.5 @3xl:gap-4 @3xl:rounded-3xl @3xl:p-5 transition-colors has-[[aria-invalid=true]]:border-destructive md:bg-[#0A0A0A] ${rise(m) && queried ? "border-status-soon" : "has-[[data-reading]:focus]:border-foreground"}`}
+            className={`flex min-w-0 flex-col gap-3 rounded-[1.25rem] border bg-background px-3 py-3.5 @3xl:gap-4 @3xl:rounded-3xl @3xl:p-5 transition-colors has-[[aria-invalid=true]]:border-destructive md:bg-[#0A0A0A] ${turned || (rise(m) && queried) ? "border-status-soon" : "has-[[data-reading]:focus]:border-foreground"}`}
           >
             {/* The field lies unseen over the name, the bar and the windows, so a tap on any of them types (C211). */}
             <div className="group relative flex flex-col gap-3 @3xl:gap-5">
@@ -139,17 +148,16 @@ export function BothReadingsForm({ meters: current, rules, liveId = null, askLiv
                 <span className="block h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${Math.min(100, (limit.used / limit.limit) * 100)}%`, background: HEAT[limit.state] }} />
               </span>
               {/* The last reading waits in the windows, dim, so you know which meter this is; what you type turns white over it (C417). */}
-              <DigitWindows entry={entry} before={before} carried={isCarried} />
+              <DigitWindows entry={entry} before={before} given={own} carried={isCarried} />
               <input
                 id={`reading-${m.id}`}
-                name={`value:${m.id}`}
                 data-reading
                 type="text"
                 inputMode="numeric"
                 pattern="[0-9]*"
                 enterKeyHint="next"
                 autoComplete="off"
-                value={entry}
+                value={digits}
                 aria-describedby={hintId}
                 aria-invalid={preview.state === "lower" || preview.state === "invalid" ? true : undefined}
                 onChange={(e) => type(m, e.currentTarget)}
@@ -158,19 +166,21 @@ export function BothReadingsForm({ meters: current, rules, liveId = null, askLiv
                 className="absolute inset-0 size-full cursor-pointer text-base opacity-0"
               />
             </div>
+            <input type="hidden" name={`value:${m.id}`} value={entry} />
             {isCarried ? <input type="hidden" name={`last:${m.id}`} value={carried.value} /> : null}
             <p id={hintId} aria-live="polite" className="min-h-5 text-[0.8125rem] font-medium @3xl:min-h-6 @3xl:text-base">
-              {preview.state === "ok" && preview.delta !== null ? (
+              {turned ? <span className="text-status-soon">Lower than last time, so it counts as {formatKwh(toCents(entry))}. Check it.</span> : null}
+              {!turned && preview.state === "ok" && preview.delta !== null ? (
                 <span className="text-status-ok">+{formatKwh(preview.delta)} since the last reading</span>
               ) : null}
               {preview.state === "lower" ? (
                 <span className="text-destructive">Lower than the last reading ({formatKwh(preview.last)}). Check the number.</span>
               ) : null}
               {preview.state === "invalid" ? <span className="text-destructive">Enter a whole number like 17489.</span> : null}
-              {rise(m) && queried ? <span className="block text-status-soon">This much is unusual usage. Check it.</span> : null}
+              {!turned && rise(m) && queried ? <span className="block text-status-soon">This much is unusual usage. Check it.</span> : null}
               {preview.state === "empty" ? (
                 <span className="font-normal text-muted-foreground">
-                  {isCarried ? <>Same as last time<span className="sr-only">: {before}</span></> : partial ? `${DIGITS - entry.length} more ${DIGITS - entry.length === 1 ? "digit" : "digits"}` : before ? <>Last reading{m.lastDate ? `, ${dayMonthIn(m.lastDate, defaultDate)}` : ""}<span className="sr-only">: {before}</span></> : "No reading yet."}
+                  {isCarried ? <>Same as last time<span className="sr-only">: {before}</span></> : partial ? digitsLeft(digits.length, given(m)) : before ? <>Last reading{m.lastDate ? `, ${dayMonthIn(m.lastDate, defaultDate)}` : ""}<span className="sr-only">: {before}</span>{given(m) ? " · type the last three" : ""}</> : "No reading yet."}
                 </span>
               ) : null}
             </p>
@@ -190,6 +200,8 @@ export function BothReadingsForm({ meters: current, rules, liveId = null, askLiv
           words={date === defaultDate ? "Today" : dayMonthIn(date, defaultDate)}
           onChange={(e) => {
             if (!e.target.value) return;
+            // Another day may need all five digits: what was typed stays, as the reading it stood for.
+            setKeyed(typed);
             setDate(e.target.value);
           }}
           className="min-h-11 rounded-full px-3.5 font-mono text-[0.8125rem] text-muted-foreground hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -203,7 +215,7 @@ export function BothReadingsForm({ meters: current, rules, liveId = null, askLiv
       ) : null}
 
       <SaveButton type="submit" phase={phase} disabled={!ready} onSaved={saved}>
-        {queried === signature && unusual.length > 0 ? "Save anyway" : filled ? "Save readings" : meters.length === 1 ? "Enter the reading" : meters.length === 2 ? "Enter both readings" : "Enter every reading"}
+        {queried === signature && unusual.length > 0 ? "Save anyway" : filled ? "Save readings" : meters.length === 1 ? "Enter the reading" : meters.length === 2 && date === defaultDate && !meters.some((m) => typed[m.id].length === DIGITS) ? "Enter a reading" : meters.length === 2 ? "Enter both readings" : "Enter every reading"}
       </SaveButton>
     </form>
   );

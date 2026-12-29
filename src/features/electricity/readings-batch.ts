@@ -31,6 +31,42 @@ export function cleanKwh(raw: string | undefined): string | null {
 /** A meter as the reading form knows it: its last reading (hundredths) and that reading's day. */
 export type LastRead = { id: string; lastValue: number | null; lastDate: string | null };
 
+/** Within this many days a meter cannot have used 1,000 units unnoticed (`DAILY_RISE_CAP` a day stays below 900). */
+const SHORT_ENTRY_DAYS = 30;
+
+/**
+ * How many leading digits the hub fills in itself (C478): two, so only the last three are typed. A reading only goes
+ * up, so the first two follow from the last one. Not for an earlier day or a last reading too long ago, where three
+ * digits could stand for more than one reading: then all five are typed (0).
+ */
+export function givenDigits(m: LastRead, date: string, today: string): 0 | 2 {
+  if (date !== today || !isBefore(m, date) || m.lastValue! >= 9_900_000) return 0;
+  return daysBetween(m.lastDate!, date) <= SHORT_ENTRY_DAYS ? 2 : 0;
+}
+
+const leadOf = (whole: number) => String(Math.floor(whole / 1000)).padStart(2, "0");
+
+/** What stays of the digits typed: three, or all five by someone who starts with the first two out of habit. */
+export function keptDigits(raw: string, lastValue: number | null, given: number): string {
+  const digits = raw.replace(/\D/g, "").slice(0, 5);
+  if (!given || lastValue === null || digits.length <= 3) return digits;
+  const whole = wholeUnits(lastValue) / 100;
+  return digits.startsWith(leadOf(whole)) || digits.startsWith(leadOf(whole + 1000)) ? digits : digits.slice(0, 3);
+}
+
+/** The five digits meant by the three typed: the first reading from the last one on that ends in them. Anything else stays as typed. */
+export function fullReading(digits: string, lastValue: number | null, given: number): string {
+  if (!given || lastValue === null || digits.length !== 3) return digits;
+  const whole = wholeUnits(lastValue) / 100;
+  const value = Math.floor(whole / 1000) * 1000 + Number(digits);
+  return String(value < whole ? value + 1000 : value).padStart(5, "0");
+}
+
+/** True when the three digits are below the last reading's, so the first two had to move on. */
+export function rolledOver(digits: string, lastValue: number | null, given: number): boolean {
+  return !!given && lastValue !== null && digits.length === 3 && Number(digits) < (wholeUnits(lastValue) / 100) % 1000;
+}
+
 /**
  * The one meter that takes its last reading again because only the other was read (C477), or null. Only one
  * meter carries the house at a time, so when one has moved the other is taken as standing still. That holds for

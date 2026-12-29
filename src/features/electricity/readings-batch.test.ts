@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { carriedOver, cleanKwh, parseBatch, previewReading, unusualRise } from "./readings-batch";
+import { carriedOver, cleanKwh, fullReading, givenDigits, keptDigits, parseBatch, previewReading, rolledOver, unusualRise } from "./readings-batch";
 
 const A = { meterId: "a", name: "Meter A" };
 const B = { meterId: "b", name: "Meter B" };
@@ -91,5 +91,40 @@ describe("the meter that takes its last reading again (C477)", () => {
     expect(carriedOver([{ id: "a", lastValue: null, lastDate: null }, resting], { a: "17500" }, today, today)).toBeNull();
     expect(carriedOver([live], { a: "17500" }, today, today)).toBeNull();
     expect(carriedOver([...both, { ...resting, id: "c" }], { a: "17500" }, today, today)).toBeNull();
+  });
+});
+
+describe("typing the last three digits (C478)", () => {
+  const m = (whole: number, lastDate = "2026-01-01") => ({ id: "a", lastValue: whole * 100, lastDate });
+
+  it("gives the first two for today only, and only while the last reading is a month old or less", () => {
+    expect(givenDigits(m(10687), "2026-01-31", "2026-01-31")).toBe(2);
+    expect(givenDigits(m(10687), "2026-02-01", "2026-02-01")).toBe(0);
+    expect(givenDigits(m(10687), "2026-01-04", "2026-01-05")).toBe(0);
+    expect(givenDigits(m(99500), "2026-01-05", "2026-01-05")).toBe(0);
+    expect(givenDigits({ id: "a", lastValue: null, lastDate: null }, "2026-01-05", "2026-01-05")).toBe(0);
+  });
+  it("is the first reading from the last one on that ends in the three digits", () => {
+    expect(fullReading("700", 1068740, 2)).toBe("10700");
+    expect(fullReading("687", 1068740, 2)).toBe("10687");
+    expect(fullReading("012", 1098700, 2)).toBe("11012");
+    expect(fullReading("005", 999000, 2)).toBe("10005");
+    expect(fullReading("360", 35100, 2)).toBe("00360");
+  });
+  it("leaves unfinished digits and all five alone", () => {
+    for (const d of ["", "7", "70", "1070", "10700"]) expect(fullReading(d, 1068700, 2)).toBe(d);
+    expect(fullReading("700", 1068700, 0)).toBe("700");
+  });
+  it("lets the whole number be typed out of habit, and ignores a digit too many", () => {
+    expect(keptDigits("10700", 1068700, 2)).toBe("10700");
+    expect(keptDigits("1101", 1068700, 2)).toBe("1101");
+    expect(keptDigits("7005", 1068700, 2)).toBe("700");
+    expect(keptDigits("70a0", 1068700, 2)).toBe("700");
+    expect(keptDigits("123456", 1068700, 0)).toBe("12345");
+  });
+  it("knows when the first two moved on, and a near slip is an unusual rise even after a month", () => {
+    expect(rolledOver("686", 1068700, 2)).toBe(true);
+    expect(rolledOver("687", 1068700, 2)).toBe(false);
+    expect(unusualRise(1068700, "2026-01-01", Number(fullReading("686", 1068700, 2)) * 100, "2026-01-31")).toBe(true);
   });
 });
