@@ -1,17 +1,9 @@
+import styles from "@/components/shared/arrival.module.css"
 import { cn } from "cn"
 
+/** The place of a picture or a block still to come. It has the colour, the 0.2 s wait and the passing light of a `Slot`. */
 function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="skeleton"
-      // A slow light passing over the block (DESIGN.md, Motion: 1.6 s shimmer), instead of a pulse.
-      className={cn(
-        "relative overflow-hidden rounded-md bg-muted after:absolute after:inset-0 after:animate-[hub-shimmer_1.6s_ease-in-out_infinite] after:bg-linear-to-r after:from-transparent after:via-foreground/6 after:to-transparent",
-        className
-      )}
-      {...props}
-    />
-  )
+  return <div data-slot="skeleton" className={cn("rounded-md", styles.block, className)} {...props} />
 }
 
 export { Skeleton }

@@ -1,8 +1,7 @@
-import { FileText, Image as ImageIcon, Trash2 } from "lucide-react";
-import { SubmitButton } from "@/components/shared/submit-button";
+import { FileText, Image as ImageIcon } from "lucide-react";
+import { DeleteFile } from "@/components/shared/delete-file";
 import { UploadForm } from "@/components/shared/upload-form";
 import type { Attachment } from "@/db/schema";
-import { deleteAttachment } from "@/features/shared/actions";
 import { formatBytes } from "@/lib/format";
 import type { OwnerRef } from "@/lib/owners";
 
@@ -33,7 +32,7 @@ export function AttachmentsPanel({
           {items.map((a) => {
             const Icon = a.mimeType === "application/pdf" ? FileText : ImageIcon;
             return (
-              <li key={a.id} className="flex items-center gap-2 text-sm">
+              <li key={a.id} className="flex flex-wrap items-center gap-2 text-sm">
                 <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                 <a
                   href={`/files/${a.id}`}
@@ -44,17 +43,7 @@ export function AttachmentsPanel({
                   {a.fileName}
                 </a>
                 <span className="shrink-0 text-xs text-muted-foreground">{formatBytes(a.sizeBytes)}</span>
-                {canEdit ? <form action={deleteAttachment}>
-                  <input type="hidden" name="id" value={a.id} />
-                  <SubmitButton
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={`Delete ${a.fileName}`}
-                    confirm={`Delete "${a.fileName}"? This cannot be undone.`}
-                  >
-                    <Trash2 aria-hidden />
-                  </SubmitButton>
-                </form> : null}
+                {canEdit ? <DeleteFile id={a.id} fileName={a.fileName} /> : null}
               </li>
             );
           })}

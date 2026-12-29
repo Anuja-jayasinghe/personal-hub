@@ -5,6 +5,8 @@ import { readDb } from "@/db/read";
 import { accessGrants, people, pushSubscriptions } from "@/db/schema";
 import { requirePage } from "@/lib/auth";
 import { accessFromGrants, type Access } from "./access";
+import { readAvatars } from "./avatar-store";
+import { mayUse, type AvatarKey } from "./avatars";
 import { isInvitationStatus } from "./invitation-config";
 import { inviteView, type InviteView } from "./invite-status";
 
@@ -19,6 +21,8 @@ export type PersonWithAccess = {
   access: Access & { owner: false };
   /** The owner's switch for this person's notifications (N.5, C144). */
   notificationsEnabled: boolean;
+  /** Their character (C466); null until their first visit. */
+  avatar: AvatarKey | null;
   /** Devices of theirs that can take a push (not marked gone). */
   devices: number;
 };
@@ -32,12 +36,17 @@ export async function listPeople(): Promise<PersonWithAccess[]> {
   await connection();
   await requirePage("owner");
   const db = await readDb();
-  const [rows, grants, devices] = await Promise.all([
+  const [rows, grants, devices, avatars] = await Promise.all([
     db.select().from(people).orderBy(asc(people.email)),
     db.select().from(accessGrants),
     db.select({ recipient: pushSubscriptions.recipient }).from(pushSubscriptions).where(isNull(pushSubscriptions.goneAt)),
+    readAvatars(db),
   ]);
   const now = new Date();
+  const avatarOf = (email: string) => {
+    const saved = avatars.get(email);
+    return mayUse(saved, false) ? saved : null;
+  };
   return rows.map((p) => ({
     id: p.id,
     email: p.email,
@@ -47,6 +56,7 @@ export async function listPeople(): Promise<PersonWithAccess[]> {
     invite: isInvitationStatus(p.status) ? inviteView(p, now) : null,
     access: accessFromGrants(grants.filter((g) => g.personId === p.id)) as Access & { owner: false },
     notificationsEnabled: p.notificationsEnabled,
+    avatar: avatarOf(p.email),
     devices: devices.filter((d) => d.recipient === p.email).length,
   }));
 }

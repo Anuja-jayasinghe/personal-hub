@@ -97,10 +97,15 @@ export function computeLimits(meters: readonly MeterInput[], rules: LimitRules):
   return { meters: limits, totalUsed, headroom, pace, advice: adviceFor(limits) };
 }
 
-function adviceFor(limits: readonly MeterLimit[]): LimitAdvice | null {
+/**
+ * What needs saying about the limits. Being near a limit counts only for the meter carrying the house (`liveId`):
+ * once the house is on the other one there is nothing left to do (C403). Going over always counts, and so does every
+ * meter while none is marked live.
+ */
+export function adviceFor(limits: readonly MeterLimit[], liveId: string | null = null): LimitAdvice | null {
   const over = limits.find((m) => m.state === "over");
   if (over) return { kind: "over", meterId: over.id };
-  const near = limits.find((m) => m.state === "near");
+  const near = limits.find((m) => m.state === "near" && (liveId === null || m.id === liveId));
   if (!near) return null;
   const others = limits.filter((m) => m.id !== near.id);
   const other = others.length === 1 ? others[0] : null;

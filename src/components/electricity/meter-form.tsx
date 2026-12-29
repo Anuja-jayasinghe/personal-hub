@@ -1,30 +1,26 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
 import { labelClass, labelTextClass, textareaClass } from "@/components/shared/form-styles";
-import { SubmitButton } from "@/components/shared/submit-button";
-import { useKeepValuesOnError } from "@/components/shared/use-keep-values-on-error";
+import { SaveButton } from "@/components/shared/save-button";
+import { useSaveForm } from "@/components/shared/use-save-form";
 import { Input } from "@/components/ui/input";
 import type { ElectricityMeter } from "@/db/schema";
-import { initialActionState, type ActionState } from "@/features/shared/types";
+import type { ActionState } from "@/features/shared/types";
 
 type Props = {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   /** Pass an existing meter to edit it. */
   meter?: ElectricityMeter;
+  /** Runs once "Saved" has been read: closes the sheet the form is in. */
+  onDone?: () => void;
 };
 
 /** Add / edit form for a meter (createMeter / updateMeter). */
-export function MeterForm({ action, meter }: Props) {
-  const [state, formAction] = useActionState(action, initialActionState);
-  const { formRef, onSubmit } = useKeepValuesOnError(state);
-
-  useEffect(() => {
-    if (state.ok && !meter) formRef.current?.reset();
-  }, [formRef, state, meter]);
+export function MeterForm({ action, meter, onDone }: Props) {
+  const { formRef, formProps, phase, error, ready, finish } = useSaveForm(action, { editing: Boolean(meter), stays: meter ? true : "empty", onSaved: onDone });
 
   return (
-    <form ref={formRef} action={formAction} onSubmit={onSubmit} className="flex flex-col gap-3">
+    <form ref={formRef} {...formProps} className="flex flex-col gap-3">
       {meter ? <input type="hidden" name="id" value={meter.id} /> : null}
       <div className="grid gap-3 @sm:grid-cols-2">
         <label className={labelClass}>
@@ -40,14 +36,14 @@ export function MeterForm({ action, meter }: Props) {
         <span className={labelTextClass}>Notes (optional)</span>
         <textarea name="notes" maxLength={500} defaultValue={meter?.notes ?? ""} className={textareaClass} />
       </label>
-      {state.error ? (
+      {error ? (
         <p role="alert" className="text-sm text-destructive">
-          {state.error}
+          {error}
         </p>
       ) : null}
-      <div>
-        <SubmitButton pendingLabel="Saving…">{meter ? "Save changes" : "Add meter"}</SubmitButton>
-      </div>
+      <SaveButton type="submit" phase={phase} disabled={!ready} onSaved={finish}>
+        {meter ? "Save changes" : "Add meter"}
+      </SaveButton>
     </form>
   );
 }

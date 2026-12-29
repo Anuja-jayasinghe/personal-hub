@@ -116,17 +116,13 @@ export function composeMessage(recipient: string, channel: Channel, notices: rea
   const kept = listHref === undefined ? {} : { listHref };
   if (single) return { recipient, channel, title: single.title, body: single.body, href: single.href, notices: sorted, ...kept };
 
-  // Tasks never show their own words (free text, C139): several on one day become one line.
-  // Several sign-up requests are one line too: nothing about who they are (N.4).
-  const tasks = sorted.filter((n) => n.event === "task");
+  // Several sign-up requests are one line: nothing about who they are (N.4).
   const requests = sorted.filter((n) => n.event === "access-request");
-  const others = sorted.filter((n) => n.event !== "task" && n.event !== "access-request");
-  const tasksLine = tasks.length === 1 ? tasks[0].title : `${tasks.length} tasks due today`;
+  const others = sorted.filter((n) => n.event !== "access-request");
   const requestCount = requests.reduce((n, r) => n + 1 + (r.extra ?? 0), 0);
   const requestsLine = requestCount === 1 ? requests[0].title : `${requestCount} people asked for access`;
-  if (others.length === 0 && requests.length === 0) return { recipient, channel, title: tasksLine, body: NOTIFICATION_STEPS.task.place, href: "/tasks", notices: sorted, ...kept };
-  if (others.length === 0 && tasks.length === 0) return { recipient, channel, title: requestsLine, body: requests[0].body, href: requests[0].href, notices: sorted, ...kept };
-  const lines = [...others.map((n) => `${n.title} · ${n.body}`), ...(tasks.length > 0 ? [tasksLine] : [])];
+  if (others.length === 0) return { recipient, channel, title: requestsLine, body: requests[0].body, href: requests[0].href, notices: sorted, ...kept };
+  const lines = others.map((n) => `${n.title} · ${n.body}`);
   // A request never says who; in a mixed batch it is one short line, and the link stays on the list of things.
   if (requests.length > 0) lines.push(requestCount === 1 ? "Plus a request in People" : `Plus ${requestCount} requests in People`);
   // A batch whose notices all open the same page (electricity only) opens that page; a mixed one opens the list.

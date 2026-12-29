@@ -6,7 +6,7 @@ export const CHEQUE_KINDS = ["regular", "blank"] as const;
 export type ChequeKind = (typeof CHEQUE_KINDS)[number];
 export const CHEQUE_STATUSES = ["waiting", "deposited", "cleared", "bounced", "unrealised", "settled", "cancelled", "returned_to_issuer", "discarded"] as const;
 export type ChequeStatus = (typeof CHEQUE_STATUSES)[number];
-export type ChequeStatusEvent = { from: ChequeStatus; to: ChequeStatus; at: string; depositedOn: string | null; completedOn: string | null; settlementNote?: string | null; discardReason?: "damaged" | "lost"; kindFrom?: "blank"; kindTo?: "regular" };
+export type ChequeStatusEvent = { from: ChequeStatus; to: ChequeStatus; at: string; depositedOn: string | null; completedOn: string | null; settlementNote?: string | null; discardReason?: "damaged" | "lost"; kindFrom?: ChequeKind; kindTo?: ChequeKind; /** This entry took back the move before it. */ undo?: true };
 
 /**
  * Cheques the owner has received (issue #178, DECISIONS C158). `cheque_date` is the earliest day the

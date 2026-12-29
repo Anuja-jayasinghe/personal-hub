@@ -1,13 +1,13 @@
-import { NotesPanel } from "@/components/shared/notes-panel";
 import { GlanceCards } from "@/components/vehicles/glance-cards";
 import { NewVehicleChecklist } from "@/components/vehicles/new-vehicle-checklist";
-import { AllClearBar, NeedsYouBar } from "@/components/vehicles/needs-you-bar";
 import { OverviewServices } from "@/components/vehicles/overview-services";
 import { ScrollToAnchor } from "@/components/vehicles/scroll-to-anchor";
 import { OdometerSection } from "@/components/vehicles/odometer-section";
-import { OverviewTimeline, type TimelineRow } from "@/components/vehicles/overview-timeline";
-import { VehicleDetailsCard } from "@/components/vehicles/vehicle-details-card";
+import { SECOND_TILES, TILES } from "@/components/vehicles/hero-shape";
+import { VehicleDetailsCard, VehicleDetailsTile } from "@/components/vehicles/vehicle-details-card";
 import { appConfig } from "@/config/app.config";
+import { vehicleFacts } from "@/features/vehicles/hero-words";
+import { SERVICES_SHOWN } from "@/features/vehicles/page-outline";
 import type { Vehicle } from "@/db/schema";
 import type { HubRules } from "@/features/settings/rules";
 import type { AddChoices } from "@/features/vehicles/add-menu";
@@ -20,16 +20,15 @@ import { RENEWALS_ANCHOR } from "@/features/vehicles/tabs";
 import { vehiclePath } from "@/features/vehicles/plate";
 import { findVehicleType } from "@/features/vehicles/vehicle-type";
 import { isDemo } from "@/lib/auth";
-import { formatDate, formatMoney, todayInAppTz } from "@/lib/format";
+import { dayMonthIn } from "@/lib/dates";
+import { plainAmount, todayInAppTz } from "@/lib/format";
 
 /**
- * The new Overview of a vehicle (V.2, C149; owner-approved design): the Needs you bar, the at-a-glance cards
- * soonest first, the latest services and the odometer on the left with the timeline on the right (below them on
- * a phone), the vehicle's details in a compact card under the timeline, then the notes (issue #237 polished the look). Everything is worked out here on
+ * The Overview of a vehicle (C149, redesigned C272, C442): the due dates soonest first, then the odometer, the
+ * latest services and the vehicle's details, three equal tiles on a computer and one under the other on a phone. Everything is worked out here on
  * the server from the vehicle's own rows; the browser gets plain values. Use inside <Suspense>.
  */
 
-const SERVICES_SHOWN = 3;
 export async function VehicleOverview({
   vehicle,
   rules,
@@ -72,19 +71,11 @@ export async function VehicleOverview({
     choices,
     askOdometer: paper.askOdometer,
   });
-  const { blank, attention, cards, checklist, footnote } = model;
-  const rows: TimelineRow[] = model.timeline.map((e) => ({
-    key: e.key,
-    marker: e.marker,
-    title: e.title,
-    detail: e.detail,
-    dateLabel: e.dateLabel,
-    href: e.item ? itemHref(basePath, e.item) : null,
-  }));
-  const type = findVehicleType(appConfig.vehicles.types, vehicle.vehicleType);
+  const { blank, cards, checklist, footnote } = model;
+  const facts = vehicleFacts(vehicle, findVehicleType(appConfig.vehicles.types, vehicle.vehicleType)?.label);
 
   return (
-    <div className="flex flex-col gap-4 md:gap-5">
+    <div className="flex flex-col gap-3 md:gap-4">
       <ScrollToAnchor />
       {blank ? (
         checklist ? (
@@ -94,8 +85,6 @@ export async function VehicleOverview({
         )
       ) : (
         <>
-          {/* "All clear" only when something is being watched: with no renewal and no next-due date there is nothing to be clear about. */}
-          {model.bar === "needs" ? <NeedsYouBar needs={attention.needs} basePath={basePath} /> : model.bar === "clear" ? <AllClearBar next={attention.next} /> : null}
           <div id={RENEWALS_ANCHOR} className="scroll-mt-4">
             <GlanceCards cards={cards} basePath={basePath} />
           </div>
@@ -104,21 +93,8 @@ export async function VehicleOverview({
       )}
 
       {blank ? null : (
-        <div className="grid items-start gap-4 md:gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-          <div className="flex min-w-0 flex-col gap-4 md:gap-5">
-            {model.show.services ? (
-              <OverviewServices
-                firstShown={SERVICES_SHOWN}
-                rows={services.map((s) => ({
-                  id: s.id,
-                  title: s.serviceType,
-                  detail: [formatDate(s.serviceDate), s.odometerKm !== null ? `${s.odometerKm.toLocaleString("en-LK")} km` : null, s.garage?.trim() || null].filter(Boolean).join(" · "),
-                  cost: s.cost !== null ? formatMoney(Number(s.cost)) : null,
-                  href: itemHref(basePath, { kind: "service", id: s.id }),
-                }))}
-              />
-            ) : null}
-
+        <div className={TILES}>
+          <div className="min-w-0">
             <OdometerSection
               vehicleId={vehicle.id}
               vehicleName={vehicle.nickname}
@@ -131,18 +107,40 @@ export async function VehicleOverview({
             />
           </div>
 
-          {/* The right column: the timeline, then the vehicle's details tucked into a compact card so the column is not left short. */}
-          <div className="flex min-w-0 flex-col gap-4 md:gap-5">
-            {model.show.timeline ? <OverviewTimeline rows={rows} /> : null}
-            <VehicleDetailsCard vehicle={vehicle} typeLabel={type?.label} />
+          <div className={SECOND_TILES}>
+            {model.show.services ? (
+              <OverviewServices
+                firstShown={SERVICES_SHOWN}
+                add={
+                  choices.service
+                    ? {
+                        vehicleId: vehicle.id,
+                        vehicleName: vehicle.nickname,
+                        serviceTypes: appConfig.vehicles.serviceTypes,
+                        defaultDate: today,
+                        oil: { oilChangeMonths: rules.oilChangeMonths, oilChangeKm: rules.oilChangeKm, oilChangeTypes: rules.oilChangeTypes },
+                        canAttach: paper.can.files,
+                      }
+                    : null
+                }
+                rows={services.map((s) => ({
+                  id: s.id,
+                  title: s.serviceType,
+                  detail: [dayMonthIn(s.serviceDate, today), s.odometerKm !== null ? `${s.odometerKm.toLocaleString("en-LK")} km` : null].filter(Boolean).join(" · "),
+                  garage: s.garage?.trim() || null,
+                  cost: s.cost !== null ? plainAmount(Number(s.cost)) : null,
+                  href: itemHref(basePath, { kind: "service", id: s.id }),
+                }))}
+              />
+            ) : null}
+            <VehicleDetailsTile facts={facts} />
+            <VehicleDetailsCard facts={facts} className="lg:hidden" />
           </div>
         </div>
       )}
 
       {/* A vehicle with nothing recorded has no columns, so its details card stands on its own. */}
-      {blank ? <VehicleDetailsCard vehicle={vehicle} typeLabel={type?.label} /> : null}
-
-      <NotesPanel scope={{ kind: "owner", owner: { ownerType: "vehicle", ownerId: vehicle.id } }} title="Notes" hideWhenEmpty />
+      {blank ? <VehicleDetailsCard facts={facts} /> : null}
     </div>
   );
 }

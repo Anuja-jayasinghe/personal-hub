@@ -27,7 +27,7 @@ import {
 /** The Overview's rules, with made-up numbers only. */
 const TODAY = "2026-11-24";
 const V = "00000000-0000-4000-8000-0000000000a1";
-const rules: OverviewRules = { leadDays: [30, 14, 7, 1, 0], oilChangeMonths: 6, oilChangeKm: 2500, oilChangeTypes: ["Oil change", "Full service"] };
+const rules: OverviewRules = { leadDays: [30, 14, 7, 1, 0], oilChangeMonths: 6, oilChangeKm: 2500, oilChangeTypes: ["Engine oil change", "Full service"] };
 const noLeads = new Map<string, readonly number[] | undefined>();
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 let n = 100;
@@ -69,7 +69,7 @@ const fittingOf = (readings: OverviewReading[], services: OverviewService[]) => 
 
 describe("the ?item= address", () => {
   const r = renewal("Insurance", 100);
-  const s = service("Oil change", 10);
+  const s = service("Engine oil change", 10);
   const other = uuid(999);
 
   it("opens a renewal or a service of this vehicle", () => {
@@ -110,25 +110,25 @@ describe("what a person may do in a sheet", () => {
 
 describe("km driven since a service (a glance only)", () => {
   it("is the newest odometer value minus the service's own", () => {
-    const s = service("Oil change", 60, { odometerKm: 31_200 });
+    const s = service("Engine oil change", 60, { odometerKm: 31_200 });
     expect(kmDrivenSince(fittingOf([reading(30, 32_000), reading(4, 33_020)], [s]), s)).toBe(1_820);
   });
   it("is hidden when nothing newer was read", () => {
-    const s = service("Oil change", 5, { odometerKm: 31_200 });
+    const s = service("Engine oil change", 5, { odometerKm: 31_200 });
     expect(kmDrivenSince(fittingOf([], [s]), s)).toBeNull();
   });
   it("never counts a reading from before the service", () => {
-    const s = service("Oil change", 5, { odometerKm: 31_200 });
+    const s = service("Engine oil change", 5, { odometerKm: 31_200 });
     expect(kmDrivenSince(fittingOf([reading(40, 30_000)], [s]), s)).toBeNull();
   });
   it("is hidden when the service has no odometer, or its value does not fit", () => {
-    const none = service("Oil change", 60);
+    const none = service("Engine oil change", 60);
     expect(kmDrivenSince(fittingOf([reading(4, 33_020)], [none]), none)).toBeNull();
-    const typo = service("Oil change", 60, { odometerKm: 1_000_000 });
+    const typo = service("Engine oil change", 60, { odometerKm: 1_000_000 });
     expect(kmDrivenSince(fittingOf([reading(100, 30_000), reading(4, 33_020)], [typo]), typo)).toBeNull();
   });
   it("counts a newer service's odometer as a reading too", () => {
-    const a = service("Oil change", 90, { odometerKm: 30_000 });
+    const a = service("Engine oil change", 90, { odometerKm: 30_000 });
     const b = service("Tyres", 10, { odometerKm: 31_000 });
     expect(kmDrivenSince(fittingOf([], [a, b]), a)).toBe(1_000);
   });
@@ -138,19 +138,19 @@ describe("km driven since a service (a glance only)", () => {
 describe("the oil-change marker", () => {
   it("none recorded", () => expect(oilState([service("Tyres", 5)], rules, TODAY, [])).toEqual({ has: false }));
   it("is decided by the newest service among the oil-change types (one cycle)", () => {
-    const old = service("Oil change", 200, { nextDueDate: addDays(TODAY, -20) });
+    const old = service("Engine oil change", 200, { nextDueDate: addDays(TODAY, -20) });
     const newer = service("Full service", 10, { nextDueDate: addDays(TODAY, 170) });
     const state = oilState([old, newer], rules, TODAY, []);
     expect(state).toMatchObject({ has: true, serviceId: newer.id, days: 170, km: null });
   });
   it("carries the km of the newest oil-change service only", () => {
-    const old = service("Oil change", 200, { odometerKm: 20_000, nextDueDate: addDays(TODAY, -20) });
-    const newer = service("Oil change", 10, { odometerKm: 31_200, nextDueDate: addDays(TODAY, 170) });
+    const old = service("Engine oil change", 200, { odometerKm: 20_000, nextDueDate: addDays(TODAY, -20) });
+    const newer = service("Engine oil change", 10, { odometerKm: 31_200, nextDueDate: addDays(TODAY, 170) });
     const state = oilState([old, newer], rules, TODAY, fittingOf([reading(2, 32_000)], [old, newer]));
     expect(state).toMatchObject({ has: true, serviceId: newer.id, km: { driven: 800, of: 2500 } });
   });
   it("has no days with no marker (remind me off)", () => {
-    expect(oilState([service("Oil change", 10)], rules, TODAY, [])).toMatchObject({ has: true, markerDate: null, days: null });
+    expect(oilState([service("Engine oil change", 10)], rules, TODAY, [])).toMatchObject({ has: true, markerDate: null, days: null });
   });
 });
 
@@ -166,7 +166,7 @@ describe("Needs you", () => {
   });
   it("lists a renewal inside its window and an overdue one, most urgent first", () => {
     const soon = renewal("Insurance", 20);
-    const late = renewal("Revenue license", -3);
+    const late = renewal("Revenue licence", -3);
     const far = renewal("Emission test", 200);
     const r = input({ renewals: [soon, far, late] });
     expect(r.needs.map((x) => x.item.id)).toEqual([late.id, soon.id]);
@@ -190,46 +190,46 @@ describe("Needs you", () => {
     expect(input({ renewals: [renewal("Insurance", 200)] }).needs).toHaveLength(0);
   });
   it("shows the oil-change marker inside its window with the km glance", () => {
-    const s = service("Oil change", 160, { odometerKm: 31_200, nextDueDate: addDays(TODAY, 20) });
+    const s = service("Engine oil change", 160, { odometerKm: 31_200, nextDueDate: addDays(TODAY, 20) });
     const fitting = fittingOf([reading(4, 33_020)], [s]);
     const r = input({ services: [s], oil: oilState([s], rules, TODAY, fitting) });
     expect(r.needs).toHaveLength(1);
-    expect(r.needs[0]).toMatchObject({ what: "oil", days: 20, tone: "soon", title: "Oil change by 14 Dec", detail: "20 days left, or 2,500 km (1,820 driven)" });
+    expect(r.needs[0]).toMatchObject({ what: "oil", days: 20, tone: "soon", title: "Engine oil change by 14 Dec", detail: "20 days left, or 2,500 km (1,820 driven)" });
   });
   it("shows the oil card's words without km when none can be told", () => {
-    const s = service("Oil change", 160, { nextDueDate: addDays(TODAY, 5) });
+    const s = service("Engine oil change", 160, { nextDueDate: addDays(TODAY, 5) });
     expect(input({ services: [s] }).needs[0]).toMatchObject({ detail: "5 days left, or 2,500 km", tone: "overdue" });
   });
   it("an oil change that is overdue", () => {
-    const s = service("Oil change", 200, { nextDueDate: addDays(TODAY, -6) });
-    expect(input({ services: [s] }).needs[0]).toMatchObject({ title: "Oil change was due 18 Nov", detail: "6 days late, or 2,500 km", tone: "overdue" });
+    const s = service("Engine oil change", 200, { nextDueDate: addDays(TODAY, -6) });
+    expect(input({ services: [s] }).needs[0]).toMatchObject({ title: "Engine oil change was due 18 Nov", detail: "6 days late, or 2,500 km", tone: "overdue" });
   });
   it("a newer oil change with a far marker silences an older late one", () => {
-    const old = service("Oil change", 300, { nextDueDate: addDays(TODAY, -100) });
+    const old = service("Engine oil change", 300, { nextDueDate: addDays(TODAY, -100) });
     const newer = service("Full service", 5, { nextDueDate: addDays(TODAY, 175) });
     const r = input({ services: [old, newer] });
     expect(r.needs).toHaveLength(0);
-    expect(r.next).toMatchObject({ days: 175, words: "the next oil change" });
+    expect(r.next).toMatchObject({ days: 175, words: "the next engine oil change" });
   });
   it("a newer oil change with the reminder off silences the old one", () => {
-    const old = service("Oil change", 300, { nextDueDate: addDays(TODAY, -100) });
-    const newer = service("Oil change", 5);
+    const old = service("Engine oil change", 300, { nextDueDate: addDays(TODAY, -100) });
+    const newer = service("Engine oil change", 5);
     expect(input({ services: [old, newer] })).toEqual({ needs: [], next: null });
   });
   it("mixes oil, a renewal and another service in one list, soonest first", () => {
-    const oil = service("Oil change", 160, { nextDueDate: addDays(TODAY, 12) });
+    const oil = service("Engine oil change", 160, { nextDueDate: addDays(TODAY, 12) });
     const tyres = service("Tyres", 100, { nextDueDate: addDays(TODAY, 1) });
-    const lic = renewal("Revenue license", 25);
+    const lic = renewal("Revenue licence", 25);
     const ins = renewal("Insurance", -2);
     const r = input({ services: [oil, tyres], renewals: [lic, ins] });
     expect(r.needs.map((x) => [x.what, x.days])).toEqual([["renewal", -2], ["service", 1], ["oil", 12], ["renewal", 25]]);
     expect(r.needs[1].title).toBe("Tyres due 25 Nov");
   });
   it("all clear says what is next, soonest first", () => {
-    const r = input({ renewals: [renewal("Emission test", 292), renewal("Revenue license", 268)] });
+    const r = input({ renewals: [renewal("Emission test", 292), renewal("Revenue licence", 268)] });
     expect(r.needs).toHaveLength(0);
-    expect(r.next).toEqual({ words: "the revenue license", days: 268 });
-    expect(nextUpWords(r.next!)).toBe("Next up: the revenue license, in 268 days.");
+    expect(r.next).toEqual({ words: "the revenue licence", days: 268 });
+    expect(nextUpWords(r.next!)).toBe("Next up: the revenue licence, in 268 days.");
   });
   it("a day left is singular", () => expect(nextUpWords({ words: "the insurance", days: 1 })).toBe("Next up: the insurance, in 1 day."));
 });
@@ -239,55 +239,55 @@ describe("the cards", () => {
     glanceCards({ today: TODAY, renewals, oil: oilState(services, rules, TODAY, fitting), hasAnyRecord: renewals.length + services.length > 0 });
 
   it("come soonest first, late ones before everything", () => {
-    const s = service("Oil change", 160, { nextDueDate: addDays(TODAY, 20) });
-    const list = cards([renewal("Insurance", 143), renewal("Revenue license", 303), renewal("Emission test", -4)], [s]);
-    expect(list.map((c) => c.title)).toEqual(["Emission test", "Oil change", "Insurance", "Revenue license"]);
+    const s = service("Engine oil change", 160, { nextDueDate: addDays(TODAY, 20) });
+    const list = cards([renewal("Insurance", 143), renewal("Revenue licence", 303), renewal("Emission test", -4)], [s]);
+    expect(list.map((c) => c.title)).toEqual(["Emission test", "Engine oil change", "Insurance", "Revenue licence"]);
   });
   it("name the days for a screen reader", () => {
-    const list = cards([renewal("Revenue license", 268), renewal("Insurance", 1), renewal("Emission test", -3), renewal("Other", 0)]);
-    expect(list.filter((c) => c.item).map((c) => c.label)).toEqual(["Emission test, 3 days late", "Other, ends today", "Insurance, 1 day left", "Revenue license, 268 days left"]);
+    const list = cards([renewal("Revenue licence", 268), renewal("Insurance", 1), renewal("Emission test", -3), renewal("Other", 0)]);
+    expect(list.filter((c) => c.item).map((c) => c.label)).toEqual(["Emission test, 3 days late", "Other, ends today", "Insurance, 1 day left", "Revenue licence, 268 days left"]);
   });
-  it("the ring is green over 30 days, amber inside 30, red inside 7 or late", () => {
-    const list = cards([renewal("A", 268), renewal("B", 30), renewal("C", 31), renewal("D", 7), renewal("E", 8), renewal("F", -1)]);
+  it("the ring is green over 30 days, orange from 30, red only when late (C443)", () => {
+    const list = cards([renewal("A", 268), renewal("B", 30), renewal("C", 31), renewal("D", 7), renewal("E", 0), renewal("F", -1)]);
     const tone = Object.fromEntries(list.filter((c) => c.item).map((c) => [c.title, c.tone]));
-    expect(tone).toEqual({ A: "ok", B: "soon", C: "ok", D: "overdue", E: "soon", F: "overdue" });
+    expect(tone).toEqual({ A: "ok", B: "soon", C: "ok", D: "soon", E: "soon", F: "overdue" });
   });
   it("show only the current renewal of a type, and no card for a type with no record", () => {
     const old = renewal("Insurance", -10, { renewedAt: new Date("2026-11-01T00:00:00Z") });
     const list = cards([old, renewal("Insurance", 300)]);
     expect(list.filter((c) => c.title === "Insurance")).toHaveLength(1);
-    expect(list.some((c) => c.title === "Revenue license")).toBe(false);
+    expect(list.some((c) => c.title === "Revenue licence")).toBe(false);
   });
   it("the oil card shows days, the date and the km glance with a bar", () => {
-    const s = service("Oil change", 160, { odometerKm: 31_200, nextDueDate: addDays(TODAY, 20) });
+    const s = service("Engine oil change", 160, { odometerKm: 31_200, nextDueDate: addDays(TODAY, 20) });
     const [oil] = cards([], [s], fittingOf([reading(4, 33_020)], [s]));
-    expect(oil).toMatchObject({ title: "Oil change", days: 20, tone: "soon", dateLine: `By ${formatDate(addDays(TODAY, 20))}`, km: { driven: 1820, of: 2500 } });
+    expect(oil).toMatchObject({ title: "Engine oil change", days: 20, tone: "soon", dateLine: formatDate(addDays(TODAY, 20)), km: { driven: 1820, of: 2500 } });
     expect(oil.km!.share).toBeCloseTo(0.728, 2);
-    expect(oil.label).toBe("Oil change, 20 days left");
+    expect(oil.label).toBe("Engine oil change, 20 days left");
   });
   it("the oil card's bar never overflows when the km is passed", () => {
-    const s = service("Oil change", 160, { odometerKm: 30_000, nextDueDate: addDays(TODAY, 20) });
+    const s = service("Engine oil change", 160, { odometerKm: 30_000, nextDueDate: addDays(TODAY, 20) });
     const [oil] = cards([], [s], fittingOf([reading(4, 33_020)], [s]));
     expect(oil.km).toMatchObject({ driven: 3020, share: 1 });
   });
   it("the oil card hides the km part with no readings after the service", () => {
-    const s = service("Oil change", 160, { odometerKm: 31_200, nextDueDate: addDays(TODAY, 20) });
+    const s = service("Engine oil change", 160, { odometerKm: 31_200, nextDueDate: addDays(TODAY, 20) });
     expect(cards([], [s], fittingOf([], [s]))[0].km).toBeNull();
   });
   it("says so when no oil change is recorded, last of all and without a link", () => {
     const list = cards([renewal("Insurance", 100)]);
-    expect(list.at(-1)).toMatchObject({ title: "Oil change", item: null, sub: "No oil change recorded yet", days: null });
+    expect(list.at(-1)).toMatchObject({ title: "Engine oil change", item: null, sub: "None recorded yet", days: null });
   });
   it("no oil card at all for a vehicle with nothing recorded", () => expect(cards([])).toEqual([]));
   it("an oil change with the reminder off has no ring and says so", () => {
-    const [oil] = cards([], [service("Oil change", 10)]);
-    expect(oil).toMatchObject({ days: null, tone: null, sub: "No reminder set", label: "Oil change, no reminder set" });
+    const [oil] = cards([], [service("Engine oil change", 10)]);
+    expect(oil).toMatchObject({ days: null, tone: null, sub: "No reminder set", label: "Engine oil change, no reminder set" });
   });
 });
 
 describe("the timeline", () => {
   const entries = () => {
-    const s = service("Oil change", 163, { odometerKm: 31_200, garage: "Test Garage" });
+    const s = service("Engine oil change", 163, { odometerKm: 31_200, garage: "Test Garage" });
     const early = renewal("Insurance", 100, { startDate: addDays(TODAY, -265), expiryDate: addDays(TODAY, 100) });
     const first = renewal("Insurance", -265, { startDate: addDays(TODAY, -630), expiryDate: addDays(TODAY, -265), renewedAt: new Date("2025-03-01T00:00:00Z") });
     return { s, early, first, list: buildTimeline({ today: TODAY, timeZone: "Asia/Colombo", renewals: [first, early], services: [s], readings: [reading(4, 33_020), reading(400, 20_000)] }) };
@@ -312,7 +312,7 @@ describe("the timeline", () => {
     expect(list.find((e) => e.date === addDays(TODAY, -400))!.dateLabel).toMatch(/2025$/);
   });
   it("dates a renewal with no start by the day it was entered", () => {
-    const r = renewal("Revenue license", 100, { startDate: null, createdAt: new Date("2026-05-10T20:00:00Z") });
+    const r = renewal("Revenue licence", 100, { startDate: null, createdAt: new Date("2026-05-10T20:00:00Z") });
     const [e] = buildTimeline({ today: TODAY, timeZone: "Asia/Colombo", renewals: [r], services: [], readings: [] });
     expect(e.date).toBe("2026-05-11"); // 01:30 the next morning in Colombo
   });

@@ -13,7 +13,7 @@ import { isOilChangeType, latestPerType, type OilRules } from "./service-logic";
  * rule is easy to test. The page loads the rows, works out `today` and the access booleans on the server, and
  * hands the results to dumb components.
  *
- * What lives here: the "Needs you" bar (the reminder engine's own windows, so this page and the Reminders page
+ * What lives here: the "Needs you" bar (the reminder engine's own windows, so this page and the bell's list
  * can never disagree), the at-a-glance cards soonest first, the oil-change km glance (a glance ONLY: nothing
  * reminds by km, C24), the timeline of recent events, and the `?item=` address of a detail sheet.
  */
@@ -232,7 +232,7 @@ type Candidate = {
 };
 
 /**
- * What needs attention on this vehicle, with the same rules as the Reminders page: only a renewal that is the
+ * What needs attention on this vehicle, with the same rules as the bell's list: only a renewal that is the
  * current one of its type (not renewed, C46) and the service whose next-due date is the newest of its cycle (the
  * oil-change types as one cycle, V.1b) count, and an item shows once it is inside its own window (the type's lead
  * days, else the rules' largest). Late items stay until they are dealt with. A type with no record at all never
@@ -270,8 +270,8 @@ export function needsYou(input: {
       reminder: { id: `service:${s.id}`, title: s.serviceType, dueDate: s.nextDueDate, href: "", kind: "service" },
       item: { kind: "service", id: s.id },
       what: isOil ? "oil" : "service",
-      upNext: isOil ? "the next oil change" : `the next ${s.serviceType.toLowerCase()}`,
-      title: (days, due) => (isOil ? (days < 0 ? `Oil change was due ${dayMonth(due)}` : days === 0 ? "Oil change is due today" : `Oil change by ${dayMonth(due)}`) : days < 0 ? `${s.serviceType} was due ${dayMonth(due)}` : `${s.serviceType} due ${dayMonth(due)}`),
+      upNext: isOil ? "the next engine oil change" : `the next ${s.serviceType.toLowerCase()}`,
+      title: (days, due) => (isOil ? (days < 0 ? `Engine oil change was due ${dayMonth(due)}` : days === 0 ? "Engine oil change is due today" : `Engine oil change by ${dayMonth(due)}`) : days < 0 ? `${s.serviceType} was due ${dayMonth(due)}` : `${s.serviceType} due ${dayMonth(due)}`),
       detail: (days) => `${dueWords(days)}${kmPart}`,
     });
   }
@@ -325,7 +325,7 @@ export type GlanceCard = {
   tone: "ok" | "soon" | "overdue" | null;
   /** The oil card only: km driven since, of the rule's km, and how full its bar is (0 to 1). */
   km: { driven: number; of: number; share: number } | null;
-  /** The accessible name: "Revenue license, 268 days left". */
+  /** The accessible name: "Revenue licence, 268 days left". */
   label: string;
 };
 
@@ -356,7 +356,7 @@ export function glanceCards(input: { today: string; renewals: readonly OverviewR
       key: `renewal:${r.id}`,
       item: { kind: "renewal", id: r.id },
       title: r.type,
-      dateLine: `${days < 0 ? "Ended" : "To"} ${formatDate(r.expiryDate)}`,
+      dateLine: `${days < 0 ? "Ended " : ""}${formatDate(r.expiryDate)}`,
       sub: r.provider?.trim() || null,
       days,
       span: spanOf(r.startDate, r.expiryDate),
@@ -372,17 +372,17 @@ export function glanceCards(input: { today: string; renewals: readonly OverviewR
     cards.push({
       key: `service:${oil.serviceId}`,
       item: { kind: "service", id: oil.serviceId },
-      title: "Oil change",
-      dateLine: oil.markerDate ? `${days !== null && days < 0 ? "Was due" : "By"} ${formatDate(oil.markerDate)}` : `Last ${formatDate(oil.serviceDate)}`,
+      title: "Engine oil change",
+      dateLine: oil.markerDate ? `${days !== null && days < 0 ? "Was due " : ""}${formatDate(oil.markerDate)}` : `Last ${formatDate(oil.serviceDate)}`,
       sub: oil.markerDate ? null : "No reminder set",
       days,
       span: oil.span,
       tone: days === null ? null : toneOfDays(days),
       km: k,
-      label: days === null ? "Oil change, no reminder set" : `Oil change, ${ringWords(days)}`,
+      label: days === null ? "Engine oil change, no reminder set" : `Engine oil change, ${ringWords(days)}`,
     });
   } else if (input.hasAnyRecord) {
-    cards.push({ key: "oil:none", item: null, title: "Oil change", dateLine: null, sub: "No oil change recorded yet", days: null, span: DEFAULT_OIL_SPAN, tone: null, km: null, label: "Oil change, none recorded yet" });
+    cards.push({ key: "oil:none", item: null, title: "Engine oil change", dateLine: null, sub: "None recorded yet", days: null, span: DEFAULT_OIL_SPAN, tone: null, km: null, label: "Engine oil change, none recorded yet" });
   }
 
   // Soonest first; the ones with no date (nothing to count down) last, in the order they were made.

@@ -78,7 +78,7 @@ export function CarRender({ idPrefix, paint = "graphite", className }: { idPrefi
       <path d="M194 47 L224 47 C238 50 250 60 262 71 L194 71 Z" fill={url("glass")} stroke="#0B0F16" strokeWidth={1} />
       <path d="M150 70 L166 49 L174 49 L158 70 Z" fill="#fff" opacity=".1" />
       <path d="M202 70 L216 48 L223 48 L209 70 Z" fill="#fff" opacity=".1" />
-      <path d="M104 62 C118 49 130 44 142 42 L226 41 C240 44 250 52 262 63" fill="none" stroke="#4388F5" strokeWidth={1.3} opacity=".75" />
+      <path d="M104 62 C118 49 130 44 142 42 L226 41 C240 44 250 52 262 63" fill="none" stroke="#9AA6B8" strokeWidth={1.3} opacity=".75" />
       <path d="M100 73 L266 73" fill="none" stroke="#C9D2DE" strokeOpacity=".4" strokeWidth={1} />
       <path d="M40 86 C120 83 240 83 334 88" fill="none" stroke="#fff" strokeOpacity={p.crease} strokeWidth={1.2} />
       <path d="M120 106 L242 106" fill="none" stroke="#000" strokeOpacity=".35" strokeWidth={2} />
@@ -86,10 +86,10 @@ export function CarRender({ idPrefix, paint = "graphite", className }: { idPrefi
       <rect x="144" y="82" width="14" height="3" rx="1.5" fill="#fff" opacity=".35" />
       <rect x="218" y="82" width="14" height="3" rx="1.5" fill="#fff" opacity=".35" />
       <path d="M256 70 L268 67 L271 74 L258 75 Z" fill={p.b1} stroke="#05070A" strokeOpacity=".5" strokeWidth={0.8} />
-      <path d="M314 80 L333 84 C337 86 338 88 338 91 L320 88 Z" fill="#DCE8FD" />
+      <path d="M314 80 L333 84 C337 86 338 88 338 91 L320 88 Z" fill="#E8E8E8" />
       <ellipse cx="338" cy="88" rx="22" ry="10" fill={url("lamp")} />
-      <path d="M23 93 L33 86 L45 84 L41 91 Z" fill="#FF6B61" />
-      <ellipse cx="26" cy="90" rx="9" ry="5" fill="#FF6B61" opacity=".35" />
+      <path d="M23 93 L33 86 L45 84 L41 91 Z" fill="#7A808B" />
+      <ellipse cx="26" cy="90" rx="9" ry="5" fill="#7A808B" opacity=".35" />
       <path d="M335 100 L342 100 L341 109 L333 109 Z" fill="#05070A" opacity=".8" />
       <g clipPath={url("clip")}>
         <rect x="-90" y="30" width="70" height="90" fill={url("sweep")} transform="skewX(-18)" className="motion-safe:animate-[hub-sweep_6s_ease-in-out_infinite]" />
@@ -104,7 +104,7 @@ export function CarRender({ idPrefix, paint = "graphite", className }: { idPrefi
           {spokes(cx).map((s) => (
             <line key={`${s.x}-${s.y}`} x1={cx} y1="114" x2={s.x} y2={s.y} stroke="#C9D2DE" strokeWidth={3.2} strokeLinecap="round" />
           ))}
-          <circle cx={cx} cy="114" r="4" fill="#4388F5" stroke="#0B0E13" strokeWidth={1.5} />
+          <circle cx={cx} cy="114" r="4" fill="#9AA6B8" stroke="#0B0E13" strokeWidth={1.5} />
         </g>
       ))}
     </svg>

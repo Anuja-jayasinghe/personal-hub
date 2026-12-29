@@ -3,7 +3,9 @@
 import { and, eq } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { db } from "@/db";
-import { accessGrants, people, pushSubscriptions } from "@/db/schema";
+import { accessGrants, appSettings, people, pushSubscriptions } from "@/db/schema";
+import { homeTilesKey } from "@/features/home/store";
+import { removeAvatar } from "./avatar-store";
 import { toActionState } from "@/features/shared/errors";
 import type { ActionState } from "@/features/shared/types";
 import { idFrom, ValidationError } from "@/features/shared/validation";
@@ -64,9 +66,13 @@ export async function setPersonNotifications(fd: FormData): Promise<void> {
 export async function removePerson(fd: FormData): Promise<void> {
   await requireUser("owner");
   const id = idFrom(fd);
-  // Their devices go first (keyed by their email, N.5, C144), so a failure leaves the person in place to retry.
+  // Their devices, Home choice and character go first (keyed by their email, N.5, C144), so a failure leaves the person in place to retry.
   const [person] = await db.select({ email: people.email }).from(people).where(eq(people.id, id));
-  if (person) await db.delete(pushSubscriptions).where(eq(pushSubscriptions.recipient, person.email));
+  if (person) {
+    await db.delete(pushSubscriptions).where(eq(pushSubscriptions.recipient, person.email));
+    await db.delete(appSettings).where(eq(appSettings.key, homeTilesKey(person.email)));
+    await removeAvatar(db, person.email);
+  }
   await db.delete(people).where(eq(people.id, id));
   refresh();
 }

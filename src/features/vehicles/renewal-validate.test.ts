@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseRenewal } from "./renewal-validate";
 
-const TYPES = ["Revenue license", "Insurance", "Emission test"];
+const TYPES = ["Revenue licence", "Insurance", "Emission test"];
 const ok = (raw: Record<string, string>, opts?: { expiryAfter?: string }) => {
   const r = parseRenewal(raw, TYPES, opts);
   if (!r.ok) throw new Error(`expected ok, got: ${r.error}`);

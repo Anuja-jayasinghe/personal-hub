@@ -21,7 +21,7 @@ export type PaperKind = "license" | "insurance" | "emission" | "book" | "service
 
 /** The chips of step 2, in the order the owner chose. */
 export const PAPER_KINDS: readonly { key: PaperKind; label: string }[] = [
-  { key: "license", label: "Revenue license" },
+  { key: "license", label: "Revenue licence" },
   { key: "insurance", label: "Insurance" },
   { key: "emission", label: "Emission test" },
   { key: "book", label: "Registration book" },
@@ -223,9 +223,9 @@ export function dayText(ymd: string): string {
   return `${dayMonth(ymd)} ${ymd.slice(0, 4)}`;
 }
 
-/** "A license", "An insurance", "An emission test": the noun for messages about a kind of renewal. */
+/** "A licence", "An insurance", "An emission test": the noun for messages about a kind of renewal. */
 export function kindNoun(kind: RenewalPaperKind): string {
-  return { license: "A license", insurance: "An insurance", emission: "An emission test" }[kind];
+  return { license: "A licence", insurance: "An insurance", emission: "An emission test" }[kind];
 }
 
 /** What to say when a record of the same kind and end date exists. `dateText` is the end date as written on screen. */
@@ -248,10 +248,10 @@ export function savingLines(
   if (kind === "service") {
     const lines = [withFile ? "The service is recorded, with the invoice on it" : "The service is recorded, with no invoice yet"];
     if (ctx.hasOdometer) lines.push("The odometer reading joins the timeline");
-    if (ctx.markerDateText) lines.push(`The oil-change reminder is set for ${ctx.markerDateText}`);
+    if (ctx.markerDateText) lines.push(`The engine oil change reminder is set for ${ctx.markerDateText}`);
     return lines;
   }
-  const noun = kind === "license" ? "license" : kind === "insurance" ? "insurance" : "emission test";
+  const noun = kind === "license" ? "licence" : kind === "insurance" ? "insurance" : "emission test";
   const lines = [withFile ? `The ${noun} record is made, with this file on it` : `The ${noun} record is made, with no scan yet`];
   if (ctx.hasPrevious) lines.push(`The last ${noun} is marked renewed`);
   lines.push("Reminders and notices follow the new end date");
@@ -296,11 +296,11 @@ export type PaperInput = {
 export type PreparePaperResult = { ok: true; ownerId: string; path: string; signedUrl: string } | { ok: false; error: string; canAttach?: boolean };
 export type SavePaperResult = { ok: true } | { ok: false; error: string; canAttach?: boolean };
 
-/** The Save button's words: what is being saved, in the owner's wording ("Save the license"). */
+/** The Save button's words: what is being saved, in the owner's wording ("Save the licence"). */
 export function saveLabel(kind: PaperKind | null): string {
   switch (kind) {
     case "license":
-      return "Save the license";
+      return "Save the licence";
     case "insurance":
       return "Save the insurance";
     case "emission":

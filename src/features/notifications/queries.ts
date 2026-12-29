@@ -147,7 +147,7 @@ async function pushSetupFor(recipient: string): Promise<PushSetup> {
 }
 
 /**
- * Settings › Notifications › This iPhone (N.3, C140): the viewing owner's own devices and the push
+ * The push switch in Settings › Notifications (N.3, C140): the viewing owner's own devices and the push
  * switch. Use `getPushSetup` (memoised per request).
  */
 export async function loadPushSetup(): Promise<PushSetup> {
@@ -158,7 +158,7 @@ export async function loadPushSetup(): Promise<PushSetup> {
 export const getPushSetup = cache(loadPushSetup);
 
 /**
- * The signed-in, ALLOWED person looking at their own notifications page (N.5, C144): an owner or an
+ * The signed-in, ALLOWED person opening the bell's card (N.5, C144, C461): an owner or an
  * active person. Anyone else (a signed-out visitor or a person waiting for approval, who see the demo; a
  * blocked person) gets "not found" and nothing is read. Deliberately NOT `requirePage("signed-in")`: that
  * lets the demo through, and `readDb()` would then hand it the demo database.

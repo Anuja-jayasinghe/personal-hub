@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { currentRenewals, placeRenewal, renewedMoment, type PlacedRow, type RenewalRow } from "./renewal-logic";
+import { broughtBack, currentRenewals, placeRenewal, renewedMoment, type PlacedRow, type RenewalRow } from "./renewal-logic";
 
 let n = 0;
 function ren(over: Partial<RenewalRow> & Pick<RenewalRow, "expiryDate">): RenewalRow {
@@ -35,7 +35,7 @@ describe("currentRenewals", () => {
 
   it("each vehicle and type has its own current record; type compares ignoring case", () => {
     const ins = ren({ type: "Insurance", expiryDate: "2027-01-01" });
-    const lic = ren({ type: "Revenue license", expiryDate: "2026-12-01" });
+    const lic = ren({ type: "Revenue licence", expiryDate: "2026-12-01" });
     const otherCar = ren({ vehicleId: "v2", type: "Insurance", expiryDate: "2026-06-01" });
     const insAgain = ren({ type: " insurance ", expiryDate: "2027-06-01" });
     const ids = currentRenewals([ins, lic, otherCar, insAgain]).map((r) => r.id).sort();
@@ -47,9 +47,9 @@ describe("placeRenewal (V.1b, C148)", () => {
   let k = 0;
   const row = (over: Partial<PlacedRow> & Pick<PlacedRow, "expiryDate">): PlacedRow => {
     k++;
-    return { id: `p${k}`, type: "Revenue license", startDate: null, renewedAt: null, createdAt: new Date(2026, 0, 1, 0, 0, k), ...over };
+    return { id: `p${k}`, type: "Revenue licence", startDate: null, renewedAt: null, createdAt: new Date(2026, 0, 1, 0, 0, k), ...over };
   };
-  const incoming = (over: Partial<{ type: string; startDate: string | null; expiryDate: string }> = {}) => ({ type: "Revenue license", startDate: "2027-03-03", expiryDate: "2028-03-02", ...over });
+  const incoming = (over: Partial<{ type: string; startDate: string | null; expiryDate: string }> = {}) => ({ type: "Revenue licence", startDate: "2027-03-03", expiryDate: "2028-03-02", ...over });
 
   it("with nothing saved the new record is simply current and nothing is renewed", () => {
     expect(placeRenewal([], incoming())).toEqual({ kind: "current", renew: [], renewedOn: "2027-03-03" });
@@ -75,7 +75,7 @@ describe("placeRenewal (V.1b, C148)", () => {
   });
 
   it("matches the type ignoring case and spacing", () => {
-    const old = row({ type: "  revenue   LICENSE", expiryDate: "2027-03-02" });
+    const old = row({ type: "  revenue   LICENCE", expiryDate: "2027-03-02" });
     expect(placeRenewal([old], incoming())).toMatchObject({ kind: "current", renew: [old] });
   });
 
@@ -112,5 +112,33 @@ describe("placeRenewal (V.1b, C148)", () => {
 
   it("marks renewed at 09:00 UTC on the day, which is the same calendar day in Colombo", () => {
     expect(renewedMoment("2027-03-03").toISOString()).toBe("2027-03-03T09:00:00.000Z");
+  });
+});
+
+describe("broughtBack (C452)", () => {
+  const today = "2026-12-27";
+  const row = (over: Partial<RenewalRow> & Pick<RenewalRow, "expiryDate">): PlacedRow => ({ startDate: null, ...ren(over) });
+
+  it("deleting the current one brings back the newest before it that still runs", () => {
+    const older = row({ expiryDate: "2026-10-04", renewedAt: renewed });
+    const real = row({ expiryDate: "2027-10-04", renewedAt: renewed });
+    const mistake = row({ expiryDate: "2028-10-04" });
+    expect(broughtBack([older, real, mistake], mistake, today)?.id).toBe(real.id);
+  });
+  it("one that ends today still runs; one that has ended stays history", () => {
+    const mistake = row({ expiryDate: "2028-10-04" });
+    const endsToday = row({ expiryDate: today, renewedAt: renewed });
+    expect(broughtBack([endsToday, mistake], mistake, today)?.id).toBe(endsToday.id);
+    expect(broughtBack([row({ expiryDate: "2026-12-26", renewedAt: renewed }), mistake], mistake, today)).toBeNull();
+  });
+  it("changes nothing when an earlier one is deleted, or another is still current", () => {
+    const earlier = row({ expiryDate: "2027-03-01", renewedAt: renewed });
+    const now = row({ expiryDate: "2028-03-01" });
+    expect(broughtBack([row({ expiryDate: "2027-06-01", renewedAt: renewed }), earlier], earlier, today)).toBeNull();
+    expect(broughtBack([earlier, now, row({ expiryDate: "2027-09-01" })], now, today)).toBeNull();
+  });
+  it("never brings back another type", () => {
+    const mistake = row({ expiryDate: "2028-10-04", type: "Revenue licence" });
+    expect(broughtBack([row({ expiryDate: "2027-10-04", renewedAt: renewed }), mistake], mistake, today)).toBeNull();
   });
 });

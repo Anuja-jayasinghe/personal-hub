@@ -1,5 +1,5 @@
 /**
- * Which state Settings › Notifications › "This iPhone" is in (Notifications N.3, DECISIONS C140), from
+ * Which state this device's switch under the bell is in (Notifications N.3, DECISIONS C140), from
  * what the browser can do. Pure, so every state can be tested and drawn without a phone.
  *
  *  - not-set-up:   the server has no VAPID keys, so nothing can be turned on;

@@ -90,7 +90,7 @@ describe("signing in with an invitation", () => {
     const invited = await invite();
     signIn(INVITED);
     verifiedAs(INVITED);
-    expect(await getAuthState()).toEqual({ status: "ok", userId: "user_test", email: INVITED, access: { owner: false, grants: { vehicles: "edit", bills: "see" } }, personId: invited.id });
+    expect(await getAuthState()).toEqual({ status: "ok", userId: "user_test", email: INVITED, access: { owner: false, grants: { vehicles: "edit", bills: "see", electricity_readings: "edit" } }, personId: invited.id });
     const row = await rowOf();
     expect(row).toMatchObject({ status: "active", invitedBy: "owner@example.com", inviterName: "Asha", inviteCode: "abcdefghijklmnopqrstuv", inviteSendCount: 1 });
     expect(row.lastSeenAt?.getTime()).toBe(NOW.getTime());

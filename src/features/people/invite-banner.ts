@@ -8,12 +8,12 @@ import { safeErrorSummary } from "@/lib/errors";
 import { INVITE_CODE_RE } from "./invitation-config";
 
 /**
- * The friendly line above the sign-up form: "<first name> invited you to hub" (issue #236, DECISIONS C154).
+ * The welcome on the sign-up page: "<first name> invited you to hub" (issue #236, DECISIONS C154).
  * The sign-up page is public: nobody is signed in, so this takes its authority from what it is given.
  * What it may know is tiny on purpose: the code is only a lookup key (it is NOT a credential, the gate is
  * the verified email at sign-in), it answers with the inviter's first name or nothing, it never returns
- * or confirms an address, and an unknown, malformed, expired or already-used code looks exactly like no
- * code at all. Marking the invitation "opened" is advisory (a link preview can do it too) and happens
+ * or confirms an address, and unknown, malformed, expired and already-used codes all look the same
+ * (the burned-out page, C361 to C364). Marking the invitation "opened" is advisory (a link preview can do it too) and happens
  * after the response, once, and can never break the page.
  */
 export type InvitationBanner = { inviterName: string | null };
@@ -36,23 +36,28 @@ export async function markInvitationOpened(handle: Db, code: string, now: Date):
     .where(and(eq(people.inviteCode, code), eq(people.status, "invited"), gt(people.inviteExpiresAt, now), isNull(people.inviteOpenedAt)));
 }
 
-/** For the sign-up page: the banner for `?invite=<code>`, or null. Never throws. */
-export async function invitationBannerFor(code: unknown): Promise<InvitationBanner | null> {
+/**
+ * What the sign-up page should show for `?invite=<code>`. "dead" is a code that ended, was used, was
+ * withdrawn or never existed: which one is never told (C361). A lookup that failed is "none", never
+ * "dead", so a database fault cannot tell a person their good invite has burned out. Never throws.
+ */
+export type Invitation = { state: "none" } | { state: "dead" } | ({ state: "valid" } & InvitationBanner);
+
+export async function lookupInvitation(code: unknown, handle: Db = db): Promise<Invitation> {
+  if (typeof code !== "string" || code === "") return { state: "none" };
   try {
-    const now = new Date();
-    const banner = await findInvitationBanner(db, code, now);
-    if (banner && typeof code === "string") {
-      after(async () => {
-        try {
-          await markInvitationOpened(db, code, new Date());
-        } catch (err) {
-          console.error(`Could not mark an invitation opened: ${safeErrorSummary(err)}`);
-        }
-      });
-    }
-    return banner;
+    const banner = await findInvitationBanner(handle, code, new Date());
+    if (!banner) return { state: "dead" };
+    after(async () => {
+      try {
+        await markInvitationOpened(handle, code, new Date());
+      } catch (err) {
+        console.error(`Could not mark an invitation opened: ${safeErrorSummary(err)}`);
+      }
+    });
+    return { state: "valid", ...banner };
   } catch (err) {
     console.error(`Could not look up an invitation: ${safeErrorSummary(err)}`);
-    return null;
+    return { state: "none" };
   }
 }

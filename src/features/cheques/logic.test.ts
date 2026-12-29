@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { ChequeStatus } from "@/db/schema/cheques";
+import type { ChequeStatus, ChequeStatusEvent } from "@/db/schema/cheques";
 import { CHEQUE_STATUSES } from "@/db/schema/cheques";
-import { canMove, finished, inTheBank, staleDate, staleLine, unresolved, viewOf, waitingFirst } from "./logic";
+import { canMove, finished, inTheBank, lookOf, staleDate, undoneState, unresolved, waitingFirst, type Seen } from "./logic";
 
 describe("staleDate: the cheque date plus six calendar months", () => {
   it("adds six months to an ordinary date", () => {
@@ -59,67 +59,82 @@ describe("status changes", () => {
   });
 });
 
-describe("viewOf: how a cheque stands today", () => {
-  const cheque = { status: "waiting" as const, chequeDate: "2026-12-10" };
+const TODAY = "2026-12-22";
+const dayOf = (iso: string) => iso.slice(0, 10);
+const event = (from: ChequeStatus, to: ChequeStatus, more: Partial<ChequeStatusEvent> = {}): ChequeStatusEvent => ({ from, to, at: "2026-12-20T06:00:00.000Z", depositedOn: null, completedOn: null, ...more });
+const seen = (more: Partial<Seen> = {}): Seen => ({ kind: "regular", status: "waiting", chequeDate: "2026-12-10", depositedOn: null, completedOn: null, statusHistory: [], ...more });
+const look = (more: Partial<Seen> = {}) => lookOf(seen(more), TODAY, dayOf);
 
-  it("waiting: the date is ahead, the ring counts the days to deposit", () => {
-    const v = viewOf(cheque, "2026-11-24");
-    expect(v.state).toBe("waiting");
-    expect(v.ring).toEqual({ days: 16, ofDays: 365 });
-    expect(v.chip).toBe("Can be deposited 10 Dec");
-    expect(v.staleOn).toBe("2027-06-10");
-    expect(v.spoken).toBe("16 days until it can be deposited");
+describe("lookOf: what a cheque is doing today (C296, C297, C301)", () => {
+  it("is ready from the written date, with its age", () => {
+    expect(look()).toMatchObject({ section: "waiting", text: "Ready to deposit · 12 days old", tone: "go", ready: true, closing: false, stamp: null });
+    expect(look({ chequeDate: TODAY }).text).toBe("Ready to deposit");
+    expect(look({ chequeDate: "2026-12-23" })).toMatchObject({ section: "waiting", text: "Deposit from 23 Dec", ready: false });
   });
 
-  it("the day it can be deposited", () => {
-    const v = viewOf(cheque, "2026-12-10");
-    expect(v.state).toBe("today");
-    expect(v.chip).toBe("Deposit today");
+  it("goes stale only after the stale date, and warns for thirty days before", () => {
+    expect(look({ chequeDate: "2026-07-21" })).toMatchObject({ ready: true, closing: true });
+    expect(look({ chequeDate: "2026-06-22" })).toMatchObject({ section: "waiting", ready: true });
+    expect(look({ chequeDate: "2026-06-21" })).toMatchObject({ section: "review", tone: "warn", stamp: { word: "STALE" } });
   });
 
-  it("late: the date passed, the ring shows the days late, and it says to deposit now", () => {
-    const v = viewOf(cheque, "2026-12-14");
-    expect(v.state).toBe("late");
-    expect(v.ring).toEqual({ days: -4, ofDays: 30 });
-    expect(v.spoken).toBe("4 days late, deposit it now");
-    expect(viewOf(cheque, "2026-12-11").spoken).toBe("1 day late, deposit it now");
+  it("flags a deposit still waiting after six days", () => {
+    const bank = (depositedOn: string) => look({ status: "deposited", depositedOn });
+    expect(bank("2026-12-17")).toMatchObject({ section: "bank", text: "Deposited Thu 17 Dec · 5 days", tone: "bank" });
+    expect(bank("2026-12-16")).toMatchObject({ text: "Deposited Wed 16 Dec · 6 days · follow up", tone: "warn" });
+    expect(bank(TODAY).text).toBe("Deposited Tue 22 Dec");
   });
 
-  it("going stale: inside the last 30 days, the ring counts down to the stale date", () => {
-    expect(viewOf(cheque, "2027-05-10").state).toBe("late"); // 31 days to go: not yet "going stale"
-    const v = viewOf(cheque, "2027-05-11");
-    expect(v.state).toBe("going-stale");
-    expect(v.ring).toEqual({ days: 30, ofDays: 30 });
-    expect(viewOf(cheque, "2027-05-11").chip).toBe("Goes stale in 30 days");
-    expect(viewOf(cheque, "2027-06-09").chip).toBe("Goes stale in 1 day");
-    expect(viewOf(cheque, "2027-06-10").chip).toBe("Goes stale today");
-    expect(viewOf(cheque, "2027-06-10").state).toBe("going-stale");
+  it("keeps both kinds of return unresolved", () => {
+    for (const status of ["bounced", "unrealised"] as const) expect(look({ status, depositedOn: "2026-12-11" })).toMatchObject({ section: "bounced", tone: "bad", stamp: { word: "RETURNED" } });
   });
 
-  it("stale: the day after the stale date", () => {
-    const v = viewOf(cheque, "2027-06-11");
-    expect(v.state).toBe("stale");
-    expect(v.ring).toEqual({ days: -1, ofDays: 30 });
-    expect(v.chip).toBe("Went stale");
+  it("names undated, blank and closed blank cheques", () => {
+    expect(look({ chequeDate: null })).toMatchObject({ section: "undated", stamp: null });
+    const blank = { kind: "blank" as const, chequeDate: null };
+    expect(look(blank)).toMatchObject({ section: "held", text: "Held as security" });
+    expect(look({ ...blank, status: "discarded", statusHistory: [event("waiting", "discarded", { discardReason: "damaged" })] })).toMatchObject({ section: "closed", text: "Damaged 20 Dec" });
+    expect(look({ ...blank, status: "returned_to_issuer" }).text).toBe("Returned");
+  });
+});
+
+describe("undo the last move", () => {
+  it("takes moves back one at a time, keeping every entry", () => {
+    const deposit = event("waiting", "deposited", { depositedOn: "2026-12-11" });
+    const realise = event("deposited", "cleared", { depositedOn: "2026-12-11", completedOn: "2026-12-14" });
+    const cleared = seen({ status: "cleared", depositedOn: "2026-12-11", completedOn: "2026-12-14", statusHistory: [deposit, realise] });
+    expect(undoneState(cleared)).toEqual({ ok: true, value: { status: "deposited", kind: "regular", depositedOn: "2026-12-11", completedOn: null, settlementNote: null, clearsWriting: false } });
+    const back = seen({ status: "deposited", depositedOn: "2026-12-11", statusHistory: [deposit, realise, event("cleared", "deposited", { depositedOn: "2026-12-11", undo: true })] });
+    expect(undoneState(back)).toMatchObject({ ok: true, value: { status: "waiting", depositedOn: null } });
+    expect(undoneState(seen({ statusHistory: [deposit, event("deposited", "waiting", { undo: true })] }))).toBeNull();
   });
 
-  it("a cheque that is not waiting has no ring: its status is what it says", () => {
-    for (const status of ["deposited", "cleared", "bounced", "cancelled"] as const) {
-      const v = viewOf({ status, chequeDate: "2026-12-10" }, "2027-08-01");
-      expect(v.state).toBe(status);
-      expect(v.ring).toBeNull();
+  it("makes a filled-in blank cheque blank again", () => {
+    const written = seen({ status: "deposited", depositedOn: "2026-12-12", statusHistory: [event("waiting", "deposited", { depositedOn: "2026-12-12", kindFrom: "blank", kindTo: "regular" })] });
+    expect(undoneState(written)).toMatchObject({ ok: true, value: { kind: "blank", status: "waiting", clearsWriting: true } });
+  });
+
+  it("restores a settlement after an undone correction, and refuses a deposit before the written date", () => {
+    const history = [event("waiting", "deposited", { depositedOn: "2026-12-11" }), event("deposited", "bounced", { depositedOn: "2026-12-11" }), event("bounced", "waiting")];
+    expect(undoneState(seen({ statusHistory: history }))).toMatchObject({ ok: true, value: { status: "bounced", depositedOn: "2026-12-11" } });
+    expect(undoneState(seen({ chequeDate: "2026-12-15", statusHistory: history }))).toMatchObject({ ok: false });
+  });
+
+  it("uses the move's own deposit day when nothing earlier was recorded", () => {
+    for (const from of ["deposited", "bounced"] as const) {
+      const row = seen({ status: "cleared", depositedOn: "2026-12-11", completedOn: "2026-12-14", statusHistory: [event(from, "cleared", { depositedOn: "2026-12-11", completedOn: "2026-12-14" })] });
+      expect(undoneState(row)).toMatchObject({ ok: true, value: { status: from, depositedOn: "2026-12-11", completedOn: null } });
     }
   });
 
-  it("the stale line says goes or went", () => {
-    expect(staleLine("2027-06-10", "2026-11-24")).toBe("Goes stale 10 Jun 2027");
-    expect(staleLine("2026-12-10", "2026-11-24")).toBe("Goes stale 10 Dec");
-    expect(staleLine("2026-11-01", "2026-11-24")).toBe("Went stale 1 Nov");
+  it("refuses a blank cheque's outcome once it has become a deposit cheque", () => {
+    const history = [event("waiting", "returned_to_issuer"), event("returned_to_issuer", "waiting")];
+    expect(undoneState(seen({ statusHistory: history }))).toMatchObject({ ok: false, error: expect.stringContaining("type was changed") });
   });
 
-  it("labels undated and blank cheques without a countdown", () => {
-    expect(viewOf({ status: "waiting", chequeDate: null }, "2026-11-24")).toMatchObject({ state: "undated", ring: null, staleOn: null });
-    expect(viewOf({ status: "waiting", chequeDate: null, kind: "blank" }, "2026-11-24")).toMatchObject({ state: "blank", ring: null, staleOn: null });
+  it("offers nothing when the history does not reach where the cheque is", () => {
+    expect(undoneState(seen({ status: "cancelled" }))).toBeNull();
+    expect(undoneState(seen({ status: "cancelled", statusHistory: [event("waiting", "deposited")] }))).toBeNull();
   });
 });
 

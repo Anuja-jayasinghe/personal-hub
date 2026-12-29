@@ -1,57 +1,58 @@
 "use client";
 
-import Link from "next/link";
-import { vehiclePath } from "@/features/vehicles/plate";
-import { useActionState } from "react";
-import { labelClass, labelTextClass, selectClass } from "@/components/shared/form-styles";
-import { SubmitButton } from "@/components/shared/submit-button";
-import { useKeepValuesOnError } from "@/components/shared/use-keep-values-on-error";
-import { buttonVariants } from "@/components/ui/button";
+import { usePathname, useRouter } from "next/navigation";
+import { labelClass, labelTextClass } from "@/components/shared/form-styles";
+import { SaveButton } from "@/components/shared/save-button";
+import { useSaveForm } from "@/components/shared/use-save-form";
 import { Input } from "@/components/ui/input";
+import { SelectInput } from "@/components/ui/select-input";
+import { appConfig } from "@/config/app.config";
 import type { Vehicle } from "@/db/schema";
-import { initialActionState, type ActionState } from "@/features/shared/types";
+import { createVehicle, updateVehicle } from "@/features/vehicles/actions";
 
-type Props = {
-  action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
-  fuelTypes: readonly string[];
-  /** The kinds of vehicle to pick from (appConfig.vehicles.types). */
-  vehicleTypes: readonly { key: string; label: string }[];
-  /** Pass an existing vehicle to edit it. */
-  vehicle?: Vehicle;
-};
+const TYPES = appConfig.vehicles.types.map((t) => ({ value: t.key, label: t.label }));
+const FUELS = appConfig.vehicles.fuelTypes.map((f) => ({ value: f, label: f }));
 
-/** Add / edit form for a vehicle. On success the Server Action redirects to the vehicle's page. */
-export function VehicleForm({ action, fuelTypes, vehicleTypes, vehicle }: Props) {
-  const [state, formAction] = useActionState(action, initialActionState);
-  const { formRef, onSubmit } = useKeepValuesOnError(state);
+/** Add / edit form for a vehicle, in a sheet. A new vehicle's page opens once "Saved" has been read. */
+export function VehicleForm({ vehicle, onDone }: { /** Pass an existing vehicle to edit it. */ vehicle?: Vehicle; onDone: () => void }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { formRef, formProps, phase, error, ready, finish } = useSaveForm(vehicle ? updateVehicle : createVehicle, {
+    editing: Boolean(vehicle),
+    onSaved: ({ path }) => {
+      onDone();
+      if (!path) return;
+      if (!vehicle) router.push(path);
+      // A new plate number is a new address. The action itself must not refresh: the old one is gone by then.
+      else if (path !== pathname) router.replace(path);
+      router.refresh();
+    },
+  });
 
   return (
-    <form ref={formRef} action={formAction} onSubmit={onSubmit} className="flex max-w-xl flex-col gap-4">
+    <form ref={formRef} {...formProps} className="flex flex-col gap-3">
       {vehicle ? <input type="hidden" name="id" value={vehicle.id} /> : null}
 
-      <label className={labelClass}>
-        <span className={labelTextClass}>Nickname</span>
-        <Input name="nickname" required maxLength={60} defaultValue={vehicle?.nickname} placeholder="e.g. Corolla" />
-      </label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className={labelClass}>
+          <span className={labelTextClass}>Nickname</span>
+          <Input name="nickname" required maxLength={60} defaultValue={vehicle?.nickname} placeholder="e.g. Corolla" />
+        </label>
+        <label className={labelClass}>
+          <span className={labelTextClass}>Registration number (optional)</span>
+          <Input name="registrationNumber" maxLength={20} autoCapitalize="characters" autoCorrect="off" spellCheck={false} defaultValue={vehicle?.registrationNumber ?? ""} placeholder="e.g. CAB 1234" />
+        </label>
+      </div>
 
-      <label className={labelClass}>
-        <span className={labelTextClass}>Type</span>
-        <select name="vehicleType" defaultValue={vehicle?.vehicleType ?? ""} className={selectClass}>
-          <option value="">—</option>
-          {vehicleTypes.map((t) => (
-            <option key={t.key} value={t.key}>
-              {t.label}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label className={labelClass}>
-        <span className={labelTextClass}>Registration number (optional)</span>
-        <Input name="registrationNumber" maxLength={20} autoCapitalize="characters" autoCorrect="off" spellCheck={false} defaultValue={vehicle?.registrationNumber ?? ""} placeholder="e.g. CAB 1234" />
-      </label>
-
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3">
+        <label className={labelClass}>
+          <span className={labelTextClass}>Type</span>
+          <SelectInput name="vehicleType" optional defaultValue={vehicle?.vehicleType ?? ""} options={TYPES} />
+        </label>
+        <label className={labelClass}>
+          <span className={labelTextClass}>Fuel</span>
+          <SelectInput name="fuelType" optional defaultValue={vehicle?.fuelType ?? ""} options={FUELS} />
+        </label>
         <label className={labelClass}>
           <span className={labelTextClass}>Make (optional)</span>
           <Input name="make" maxLength={60} defaultValue={vehicle?.make ?? ""} placeholder="e.g. Toyota" />
@@ -60,23 +61,9 @@ export function VehicleForm({ action, fuelTypes, vehicleTypes, vehicle }: Props)
           <span className={labelTextClass}>Model (optional)</span>
           <Input name="model" maxLength={60} defaultValue={vehicle?.model ?? ""} placeholder="e.g. Corolla" />
         </label>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-3">
         <label className={labelClass}>
           <span className={labelTextClass}>Year</span>
           <Input name="year" inputMode="numeric" maxLength={4} defaultValue={vehicle?.year ?? ""} placeholder="2018" />
-        </label>
-        <label className={labelClass}>
-          <span className={labelTextClass}>Fuel</span>
-          <select name="fuelType" defaultValue={vehicle?.fuelType ?? ""} className={selectClass}>
-            <option value="">—</option>
-            {fuelTypes.map((f) => (
-              <option key={f} value={f}>
-                {f}
-              </option>
-            ))}
-          </select>
         </label>
         {vehicle ? null : (
           <label className={labelClass}>
@@ -85,10 +72,8 @@ export function VehicleForm({ action, fuelTypes, vehicleTypes, vehicle }: Props)
           </label>
         )}
       </div>
-      <p className="-mt-2 text-xs text-muted-foreground">
-        {vehicle
-          ? "Odometer readings, each with the date it was read, are on the vehicle's Overview page."
-          : "Optional. It is saved as a reading dated today; add later readings on the vehicle's Overview page. Nothing reminds you by distance."}
+      <p className="-mt-1 text-xs text-muted-foreground">
+        {vehicle ? "Odometer readings are on the vehicle's Overview page." : "The odometer is saved as a reading dated today."}
       </p>
 
       <label className="flex items-start gap-2 text-sm pointer-coarse:min-h-11">
@@ -99,18 +84,15 @@ export function VehicleForm({ action, fuelTypes, vehicleTypes, vehicle }: Props)
         </span>
       </label>
 
-      {state.error ? (
+      {error ? (
         <p role="alert" className="text-sm text-destructive">
-          {state.error}
+          {error}
         </p>
       ) : null}
 
-      <div className="flex flex-wrap gap-2">
-        <SubmitButton pendingLabel="Saving…">{vehicle ? "Save changes" : "Add vehicle"}</SubmitButton>
-        <Link href={vehicle ? vehiclePath(vehicle) : "/vehicles"} className={buttonVariants({ variant: "outline" })}>
-          Cancel
-        </Link>
-      </div>
+      <SaveButton type="submit" phase={phase} disabled={!ready} onSaved={finish}>
+        {vehicle ? "Save changes" : "Add vehicle"}
+      </SaveButton>
     </form>
   );
 }

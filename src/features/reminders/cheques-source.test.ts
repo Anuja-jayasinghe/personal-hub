@@ -49,7 +49,7 @@ describe("the cheques source", () => {
     expect(items[0].title).toMatch(/Zebra Hardware/);
     expect(items[0].title).toMatch(/184,250\.50/);
     expect(items.some((i) => /Quokka/.test(i.title))).toBe(false);
-    for (const i of items) expect(i.href).toMatch(/^\/cheques#cheque-[0-9a-f-]{36}$/);
+    for (const i of items) expect(i.href).toMatch(/^\/cheques\/[0-9a-f-]{36}$/);
   });
 
   it("the bank and note are never in a reminder title", async () => {

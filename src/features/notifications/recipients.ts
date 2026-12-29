@@ -18,7 +18,7 @@ export type Recipient = {
   /** The channels this recipient may be written to. */
   channels: readonly Channel[];
   /**
-   * Where a batch of notices about different pages opens: the Reminders page for someone who may see
+   * Where a batch of notices about different pages opens: the bell's list for someone who may see
    * it, otherwise Home (a page the person cannot see answers "not found", N.5).
    */
   listHref: string;
@@ -50,10 +50,10 @@ export function personRecipient(person: PersonRow, ownerEmails: ReadonlySet<stri
 }
 
 /**
- * The dated items (due dates) a recipient may hear about: exactly what the Reminders page would show
+ * The dated items (due dates) a recipient may hear about: exactly what the bell's list would show
  * them (N.5, C144). That needs the Reminders section at See AND the item's own section at See (the
  * page's rule: `allowsSourceArea`). A person without the Reminders grant hears nothing about due
- * dates, because the page a batch opens would be "not found" for them. Owners reach every source.
+ * dates, because the page a batch opens would show them nothing. Owners reach every source.
  */
 export function itemsFor<T = ReminderItem>(recipient: Recipient, loaded: readonly { area: SourceArea; items: readonly T[] }[]): T[] {
   if (!allows(recipient.access, "reminders", "see")) return [];

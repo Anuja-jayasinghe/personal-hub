@@ -24,7 +24,6 @@ export async function makeTestDb(seed?: { today: string }): Promise<{ db: Db; cl
     await local.insert(schema.vehicles).values(rows.vehicles);
     await local.insert(schema.vehicleRenewals).values(rows.vehicleRenewals);
     await local.insert(schema.vehicleServices).values(rows.vehicleServices);
-    await local.insert(schema.tasks).values(rows.tasks);
     await local.insert(schema.warrantyItems).values(rows.warrantyItems);
     await local.insert(schema.warrantyCovers).values(rows.warrantyCovers);
   }

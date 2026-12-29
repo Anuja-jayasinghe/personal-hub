@@ -36,7 +36,7 @@ describe("vehiclePart", () => {
 
 describe("kinds", () => {
   it("maps the renewal types to their short names", () => {
-    expect(renewalKind("Revenue license")).toBe("license");
+    expect(renewalKind("Revenue licence")).toBe("license");
     expect(renewalKind("Emission test")).toBe("emission");
     expect(renewalKind("Insurance")).toBe("insurance");
     expect(renewalKind("Fitness certificate")).toBe("fitness-certificate");

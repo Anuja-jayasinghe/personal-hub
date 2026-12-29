@@ -1,6 +1,7 @@
 import { Suspense } from "react";
+import { HomeLoading } from "@/components/home/home-loading";
 import { HomeView } from "@/components/home/home-view";
-import { Skeleton } from "@/components/ui/skeleton";
+import { HeaderAccount } from "@/components/shell/page-header";
 import { loadHome } from "@/features/home/load";
 
 /**
@@ -16,11 +17,14 @@ export default function Home() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto flex w-full max-w-[1560px] flex-col gap-4 md:gap-5" aria-label="Loading Home">
-          <Skeleton className="h-10 w-full rounded-xl" />
-          <Skeleton className="h-72 w-full rounded-3xl md:h-[360px]" />
-          <Skeleton className="h-64 w-full rounded-3xl" />
-        </div>
+        <HomeLoading
+          account={
+            // On its own, so that the rest of the loading screen never waits for the session.
+            <Suspense fallback={<span className="h-11" />}>
+              <HeaderAccount />
+            </Suspense>
+          }
+        />
       }
     >
       <HomeContent />

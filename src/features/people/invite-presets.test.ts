@@ -19,7 +19,8 @@ describe("invite presets", () => {
   it("are three distinct choices, from the least to the most", () => {
     expect(INVITE_PRESETS.map((p) => p.id)).toEqual(["see-only", "electricity-and-bills", "no-money"]);
     expect(DEFAULT_PRESET.id).toBe("see-only");
-    expect(Object.values(DEFAULT_PRESET.grants).every((l) => l === "see")).toBe(true);
+    // Electricity is everyone's (C188), so "See only" changes nothing else.
+    expect(Object.entries(DEFAULT_PRESET.grants).every(([area, l]) => l === "see" || area === "electricity_readings")).toBe(true);
   });
 
   it("'everything except money' has no bills and no electricity bills", () => {
@@ -40,8 +41,8 @@ describe("invite presets", () => {
 describe("summariseAccess", () => {
   it("groups by the most they can do, most first, in plain words", () => {
     expect(summariseAccess({ vehicles: "edit", bills: "see" })).toEqual(["Edit Vehicles", "Read only Bills & subscriptions"]);
-    expect(summariseAccess({ vehicles: "edit", tasks_notes: "edit", bills: "edit", reminders: "see", electricity_readings: "see" })).toEqual([
-      "Edit Bills & subscriptions, Vehicles and Tasks & notes",
+    expect(summariseAccess({ vehicles: "edit", bills: "edit", reminders: "see", electricity_readings: "see" })).toEqual([
+      "Edit Bills & subscriptions and Vehicles",
       "Read only Electricity readings and Reminders",
     ]);
     expect(summariseAccess({})).toEqual([]);

@@ -40,7 +40,7 @@ const TONE_BOX = {
   overdue: "border-status-overdue/45 bg-status-overdue-soft",
 } as const;
 
-const eyebrow = "font-mono text-[10.5px] tracking-[0.14em] uppercase";
+const eyebrow = "font-mono text-[0.65625rem] tracking-[0.14em] uppercase";
 
 export async function ItemSheet({
   vehicle,
@@ -94,7 +94,7 @@ export async function ItemSheet({
 function Fact({ term, value }: { term: string; value: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <dt className="font-mono text-[10.5px] tracking-[0.08em] text-label uppercase">{term}</dt>
+      <dt className="font-mono text-[0.65625rem] tracking-[0.08em] text-label uppercase">{term}</dt>
       <dd className="text-sm break-words">{value}</dd>
     </div>
   );
@@ -135,14 +135,14 @@ function RenewalContent({
         <div className="flex items-center gap-4 rounded-2xl border bg-background p-3.5">
           <DaysRing days={model.days} ofDays={model.span} size={60} bare label={`${r.type}, ${model.days < 0 ? `${-model.days} days late` : `${model.days} days left`}`} />
           <span className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-[15px] font-semibold">{daysWords(model.days)}</span>
-            <span className="text-[13px] text-muted-foreground">{model.days < 0 ? "Ended" : "Ends"} {formatDate(r.expiryDate)}</span>
+            <span className="text-[0.9375rem] font-semibold">{daysWords(model.days)}</span>
+            <span className="text-[0.8125rem] text-muted-foreground">{model.days < 0 ? "Ended" : "Ends"} {formatDate(r.expiryDate)}</span>
           </span>
         </div>
       ) : (
         <div className="flex flex-col gap-0.5 rounded-2xl border bg-background p-3.5">
-          <span className="text-[15px] font-semibold">{r.renewedAt ? `Renewed ${formatDate(r.renewedAt)}` : "Replaced by a later one"}</span>
-          <span className="text-[13px] text-muted-foreground">{r.expiryDate < today ? "Ended" : "Ends"} {formatDate(r.expiryDate)}</span>
+          <span className="text-[0.9375rem] font-semibold">{r.renewedAt ? `Renewed ${formatDate(r.renewedAt)}` : "Replaced by a later one"}</span>
+          <span className="text-[0.8125rem] text-muted-foreground">{r.expiryDate < today ? "Ended" : "Ends"} {formatDate(r.expiryDate)}</span>
         </div>
       )}
 
@@ -161,21 +161,21 @@ function RenewalContent({
           canEdit={model.can.replace}
           renew={null}
           ariaLabel={`Open the ${r.type.toLowerCase()} scan`}
-          className="flex min-h-[78px] w-full items-center gap-3.5 rounded-2xl border bg-background p-3 text-left outline-none hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-[4.875rem] w-full items-center gap-3.5 rounded-2xl border bg-background p-3 text-left outline-none hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring"
         >
           <PaperArt kind={paperFromRenewal(r, files).kind} size="sm" />
           <span className="flex min-w-0 flex-col gap-1">
             <span className="font-mono text-xs break-all">{first.fileName}</span>
-            <span className="text-[12.5px] text-label">
+            <span className="text-[0.78125rem] text-label">
               {files.length > 1 ? `${files.length} files · ` : `${formatBytes(first.sizeBytes)} · added ${formatDate(first.createdAt)} · `}tap to view
             </span>
           </span>
         </PaperViewer>
       ) : (
-        <div className="flex min-h-[64px] flex-wrap items-center gap-3 rounded-2xl border border-dashed p-3">
+        <div className="flex min-h-[4rem] flex-wrap items-center gap-3 rounded-2xl border border-dashed p-3">
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="text-sm font-semibold">No scan yet</span>
-            <span className="text-[12.5px] text-label">{model.can.addScan ? "The hub names the file for you." : "Nothing has been added."}</span>
+            <span className="text-[0.78125rem] text-label">{model.can.addScan ? "The hub names the file for you." : "Nothing has been added."}</span>
           </span>
           {model.can.addScan ? <AddScanSheet renewalId={r.id} renewalType={r.type} vehicleName={vehicle.nickname} nameHint={docFileName({ vehicle: namePrefix, kind: renewalKind(r.type), date: r.expiryDate, ext: "pdf" }, [])} /> : null}
         </div>
@@ -210,7 +210,7 @@ function RenewalContent({
           <div className="flex gap-2.5">
             {model.can.edit ? (
               <div className="flex-1 [&>button]:w-full">
-                <EditRenewalSheet renewal={safe} vehicleName={vehicle.nickname} types={types} askOdometer={askOdometer} />
+                <EditRenewalSheet canDelete={model.can.delete} renewal={safe} vehicleName={vehicle.nickname} types={types} askOdometer={askOdometer} />
               </div>
             ) : null}
             {model.can.download && first ? (
@@ -218,7 +218,7 @@ function RenewalContent({
                 Download
               </a>
             ) : null}
-            {model.can.replace || model.can.delete ? <RenewalMenu renewalId={r.id} type={r.type} replaceFileId={model.can.replace && first ? first.id : null} canDelete={model.can.delete} /> : null}
+            {model.can.replace && first ? <RenewalMenu renewalId={r.id} replaceFileId={first.id} /> : null}
           </div>
         ) : null}
       </div>
@@ -244,7 +244,7 @@ function ServiceContent({ s, model, vehicle, namePrefix, rules }: { s: VehicleSe
     <div className="flex flex-col gap-5">
       {oil ? (
         <div className={`flex flex-col gap-2 rounded-2xl border p-3.5 ${oilTone}`}>
-          <span className={`${eyebrow} ${oil.tone === "overdue" ? "text-status-overdue" : "text-status-soon"}`}>Next oil change</span>
+          <span className={`${eyebrow} ${oil.tone === "overdue" ? "text-status-overdue" : "text-status-soon"}`}>Next engine oil change</span>
           {oil.current && oil.days !== null && oil.markerDate ? (
             <span className="flex items-baseline gap-2.5">
               <span className="font-display text-3xl leading-none font-semibold">{Math.abs(oil.days)}</span>
@@ -255,9 +255,9 @@ function ServiceContent({ s, model, vehicle, namePrefix, rules }: { s: VehicleSe
           ) : oil.current ? (
             <span className="text-sm font-semibold">No reminder set for this one.</span>
           ) : (
-            <span className="text-sm font-semibold">Replaced by a newer oil change.</span>
+            <span className="text-sm font-semibold">Replaced by a newer engine oil change.</span>
           )}
-          <span className="text-[12.5px] text-muted-foreground">
+          <span className="text-[0.78125rem] text-muted-foreground">
             {oilChangeWords(rules)}
             {oil.km ? ` (${oil.km.driven.toLocaleString("en-LK")} km driven so far)` : ""}.
           </span>
@@ -286,14 +286,14 @@ function ServiceContent({ s, model, vehicle, namePrefix, rules }: { s: VehicleSe
                 href={`/files/${f.id}`}
                 target="_blank"
                 rel="noreferrer"
-                className="flex min-h-[78px] items-center gap-3.5 rounded-2xl border bg-background p-3 outline-none hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex min-h-[4.875rem] items-center gap-3.5 rounded-2xl border bg-background p-3 outline-none hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <span aria-hidden className="flex size-[52px] shrink-0 items-center justify-center rounded-md bg-raised text-muted-foreground">
+                <span aria-hidden className="flex size-[3.25rem] shrink-0 items-center justify-center rounded-md bg-raised text-muted-foreground">
                   <FileText className="size-6" />
                 </span>
                 <span className="flex min-w-0 flex-col gap-1">
                   <span className="font-mono text-xs break-all">{f.fileName}</span>
-                  <span className="text-[12.5px] text-label">
+                  <span className="text-[0.78125rem] text-label">
                     The invoice · {formatBytes(f.sizeBytes)} · tap to view
                   </span>
                 </span>
@@ -302,10 +302,10 @@ function ServiceContent({ s, model, vehicle, namePrefix, rules }: { s: VehicleSe
           ))}
         </ul>
       ) : model.can.addInvoice ? (
-        <div className="flex min-h-[64px] flex-wrap items-center gap-3 rounded-2xl border border-dashed p-3">
+        <div className="flex min-h-[4rem] flex-wrap items-center gap-3 rounded-2xl border border-dashed p-3">
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="text-sm font-semibold">No invoice yet</span>
-            <span className="text-[12.5px] text-label">The hub names the file for you.</span>
+            <span className="text-[0.78125rem] text-label">The hub names the file for you.</span>
           </span>
           <AddInvoiceSheet serviceId={s.id} serviceLabel={s.serviceType} vehicleName={vehicle.nickname} nameHint={docFileName({ vehicle: namePrefix, kind: SERVICE_FILE_KIND, date: s.serviceDate, ext: "pdf" }, [])} />
         </div>
@@ -325,7 +325,7 @@ function ServiceContent({ s, model, vehicle, namePrefix, rules }: { s: VehicleSe
         <div className="flex gap-2.5">
           {model.can.edit ? (
             <div className="flex-1 [&>button]:w-full">
-              <EditServiceSheet service={s} vehicleName={vehicle.nickname} serviceTypes={appConfig.vehicles.serviceTypes} />
+              <EditServiceSheet canDelete={model.can.delete} service={s} vehicleName={vehicle.nickname} serviceTypes={appConfig.vehicles.serviceTypes} />
             </div>
           ) : null}
           {model.can.download && files?.[0] ? (
@@ -333,7 +333,7 @@ function ServiceContent({ s, model, vehicle, namePrefix, rules }: { s: VehicleSe
               Download
             </a>
           ) : null}
-          {model.can.delete || model.can.deleteFile ? <ServiceMenu serviceId={s.id} serviceType={s.serviceType} deleteFileId={model.can.deleteFile && files?.[0] ? files[0].id : null} canDelete={model.can.delete} /> : null}
+          {model.can.deleteFile && files?.[0] ? <ServiceMenu deleteFileId={files[0].id} /> : null}
         </div>
       ) : null}
     </div>

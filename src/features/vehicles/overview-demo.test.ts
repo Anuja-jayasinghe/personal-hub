@@ -61,7 +61,7 @@ describe("the demo's vehicles show the new pages well", () => {
 
   it("the car has an amber oil-change card (due in 20 days, with its km) beside a Needs you bar", async () => {
     const m = await modelOf(DEMO_VEHICLES.car);
-    const oil = m.cards.find((c) => c.title === "Oil change")!;
+    const oil = m.cards.find((c) => c.title === "Engine oil change")!;
     expect(oil).toMatchObject({ days: 20, tone: "soon" });
     expect(oil.km).not.toBeNull();
     expect(m.bar).toBe("needs");
@@ -74,7 +74,7 @@ describe("the demo's vehicles show the new pages well", () => {
     expect(m.attention.next).not.toBeNull();
     expect(m.cards.length).toBe(4);
     expect(m.cards.every((c) => c.tone === "ok")).toBe(true);
-    expect(m.cards.find((c) => c.title === "Oil change")!.km).toMatchObject({ driven: 260, of: 2_500 });
+    expect(m.cards.find((c) => c.title === "Engine oil change")!.km).toMatchObject({ driven: 260, of: 2_500 });
     expect(m.checklist).toBeNull();
   });
 
@@ -109,7 +109,7 @@ describe("the Overview over the demo's vehicles", () => {
     const { renewals, services, fitting } = await load(DEMO_VEHICLES.bike);
     const oil = oilState(services, DEFAULT_RULES, TODAY, fitting);
     expect(oil).toMatchObject({ has: true, days: 50 });
-    expect(glanceCards({ today: TODAY, renewals, oil, hasAnyRecord: true }).some((c) => c.title === "Oil change" && c.days === 50)).toBe(true);
+    expect(glanceCards({ today: TODAY, renewals, oil, hasAnyRecord: true }).some((c) => c.title === "Engine oil change" && c.days === 50)).toBe(true);
   });
   it("builds a timeline from services, renewals and readings", async () => {
     const { renewals, services, readings } = await load(DEMO_VEHICLES.car);

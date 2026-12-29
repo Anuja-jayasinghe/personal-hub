@@ -8,6 +8,7 @@
 /* Brand colours + radius live in one file; fonts live in src/theme/fonts.ts. */
 @import "../theme/theme.css";
 
+/* The hub is dark only (C357): <html> always carries "dark", so the few `dark:` classes apply. */
 @custom-variant dark (&:is(.dark *));
 
 /* Maps the theme variables to Tailwind utilities (bg-primary, text-muted-foreground, ...).
@@ -23,6 +24,7 @@
   /* Saira Semi Condensed: the number plate on the vehicle card only (C130). Use the font-plate class. */
   --font-plate: var(--font-brand-plate), ui-sans-serif, system-ui, sans-serif;
   /* Brand extras and the state colours' text and fill shades (src/theme/theme.css). */
+  --color-brand: var(--brand);
   --color-deepest: var(--deepest);
   --color-raised: var(--raised);
   --color-quiet: var(--quiet);
@@ -50,7 +52,10 @@
   --color-destructive: var(--destructive);
   --color-status-overdue: var(--status-overdue);
   --color-status-soon: var(--status-soon);
+  --color-saved: var(--saved);
   --color-status-ok: var(--status-ok);
+  --color-covered: var(--covered);
+  --color-bank: var(--bank);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -83,13 +88,22 @@
   }
   html {
     @apply font-sans;
+    /* One picture on every screen (C400): up to 1800px (a Mac at 80%) sizes are as designed; on a wider window every
+       rem grows with it, so the big monitor shows the same page, larger. 100% keeps the text size a browser is set to. */
+    font-size: max(100%, 0.8888vw);
     /* The page colour behind everything, so a rubber-band pull at the top or bottom shows the theme and
-       never a white strip; no sideways bounce or swipe-back; a tap flashes a faint blue, not the grey box. */
+       never a white strip; a tap flashes a faint blue, not the grey box. */
     background-color: var(--background);
-    overscroll-behavior-x: none;
     -webkit-tap-highlight-color: color-mix(in srgb, var(--primary) 16%, transparent);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+  }
+  /* Phones and tablets only: no sideways bounce, since a sideways swipe there turns the tabs and the meters. Never on a
+     computer: in Chrome and Edge it also switches off going back with two fingers on the trackpad (C441). */
+  @media (pointer: coarse) {
+    html {
+      overscroll-behavior-x: none;
+    }
   }
   /* No 300 ms wait or double-tap zoom on things you tap (touch-action: manipulation keeps pinch zoom). */
   a,
@@ -136,13 +150,6 @@
   }
 }
 
-/* The same, for lines dashed "2 28" (the sign-in picture, the 404 drawing). */
-@keyframes hub-flow-long {
-  to {
-    stroke-dashoffset: -30;
-  }
-}
-
 /* Loading: three nodes light up in turn, and placeholder blocks carry a slow shimmer (DESIGN.md, Motion). */
 @keyframes hub-node {
   0%,
@@ -153,16 +160,15 @@
     opacity: 1;
   }
 }
-@keyframes hub-shimmer {
+/* A receipt that was just added drops into its place (C286). */
+@keyframes hub-slip {
   from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(100%);
+    transform: translateY(-1.625rem) rotate(19deg);
+    opacity: 0;
   }
 }
 
-/* The Undo message slides up, and its line drains over the time it stays (R.3b). */
+/* The Undo message slides up, and its ring empties over the time it stays (C350). */
 @keyframes hub-toast-in {
   from {
     transform: translateY(16px);
@@ -170,26 +176,87 @@
   }
 }
 
-@keyframes cheque-panel-in {
+/* Cheques (C298): the stamp lands with a jolt and spreading ink, a signature writes itself, figures ink in. */
+@keyframes cheque-thump { 0% { transform: rotate(-20deg) scale(2.4); opacity: 0; filter: blur(4px); } 55% { opacity: 1; filter: blur(1.2px); } 70% { transform: rotate(-9deg) scale(0.93); filter: blur(0.6px); } 100% { transform: rotate(-9deg) scale(1); filter: blur(0); } }
+@keyframes cheque-jolt { 0%, 50% { transform: none; } 58% { transform: translateY(3px) scale(0.991); } 72% { transform: translateY(-1px) scale(1.002); } 100% { transform: none; } }
+@keyframes cheque-sign { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes cheque-ink { from { opacity: 0; transform: translateY(3px); } }
+/* The tick on a button that has saved (C418). */
+@keyframes hub-tick { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+/* The drawn meter: current in the supply wire, and the mark going round the disc. */
+@keyframes hub-feed {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+@keyframes hub-disc {
   from {
-    opacity: 0;
-    transform: translateY(6px);
+    stroke-dashoffset: 26;
   }
   to {
+    stroke-dashoffset: -320;
+  }
+}
+/* A fresh load (C407): the meters wait blank and white until their wheels count up, so the finished figures are
+   never seen first. On an ordinary refresh the register stays as it is (C408). If no script comes, they show after 5 s all the same. */
+[data-fresh] .hub-meter-figure, [data-fresh="full"] .hub-meter-register { opacity: 0; animation: hub-meter-late 0s 5s forwards; }
+[data-fresh] .hub-meter-heat { stroke: var(--foreground); }
+[data-fresh] .hub-meter-tint { fill: #101010; }
+@keyframes hub-meter-late {
+  to {
     opacity: 1;
-    transform: translateY(0);
+  }
+}
+@keyframes hub-ring {
+  to {
+    stroke-dashoffset: 100;
   }
 }
 
-.cheque-panel-enter {
-  animation: cheque-panel-in 180ms ease-out both;
+/* The Electricity charts (C413, C414): the lines are uncovered from the first day on, dots and names with them, and the
+   bars grow from the ground one month after the other, their figures last. Once,
+   when the chart comes into view, and the lines again for each month picked. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .hub-line-in { animation: hub-line-in 1100ms cubic-bezier(0.45, 0.05, 0.2, 1) both paused; }
+  .hub-bar-in { transform-origin: bottom; animation: hub-bar-in 750ms cubic-bezier(0.2, 0.9, 0.25, 1) both paused; }
+  .hub-figure-in { animation: hub-figure-in 250ms ease-out both paused; }
+  [data-seen] :is(.hub-line-in, .hub-bar-in, .hub-figure-in) { animation-play-state: running; }
 }
-@keyframes hub-drain {
-  from {
-    transform: scaleX(1);
+/* What is pointed at in the cycle chart (C415): the ring runs along the line from one reading
+   to the next, and the bubble goes with it. */
+@media (prefers-reduced-motion: no-preference) {
+  .hub-glide { transition: left 140ms ease-out, top 140ms ease-out, translate 140ms ease-out; }
+}
+@keyframes hub-line-in {
+  from { clip-path: inset(-1rem 100% -1rem -1rem); }
+  to { clip-path: inset(-1rem -7rem -1rem -1rem); }
+}
+@keyframes hub-bar-in {
+  from { transform: scaleY(0); }
+}
+@keyframes hub-figure-in {
+  from { opacity: 0; }
+}
+
+/* A list that scrolls inside its card fades at the lower edge while there is more below (C412). A list that fits, and a
+   browser without scroll timelines, shows no fade. */
+@property --hub-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.hub-scroll-fade {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--hub-fade)), transparent);
+  animation: hub-scroll-fade linear;
+  animation-timeline: scroll(self);
+}
+@keyframes hub-scroll-fade {
+  from,
+  85% {
+    --hub-fade: 2.5rem;
   }
   to {
-    transform: scaleX(0);
+    --hub-fade: 0px;
   }
 }
 
@@ -251,4 +318,249 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* The Bills papers come out of their printers (C255, C258). */
+@keyframes hub-print-down {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@keyframes hub-print-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes hub-feed-nudge {
+  from {
+    transform: translateY(-14px);
+  }
+}
+@keyframes hub-flash {
+  40% {
+    filter: brightness(1.7);
+  }
+}
+@keyframes hub-print-head {
+  0%,
+  100% {
+    left: 9%;
+  }
+  20%,
+  60% {
+    left: 78%;
+  }
+  40%,
+  80% {
+    left: 12%;
+  }
+}
+
+/* The ALL PAID stamp comes down on the invoice (C429). */
+@keyframes hub-all-paid {
+  from {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+
+/* An opened bill unfolds on the phone's receipt (board Bm). */
+@keyframes hub-unfold {
+  from {
+    grid-template-rows: 0fr;
+  }
+  to {
+    grid-template-rows: 1fr;
+  }
+}
+@keyframes hub-roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* The Documents tab's paper drawings (C270, board Vh-page). */
+.paper-art{filter:saturate(.4) drop-shadow(0 8px 14px rgba(0,0,0,.55));transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.paper-tile:hover .paper-art,.paper-tile[aria-current] .paper-art{transform:translateY(-6px) rotate(-1.5deg)}
+@keyframes paper-deal{from{opacity:0;transform:translateY(26px) rotate(5deg)}}
+.paper-tile{animation:paper-deal .5s cubic-bezier(.2,.8,.2,1) both}
+.paper-art .cover{transform-box:fill-box;transform-origin:left center;transition:transform .6s cubic-bezier(.3,.7,.2,1)}
+.paper-tile[aria-current] .cover,.paper-tile:hover .cover{transform:scaleX(.24) skewY(-9deg)}
+@keyframes paper-press{0%{transform:scale(1.45);opacity:0}55%{transform:scale(.93);opacity:1}100%{transform:scale(1)}}
+@keyframes paper-turn{to{transform:rotate(360deg)}}
+@keyframes paper-holo{50%{fill:#F2B8E4}}
+.paper-art .seal{transform-box:fill-box;transform-origin:center}
+.paper-art .spin{transform-origin:80px 56px}
+.paper-tile[aria-current] .seal{animation:paper-press .45s ease-out both}
+.paper-tile[aria-current] .spin,.paper-tile:hover .spin{animation:paper-turn 7s linear infinite}
+.paper-tile[aria-current] .holo{animation:paper-holo 1.8s ease-in-out infinite}
+@keyframes paper-scan{to{transform:translateX(40px)}}
+@keyframes paper-puff{from{opacity:0;transform:translate(-6px,6px) scale(.5)}40%{opacity:1}to{opacity:0;transform:translate(8px,-8px) scale(1.3)}}
+.paper-art .puff{transform-box:fill-box;transform-origin:center;opacity:.5}
+.paper-art .scan{opacity:0}
+.paper-tile[aria-current] .scan,.paper-tile:hover .scan{opacity:1;animation:paper-scan 1.1s ease-in-out infinite alternate}
+.paper-tile[aria-current] .puff,.paper-tile:hover .puff{animation:paper-puff 1.5s ease-out infinite}
+.paper-tile[aria-current] .p1,.paper-tile:hover .p1{animation-delay:.25s}
+.paper-tile[aria-current] .p2,.paper-tile:hover .p2{animation-delay:.5s}
+.paper-art .pass{transform-box:fill-box;transform-origin:center}
+.paper-tile[aria-current] .pass{animation:paper-press .45s ease-out .35s both}
+@keyframes paper-shine{to{transform:translateX(230px)}}
+@keyframes paper-draw{from{stroke-dashoffset:var(--len)}}
+.paper-tile[aria-current] .shine,.paper-tile:hover .shine{animation:paper-shine 1.3s ease-in-out infinite}
+.paper-art .tick{stroke-dasharray:30;--len:30}
+.paper-tile[aria-current] .tick,.paper-tile:hover .tick{animation:paper-draw .6s ease-out .15s both}
+.paper-art .sign{stroke-dasharray:130;--len:130}
+.paper-tile[aria-current] .sign,.paper-tile:hover .sign{animation:paper-draw 1.2s ease-in-out both}
+.paper-art .under{transition:transform .35s ease}
+.paper-tile[aria-current] .under,.paper-tile:hover .under{transform:translate(9px,-3px) rotate(5deg)}
+@media (prefers-reduced-motion: reduce) {
+  .paper-art, .paper-art .cover, .paper-art .under { transition: none; }
+  .paper-tile, .paper-tile * { animation: none !important; }
+}
+
+.paper-row { animation: paper-row .35s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes paper-row { from { opacity: 0; transform: translateX(-14px); } }
+@media (prefers-reduced-motion: reduce) { .paper-row { animation: none; } }
+
+/* The offline pill's light, running up to the break and back (boards Er2-off). */
+@keyframes hub-wire {
+  50% { transform: translateX(6px); }
+}
+
+/* The page wakes outwards from the logo as the hub opens (board Ld3-light, C334, C336): the menus fade in
+   and the parts of the page follow, nearest the logo first. The logo is at the top on a computer and at
+   the bottom on a phone. `Arrive` takes `data-wake` off, so changing pages never plays it again. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-wake] > aside,
+  [data-wake] > nav { animation: hub-wake-bar 0.2s ease-out backwards; }
+  [data-wake] > main > div > * { animation: hub-wake-part 0.26s cubic-bezier(0.25, 1, 0.5, 1) 0.09s backwards; }
+  [data-wake] > main > div > :nth-last-child(1) { animation-delay: 0s; }
+  [data-wake] > main > div > :nth-last-child(2) { animation-delay: 0.023s; }
+  [data-wake] > main > div > :nth-last-child(3) { animation-delay: 0.045s; }
+  [data-wake] > main > div > :nth-last-child(4) { animation-delay: 0.068s; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+  [data-wake] > main > div > :nth-child(n) { animation-delay: 0.09s; }
+  [data-wake] > main > div > :nth-child(1) { animation-delay: 0s; }
+  [data-wake] > main > div > :nth-child(2) { animation-delay: 0.023s; }
+  [data-wake] > main > div > :nth-child(3) { animation-delay: 0.045s; }
+  [data-wake] > main > div > :nth-child(4) { animation-delay: 0.068s; }
+}
+/* The opening mark stands on the page, where the loader had it, until the flight takes it from there (C472). Only
+   when the loader was seen: --hub-opened becomes 1 once a computer has waited 0.6 seconds, a phone 0.3. The endless
+   transition keeps the value the page came with, so that a mark never appears later. A script that is very late
+   finds it faded out, and the menu's own mark there instead. */
+@property --hub-opened {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.hub-hold { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  body { animation: hub-opened 1ms 0.3s both; }
+  [data-wake="held"] > .hub-hold {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    fill: #e8f1ff;
+    opacity: var(--hub-opened);
+    transition: opacity 99999s;
+    animation: hub-hold-out 0.2s 0.8s forwards;
+  }
+  [data-wake="held"] [data-hub-home] {
+    opacity: calc(1 - var(--hub-opened));
+    transition: opacity 99999s;
+    animation: hub-hold-in 0.2s 0.8s forwards;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (pointer: fine) {
+  body { animation-delay: 0.6s; }
+}
+@keyframes hub-opened { from { --hub-opened: 0; } to { --hub-opened: 1; } }
+@keyframes hub-hold-out { to { opacity: 0; } }
+@keyframes hub-hold-in { to { opacity: 1; } }
+@keyframes hub-wake-bar { from { opacity: 0; } }
+@keyframes hub-wake-part { from { opacity: 0; translate: 0 8px; } }
+
+/* Bills are written on paper: no browser arrows in a slip's number fields (C426). */
+#bill-items input[type="number"] {
+  appearance: textfield;
+}
+#bill-items input[type="number"]::-webkit-inner-spin-button,
+#bill-items input[type="number"]::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+/* A wrong field in the hub's own way, instead of the browser's bubble (C436; components/shell/field-errors.tsx): the
+   field turns red and nudges once, and its label writes the words under it. A date or a file is the button beside its
+   unseen field. A form's own message, from the server, looks the same. */
+:is(input, select, textarea)[data-wrong]:not([type="date"], [type="file"]),
+span:has(> [type="date"][data-wrong]) > button,
+label:has(> [type="file"][data-wrong]) {
+  border-color: var(--destructive);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 22%, transparent);
+}
+[data-wrong-words]::after,
+p[role="alert"].text-destructive {
+  padding-left: 1.3125rem;
+  color: var(--destructive);
+  background: var(--wrong-mark) 0 0.125rem / 0.9375rem 0.9375rem no-repeat;
+  font-size: 0.8125rem;
+  line-height: 1.1875rem;
+  font-weight: 500;
+}
+[data-wrong-words]::after {
+  content: attr(data-wrong-words);
+  display: block;
+  margin-top: 0.125rem;
+  text-align: left;
+  text-transform: none;
+}
+label:has(> [type="file"][data-wrong]) {
+  flex-wrap: wrap;
+  padding-block: 0.625rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(input, select, textarea)[data-wrong]:not([type="date"], [type="file"]),
+  span:has(> [type="date"][data-wrong]) > button,
+  label:has(> [type="file"][data-wrong]) {
+    animation: hub-nudge 0.32s ease-out;
+  }
+  [data-wrong-words]::after,
+  p[role="alert"].text-destructive {
+    animation: hub-wrong 0.24s ease-out;
+  }
+}
+@keyframes hub-nudge {
+  20% {
+    translate: -4px;
+  }
+  50% {
+    translate: 3px;
+  }
+  80% {
+    translate: -1px;
+  }
+}
+@keyframes hub-wrong {
+  from {
+    opacity: 0;
+    max-height: 0;
+    translate: 0 -0.25rem;
+  }
+  to {
+    max-height: 4rem;
+  }
+}
+
+/* Clerk's account window: no picture to upload, people pick a character of ours instead (C466). The whole row goes, with
+   its "Recommended size" line, which has no name of its own to hide it by. */
+:has(> * > .cl-avatarImageActions) {
+  display: none;
 }

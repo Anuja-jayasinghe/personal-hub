@@ -1,0 +1,16 @@
+/* The light that runs round the outline on a page with nothing yet (boards Em, C349). */
+.empty-light {
+  opacity: 0;
+  stroke-dasharray: 0.1 0.9;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .empty-light {
+    opacity: 1;
+    animation: empty-light 7s linear infinite;
+  }
+}
+@keyframes empty-light {
+  to {
+    stroke-dashoffset: -1;
+  }
+}

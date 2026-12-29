@@ -14,6 +14,8 @@ export const warrantyItems = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     name: text("name").notNull(),
     category: text("category"),
+    /** Which drawing stands for it, checked by the app only (C285, C460): "other" or null goes by the name, "plain" is none. */
+    kind: text("kind"),
     room: text("room"),
     brand: text("brand"),
     model: text("model"),

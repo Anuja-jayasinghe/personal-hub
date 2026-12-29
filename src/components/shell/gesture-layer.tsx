@@ -342,7 +342,7 @@ export function GestureLayer() {
     };
   }, [router]);
 
-  const cue = "pointer-events-none fixed z-[60] flex h-[120px] w-7 items-center bg-primary opacity-0";
+  const cue = "pointer-events-none fixed z-[60] flex h-[7.5rem] w-7 items-center bg-primary opacity-0";
   return (
     <div data-slot="gesture-layer">
       {/* Edge cues: a thin blue curved edge that follows the finger. Fixed and click-through, so nothing moves. */}
@@ -366,7 +366,7 @@ export function GestureLayer() {
         className="pointer-events-none fixed top-[env(safe-area-inset-top)] left-1/2 z-[60] grid size-9 place-items-center rounded-full border border-border bg-popover text-primary opacity-0 shadow-sm"
         style={{ transform: "translate(-50%, -52px)" }}
       >
-        <RefreshCw ref={pullIcon} className={`size-[18px] ${refreshing ? "motion-safe:animate-spin" : ""}`} strokeWidth={2} />
+        <RefreshCw ref={pullIcon} className={`size-[1.125rem] ${refreshing ? "motion-safe:animate-spin" : ""}`} strokeWidth={2} />
       </div>
       <span role="status" className="sr-only">
         {refreshing ? "Refreshing" : ""}

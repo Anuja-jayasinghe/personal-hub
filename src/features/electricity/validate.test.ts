@@ -19,10 +19,10 @@ describe("parseMeter", () => {
 });
 
 describe("parseReading", () => {
-  const base = { readingDate: "2026-11-13", value: "12,345.6" };
+  const base = { readingDate: "2026-11-13", value: "12,345" };
 
   it("accepts a plain reading", () => {
-    expect(parseReading(base)).toEqual({ ok: true, value: { readingDate: "2026-11-13", value: "12345.6", note: null, replacedFinalValue: null } });
+    expect(parseReading(base)).toEqual({ ok: true, value: { readingDate: "2026-11-13", value: "12345", note: null } });
   });
 
   it("requires a real date and a numeric value", () => {
@@ -30,19 +30,10 @@ describe("parseReading", () => {
     expect(parseReading({ readingDate: "2026-02-31", value: "5" }).ok).toBe(false);
     expect(parseReading({ readingDate: "2026-11-13", value: "abc" }).ok).toBe(false);
     expect(parseReading({ readingDate: "2026-11-13", value: "-5" }).ok).toBe(false);
-    expect(parseReading({ readingDate: "2026-11-13", value: "1.234" }).ok).toBe(false);
+    for (const value of ["1.5", "123456"]) expect(parseReading({ readingDate: "2026-11-13", value }).ok).toBe(false);
   });
 
-  it("a replaced meter needs the old meter's final reading", () => {
-    expect(parseReading({ ...base, replaced: "on" }).ok).toBe(false);
-    expect(parseReading({ ...base, replaced: "on", replacedFinalValue: "9,999.5" })).toEqual({
-      ok: true,
-      value: { readingDate: "2026-11-13", value: "12345.6", note: null, replacedFinalValue: "9999.5" },
-    });
-  });
-
-  it("ignores the old-meter field when not replaced, and limits the note", () => {
-    expect(parseReading({ ...base, replacedFinalValue: "100" })).toMatchObject({ ok: true, value: { replacedFinalValue: null } });
+  it("limits the note", () => {
     expect(parseReading({ ...base, note: "x".repeat(501) }).ok).toBe(false);
   });
 });

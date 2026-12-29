@@ -1,5 +1,5 @@
 import "server-only";
-import { electricityBillHref, meterBillLabel } from "@/features/electricity/links";
+import { electricityBillHref } from "@/features/electricity/links";
 import { listUnpaidBillsWithDueDate } from "@/features/electricity/queries";
 import { ELECTRICITY_REMINDER_LEAD_DAYS } from "@/features/electricity/dates";
 import { formatMoney } from "@/lib/format";
@@ -19,7 +19,7 @@ export const electricityBillsSource: ReminderSource = {
         ? [
             {
               id: `electricity-bill:${b.id}`,
-              title: `Electricity bill · ${meterBillLabel({ name: b.meterName, accountNumber: b.accountNumber })}${b.amount !== null ? ` · ${formatMoney(Number(b.amount))}` : ""}`,
+              title: `Electricity bill · ${b.meterName}${b.amount !== null ? ` · ${formatMoney(Number(b.amount))}` : ""}`,
               dueDate: b.dueDate,
               leadDays: [ELECTRICITY_REMINDER_LEAD_DAYS],
               href: electricityBillHref(b.id),

@@ -1,4 +1,5 @@
 import { appConfig } from "@/config/app.config";
+import { serviceTypeName } from "@/features/vehicles/service-types";
 
 /**
  * The numbers you can change in Settings (S.2b, C107): the slab rule, how often the meters are read, the
@@ -12,7 +13,7 @@ export type HubRules = {
   nearUnits: number;
   checkEveryDays: number;
   billingCycleDays: number;
-  /** Days before a due date that an item shows up, newest first; 0 = on the day. */
+  /** Days before a due date that an item shows up; 0 = on the day. Settings saves one (C464); an older list counts from its earliest, see `firstDay`. */
   leadDays: number[];
   /** The oil-change marker (V.1a, C147): months after an oil-change service, and the km it is shown beside (a glance only, C24). */
   oilChangeMonths: number;
@@ -23,7 +24,7 @@ export type HubRules = {
 
 export const RULES_KEY = "rules";
 
-/** The reminder days you can pick from in Settings. */
+/** The days you can pick one of in Settings. */
 export const LEAD_DAY_CHOICES = [90, 60, 30, 14, 7, 3, 1, 0] as const;
 
 export const DEFAULT_RULES: HubRules = {
@@ -77,6 +78,11 @@ export function cleanLeadDays(values: readonly unknown[]): number[] {
   return [...picked].sort((a, b) => b - a);
 }
 
+/** How many days before a due date an item first shows: the only day that changes anything (C464). */
+export const firstDay = ({ leadDays }: Pick<HubRules, "leadDays">) => Math.max(...leadDays, 0);
+
+export const dayWords = (d: number) => (d === 0 ? "On the day" : d === 1 ? "1 day before" : `${d} days before`);
+
 export type SlabInput = Pick<HubRules, "lowUnits" | "highUnits" | "nearUnits" | "checkEveryDays" | "billingCycleDays">;
 
 /** Checks the slab numbers from the form; says what is wrong in plain words. */
@@ -110,7 +116,7 @@ export function cleanOilTypes(values: readonly unknown[]): string[] {
   const out: string[] = [];
   for (const v of values) {
     if (typeof v !== "string") continue;
-    const t = v.trim().replace(/\s+/g, " ");
+    const t = serviceTypeName(v.trim().replace(/\s+/g, " "));
     const key = t.toLowerCase();
     if (!t || t.length > OIL_TYPE_LENGTH || seen.has(key)) continue;
     seen.add(key);
@@ -140,7 +146,7 @@ export function parseOilRules(raw: Record<string, unknown>): { ok: true; value: 
   const km = oilNumber(raw.oilChangeKm, "oilChangeKm");
   if (km === null) return { ok: false, error: `The km must be a whole number from ${OIL_LIMITS.oilChangeKm.min} to ${OIL_LIMITS.oilChangeKm.max}.` };
   const types = cleanOilTypes(oilTypeList(raw.oilChangeTypes));
-  if (types.length === 0) return { ok: false, error: "Name at least one service type that sets the oil-change date." };
+  if (types.length === 0) return { ok: false, error: "Name at least one service type that sets the engine oil change date." };
   return { ok: true, value: { oilChangeMonths: months, oilChangeKm: km, oilChangeTypes: types } };
 }
 

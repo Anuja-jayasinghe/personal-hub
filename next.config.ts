@@ -26,13 +26,27 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_CLERK_KEYLESS_DISABLED: "true",
     NEXT_PUBLIC_CLERK_TELEMETRY_DISABLED: "1",
   },
+  // Reminders and Notifications hang from the bell now (C461): a push, an email or an old link opens it over Home.
+  async redirects() {
+    return [
+      { source: "/reminders", destination: "/#coming-up", permanent: false },
+      { source: "/notifications", destination: "/#notifications", permanent: false },
+      // Forms now, not pages (C436).
+      { source: "/vehicles/new", destination: "/vehicles", permanent: false },
+      { source: "/vehicles/:id/edit", destination: "/vehicles/:id", permanent: false },
+      { source: "/cheques/new", destination: "/cheques", permanent: false },
+      { source: "/warranties/new", destination: "/warranties", permanent: false },
+    ];
+  },
   // Security headers on every response, and the service worker's own rules (issue #207, DECISIONS C143).
   async headers() {
     return securityHeaders;
   },
   turbopack: {
     rules: {
+      // Tailwind for the global sheets only: a CSS module must stay a module, or its class names vanish.
       "*.css": {
+        condition: { not: { path: "*.module.css" } },
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },

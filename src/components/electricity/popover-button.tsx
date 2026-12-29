@@ -2,13 +2,12 @@
 
 import { ChevronDown, MoreHorizontal, Plus } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { createBill, addReading } from "@/features/electricity/actions";
 import { SheetButton } from "@/components/shared/sheet-button";
-import { BillForm } from "@/components/electricity/bill-form";
 import { BothReadingsForm, type MeterForEntry } from "@/components/electricity/both-readings-form";
-import { ReadingForm } from "@/components/electricity/reading-form";
+import { READ_HEADER, READ_PAGE } from "@/components/electricity/read-button";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import type { LimitRules } from "@/features/electricity/limits";
 
 /**
  * A button that opens a small floating card attached to it (C78). Click to open; a click outside,
@@ -50,56 +49,24 @@ export function PopoverButton({
   );
 }
 
-/** "+ Add reading": one meter's reading in a bottom sheet that closes itself after saving (R.3b). */
-export function AddReadingButton({ meterId, meterName, defaultDate }: { meterId: string; meterName: string; defaultDate: string }) {
-  return (
-    <SheetButton label="Add reading" title={`Read ${meterName}`} crumb={`/ ${meterName} / New reading`}>
-      {(close) => <ReadingForm action={addReading} meterId={meterId} defaultDate={defaultDate} onDone={close} />}
-    </SheetButton>
-  );
-}
-
-/** "+ Add bill": the bill form in a bottom sheet; the previous reading comes from the last bill (C73). */
-export function AddBillButton({
-  meterId,
-  meterName,
-  defaultDate,
-  defaultPrevious,
-  previousDate,
-}: {
-  meterId: string;
-  meterName: string;
-  defaultDate: string;
-  defaultPrevious?: string;
-  previousDate?: string;
-}) {
-  return (
-    <SheetButton
-      label="Add bill"
-      title="Add this month's bill"
-      crumb={`/ ${meterName} / New bill`}
-      description={defaultPrevious !== undefined ? "Copy the figures off the paper bill. The previous reading comes from the last bill." : undefined}
-    >
-      {(close) => (
-        <BillForm action={createBill} meterId={meterId} defaultDate={defaultDate} defaultPrevious={defaultPrevious} previousDate={previousDate} onDone={close} />
-      )}
-    </SheetButton>
-  );
-}
-
-/** "Read the meters": every meter's reading in one bottom sheet (2b.1, R.3b), closing itself after saving. The primary action of the page. */
-export function AddBothReadingsButton({ meters, defaultDate, compact = false }: { meters: MeterForEntry[]; defaultDate: string; compact?: boolean }) {
+/**
+ * "Read the meters": every meter's reading in one bottom sheet (2b.1, R.3b), closing itself after saving. A
+ * white pill in the header on a computer, a quiet full-width button in the page on a phone (C222).
+ */
+export function AddBothReadingsButton({ meters, rules, liveId, askLive, defaultDate, place }: { meters: MeterForEntry[]; rules: LimitRules; liveId?: string | null; askLive?: boolean; defaultDate: string; place: "header" | "page" }) {
   return (
     <SheetButton
       label="Read the meters"
       title="Read the meters"
       crumb="/ Electricity / New reading"
-      description="Enter what each dial shows. If only one changed, you can review and confirm the previous value for the other."
-      variant={compact ? "outline" : "default"}
-      size={compact ? "sm" : "lg"}
-      plus={compact}
+      bare
+      wide
+      variant={place === "header" ? "default" : "secondary"}
+      size="lg"
+      plus={false}
+      className={place === "header" ? READ_HEADER : READ_PAGE}
     >
-      {(close) => <BothReadingsForm meters={meters} defaultDate={defaultDate} onDone={close} />}
+      {(close) => <BothReadingsForm meters={meters} rules={rules} liveId={liveId} askLive={askLive} defaultDate={defaultDate} onDone={close} />}
     </SheetButton>
   );
 }

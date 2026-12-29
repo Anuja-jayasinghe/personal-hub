@@ -1,0 +1,2 @@
+ALTER TABLE "warranty_items" ADD COLUMN "kind" text;--> statement-breakpoint
+ALTER TABLE "warranty_items" ADD CONSTRAINT "warranty_items_kind_check" CHECK ("warranty_items"."kind" in ('fridge', 'washer', 'tv', 'laptop', 'phone', 'pump', 'other'));

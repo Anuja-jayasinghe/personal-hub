@@ -1,51 +1,33 @@
 import Link from "next/link";
-import { Archive, ArrowLeft, Bell, CarFront, FileCheck2, Gauge, ListChecks, ReceiptText, Settings2, ShieldCheck } from "lucide-react";
-import { getAuthState } from "@/lib/auth";
-import { allows } from "@/features/people/access";
-import { Logo } from "@/components/brand/logo";
-import { AccountMenu } from "@/components/shell/account-menu";
-
-const pageIcons: Record<string, React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>> = {
-  Electricity: Gauge,
-  Vehicles: CarFront,
-  "Bills & subscriptions": ReceiptText,
-  "Archived bills": Archive,
-  Cheques: FileCheck2,
-  Warranties: ShieldCheck,
-  Tasks: ListChecks,
-  Reminders: Bell,
-  Settings: Settings2,
-};
-
-/** The J mark on a phone (the rail carries it on desktop), linking to Home (S.1). */
-export function PhoneMark() {
-  return (
-    <Link href="/" aria-label="hub, go to Home" className="hit-44 shrink-0 rounded-md pt-0.5 outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden">
-      <Logo size={30} decorative />
-    </Link>
-  );
-}
+import { ArrowLeft, ChevronLeft } from "lucide-react";
+import { getAuthState, getFullName } from "@/lib/auth";
+import { getAvatar } from "@/features/people/avatar";
+import { Bell } from "@/components/notifications/bell";
+import { ProfileBubble, type Profile } from "@/components/shell/profile-bubble";
 
 /**
- * Your profile circle, at the top right of every app page (S.1, owner's list items 9 and 10), with a
- * Notifications link in its menu for people the hub lets in (N.5, C144), the plain menu for visitors.
- * The session is read here directly, with no Suspense of its own: every page already sits inside the
- * (app) layout's Suspense and gate, which read the same memoised session, so nothing waits twice and the
- * avatar is drawn once, in one place, with no swap between two menus.
+ * The bell, with what is due and this device's switch (C461), and your profile bubble, at the top right of every app
+ * page (S.1, C319). Signed-out demo visitors have no bubble. The session is read here directly, with no Suspense of its
+ * own: every page already sits inside the (app) layout's Suspense and gate, which read the same
+ * memoised session, so nothing waits twice.
  */
 export async function HeaderAccount() {
   const state = await getAuthState();
-  const canSeeReminders = state.status === "ok" && allows(state.access, "reminders", "see");
+  const [name, avatar] = await Promise.all([getFullName(), getAvatar()]);
+  const profile: Profile | null =
+    avatar && (state.status === "ok" || state.status === "pending")
+      ? { name, avatar, email: state.email, role: state.status === "pending" ? "Waiting" : state.access.owner ? "Owner" : "Shared" }
+      : null;
   return (
     <span className="flex shrink-0 items-center gap-1.5">
-      {canSeeReminders ? <Link href="/reminders" aria-label="Open reminders" title="Reminders" className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-label outline-none transition-colors hover:bg-accent hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"><Bell aria-hidden className="size-[19px]" /></Link> : null}
-      <AccountMenu notifications={state.status === "ok"} />
+      <Bell />
+      {profile ? <ProfileBubble profile={profile} /> : null}
     </span>
   );
 }
 
 /**
- * A page's title row: the J mark on a phone, the page title, the page's
+ * A page's title row: the page title, the page's
  * own buttons, and your profile circle at the far right, in the same place on every page.
  * `parent` adds the mono breadcrumb above the title on a sub-page ("/ Settings /"), linking back.
  */
@@ -54,25 +36,39 @@ export function PageHeader({
   description,
   parent,
   actions,
+  back,
+  stamp,
 }: {
   title: string;
+  /** The day in small mono above the title, as on Home ("WED 23 DEC", from `dayStamp`). */
+  stamp?: React.ReactNode;
   description?: string;
   parent?: { href: string; label: string };
+  /** On a phone, a round back button before the title, in place of the breadcrumb (boards Sm). */
+  back?: { href: string; label: string };
   /** Buttons for this page (e.g. "Add vehicle"), shown before the profile circle. */
   actions?: React.ReactNode;
 }) {
-  const Icon = pageIcons[title];
   return (
-    <header className="flex flex-wrap items-start gap-3">
-      <PhoneMark />
+    <header className={`flex flex-wrap items-start gap-3 ${stamp ? "md:pb-2" : ""}`}>
+      {back ? (
+        <Link href={back.href} aria-label={`Back to ${back.label}`} className="flex size-11 shrink-0 items-center justify-center rounded-full border bg-card outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring md:hidden">
+          <ArrowLeft aria-hidden className="size-4" />
+        </Link>
+      ) : null}
       {/* The title and its buttons wrap among themselves, so the profile stays at the top right. The title
           column has no min-w-0: it never gets narrower than its longest word, and a button that does not fit
           beside it moves to the next line instead of covering it. */}
       <div className="flex min-w-0 flex-1 flex-wrap items-start gap-3">
         <div className="flex flex-1 flex-col gap-1">
-          {parent ? <Crumb parent={parent} /> : null}
-          <h1 className="flex items-center gap-2.5 text-[1.75rem] leading-tight font-semibold tracking-tight md:text-3xl">
-            {Icon ? <Icon aria-hidden className="size-5 shrink-0 text-primary" /> : null}
+          {parent ? (
+            // The round button stands in for the breadcrumb on a phone.
+            <div className={back ? "hidden md:block" : undefined}>
+              <Crumb parent={parent} />
+            </div>
+          ) : null}
+          {stamp ? <p className="-mb-1 font-mono md:-mb-0.5 text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">{stamp}</p> : null}
+          <h1 className={`flex items-center text-2xl font-semibold ${stamp ? "" : "min-h-11 leading-tight"}`}>
             {title}
           </h1>
           {description ? <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">{description}</p> : null}
@@ -95,14 +91,25 @@ function Crumb({ parent }: { parent: { href: string; label: string } }) {
   );
 }
 
-/** The row above a page that draws its own title (the vehicle page): the J mark, a breadcrumb back, the profile. */
-export function PageTopBar({ parent }: { parent: { href: string; label: string } }) {
+/** The row above a page that draws its own title (the vehicle page): a breadcrumb back and the profile. */
+export function PageTopBar({ parent, actions }: { parent: { href: string; label: string }; actions?: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-3">
-      <PhoneMark />
+    <div className="flex items-center gap-1.5 md:gap-3">
       <div className="min-w-0 flex-1">
-        <Crumb parent={parent} />
+        {/* With buttons in the row, a phone has no room for the words: a round back button instead. */}
+        {actions ? (
+          <Link href={parent.href} aria-label={parent.label} className="flex size-11 items-center justify-center rounded-full border bg-card outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring md:hidden">
+            <ChevronLeft aria-hidden className="size-4" />
+          </Link>
+        ) : null}
+        <div className={actions ? "hidden md:block" : undefined}>
+          <Link href={parent.href} className="hit-44 inline-flex items-center gap-1.5 rounded-sm font-mono text-[0.8125rem] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+            <ChevronLeft aria-hidden className="size-3.5" />
+            {parent.label}
+          </Link>
+        </div>
       </div>
+      {actions}
       <HeaderAccount />
     </div>
   );

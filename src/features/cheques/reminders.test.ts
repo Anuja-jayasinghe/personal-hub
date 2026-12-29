@@ -28,7 +28,7 @@ describe("chequeReminders", () => {
 
   it("links to the cheque on the Cheques page and carries its id as the owner", () => {
     for (const i of chequeReminders([c], "2026-11-24")) {
-      expect(i.href).toBe(`/cheques#cheque-${c.id}`);
+      expect(i.href).toBe(`/cheques/${c.id}`);
       expect(i.ownerId).toBe(c.id);
     }
   });

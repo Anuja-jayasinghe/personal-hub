@@ -22,7 +22,7 @@ describe("paperContext", () => {
   it("carries the plate part of file names, the types, and the prefill of the last record of each kind", () => {
     const ctx = make({ owner: true });
     expect(ctx.namePrefix).toBe("TST-1234");
-    expect(ctx.renewalTypes).toEqual(["Revenue license", "Insurance", "Emission test"]);
+    expect(ctx.renewalTypes).toEqual(["Revenue licence", "Insurance", "Emission test"]);
     expect(ctx.prefill.insurance).toEqual({ provider: "Test Insurer", lastExpiry: "2026-12-31", spanMonths: 12 });
     expect(ctx.prefill.license.provider).toBeNull();
   });
@@ -48,7 +48,7 @@ describe("the sheet's name preview and button", () => {
   });
 
   it("words the Save button after what is saved, and says why when nothing is chosen", () => {
-    expect(saveLabel("license")).toBe("Save the license");
+    expect(saveLabel("license")).toBe("Save the licence");
     expect(saveLabel("service")).toBe("Save the service");
     expect(saveLabel("other")).toBe("Save the paper");
     expect(saveLabel(null)).toBe("Choose what it is");

@@ -10,7 +10,7 @@ import { isAllowedEmail } from "@/lib/allowed-emails";
 import { todayIn } from "@/lib/dates";
 import { safeErrorSummary } from "@/lib/errors";
 import { accessFromGrants, type Area, type Level } from "./access";
-import { cleanGrants, summariseAccess } from "./access-summary";
+import { accessRows, cleanGrants } from "./access-summary";
 import { INVITATION_LIMITS, invitationExpiry, resendAvailability, resendRefusal } from "./invitation-config";
 import { buildInvitationEmail, invitationIdempotencyKey, type InvitationMessage } from "./invitation-email";
 import { parsePersonEmail, parsePersonName } from "./validate";
@@ -82,7 +82,7 @@ async function claimDailyInvitation(tx: Tx, ownerEmail: string, now: Date): Prom
 export function outcomeState(outcome: InvitationOutcome): ActionState {
   switch (outcome.result) {
     case "sent":
-      return { ok: true, id: outcome.personId, notice: "Invitation sent. It is in the list below." };
+      return { ok: true, id: outcome.personId, notice: "Invitation sent. It is in the list." };
     case "dry-run":
       return { ok: true, id: outcome.personId, notice: "Saved. The email is only sent from the live site." };
     case "refused":
@@ -120,7 +120,7 @@ async function deliver(
   const message: InvitationMessage = {
     ...buildInvitationEmail({
       inviterFirstName: deps.inviter.firstName,
-      accessLines: summariseAccess(sent.grants),
+      access: accessRows(sent.grants),
       link: inviteLink(deps.siteUrl, sent.code),
       expiresAt: sent.expiresAt,
     }),

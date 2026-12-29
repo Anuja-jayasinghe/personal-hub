@@ -9,7 +9,7 @@ import { ELECTRICITY_REMINDER_LEAD_DAYS } from "@/features/electricity/dates";
  * The owner's rules:
  *  - nothing new, nothing sent (no digest, no "all clear", no repeats);
  *  - at most three notices per item, ever: one plan-ahead EMAIL, one act-now PUSH, one PUSH on the
- *    first day overdue; after that the item lives only on the Reminders page;
+ *    first day overdue; after that the item lives only on the bell's list;
  *  - one channel per notice (an email and a push never say the same thing);
  *  - one message per day per channel per person (several items are batched).
  * Pure: no database, clock or env.
@@ -33,7 +33,7 @@ export type StepRule =
   | { step: "now"; channel: "push" };
 
 /** Events that come from a due date (reminder items) and events happening now (`NoticeEvent`s, N.4). */
-export type DatedEventKey = "renewal" | "service" | "electricity-bill" | "bill" | "autopay" | "task" | "cheque" | "cheque-stale" | "warranty";
+export type DatedEventKey = "renewal" | "service" | "electricity-bill" | "bill" | "autopay" | "cheque" | "cheque-stale";
 export type NowEventKey = NoticeEvent["event"];
 export type EventKey = DatedEventKey | NowEventKey;
 
@@ -64,7 +64,7 @@ export const OVERDUE_WINDOW_DAYS = 7;
 export const EVENT_WINDOW_DAYS = 7;
 
 const DATED_EVENTS = {
-  /** Revenue license, insurance, emission test. The overdue push only if still current (the source lists only current renewals). */
+  /** Revenue licence, insurance, emission test. The overdue push only if still current (the source lists only current renewals). */
   renewal: {
     verb: "ends",
     past: "has ended",
@@ -107,18 +107,11 @@ const DATED_EVENTS = {
   },
   /** The bank pays it: nothing is sent. */
   autopay: { verb: "due", past: "overdue", place: "Bills", steps: [] },
-  /** A task's title is free text and is never sent (C139): "Task due today" / "Open Tasks". */
-  task: {
-    verb: "due",
-    past: "overdue",
-    place: "Open Tasks",
-    steps: [{ step: "act", channel: "push", daysBefore: 0 }],
-  },
   /**
    * A received cheque waiting to be deposited (issue #178, C158), due on its cheque date. Owners only. The
    * words are only "Cheque" (never an amount, a name, a bank or a number). C139's three: an email a week
    * before, a push on the day it can be deposited, a push on the first day it is overdue. Every day after
-   * that it stays on the Reminders page and Home, as the rule says.
+   * that it stays on the bell's list and Home, as the rule says.
    */
   cheque: {
     verb: "to deposit",
@@ -139,16 +132,6 @@ const DATED_EVENTS = {
       { step: "plan", channel: "email", daysBefore: 30 },
       { step: "act", channel: "push", daysBefore: 1 },
       { step: "overdue", channel: "push" },
-    ],
-  },
-  /** A warranty cover reaching its last day: an email a month ahead, a push the day before. Nothing after. */
-  warranty: {
-    verb: "ends",
-    past: "has ended",
-    place: "Warranties",
-    steps: [
-      { step: "plan", channel: "email", daysBefore: 30 },
-      { step: "act", channel: "push", daysBefore: 1 },
     ],
   },
 } satisfies Record<DatedEventKey, EventRule>;
@@ -190,14 +173,10 @@ export function eventOf(item: Pick<ReminderItem, "id" | "kind">): DatedEventKey 
       return "electricity-bill";
     case "bill-item":
       return item.kind === "autopay" ? "autopay" : "bill";
-    case "task":
-      return "task";
     case "cheque":
       return "cheque";
     case "cheque-stale":
       return "cheque-stale";
-    case "warranty":
-      return "warranty";
     default:
       return null;
   }

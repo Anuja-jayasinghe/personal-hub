@@ -3,10 +3,10 @@ import { eq } from "drizzle-orm";
 import { readDb } from "@/db/read";
 import { vehicles } from "@/db/schema";
 import { isOwnerType } from "@/lib/owners";
-import { areaOfFile, type Area } from "./access";
+import { areaOfFile, type SourceArea } from "./access";
 
 /** Which section a stored file belongs to: `areaOfFile`, after looking up whether it is a vehicle's cover photo. */
-export async function fileArea(file: { id: string; ownerType: string; ownerId: string }): Promise<Area> {
+export async function fileArea(file: { id: string; ownerType: string; ownerId: string }): Promise<SourceArea> {
   if (!isOwnerType(file.ownerType)) return areaOfFile(null);
   if (file.ownerType !== "vehicle") return areaOfFile(file.ownerType);
   const db = await readDb();

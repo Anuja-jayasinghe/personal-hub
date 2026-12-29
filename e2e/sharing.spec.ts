@@ -6,7 +6,7 @@ import postgres from "postgres";
  * Sharing, end to end (hosting 4.2's test person check; issue #139, C121):
  *   1. a TEST account signs in by itself: it is added as waiting and sees the demo, not real data;
  *   2. it is approved with Vehicles at See (the same rows Settings › People writes);
- *   3. after a reload it sees the hub with real data, Vehicles only, and nothing to change;
+ *   3. after a reload it sees the hub with real data, Vehicles and everyone's Electricity, and nothing to change in Vehicles;
  *   4. given Vehicle documents at Add, it adds a small TEST paper to a vehicle through the one flow for papers
  *      (V.1b: the file goes straight to storage, C115, and is saved as a document, with no record since it may
  *      only see Vehicles) and the file opens.
@@ -95,8 +95,9 @@ test.describe("sharing with a person who signs in by themselves", () => {
     await signIn(page, userId);
 
     // 1. Waiting: the demo, with the sample data, and the person is on the list as waiting.
-    await expect(page.getByRole("status").filter({ hasText: "waiting for the owner’s approval" })).toBeVisible();
-    await expect(page.getByText(EMAIL)).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /waiting\s*for approval/i })).toBeVisible();
+    await page.getByRole("button", { name: "Your account" }).click();
+    await expect(page.getByRole("dialog", { name: "Your account" }).getByText(EMAIL)).toBeVisible();
     const [waiting] = await sql<{ id: string; status: string }[]>`select id, status from people where email = ${EMAIL}`;
     expect(waiting?.status).toBe("pending");
     await page.goto("/vehicles");
@@ -106,7 +107,7 @@ test.describe("sharing with a person who signs in by themselves", () => {
     await sql`update people set status = 'active' where id = ${waiting.id}`;
     await sql`insert into access_grants (person_id, area, level) values (${waiting.id}, 'vehicles', 'see')`;
 
-    // 3. Real hub, Vehicles only.
+    // 3. Real hub: Vehicles, and Electricity like everyone.
     await page.reload();
     await expect(page.getByRole("heading", { name: "Vehicles", level: 1 })).toBeVisible();
     await expect(page.getByRole("status").filter({ hasText: /sample data/i })).toHaveCount(0);
@@ -115,13 +116,19 @@ test.describe("sharing with a person who signs in by themselves", () => {
 
     const sections = page.getByRole("navigation", { name: "Sections" });
     await expect(sections.getByRole("link", { name: /vehicles/i })).toBeVisible();
-    await expect(sections.getByRole("link", { name: /electricity/i })).toHaveCount(0);
+    // Electricity is everyone's (C188); every other section has to be given.
+    await expect(sections.getByRole("link", { name: /electricity/i })).toBeVisible();
     await expect(sections.getByRole("link", { name: /bills/i })).toHaveCount(0);
 
-    await page.goto("/electricity");
-    await expect(page.getByText("This page isn’t connected to anything.")).toBeVisible();
+    await page.goto("/bills");
+    await expect(page.getByText("This page fell in.")).toBeVisible();
+    // Settings holds only their own Home choice (C200); the owner's pages stay closed.
     await page.goto("/settings");
-    await expect(page.getByText("This page isn’t connected to anything.")).toBeVisible();
+    await expect(page.getByRole("switch", { name: "Vehicles" })).toBeVisible();
+    await expect(page.getByRole("switch", { name: "Cheques" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /people and roles/i })).toHaveCount(0);
+    await page.goto("/settings/meters");
+    await expect(page.getByText("This page fell in.")).toBeVisible();
 
     // 4. An upload: allowed to add documents, it puts a TEST file on a vehicle and the file opens.
     await sql`insert into access_grants (person_id, area, level) values (${waiting.id}, 'vehicle_documents', 'edit')`;
@@ -130,13 +137,13 @@ test.describe("sharing with a person who signs in by themselves", () => {
     // The one flow for papers (V.1b, C148): Add, "A paper", the file, what it is, its details, Save. This person may add
     // documents but only see vehicles, so the paper is kept as an "Other" document with no record.
     await page.goto(`/vehicles/${vehicle.id}`);
-    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByRole("button", { name: "+ Add", exact: true }).click();
     await page.getByRole("button", { name: /^A paper/ }).click();
     const sheet = page.getByRole("dialog", { name: "Add a paper" });
     await sheet.locator('input[type="file"]').setInputFiles({ name: TEST_FILE, mimeType: "application/pdf", buffer: TEST_PDF });
     await sheet.getByRole("button", { name: "Other", exact: true }).click();
     await sheet.getByLabel("What is it called?").fill(TEST_TITLE);
-    await sheet.getByLabel("Date", { exact: true }).fill(TEST_DATE);
+    await sheet.locator('input[name="date"]').fill(TEST_DATE);
     await expect(sheet.getByText(/Saved as .*_test-upload_2000-01-01\.pdf/)).toBeVisible();
     await sheet.getByRole("button", { name: "Save the paper" }).click();
     await expect(sheet).toBeHidden({ timeout: 45_000 });
@@ -150,7 +157,9 @@ test.describe("sharing with a person who signs in by themselves", () => {
     await expect(tabs.getByRole("link", { name: "Overview" })).toHaveAttribute("aria-current", "page");
     await tabs.getByRole("link", { name: "Documents" }).click();
     await expect(tabs.getByRole("link", { name: "Documents" })).toHaveAttribute("aria-current", "page");
-    const paper = page.getByRole("button", { name: new RegExp(TEST_TITLE) });
+    // The papers lie in piles, one per kind: the TEST paper is in "Other".
+    await page.getByRole("list", { name: "Papers by kind" }).getByRole("button", { name: /^Other/ }).click();
+    const paper = page.getByRole("button", { name: new RegExp(`^View other, ${TEST_TITLE}`) });
     await expect(paper).toBeVisible({ timeout: 45_000 });
 
     // The hub named it PLATE_test-upload_2000-01-01.pdf, not the uploader's "TEST upload.pdf".

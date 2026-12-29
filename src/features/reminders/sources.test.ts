@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { Db } from "@/db/read";
 import { eq, isNull } from "drizzle-orm";
 import { appConfig } from "@/config/app.config";
-import { billItems, cheques, tasks, vehicles, vehicleServices } from "@/db/schema";
+import { billItems, cheques, vehicles, vehicleServices } from "@/db/schema";
 import { previewUpcoming } from "@/features/notifications/planner";
 import { addDays } from "@/lib/dates";
 import { makeTestDb } from "@/test/pglite";
@@ -28,8 +28,7 @@ let oilServiceId: string;
 
 beforeAll(async () => {
   ({ db } = await makeTestDb({ today: TODAY }));
-  // Free text with an amount in it: a task title and a bill whose reminder title carries its amount.
-  await db.insert(tasks).values({ title: "Pay LKR 25,000 to the plumber", status: "todo", priority: "normal", dueDate: TODAY });
+  // Free text with an amount in it: a bill whose reminder title carries its amount.
   await db.insert(billItems).values({ name: "Plumber", kind: "bill", frequency: "one_off", amount: "25000.00", nextDueDate: addDays(TODAY, 1), autopay: false });
   // Service types are free text too: one typed with an amount and a name in it, one from the fixed list in another case.
   const [vehicle] = await db.select({ id: vehicles.id }).from(vehicles).where(isNull(vehicles.archivedAt)).limit(1);
@@ -57,18 +56,15 @@ describe("reminder sources with a database passed in", () => {
     for (const l of loaded) expect(l.items.length, l.key).toBeGreaterThan(0);
   });
 
-  it("a notification never carries a task's free text or an amount, through the real source mapping", async () => {
+  it("a notification never carries free text or an amount, through the real source mapping", async () => {
     const { loaded } = await loadSources(reminderSources, { db, today: TODAY });
     const items = loaded.flatMap((l) => l.items);
-    const task = items.find((i) => i.title.startsWith("Pay LKR"))!;
-    expect(task.notice).toEqual({ what: "Task" });
     const bill = items.find((i) => i.title.startsWith("Plumber"))!;
     expect(bill.title).toMatch(/25,000/);
     expect(bill.notice).toEqual({ what: "Plumber" });
 
     const messages = previewUpcoming(items, TODAY, new Set(), 45).flatMap((d) => d.messages);
     const text = messages.map((m) => `${m.title}\n${m.body}\n${m.notices.map((n) => `${n.title}\n${n.body}`).join("\n")}`).join("\n");
-    expect(text).toContain("Task due today");
     expect(text).toContain("Plumber due tomorrow");
     expect(text).not.toMatch(/LKR|25,000|25000|plumber/);
     for (const i of items) if (i.notice?.who) expect(i.notice.who).not.toMatch(/LKR|DEMO-\d|DEM-\d/);
@@ -91,11 +87,11 @@ describe("reminder sources with a database passed in", () => {
     for (const i of loaded.flatMap((l) => l.items)) expect(i.href).not.toMatch(/tab=/);
   });
 
-  it("a service whose date is the oil-change marker is called 'Oil change' on Home and Reminders, whatever its type was typed as or called (V.4)", async () => {
+  it("a service whose date is the oil-change marker is called 'Engine oil change' on Home and Reminders, whatever its type was typed as or called (V.4)", async () => {
     const { loaded } = await loadSources(reminderSources, { db, today: TODAY });
     const services = loaded.find((l) => l.key === "vehicle-services")!.items;
-    // The typed "oil CHANGE" and the demo's "Full service" (an oil-change type too) both read "Oil change · <nickname>".
-    expect(services.find((i) => i.id === `service:${oilServiceId}`)!.title).toMatch(/^Oil change · /);
+    // The typed "oil CHANGE" and the demo's "Full service" (an oil-change type too) both read "Engine oil change · <nickname>".
+    expect(services.find((i) => i.id === `service:${oilServiceId}`)!.title).toMatch(/^Engine oil change · /);
     const full = services.filter((i) => i.title.startsWith("Full service"));
     expect(full).toEqual([]); // no due "Full service" is ever worded as one: its date is the oil marker
     // Any other type keeps its own name.
@@ -107,7 +103,7 @@ describe("reminder sources with a database passed in", () => {
     const services = loaded.find((l) => l.key === "vehicle-services")!.items;
     const typed = services.find((i) => i.title.startsWith("Chain job"))!;
     expect(typed.notice?.what).toBe("Service");
-    expect(services.find((i) => i.id === `service:${oilServiceId}`)!.notice?.what).toBe("Oil change");
+    expect(services.find((i) => i.id === `service:${oilServiceId}`)!.notice?.what).toBe("Engine oil change");
     for (const i of services) expect(appConfig.vehicles.serviceTypes.filter((t) => t !== "Other").concat("Service")).toContain(i.notice?.what);
 
     const text = previewUpcoming(services, TODAY, new Set(), 15)

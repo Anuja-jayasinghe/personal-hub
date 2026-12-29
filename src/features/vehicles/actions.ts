@@ -56,7 +56,6 @@ function vehicleAndOdometer(fd: FormData) {
 }
 
 export async function createVehicle(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  let path: string;
   try {
     await requireUser({ area: "vehicles", level: "edit" });
     // The odometer typed on the form becomes the first dated reading (today); the old undated
@@ -68,15 +67,14 @@ export async function createVehicle(_prev: ActionState, fd: FormData): Promise<A
       if (odometerKm !== null) await tx.insert(vehicleOdometerReadings).values({ vehicleId: row.id, readingDate: todayInAppTz(), km: odometerKm });
       return row.id;
     });
-    path = vehiclePath({ id, registrationNumber: fields.registrationNumber ?? null });
+    // The form opens this page itself, once its button has said "Saved" (C434).
+    return { ok: true, path: vehiclePath({ id, registrationNumber: fields.registrationNumber ?? null }) };
   } catch (err) {
     return toActionState(err);
   }
-  redirect(path); // outside the try: redirect works by throwing
 }
 
 export async function updateVehicle(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  let path: string;
   try {
     await requireUser({ area: "vehicles", level: "edit" });
     const id = idFrom(fd);
@@ -84,11 +82,10 @@ export async function updateVehicle(_prev: ActionState, fd: FormData): Promise<A
     const { fields } = vehicleAndOdometer(fd);
     await refuseDuplicatePlate(fields.registrationNumber ?? null, id);
     await db.update(vehicles).set(fields).where(eq(vehicles.id, id));
-    path = vehiclePath({ id, registrationNumber: fields.registrationNumber ?? null });
+    return { ok: true, path: vehiclePath({ id, registrationNumber: fields.registrationNumber ?? null }) };
   } catch (err) {
     return toActionState(err);
   }
-  redirect(path);
 }
 
 export async function archiveVehicle(fd: FormData): Promise<void> {

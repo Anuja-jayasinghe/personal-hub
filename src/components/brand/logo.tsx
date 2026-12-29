@@ -6,5 +6,5 @@ import { HubMark } from "./hub-mark";
  * Pass `decorative` when the app name is written right next to it, so screen readers do not hear it twice.
  */
 export function Logo({ size = 32, decorative = false }: { size?: number; decorative?: boolean }) {
-  return <HubMark size={size} title={decorative ? "" : appConfig.logo.alt} className="shrink-0 text-primary" />;
+  return <HubMark size={size} title={decorative ? "" : appConfig.logo.alt} className="shrink-0 text-brand" />;
 }

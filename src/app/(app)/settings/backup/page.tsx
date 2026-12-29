@@ -1,10 +1,12 @@
+import { Download } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { OwnerOnly } from "@/components/settings/owner-only";
 import { BackupStatus, StorageLine } from "@/components/settings/backup-panels";
+import { HubFacts } from "@/components/settings/settings-sections";
 import { SettingsColumn, SettingsColumns, SettingsSection } from "@/components/settings/settings-ui";
-import { PageHeader } from "@/components/shell/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
+import { SettingsPageHeader } from "@/components/settings/settings-header";
+import { SectionShape } from "@/components/settings/settings-shape";
 import { appConfig } from "@/config/app.config";
 import { EXPORTS, type ExportKey } from "@/features/settings/exports";
 import { newestLocalBackup, storageUsed } from "@/features/settings/queries";
@@ -27,59 +29,50 @@ async function StoragePanel() {
  * (BACKUP.md); this page says when the last one was made, lets you download spreadsheet copies (S.7, C113)
  * and shows how much is stored. Nothing here changes data.
  */
-/** The downloads, grouped as on the page: Electricity, Bills, Vehicles. */
-const groups = Object.entries(
-  Object.entries(EXPORTS).reduce<Record<string, [string, (typeof EXPORTS)[ExportKey]][]>>((acc, [key, e]) => {
-    (acc[e.group] ??= []).push([key, e]);
-    return acc;
-  }, {}),
-);
-
 export default function DataAndBackupPage() {
   // Owner only on its own, not just through the Settings layout (a partial request can skip it).
   return (
     <OwnerOnly>
       <>
-        <PageHeader title="Data and backup" parent={{ href: "/settings", label: "Settings" }} />
+        <SettingsPageHeader title="Data and backup" />
 
         <SettingsColumns>
           <SettingsColumn>
             <SettingsSection label="Backups">
-              <Suspense fallback={<Skeleton className="h-32 rounded-2xl" />}>
+              <Suspense fallback={<SectionShape rows={2} />}>
                 <BackupPanel />
               </Suspense>
             </SettingsSection>
-          </SettingsColumn>
-
-          <SettingsColumn>
             <SettingsSection label="Files stored">
-              <Suspense fallback={<Skeleton className="h-28 rounded-2xl" />}>
+              <Suspense fallback={<SectionShape rows={2} />}>
                 <StoragePanel />
               </Suspense>
             </SettingsSection>
+            <SettingsSection label="This hub">
+              <HubFacts />
+            </SettingsSection>
+          </SettingsColumn>
+
+          <SettingsColumn second>
+            <SettingsSection label="Download a copy" note="Spreadsheet files (CSV) of what is in the hub right now, archived records included. Photos and documents are only in the full backup.">
+              <ul className="flex flex-col divide-y divide-raised overflow-hidden rounded-2xl border bg-card">
+                {(Object.keys(EXPORTS) as ExportKey[]).map((key) => (
+                  <li key={key}>
+                    <a
+                      href={`/settings/backup/export/${key}`}
+                      download
+                      className="flex min-h-12 items-center gap-3 px-4 text-sm outline-none hover:bg-raised focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                    >
+                      <span className="flex-1">{EXPORTS[key].label}</span>
+                      <span className="font-mono text-[0.625rem] tracking-[0.12em] text-muted-foreground">CSV</span>
+                      <Download aria-hidden className="size-4 text-muted-foreground" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </SettingsSection>
           </SettingsColumn>
         </SettingsColumns>
-
-        <SettingsSection label="Download a copy" note="Spreadsheet files (CSV) of what is in the hub right now, archived records included. Photos and documents are only in the full backup.">
-          <div className="grid gap-3 sm:grid-cols-3">
-            {groups.map(([group, items]) => (
-              <div key={group} className="flex flex-col gap-1 rounded-2xl border bg-card p-3">
-                <span className="px-1 pb-1 font-mono text-[10.5px] tracking-[0.14em] text-label uppercase">{group}</span>
-                {items.map(([key, e]) => (
-                  <a
-                    key={key}
-                    href={`/settings/backup/export/${key}`}
-                    download
-                    className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium outline-none hover:bg-raised focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <span className="flex-1">{e.label}</span>
-                    <span className="font-mono text-[10px] tracking-[0.12em] text-primary">CSV ↓</span>
-                  </a>
-                ))}
-              </div>
-            ))}
-          </div>
-        </SettingsSection>
       </>
     </OwnerOnly>
   );

@@ -280,9 +280,9 @@ export function timelineOf(current: Paper | null, earlier: readonly Paper[]): Ti
   return entries;
 }
 
-/** Green over 30 days, amber inside 30, red inside 7 or past: the same steps as the countdown ring. */
+/** Good over 30 days, close from 30, late only when past (C443): the steps of the countdown ring and every other date on Vehicles. */
 export function toneOfDays(days: number): "ok" | "soon" | "overdue" {
-  return days <= 7 ? "overdue" : days <= 30 ? "soon" : "ok";
+  return days < 0 ? "overdue" : days <= 30 ? "soon" : "ok";
 }
 
 /** Whether "Renew" shows: within RENEW_WITHIN_DAYS of the end, or overdue. */
@@ -309,7 +309,7 @@ export function groupPapers(papers: readonly Paper[], today: string): PaperGroup
     }
     if (isDatedKind(kind)) {
       // Only renewals make the current paper and the days, and only one not yet renewed (C46, as the
-      // Overview: renewing A and then deleting the new B leaves nothing current, A under earlier).
+      // Overview: deleting the current one brings the one before it back only while it runs, C452).
       // Uploads of this kind are simply on file.
       const renewals = mine.filter((p) => p.renewalId);
       const [current = null, ...otherActive] = renewals.filter((p) => !p.renewed).sort(currentFirst);
@@ -406,18 +406,9 @@ export function byUrgency(groups: readonly PaperGroup[]): PaperGroup[] {
   });
 }
 
-/**
- * Papers whose name, kind, dates or file names contain every word of `query` (any case), newest first.
- * `shownDates` adds the dates as the screen writes them ("May 1, 2027", "May 2027"), so they match too.
- */
-export function searchPapers(papers: readonly Paper[], query: string, shownDates: (day: string) => string = () => ""): Paper[] {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [];
-  return papers
-    .filter((p) => {
-      const days = [p.start, p.until, p.dated].filter((d): d is string => Boolean(d));
-      const haystack = [p.name, kindLabel(p.kind), ...days, ...days.map(shownDates), ...p.files.flatMap((f) => [f.fileName, f.title])].filter(Boolean).join(" ").toLowerCase();
-      return words.every((w) => haystack.includes(w));
-    })
-    .sort(newestFirst);
+/** A paper's button in the year switcher: its year, or its name where years would not tell papers apart. */
+export function yearLabel(p: Paper, all: readonly Paper[]): string {
+  const year = (x: Paper) => (x.until ?? x.dated ?? "").slice(0, 4);
+  const clash = p.kind === "other" || !year(p) || all.filter((x) => year(x) === year(p)).length > 1;
+  return clash ? (p.name ?? p.files[0]?.fileName ?? "Paper") : year(p);
 }

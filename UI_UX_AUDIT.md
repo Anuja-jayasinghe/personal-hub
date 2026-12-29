@@ -1,5 +1,8 @@
 # Hub UI and UX review
 
+> **History.** This review is of the 1.x design. The 2.0.0 redesign replaced the pages it describes; the current look is in
+> [`DESIGN.md`](DESIGN.md) and the older ones in [`docs/HISTORY.md`](docs/HISTORY.md).
+
 Reviewed 1 December 2026. This review covers the deployed Hub and SolarEdge sites, the local signed-out demo at desktop, 390 px, and 320 px widths, and the related UI code. A temporary local test account was used to exercise task editing, bill payment, reading validation, and the existing file-sharing flow. The account and its test records were removed after the walkthrough.
 
 ## Direction

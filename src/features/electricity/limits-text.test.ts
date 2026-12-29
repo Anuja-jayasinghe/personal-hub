@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeLimits, type MeterInput } from "./limits";
+import { adviceFor, computeLimits, type MeterInput } from "./limits";
 import { adviceLine, leftHeadline, paceLine, roleChip, unitsLeft, usedOfLimit, roomText } from "./limits-text";
 
 const RULES = { low: 12000, high: 18000, near: 1000 };
@@ -65,10 +65,17 @@ describe("adviceLine", () => {
       "Meter A is 10 units from 120. Meter B has 70 left. Switch to Meter B, or let Meter A pass 120 and keep Meter B under 120.",
     );
   });
-  it("does not say switch when the house is already on the other meter (issue #69)", () => {
-    const r = computeLimits([m("a", 110), m("b", 50)], RULES);
-    expect(adviceLine(r.advice, r, name, U, "b")).toBe("Meter A is 10 units from 120. The house is already on Meter B, which has 70 left.");
-    expect(adviceLine(r.advice, r, name, U, "a")).toContain("Switch to Meter B");
+  it("says nothing about a resting meter near its limit, only about the live one or one that is over (C403)", () => {
+    const line = (a: number, b: number, live: string | null) => {
+      const r = computeLimits([m("a", a), m("b", b)], RULES);
+      return adviceLine(adviceFor(r.meters, live), r, name, U);
+    };
+    expect(line(115, 50, "b")).toBeNull();
+    expect(line(115, 50, "a")).toContain("Switch to Meter B");
+    expect(line(115, 50, null)).toContain("Meter A is 5 units from 120.");
+    // The resting meter must not hide the live one.
+    expect(line(115, 172, "b")).toBe("Meter B is 8 units from 180. Meter A has 5 left.");
+    expect(line(185, 50, "b")).toBe("Meter A is over its limit: 185 of 180.");
   });
   it("says only how close the 180 meter is, and what the other has left", () => {
     const r = computeLimits([m("a", 172), m("b", 40)], RULES);

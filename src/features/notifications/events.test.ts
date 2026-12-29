@@ -13,7 +13,7 @@ const none = new Set<string>();
 
 const slab = (key: string, today = TODAY): NoticeEvent => ({ event: "slab-near", key, anchor: "2026-11-01", from: today, until: today, href: "/electricity", title: "108 of 120 units used", body: "Meter A · 12 left" });
 const person = (id: string, createdAt = new Date("2026-11-23T05:00:00Z")) => accessRequestEvent({ id, createdAt }, "Asia/Colombo");
-const task: ReminderItem = { id: "task:t1", title: "Water the plants", dueDate: TODAY, href: "/tasks", kind: "task", notice: { what: "Task" } };
+const bill: ReminderItem = { id: "bill-item:b1", title: "Internet", dueDate: addDays(TODAY, 1), href: "/bills", kind: "bill", notice: { what: "Internet" } };
 
 describe("the step map", () => {
   it("has the three new kinds, each one push and nothing else", () => {
@@ -39,10 +39,10 @@ describe("rule 1 and 4: nothing new, nothing sent; once per key", () => {
 
 describe("rule 4: one message per day per channel, several items batched", () => {
   it("batches an event with a dated push into one push", () => {
-    const plan = planNotifications({ events: [slab("k")], items: [task], today: TODAY, usedKeys: none });
+    const plan = planNotifications({ events: [slab("k")], items: [bill], today: TODAY, usedKeys: none });
     expect(plan.messages).toHaveLength(1);
     expect(plan.messages[0].channel).toBe("push");
-    expect(plan.messages[0].notices.map((n) => n.event).sort()).toEqual(["slab-near", "task"]);
+    expect(plan.messages[0].notices.map((n) => n.event).sort()).toEqual(["bill", "slab-near"]);
   });
 
   it("holds events back when a push already went today, and sends them the next day while the window lasts", () => {
@@ -62,14 +62,14 @@ describe("rule 4: one message per day per channel, several items batched", () =>
   });
 
   it("a sign-up request next to other pushes is one line among them", () => {
-    const plan = planNotifications({ events: [person("p1"), person("p2")], items: [task], today: TODAY, usedKeys: none });
+    const plan = planNotifications({ events: [person("p1"), person("p2")], items: [bill], today: TODAY, usedKeys: none });
     expect(plan.messages).toHaveLength(1);
     expect(plan.messages[0].title).toBe("2 things need you");
-    expect(plan.messages[0].body.split("\n")).toEqual(["Task due today", "Plus 2 requests in People"]);
+    expect(plan.messages[0].body.split("\n")).toEqual(["Internet due tomorrow · Bills", "Plus 2 requests in People"]);
     expect(plan.messages[0].href).toBe("/reminders");
     // One request: one short line, and still no name.
-    const one = planNotifications({ events: [person("p1")], items: [task], today: TODAY, usedKeys: none });
-    expect(one.messages[0].body.split("\n")).toEqual(["Task due today", "Plus a request in People"]);
+    const one = planNotifications({ events: [person("p1")], items: [bill], today: TODAY, usedKeys: none });
+    expect(one.messages[0].body.split("\n")).toEqual(["Internet due tomorrow · Bills", "Plus a request in People"]);
   });
 
   it("counts requests the cap left out, so the message says the true number", () => {
@@ -89,7 +89,7 @@ describe("where a batched push opens", () => {
   });
 
   it("otherwise it opens the list of things", () => {
-    expect(planNotifications({ events: [near("a")], items: [task], today: TODAY, usedKeys: none }).messages[0].href).toBe("/reminders");
+    expect(planNotifications({ events: [near("a")], items: [bill], today: TODAY, usedKeys: none }).messages[0].href).toBe("/reminders");
     expect(planNotifications({ events: [near("a"), person("p1")], items: [], today: TODAY, usedKeys: none }).messages[0].href).toBe("/reminders");
   });
 });
@@ -97,7 +97,7 @@ describe("where a batched push opens", () => {
 describe("the budget", () => {
   it("a month of busy days stays at one push a day and well under the budget", () => {
     const events = [person("p1"), person("p2", new Date("2026-11-30T05:00:00Z")), slab("slab:a:near:2026-11-01"), slab("slab:b:near:2026-11-01")];
-    const days = previewUpcoming([task, { ...task, id: "task:t2", dueDate: addDays(TODAY, 9) }], TODAY, none, 30, undefined, events);
+    const days = previewUpcoming([bill, { ...bill, id: "bill-item:b2", dueDate: addDays(TODAY, 9) }], TODAY, none, 30, undefined, events);
     const pushes = days.flatMap((d) => d.messages.filter((m) => m.channel === "push"));
     expect(days.every((d) => d.messages.length <= 1)).toBe(true);
     expect(pushes.length).toBeLessThanOrEqual(8);

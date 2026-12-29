@@ -22,7 +22,7 @@ vi.mock("@/db", () => ({
 vi.mock("@/lib/auth", () => ({ requireUser: async () => ({}) }));
 vi.mock("@/lib/format", async (original) => ({ ...(await original<typeof import("@/lib/format")>()), todayInAppTz: () => h.today }));
 
-const { markBillItemPaid } = await import("./actions");
+const { deleteBillPayment, markBillItemPaid, updateBillItem } = await import("./actions");
 
 const slt = { name: "Fibre", kind: "bill" as const, frequency: "monthly" as const, anchorDay: 6, autopay: false, amount: "7500.00" };
 
@@ -47,7 +47,7 @@ beforeEach(async () => {
 describe("Mark paid on a monthly bill that is not on autopay", () => {
   it("settles the bill that is payable: 24 Nov, due by 6 Dec, is the 6 Nov bill", async () => {
     const item = await addItem({ nextDueDate: "2026-12-06" });
-    expect(await pay(item.id)).toEqual({ ok: true });
+    expect(await pay(item.id)).toMatchObject({ ok: true });
     expect((await payments()).map((p) => p.dueDate)).toEqual(["2026-12-06"]);
     expect(await dueOf(item.id)).toBe("2027-01-06");
   });
@@ -65,7 +65,7 @@ describe("Mark paid on a monthly bill that is not on autopay", () => {
     expect((await pay(item.id)).ok).toBe(false);
     expect(await payments()).toEqual([]);
     h.today = "2026-12-07";
-    expect(await pay(item.id)).toEqual({ ok: true });
+    expect(await pay(item.id)).toMatchObject({ ok: true });
     expect((await payments()).map((p) => p.dueDate)).toEqual(["2027-01-06"]);
     expect(await dueOf(item.id)).toBe("2027-02-06");
   });
@@ -75,13 +75,13 @@ describe("Mark paid on a monthly bill that is not on autopay", () => {
     h.today = "2027-01-31";
     expect(await pay(item.id)).toEqual({ ok: false, error: "The 31 Jan bill is processed on 31 Jan and can be paid from 1 Feb." });
     h.today = "2027-02-01";
-    expect(await pay(item.id)).toEqual({ ok: true });
+    expect(await pay(item.id)).toMatchObject({ ok: true });
     expect(await dueOf(item.id)).toBe("2027-03-31");
   });
 
   it("still pays a late bill", async () => {
     const item = await addItem({ nextDueDate: "2026-11-06" });
-    expect(await pay(item.id)).toEqual({ ok: true });
+    expect(await pay(item.id)).toMatchObject({ ok: true });
     expect(await dueOf(item.id)).toBe("2026-12-06");
   });
 });
@@ -95,13 +95,37 @@ describe("every other item is paid whenever, as before", () => {
     ["a weekly bill", { frequency: "weekly" as const }],
   ])("%s, even with a date a long way off", async (_name, over) => {
     const item = await addItem({ nextDueDate: "2027-01-06", ...over });
-    expect(await pay(item.id)).toEqual({ ok: true });
+    expect(await pay(item.id)).toMatchObject({ ok: true });
     expect((await payments()).map((p) => p.dueDate)).toEqual(["2027-01-06"]);
   });
 
   it("a one-off bill is finished once paid", async () => {
     const item = await addItem({ frequency: "one_off", anchorDay: null, nextDueDate: "2027-01-06" });
-    expect(await pay(item.id)).toEqual({ ok: true });
+    expect(await pay(item.id)).toMatchObject({ ok: true });
+    expect(await dueOf(item.id)).toBeNull();
+  });
+});
+
+describe("Undo after Mark paid", () => {
+  it("takes back the payment it just made and restores the due date", async () => {
+    h.today = "2026-11-24";
+    const item = await addItem({ nextDueDate: "2026-12-06" });
+    const paid = await pay(item.id, "2026-11-24");
+    expect(await dueOf(item.id)).toBe("2027-01-06");
+    const fd = new FormData();
+    fd.set("id", paid.id!);
+    await deleteBillPayment(fd);
+    expect(await dueOf(item.id)).toBe("2026-12-06");
+    expect(await payments()).toEqual([]);
+  });
+});
+
+describe("changing a finished one-off", () => {
+  it("leaves it finished", async () => {
+    const item = await addItem({ nextDueDate: null, frequency: "one_off", anchorDay: null });
+    const fd = new FormData();
+    for (const [k, v] of Object.entries({ id: item.id, kind: "bill", name: "Plumber", frequency: "one_off", notes: "TEST" })) fd.set(k, v);
+    expect(await updateBillItem({ ok: false }, fd)).toMatchObject({ ok: true });
     expect(await dueOf(item.id)).toBeNull();
   });
 });

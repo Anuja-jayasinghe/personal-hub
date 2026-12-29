@@ -7,13 +7,10 @@ import type {
   electricityLiveSwitches,
   electricityMeters,
   electricityReadings,
-  notes,
-  tasks,
   vehicleOdometerReadings,
   vehicleRenewals,
   vehicleServices,
   vehicles,
-  warrantyClaims,
   warrantyCovers,
   warrantyItems,
 } from "@/db/schema";
@@ -39,12 +36,9 @@ type Rows = {
   vehicleRenewals: (typeof vehicleRenewals.$inferInsert)[];
   vehicleServices: (typeof vehicleServices.$inferInsert)[];
   vehicleOdometerReadings: (typeof vehicleOdometerReadings.$inferInsert)[];
-  tasks: (typeof tasks.$inferInsert)[];
-  notes: (typeof notes.$inferInsert)[];
   attachments: (typeof attachments.$inferInsert)[];
   warrantyItems: (typeof warrantyItems.$inferInsert)[];
   warrantyCovers: (typeof warrantyCovers.$inferInsert)[];
-  warrantyClaims: (typeof warrantyClaims.$inferInsert)[];
 };
 
 /** Fixed ids, so demo addresses stay the same between visits. Group `g`, number `n`. */
@@ -113,12 +107,9 @@ export function demoRows(today: string): Rows {
     vehicleRenewals: [],
     vehicleServices: [],
     vehicleOdometerReadings: [],
-    tasks: [],
-    notes: [],
     attachments: [],
     warrantyItems: [],
     warrantyCovers: [],
-    warrantyClaims: [],
   };
 
   // ---- Electricity: two meters, a reading every few days, three bills each -----------------------
@@ -212,14 +203,14 @@ export function demoRows(today: string): Rows {
   );
   // The last number is an emission test's test-day odometer (issue #181), in line with the readings below.
   const renewals: [number, string, string, string, number, number, number | null][] = [
-    [1, DEMO_VEHICLES.car, "Revenue license", "Divisional Secretariat", 42, 3_200, null],
+    [1, DEMO_VEHICLES.car, "Revenue licence", "Divisional Secretariat", 42, 3_200, null],
     [2, DEMO_VEHICLES.car, "Insurance", "Sample Insurance Co.", 9, 58_000, null],
     [3, DEMO_VEHICLES.car, "Emission test", "Sample Testing Centre", 120, 1_800, 77_150],
-    [4, DEMO_VEHICLES.bike, "Revenue license", "Divisional Secretariat", 25, 1_200, null],
+    [4, DEMO_VEHICLES.bike, "Revenue licence", "Divisional Secretariat", 25, 1_200, null],
     [5, DEMO_VEHICLES.bike, "Insurance", "Sample Insurance Co.", 200, 9_400, null],
     [6, DEMO_VEHICLES.bike, "Emission test", "Sample Testing Centre", 60, 640, 27_600],
     // The scooter's fresh set: all far from running out.
-    [12, DEMO_VEHICLES.scooter, "Revenue license", "Divisional Secretariat", 310, 900, null],
+    [12, DEMO_VEHICLES.scooter, "Revenue licence", "Divisional Secretariat", 310, 900, null],
     [13, DEMO_VEHICLES.scooter, "Insurance", "Sample Insurance Co.", 340, 7_200, null],
     [14, DEMO_VEHICLES.scooter, "Emission test", "Sample Testing Centre", 280, 500, 3_600],
   ];
@@ -231,11 +222,11 @@ export function demoRows(today: string): Rows {
   // timeline shows a gap.
   const earlier: [number, string, string, string, string, string, number][] = [
     // n, vehicle, type, provider, start, expiry, amount
-    [7, DEMO_VEHICLES.car, "Revenue license", "Divisional Secretariat", addDays(today, 42 - 730), addDays(today, 42 - 366), 3_000],
-    [8, DEMO_VEHICLES.car, "Revenue license", "Divisional Secretariat", addDays(today, 42 - 1460 - 730), addDays(today, 42 - 1460 - 366), 2_400],
+    [7, DEMO_VEHICLES.car, "Revenue licence", "Divisional Secretariat", addDays(today, 42 - 730), addDays(today, 42 - 366), 3_000],
+    [8, DEMO_VEHICLES.car, "Revenue licence", "Divisional Secretariat", addDays(today, 42 - 1460 - 730), addDays(today, 42 - 1460 - 366), 2_400],
     [9, DEMO_VEHICLES.car, "Insurance", "Sample Insurance Co.", addDays(today, 9 - 730), addDays(today, 9 - 366), 54_500],
     [10, DEMO_VEHICLES.car, "Emission test", "Sample Testing Centre", addDays(today, 120 - 730), addDays(today, 120 - 366), 1_600],
-    [11, DEMO_VEHICLES.bike, "Revenue license", "Divisional Secretariat", addDays(today, 25 - 730), addDays(today, 25 - 366), 1_100],
+    [11, DEMO_VEHICLES.bike, "Revenue licence", "Divisional Secretariat", addDays(today, 25 - 730), addDays(today, 25 - 366), 1_100],
   ];
   for (const [n, vehicleId, type, provider, startDate, expiryDate, amount] of earlier) {
     rows.vehicleRenewals.push({ id: demoId(8, n), vehicleId, type, provider, startDate, expiryDate, amount: money(amount), renewedAt: new Date(`${expiryDate}T09:00:00Z`) });
@@ -244,7 +235,7 @@ export function demoRows(today: string): Rows {
   // Named the way the hub names them (C134): plate, kind, date.
   const plateOf = (vehicleId: string) => (vehicleId === DEMO_VEHICLES.car ? "DEM-1234" : vehicleId === DEMO_VEHICLES.scooter ? "DM-2468" : "DM-5678");
   const renewalOf = (n: number) => rows.vehicleRenewals.find((r) => r.id === demoId(8, n))!;
-  const kindOf: Record<string, string> = { "Revenue license": "license", Insurance: "insurance", "Emission test": "emission" };
+  const kindOf: Record<string, string> = { "Revenue licence": "license", Insurance: "insurance", "Emission test": "emission" };
   const papers: [number, number, string, number, number][] = [
     // n, renewal n, mime type, size in KB, days after the renewal's start it was added
     [1, 1, "application/pdf", 556, 2],
@@ -289,9 +280,9 @@ export function demoRows(today: string): Rows {
     [1, DEMO_VEHICLES.car, 260, "Full service", 76_900, 28_500, "Oil, oil filter, air filter, brake check", null],
     [2, DEMO_VEHICLES.car, 75, "Full service", 81_700, 31_200, "Oil, oil filter, cabin filter, wheel alignment", 95],
     [3, DEMO_VEHICLES.car, 30, "Tyres", 83_100, 64_000, "Two front tyres", null],
-    [4, DEMO_VEHICLES.bike, 140, "Oil change", 29_400, 3_900, "Engine oil", null],
-    [5, DEMO_VEHICLES.bike, 20, "Oil change", 31_500, 4_100, "Engine oil, chain lube", 70],
-    [6, DEMO_VEHICLES.scooter, 12, "Oil change", 3_700, 2_400, "Engine oil", 170],
+    [4, DEMO_VEHICLES.bike, 140, "Engine oil change", 29_400, 3_900, "Engine oil", null],
+    [5, DEMO_VEHICLES.bike, 20, "Engine oil change", 31_500, 4_100, "Engine oil, chain lube", 70],
+    [6, DEMO_VEHICLES.scooter, 12, "Engine oil change", 3_700, 2_400, "Engine oil", 170],
   ];
   for (const [n, vehicleId, ago, serviceType, km, cost, itemsDone, nextIn] of services) {
     const serviceDate = addDays(today, -ago);
@@ -328,34 +319,18 @@ export function demoRows(today: string): Rows {
     );
   }
 
-  // ---- Tasks and notes -------------------------------------------------------------------------------
-  rows.tasks.push(
-    { id: demoId(11, 1), title: "Book the car's next full service", status: "todo", priority: "normal", ownerType: "vehicle", ownerId: DEMO_VEHICLES.car, estimatedCost: money(32_000) },
-    { id: demoId(11, 2), title: "Fix the dripping kitchen tap", status: "todo", priority: "high", dueDate: addDays(today, 3) },
-    { id: demoId(11, 3), title: "Renew the passport", status: "doing", priority: "normal", dueDate: addDays(today, 21) },
-    { id: demoId(11, 4), title: "Clean the water tank", status: "todo", priority: "low", dueDate: addDays(today, 40) },
-    { id: demoId(11, 5), title: "Replace the porch bulb", status: "done", priority: "low", completedAt: new Date(`${addDays(today, -5)}T09:00:00Z`) },
-  );
-  rows.notes.push(
-    { id: demoId(12, 1), title: "Wi-Fi for guests", body: "Network: Sample-Guest. The password is on the fridge.", pinned: true },
-    { id: demoId(12, 2), title: "Tyre pressure", body: "Front 32 psi, rear 30 psi.", ownerType: "vehicle", ownerId: DEMO_VEHICLES.car },
-    { id: demoId(12, 3), title: null, body: "The annex meter is read on the same day as the main house." },
-  );
-
   // ---- Warranties: invented things. One is private, which the demo must never show. ------------------
   const bought = (n: number) => addDays(today, -n);
   rows.warrantyItems.push(
-    { id: demoId(14, 1), name: "Sample fridge", category: "Appliance", room: "Kitchen", brand: "Frostline", model: "FL-320", serialNumber: "DEMO-FR-0001", purchasedOn: bought(345), seller: "Sample Electricals", price: money(185_000), paperLocation: "Blue file, study", visibility: "shared" },
-    { id: demoId(14, 2), name: "Sample washing machine", category: "Appliance", room: "Utility room", brand: "Spinwell", model: "SW-7", purchasedOn: bought(800), seller: "Sample Electricals", visibility: "shared" },
-    { id: demoId(14, 3), name: "Sample laptop", category: "Electronics", room: "Study", brand: "Notable", purchasedOn: bought(200), visibility: "private" },
+    { id: demoId(14, 1), name: "Sample fridge", kind: "fridge", category: "Appliance", room: "Kitchen", brand: "Frostline", model: "FL-320", serialNumber: "DEMO-FR-0001", purchasedOn: bought(345), seller: "Sample Electricals", price: money(185_000), paperLocation: "Blue file, study", visibility: "shared" },
+    { id: demoId(14, 2), name: "Sample washing machine", kind: "washer", category: "Appliance", room: "Utility room", brand: "Spinwell", model: "SW-7", purchasedOn: bought(800), seller: "Sample Electricals", visibility: "shared" },
+    { id: demoId(14, 3), name: "Sample laptop", kind: "laptop", category: "Electronics", room: "Study", brand: "Notable", purchasedOn: bought(200), visibility: "private" },
   );
   rows.warrantyCovers.push(
     { id: demoId(15, 1), itemId: demoId(14, 1), label: "Whole item", provider: "Sample Electricals", startsOn: bought(345), months: 12, endsOn: addDays(today, 20) },
-    { id: demoId(15, 2), itemId: demoId(14, 1), label: "Compressor", provider: "Frostline", startsOn: bought(345), months: 120, endsOn: addDays(today, 3_300) },
     { id: demoId(15, 3), itemId: demoId(14, 2), label: "Whole item", startsOn: bought(800), months: 24, endsOn: bought(70) },
     { id: demoId(15, 4), itemId: demoId(14, 3), label: "Whole item", startsOn: bought(200), months: 12, endsOn: addDays(today, 165) },
   );
-  rows.warrantyClaims.push({ id: demoId(16, 1), itemId: demoId(14, 2), claimedOn: bought(400), problem: "Drum would not spin.", contact: "Sample Electricals", reference: "DEMO-CLM-1", outcome: "repaired" });
 
   return rows;
 }

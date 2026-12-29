@@ -97,3 +97,10 @@ export function addMonths(month: string, n: number): string {
   return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}`;
 }
 
+
+/** The six weeks a month's calendar shows, Monday first: 42 days, with the ends of the months around it. */
+export function monthGrid(month: string): string[] {
+  const first = `${month}-01`;
+  const weekday = (new Date(utcMidnight(first)).getUTCDay() + 6) % 7;
+  return Array.from({ length: 42 }, (_, i) => addDays(first, i - weekday));
+}
