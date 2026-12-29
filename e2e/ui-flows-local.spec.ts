@@ -109,7 +109,7 @@ test.describe("local signed-in reading and bill flows", () => {
       const readings = page.getByRole("dialog", { name: "Read the meters" });
       const typedReading = readings.locator(`input[name="value:${meterId}"]`);
       await typedReading.fill("00351");
-      // Another meter is still empty: nothing is filled in for it, and there is no saving yet.
+      // With the TEST meter there are three: nothing is filled in then (C477), so there is no saving yet.
       await expect(readings.getByRole("button", { name: /^Enter (both readings|every reading)$/ })).toBeDisabled();
       await expect(typedReading).toHaveValue("00351");
       const saved = await sql`select id from electricity_readings where meter_id = ${meterId}`;

@@ -28,6 +28,28 @@ export function cleanKwh(raw: string | undefined): string | null {
   return KWH.test(v) ? cleaned : null;
 }
 
+/** A meter as the reading form knows it: its last reading (hundredths) and that reading's day. */
+export type LastRead = { id: string; lastValue: number | null; lastDate: string | null };
+
+/**
+ * The one meter that takes its last reading again because only the other was read (C477), or null. Only one
+ * meter carries the house at a time, so when one has moved the other is taken as standing still. That holds for
+ * two meters and for today only; if the meter that was read has not moved, the other one must be read as well.
+ */
+export function carriedOver(meters: readonly LastRead[], typed: Readonly<Record<string, string | undefined>>, date: string, today: string): { id: string; value: string } | null {
+  if (meters.length !== 2 || date !== today) return null;
+  const blank = meters.filter((m) => !typed[m.id]);
+  const read = meters.find((m) => typed[m.id]);
+  if (blank.length !== 1 || !read) return null;
+  const [other] = blank;
+  if (!isBefore(read, date) || !isBefore(other, date)) return null;
+  const preview = previewReading(read.lastValue, typed[read.id]!);
+  if (preview.state !== "ok" || !preview.delta) return null;
+  return { id: other.id, value: String(wholeUnits(other.lastValue!) / 100).padStart(5, "0") };
+}
+
+const isBefore = (m: LastRead, date: string) => m.lastValue !== null && m.lastDate !== null && m.lastDate <= date;
+
 export type BatchEntry = { meterId: string; name: string; raw: string | undefined };
 export type BatchRow = { meterId: string; name: string; value: string };
 export type BatchResult = { ok: true; date: string; rows: BatchRow[] } | { ok: false; error: string };

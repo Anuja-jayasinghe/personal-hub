@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanKwh, parseBatch, previewReading, unusualRise } from "./readings-batch";
+import { carriedOver, cleanKwh, parseBatch, previewReading, unusualRise } from "./readings-batch";
 
 const A = { meterId: "a", name: "Meter A" };
 const B = { meterId: "b", name: "Meter B" };
@@ -67,5 +67,29 @@ describe("whole units and unusual rises (C212, C215, C359)", () => {
     expect(unusualRise(1000000, "2026-11-01", 1003100, "2026-11-01")).toBe(true);
     expect(unusualRise(1000000, "2026-11-01", 1009000, "2026-11-04")).toBe(false);
     expect(unusualRise(1000000, "2026-11-01", 1009100, "2026-11-04")).toBe(true);
+  });
+});
+
+describe("the meter that takes its last reading again (C477)", () => {
+  const live = { id: "a", lastValue: 1748900, lastDate: "2026-01-01" };
+  const resting = { id: "b", lastValue: 1068040, lastDate: "2026-01-01" };
+  const both = [live, resting];
+  const today = "2026-01-05";
+
+  it("is the one left blank, whichever was typed, in five digits and whole units", () => {
+    expect(carriedOver(both, { a: "17500" }, today, today)).toEqual({ id: "b", value: "10680" });
+    expect(carriedOver(both, { a: "", b: "10690" }, today, today)).toEqual({ id: "a", value: "17489" });
+    expect(carriedOver([live, { ...resting, lastValue: 35100 }], { a: "17500" }, today, today)).toEqual({ id: "b", value: "00351" });
+  });
+  it("is none while the typed one is unfinished, lower or has not moved", () => {
+    for (const a of ["", "175", "17000", "17489"]) expect(carriedOver(both, { a }, today, today)).toBeNull();
+  });
+  it("is none once both are being typed", () => expect(carriedOver(both, { a: "17500", b: "1" }, today, today)).toBeNull());
+  it("is none for an older day, a missing last reading, or any other number of meters", () => {
+    expect(carriedOver(both, { a: "17500" }, "2026-01-04", today)).toBeNull();
+    expect(carriedOver([live, { id: "b", lastValue: null, lastDate: null }], { a: "17500" }, today, today)).toBeNull();
+    expect(carriedOver([{ id: "a", lastValue: null, lastDate: null }, resting], { a: "17500" }, today, today)).toBeNull();
+    expect(carriedOver([live], { a: "17500" }, today, today)).toBeNull();
+    expect(carriedOver([...both, { ...resting, id: "c" }], { a: "17500" }, today, today)).toBeNull();
   });
 });
