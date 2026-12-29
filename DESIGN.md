@@ -13,7 +13,7 @@
 - Use visual instruments when they encode a real value: meter readings, slab limits, progress, and comparison. Each visual must have a text equivalent and explain its scale.
 - The menus and header use the hub's own icon set (`src/components/shell/icons.tsx`, C322 to C325): one thin line, rounded ends. Elsewhere Lucide React stays until that page is redrawn.
 - Dark only for now (C357). No page offers a light look or a theme choice; the emails keep a light version (C353).
-- **Redesign in progress (PLAN.md, Phase X).** The approved designs (C174 to C364) replace this document page by page; where they differ, the decision log wins until this file is rewritten.
+- **This is the look of 2.0.0** (PLAN.md, Phase X, C174 to C474). Where this file and a later decision differ, the decision log wins. Earlier looks are kept in [`docs/HISTORY.md`](docs/HISTORY.md).
 - Keep vehicle photos proportional and uncropped unless the owner chooses a crop. Keep cheque photos visible and optimized through the shared upload pipeline.
 
 ## Tokens

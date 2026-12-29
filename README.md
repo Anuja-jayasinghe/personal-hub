@@ -8,9 +8,9 @@
 **One private place to keep on top of the house.**
 
 Two electricity meters on a slab tariff, the bills that come back every month, the vehicles and their
-renewals, and one list of everything that is due. Built for one household in Sri Lanka, by one person.
+papers, cheques, warranties, and one list of everything that is due. Built for one household in Sri Lanka, by one person.
 
-[**Live demo**](https://hub.anujajay.com) · [**Core rules**](CORE_RULES.md) · [**Rules plan**](docs/RULES_GOVERNANCE.md) · [**Changelog**](CHANGELOG.md) · [**Plan**](PLAN.md) · [**Decisions**](DECISIONS.md) · [**Design**](DESIGN.md) · [**Hosting**](HOSTING.md)
+[**Live demo**](https://hub.anujajay.com) · [**Core rules**](CORE_RULES.md) · [**Rules plan**](docs/RULES_GOVERNANCE.md) · [**History**](docs/HISTORY.md) · [**Changelog**](CHANGELOG.md) · [**Plan**](PLAN.md) · [**Decisions**](DECISIONS.md) · [**Design**](DESIGN.md) · [**Hosting**](HOSTING.md)
 
 <br>
 
@@ -40,7 +40,7 @@ renewals, and one list of everything that is due. Built for one household in Sri
 <div align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hub-map-dark.svg">
-  <img alt="hub at the centre of electricity, bills, vehicles and reminders" src="docs/readme/hub-map-light.svg" width="760">
+  <img alt="hub at the centre of electricity, bills, vehicles, warranties and reminders" src="docs/readme/hub-map-light.svg" width="760">
 </picture>
 </div>
 
@@ -57,24 +57,49 @@ someone can add meter readings without ever seeing the bills.
 
 <table>
   <tr>
-    <td width="50%"><img alt="Home: both meters, what needs you next, and the next 30 days" src="docs/readme/demo-home.png"></td>
-    <td width="50%"><img alt="Electricity: one instrument per meter with the slab limits" src="docs/readme/demo-elec.png"></td>
+    <td colspan="2"><img alt="Home: two meters hanging on cables above a turntable of bills, vehicles and warranties" src="docs/history/v2.0.0/home.webp"></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>Home</b>: both meters, what needs you next, the next 30 days</sub></td>
-    <td align="center"><sub><b>Electricity</b>: one instrument per meter, the slab limits on the dial</sub></td>
+    <td align="center" colspan="2"><sub><b>Home</b>: both meters, and everything with a date standing on one turntable</sub></td>
   </tr>
   <tr>
-    <td><img alt="A vehicle: the plate, the next renewal and every renewal as a countdown" src="docs/readme/demo-vehicle.png"></td>
-    <td><img alt="Bills: what to pay now, the next 60 days and monthly commitments" src="docs/readme/demo-bills.png"></td>
+    <td width="50%"><img alt="Electricity: both meters, the cycle chart, the bill months and the readings" src="docs/history/v2.0.0/electricity.webp"></td>
+    <td width="50%"><img alt="Bills: the month's bills printed on paper, and a slip of what is paid" src="docs/history/v2.0.0/bills.webp"></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>A vehicle</b>: the plate in the address, renewals as countdowns</sub></td>
-    <td align="center"><sub><b>Bills</b>: what to pay now, the next 60 days, the monthly total</sub></td>
+    <td align="center"><sub><b>Electricity</b>: units used on each meter, against its limit</sub></td>
+    <td align="center"><sub><b>Bills</b>: what to pay this month, and what is paid</sub></td>
+  </tr>
+  <tr>
+    <td><img alt="A vehicle: the number plate, the drawing and the due dates" src="docs/history/v2.0.0/vehicle.webp"></td>
+    <td><img alt="Warranties: each thing drawn, wrapped in a film that shows the time left" src="docs/history/v2.0.0/warranties.webp"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>A vehicle</b>: its plate, and how many days each paper has left</sub></td>
+    <td align="center"><sub><b>Warranties</b>: the film on each thing is the time left</sub></td>
   </tr>
 </table>
 
-<sub>Screenshots from the live demo. Every name, plate, account and amount in them is made up.</sub>
+<sub>Screenshots from the demo. Every name, plate, account and amount in them is made up.</sub>
+
+### How it got here
+
+<table>
+  <tr>
+    <td width="25%"><img alt="Home in 0.6.0" src="docs/history/v0.6.0/home.webp"></td>
+    <td width="25%"><img alt="Home in 1.0.0" src="docs/history/v1.0.0/home.webp"></td>
+    <td width="25%"><img alt="Home in 1.2.1" src="docs/history/v1.2.1/home.webp"></td>
+    <td width="25%"><img alt="Home in 2.0.0" src="docs/history/v2.0.0/home.webp"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>0.6.0</b><br>The first pre-release</sub></td>
+    <td align="center"><sub><b>1.0.0</b><br>The first stable release</sub></td>
+    <td align="center"><sub><b>1.2.1</b><br>The last 1.x release</sub></td>
+    <td align="center"><sub><b>2.0.0</b><br>The complete redesign</sub></td>
+  </tr>
+</table>
+
+The same pages in each of these versions are in [**How the hub grew**](docs/HISTORY.md).
 
 ## The rule everything is built around
 
@@ -96,15 +121,16 @@ and how much room is left?* The limits are editable in Settings, because tariffs
 
 | Part | What you get |
 | --- | --- |
-| **Home** | Both meters, what needs you next, and the next 30 days |
-| **Electricity** | Readings for both meters, the live meter, usage per cycle against the 120 / 180 limits, a projection to the end of the cycle, bills with due dates |
-| **Vehicles** | Each vehicle under its plate number, with two tabs. **Overview**: what needs you, renewals (revenue licence, insurance, emission test) as countdowns, services and mileage. **Documents**: every paper in one place, by kind. One **Add** button adds a paper, a service, a reading or a note; one flow for papers: pick the file and what it is, and the hub names it and, if you may, creates its renewal or service record from it |
-| **Bills & subscriptions** | Everything paid again and again: what is due, what is late, a calendar, and what it costs per month. A monthly bill follows its **bill day**: it is processed on that day, so it is listed and reminded only once it can be paid (autopay items and subscriptions are shown ahead), and the screens speak in bill dates ("Bill of 6 Nov, pay by 6 Dec") |
-| **Cheques (staging)** | The current draft records dated cheques, their deposit and result, with up to two private photos and owner-only reminders. The [lifecycle spec](docs/cheques-lifecycle.md) also covers undated and signed blank cheques, unresolved returns and settlement; those paths are not built yet |
-| **Reminders** | One list of everything due soon across every part, with lead times you choose |
+| **Home** | Both meters, and everything with a date in the order it comes: bills, vehicle papers, warranties. Each person chooses what stands there |
+| **Electricity** | Readings for both meters, the live meter, usage in this cycle against the 120 / 180 limits, where the cycle is heading, and past bill months. Everyone who is let in can take readings |
+| **Bills & subscriptions** | The month on one printed paper: what to pay, what is late, what is paid, and what comes later. A monthly bill follows its **bill day**, so it is listed only once it can be paid. Electricity bills are here too |
+| **Vehicles** | Each vehicle under its number plate, with two tabs. **Overview**: how long the revenue licence, insurance, emission test and engine oil have left, the odometer and the services. **Documents**: every paper in one place. Adding a paper names it and creates its record |
+| **Cheques** | For the owner only. Received cheques, dated or blank, drawn as leaves and followed from deposit to paid, returned or settled, with private photos. See the [lifecycle spec](docs/cheques-lifecycle.md) |
+| **Warranties** | What is covered, until when, and the receipt that proves it. Each item is private or shared |
+| **Reminders** | The bell on every page: what is late, then the next 7 and 30 days, from every part |
 | **Notifications** | A daily run each morning (Colombo time) sends a plan-ahead email and an iPhone push when something is due, a meter nears its limit or someone is waiting for approval. Both are off until switched on in Settings › Notifications, and the email goes to the owner only |
-| **Sharing** | The owner gives each person a level per part (Hidden, See, Add or Edit), by inviting them with an emailed sign-up link or approving them after they sign in by themselves. They get pushes only for what they may see |
-| **Phone and installed app** | Added to a phone's Home Screen it opens full screen, with edge swipes for back and forward and pull to refresh (an ordinary browser keeps its own). On any touch screen a sheet closes with a swipe down and a vehicle's two tabs swap with a sideways swipe |
+| **Sharing** | The owner gives each person a level for each part (Hidden, Read only or Edit), by inviting them with an emailed sign-up link or approving them after they sign in by themselves. They get pushes only for what they may see |
+| **Phone and installed app** | Added to a phone's Home Screen it opens full screen, with edge swipes for back and forward and pull to refresh (an ordinary browser keeps its own). On any touch screen a sheet closes with a swipe down and a vehicle's two tabs swap with a sideways swipe. With no connection, the page you are on stays readable |
 | **Demo** | Anyone not approved sees the whole hub with sample data, so the app explains itself |
 
 ## How it works
@@ -206,7 +232,7 @@ and the current Preview data limitation.
 | **Notifications** | Resend (email, through its REST API) and Web Push (iPhone), sent by a daily Vercel Cron run |
 | **Hosting** | Vercel (Singapore), Cloudflare DNS |
 | **Quality** | Vitest unit tests, Playwright end-to-end tests on the live site, GitHub Actions, release-please |
-| **Design** | Its own brand: Oxanium, Sora and JetBrains Mono on dark charcoal with one blue ([DESIGN.md](DESIGN.md)) |
+| **Design** | Its own look: real things drawn in black and grey, colour only for what needs attention, Geist and Geist Mono ([DESIGN.md](DESIGN.md)) |
 
 ## How it was made
 
@@ -221,22 +247,24 @@ service is added and no data is touched without an explicit yes, and every answe
 | [DESIGN.md](DESIGN.md) | How it must look, down to the components |
 | [HOSTING.md](HOSTING.md) | How the live site is set up |
 | [RELEASING.md](RELEASING.md) | How to collect changes in staging and publish a batch |
+| [docs/HISTORY.md](docs/HISTORY.md) | How the hub looked and what it could do, version by version, and how that history is kept |
 | [CHANGELOG.md](CHANGELOG.md) | What each version changed |
 | [CLAUDE.md](CLAUDE.md) | The working rules the agent follows |
 
 ## Status
 
-**1.0.0 — The First Stable Home — is the first stable release.** [hub.anujajay.com](https://hub.anujajay.com) runs `main`:
-the reviewed staging batch goes live when its PR merges to `main`, and the live test runs right after. The
-[latest tagged release](https://github.com/Anuja-jayasinghe/personal-hub/releases) can briefly lag behind the
-live code until the release-please version PR is merged. What each release changed is in the
-[changelog](CHANGELOG.md); what comes next is in the [plan](PLAN.md).
+**2.0.0 is the complete redesign.** [hub.anujajay.com](https://hub.anujajay.com) runs `main`: a reviewed batch goes live
+when it merges from `staging`, and the live test runs right after. The
+[latest release](https://github.com/Anuja-jayasinghe/personal-hub/releases) can lag behind the live site for a few minutes,
+until its version pull request is merged. The big steps are
+[milestones](https://github.com/Anuja-jayasinghe/personal-hub/milestones?state=closed), and what comes next is in the
+[plan](PLAN.md).
 
-What 1.0.0 does not have yet, on purpose:
+Not there yet, on purpose:
 
-- **Received-cheque reminders** (issue #178) are on the staging path for 1.1; they are not live in 1.0.0.
-- **Scheduled backups** (issue #41): back up by hand with `pnpm backup` (see [BACKUP.md](BACKUP.md)); an automatic, private copy comes later.
-- **Real-phone checks:** the phone layout, gestures and installed-app behaviour were tested in a browser, not yet on every real device (issue #42).
+- **Scheduled backups** ([#41](https://github.com/Anuja-jayasinghe/personal-hub/issues/41)): back up by hand with `pnpm backup` (see [BACKUP.md](BACKUP.md)).
+- **Checks on every real phone** ([#42](https://github.com/Anuja-jayasinghe/personal-hub/issues/42)): phone screens are tested in a browser at phone sizes.
+- **Deleting old cheques by itself** ([#300](https://github.com/Anuja-jayasinghe/personal-hub/issues/300)): nothing is deleted automatically.
 
 ## License
 

@@ -20,7 +20,8 @@
     "setup:check": "node scripts/setup-check.mjs",
     "backup": "node scripts/backup.mjs",
     "backup:restore": "node scripts/restore.mjs",
-    "export:electricity": "node scripts/export-electricity.mjs"
+    "export:electricity": "node scripts/export-electricity.mjs",
+    "history:pictures": "node scripts/history-pictures.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

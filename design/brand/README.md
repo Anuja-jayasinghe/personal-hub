@@ -4,6 +4,10 @@
 **URL:** https://hub.anujajay.com  
 **Tagline:** ACCESS. TRACK. MANAGE.
 
+> **Since 2.0.0** the name, the line and the J mark below are still the brand. The typography, colours and surface rules
+> are not: the app uses Geist and Geist Mono (DECISIONS.md C249) on black and grey. See [`DESIGN.md`](../../DESIGN.md).
+> This kit is kept as it was supplied.
+
 ## Brand idea
 A personal digital space to access, track and manage the information, assets, records and everyday tools that matter.
 

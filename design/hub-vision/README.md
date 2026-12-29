@@ -5,6 +5,9 @@ https://claude.ai/artifact/1mAjLJsLdmjmT7E25ZfM4x (Version 51, 18 Nov 2026).
 
 The build spec written from it is [`DESIGN.md`](../../DESIGN.md) at the repo root. The brand kit it follows is in [`../brand`](../brand).
 
+> **History.** These boards are the look of 0.6 to 1.x. The 2.0.0 redesign was drawn on a separate private canvas
+> (DECISIONS.md C365). See [`docs/HISTORY.md`](../../docs/HISTORY.md).
+
 ## What is in here
 
 - `project/canvas.json`: the canvas layout (where each board sits, its title, the row headings).
@@ -12,7 +15,7 @@ The build spec written from it is [`DESIGN.md`](../../DESIGN.md) at the repo roo
 
 ## Which boards are current
 
-**Current design: hub brand v1 (files starting with `H` or `Hub`).** Everything the app is built from.
+**The design used until 1.2.1: hub brand v1 (files starting with `H` or `Hub`).**
 
 | Board | What it shows |
 |-------|---------------|
