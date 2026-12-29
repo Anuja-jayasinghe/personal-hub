@@ -128,7 +128,8 @@ export async function addReadings(_prev: ActionState, fd: FormData): Promise<Act
     };
     const parsed = parseBatch(
       text("readingDate"),
-      meters.map((m) => ({ meterId: m.id, name: m.name, raw: text(`value:${m.id}`) })),
+      // A meter left blank takes its last reading when the form says so (C477); it is checked like a typed one.
+      meters.map((m) => ({ meterId: m.id, name: m.name, raw: text(`value:${m.id}`)?.trim() || text(`last:${m.id}`) })),
     );
     if (!parsed.ok) throw new ValidationError(parsed.error);
     if (parsed.date > todayInAppTz()) throw new ValidationError("Reading date cannot be in the future.");
@@ -150,11 +151,14 @@ export async function addReadings(_prev: ActionState, fd: FormData): Promise<Act
     if (problems.length > 0) throw new ValidationError(problems.join("\n"));
 
     // One statement, so either every reading is saved or none is.
-    await db
+    const saved = await db
       .insert(electricityReadings)
-      .values(parsed.rows.map((row) => ({ meterId: row.meterId, readingDate: parsed.date, value: row.value, source: "manual" as const })));
+      .values(parsed.rows.map((row) => ({ meterId: row.meterId, readingDate: parsed.date, value: row.value, source: "manual" as const })))
+      .returning({ id: electricityReadings.id, meterId: electricityReadings.meterId });
     refresh();
-    return { ok: true };
+    // The reading that was filled in, so it can still be corrected when that meter turns out to be the live one.
+    const filledIn = saved.find((r) => !text(`value:${r.meterId}`)?.trim());
+    return filledIn ? { ok: true, id: filledIn.id } : { ok: true };
   } catch (err) {
     return toActionState(err);
   }
