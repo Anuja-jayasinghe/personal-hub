@@ -46,6 +46,7 @@ test.describe("local signed-in reading and bill flows", () => {
   async function cleanAccount() {
     const users = await clerk<{ id: string }[]>("GET", `/users?email_address=${encodeURIComponent(EMAIL)}`);
     for (const user of users) await clerk("DELETE", `/users/${user.id}`);
+    await sql`delete from app_settings where key in (${`avatar:${EMAIL}`}, ${`home-tiles:${EMAIL}`})`; // their character and Home choice
     await sql`delete from people where email = ${EMAIL}`;
   }
 
