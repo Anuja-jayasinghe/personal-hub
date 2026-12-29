@@ -3,7 +3,7 @@ import { fileArea } from "@/features/people/file-area";
 import { getAttachment } from "@/features/shared/queries";
 import { getAuthState } from "@/lib/auth";
 import { UUID_RE } from "@/features/shared/validation";
-import { getCoverImage } from "@/features/vehicles/cover-images";
+import { getCoverImage, getCoverSet } from "@/features/vehicles/cover-images";
 import { canSeeWarranty } from "@/features/warranties/queries";
 import { storageClient } from "@/lib/storage";
 
@@ -57,18 +57,19 @@ export async function GET(request: Request, ctx: RouteContext<"/files/[id]">) {
       return new Response("Not found", { status: 404, headers: noStore });
     }
 
-    // Cover replacements receive a new attachment ID. Revalidate against the caller's
-    // current access before the browser can reuse locally stored bytes.
+    // A replaced cover gets a new attachment ID, so a kept copy is never the wrong photo. The owner allows this
+    // browser to reuse it for one hour without asking (C440); after that the caller's current access is checked again.
+    // No `Vary: Cookie`: the sign-in cookie changes every minute, and Safari would then never reuse the copy.
     const etag = `"cover-v1-${id}-${cover}"`;
-    const headers = { "Cache-Control": "private, no-cache", ETag: etag, Vary: "Cookie" };
+    const headers = { "Cache-Control": "private, max-age=3600", ETag: etag };
     if (request.headers.get("if-none-match") === etag) {
       return new Response(null, { status: 304, headers });
     }
 
     const started = performance.now();
-    const { image, source } = await getCoverImage(attachment, cover);
-    if (image) {
-      return new Response(image, { headers: {
+    const { set, source } = await getCoverSet(attachment);
+    if (set) {
+      return new Response(set[cover], { headers: {
         ...headers,
         "Content-Type": "image/webp",
         "Server-Timing": `cover-${source};dur=${Math.round(performance.now() - started)}`,

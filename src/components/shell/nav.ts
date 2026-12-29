@@ -1,4 +1,4 @@
-import { appConfig, enabledModules } from "@/config/app.config";
+import { enabledModules } from "@/config/app.config";
 
 /** One link in the phone bar or the desktop rail. */
 export type NavItem = { key: string; label: string; href: string; icon: string };
@@ -16,14 +16,12 @@ function moduleItems(): NavItem[] {
     .map((m) => ({ key: m.key, label: m.navLabel, href: m.href, icon: m.icon }));
 }
 
-function sharedItems(): NavItem[] {
-  // Reminders have a permanent shortcut beside the profile bubble in the page header.
-  return appConfig.sharedPages.filter((p) => p.key !== "reminders").map((p) => ({ key: p.key, label: p.navLabel, href: p.href, icon: p.icon }));
-}
-
-/** Desktop rail, top group: Home, enabled modules. Reminders sit beside the profile in the header. */
+/**
+ * Desktop rail: Home and the enabled modules, then Settings, which stands at the bottom (C469). What is due hangs from
+ * the bell in the header (C461).
+ */
 export function railItems(): NavItem[] {
-  return [home, ...moduleItems(), ...sharedItems()];
+  return [home, ...moduleItems(), settings];
 }
 
 /** Phone bar: Home, Electricity, Bills, Vehicles, More. The rest lives on the More page. */
@@ -34,16 +32,16 @@ export function phoneBarItems(): NavItem[] {
   return [home, ...mods, more];
 }
 
-/** Pages reached from the More tab, so the tab shows as current while you are on them: the modules with no tab of their own, the shared pages and Settings. */
+/** Pages reached from the More tab, so the tab shows as current while you are on them: the modules with no tab of their own, and Settings. */
 export function morePageItems(): NavItem[] {
   const phoneOrder = ["electricity", "bills", "vehicles"];
   const extra = moduleItems().filter((m) => !phoneOrder.includes(m.key));
-  return [...sharedItems(), ...extra, settings];
+  return [...extra, settings];
 }
 
 /** True when `pathname` is inside `item` (Home only matches "/"). More also covers the pages it lists. */
 export function isCurrent(item: NavItem, pathname: string): boolean {
   if (item.href === "/") return pathname === "/";
-  if (item.key === "more") return pathname.startsWith("/more") || pathname.startsWith("/notifications") || morePageItems().some((p) => pathname.startsWith(p.href));
+  if (item.key === "more") return pathname.startsWith("/more") || morePageItems().some((p) => pathname.startsWith(p.href));
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }

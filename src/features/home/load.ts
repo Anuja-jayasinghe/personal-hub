@@ -9,10 +9,15 @@ import { billPeriods } from "@/features/electricity/periods";
 import { electricitySnapshot } from "@/features/electricity/snapshot";
 import { toReading, wholeUnits } from "@/features/electricity/usage";
 import { getHiddenTiles, type TileKey } from "@/features/home/choices";
+import { billsSum, chequesSum, discThings, vehiclesSum } from "@/features/home/disc";
 import { billsTile, checkDots, chequesTile, meterCheckDue, nextUp, setupSteps, vehiclesTile, type TileText } from "@/features/home/home";
 import { allows, navItemVisible } from "@/features/people/access";
 import { getReminders } from "@/features/reminders/load";
 import { getRules } from "@/features/settings/queries";
+import { listVehicles } from "@/features/vehicles/queries";
+import { pictureOf } from "@/features/warranties/kinds";
+import { leadCover, warrantyState } from "@/features/warranties/logic";
+import { listWarranties } from "@/features/warranties/queries";
 import { getAccess } from "@/lib/auth";
 import { toCents } from "@/lib/decimal";
 import { hourInAppTz, shortMoney } from "@/lib/format";
@@ -32,8 +37,9 @@ export async function loadHome() {
   const seeElectricityBills = isModuleEnabled("bills") && electricityOn && allows(access, "electricity_bills", "see");
   const seeVehicles = isModuleEnabled("vehicles") && navItemVisible(access, "vehicles");
   const seeCheques = isModuleEnabled("cheques") && access.owner;
+  const seeWarranties = isModuleEnabled("warranties") && allows(access, "warranties", "see");
 
-  const [meters, readings, bills, switches, reminders, rules, items, waiting, hidden] = await Promise.all([
+  const [meters, readings, bills, switches, reminders, rules, items, waiting, vehicles, warranties, hidden] = await Promise.all([
     electricityOn ? listMeters(false) : Promise.resolve([]),
     electricityOn ? listAllReadings() : Promise.resolve([]),
     electricityOn ? listAllBills() : Promise.resolve([]),
@@ -42,6 +48,9 @@ export async function loadHome() {
     getRules(),
     seeItems ? listBillItems(false) : Promise.resolve([]),
     seeCheques ? listWaitingCheques() : Promise.resolve([]),
+    seeVehicles ? listVehicles(false) : Promise.resolve([]),
+    // Its own access rule is in the query: a private item never comes for anyone but an owner.
+    seeWarranties ? listWarranties(access) : Promise.resolve([]),
     getHiddenTiles(),
   ]);
   const { today, results } = reminders;
@@ -61,18 +70,42 @@ export async function loadHome() {
   const rows = nextUp({ reminders: results, checks, today });
 
   const tiles: HomeTile[] = [];
+  const sums: Parameters<typeof discThings>[0]["sums"] = { vehicles: vehiclesSum(rows) };
   if (seeItems || seeElectricityBills) {
     // The Bills page's own "to pay", over only the parts this person may see.
     const paper = billsPaper({ items, payments: [], itemNames: new Map(), electricityBills: seeElectricityBills ? bills : [], meters, today });
-    tiles.push({ key: "bills", href: "/bills", ...billsTile({ cents: paper.toPayCents, count: paper.toPay.length, withoutAmount: paper.withoutAmount }, (c) => shortMoney(c / 100)) });
+    const toPay = { cents: paper.toPayCents, count: paper.toPay.length, withoutAmount: paper.withoutAmount };
+    tiles.push({ key: "bills", href: "/bills", ...billsTile(toPay, (c) => shortMoney(c / 100)) });
+    sums.bills = billsSum(toPay);
   }
   if (seeVehicles) tiles.push({ key: "vehicles", href: "/vehicles", ...vehiclesTile(rows) });
-  if (seeCheques) tiles.push({ key: "cheques", href: "/cheques", ...chequesTile(waiting, today) });
+  if (seeCheques) {
+    const tile = chequesTile(waiting, today);
+    tiles.push({ key: "cheques", href: "/cheques", ...tile });
+    sums.cheques = chequesSum(tile.figure);
+  }
 
-  // The live meter first (the phone shows one and the edge of the next).
-  const ordered = [...meters].sort((a, b) => Number(snap.live?.meterId === b.id) - Number(snap.live?.meterId === a.id));
+  // The turntable of the computer's Home (C470).
+  const disc = discThings({
+    rows,
+    results,
+    items: reminders.items,
+    vehicles,
+    billItems: items,
+    electricityBills: bills,
+    cheques: waiting,
+    warranties: warranties.flatMap((w) => {
+      const endsOn = leadCover(w.covers, today)?.endsOn;
+      return endsOn ? [{ id: w.id, name: w.name, kind: pictureOf(w.kind, w.name), endsOn, share: warrantyState(w.purchasedOn, endsOn, today).share }] : [];
+    }),
+    metered: meters.length > 0,
+    hidden,
+    sums,
+    today,
+  });
+
   const period = billPeriods(
-    ordered.map((m) => ({
+    meters.map((m) => ({
       id: m.id,
       bills: bills.filter((b) => b.meterId === m.id).map((b) => ({ billDate: b.billDate, readingDate: b.readingDate, currentReading: wholeUnits(toCents(b.currentReading)), units: toCents(b.units), createdAt: b.createdAt })),
       readings: readings.filter((r) => r.meterId === m.id).map(toReading),
@@ -84,18 +117,19 @@ export async function loadHome() {
     today,
     hour: hourInAppTz(),
     snap,
-    meters: ordered,
+    meters,
     steps,
     settingUp,
     /** Nothing but electricity: the page is filled with the check and the cycle instead. */
     hasSections: seeItems || seeElectricityBills || seeVehicles || seeCheques,
     rows,
+    disc,
     canSeeReminders: allows(access, "reminders", "see"),
     tiles: tiles.filter((t) => !hidden.includes(t.key)),
     period,
     cycleDays: rules.billingCycleDays,
     nearUnits: rules.nearUnits,
-    check: checkDots(ordered.map((m) => (snap.checks.get(m.id)!.state === "known" ? (snap.checks.get(m.id) as { days: number }).days : null)), checkEveryDays),
+    check: checkDots(meters.map((m) => (snap.checks.get(m.id)!.state === "known" ? (snap.checks.get(m.id) as { days: number }).days : null)), checkEveryDays),
     failedSources: reminders.failedSources,
   };
 }

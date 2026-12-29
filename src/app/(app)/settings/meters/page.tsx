@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { OwnerOnly } from "@/components/settings/owner-only";
-import { SlabRulesForm } from "@/components/settings/rules-forms";
+import { SlabRules } from "@/components/settings/rules-forms";
 import { MeterList } from "@/components/settings/meter-list";
-import { RuleInWords } from "@/components/settings/settings-sections";
-import { SettingsColumn, SettingsColumns, SettingsSection } from "@/components/settings/settings-ui";
 import { SettingsPageHeader } from "@/components/settings/settings-header";
-import { Skeleton } from "@/components/ui/skeleton";
+import { SectionShape } from "@/components/settings/settings-shape";
 import { currentLive } from "@/features/electricity/live";
 import { listLiveSwitches, listMeters } from "@/features/electricity/queries";
 import { getRules } from "@/features/settings/queries";
@@ -20,24 +18,23 @@ async function Meters() {
   return <MeterList meters={active} archived={archived} live={live} today={todayInAppTz()} />;
 }
 
-async function Rules() {
-  const rules = await getRules();
+async function MetersAndRules() {
   return (
-    <>
-      <SettingsSection label="The slab rule" note="The pace, the warnings, the meter checks and the reminders all follow these numbers.">
-        <SlabRulesForm rules={rules} />
-      </SettingsSection>
-      <SettingsSection label="How it works">
-        <RuleInWords rules={rules} />
-      </SettingsSection>
-    </>
+    <SlabRules
+      rules={await getRules()}
+      meters={
+        <Suspense fallback={<SectionShape rows={2} />}>
+          <Meters />
+        </Suspense>
+      }
+    />
   );
 }
 
 /**
  * Settings › Meters and rules (R.6, board HSettingsMore; S.2a, C106): the meters are added, edited,
  * archived and deleted here, which meter is live is switched here only, and the rule's numbers are
- * changed here (S.2b, C107).
+ * changed here (S.2b, C107), beside a picture of what they do (C462).
  */
 export default function MetersAndRulesPage() {
   // Owner only on its own, not just through the Settings layout (a partial request can skip it).
@@ -46,21 +43,9 @@ export default function MetersAndRulesPage() {
       <>
         <SettingsPageHeader title="Meters and rules" />
 
-        <SettingsColumns>
-          <SettingsColumn>
-            <SettingsSection label="Meters">
-              <Suspense fallback={<Skeleton className="h-28 rounded-2xl" />}>
-                <Meters />
-              </Suspense>
-            </SettingsSection>
-          </SettingsColumn>
-
-          <SettingsColumn>
-            <Suspense fallback={<Skeleton className="h-80 rounded-2xl" />}>
-              <Rules />
-            </Suspense>
-          </SettingsColumn>
-        </SettingsColumns>
+        <Suspense fallback={<SectionShape rows={6} className="xl:mr-[calc(50%+0.75rem)]" />}>
+          <MetersAndRules />
+        </Suspense>
       </>
     </OwnerOnly>
   );

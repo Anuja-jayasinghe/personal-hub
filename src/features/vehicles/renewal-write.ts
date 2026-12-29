@@ -1,5 +1,5 @@
 import "server-only";
-import { inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/db/read";
 import { vehicleRenewals } from "@/db/schema";
 
@@ -11,4 +11,9 @@ import { vehicleRenewals } from "@/db/schema";
 export async function markRenewed(writer: Pick<Db, "update">, ids: readonly string[], at: Date): Promise<void> {
   if (ids.length === 0) return;
   await writer.update(vehicleRenewals).set({ renewedAt: at }).where(inArray(vehicleRenewals.id, [...ids]));
+}
+
+/** The other way round (C452): the record is the current one again, after the one that replaced it was deleted. */
+export async function markCurrent(writer: Pick<Db, "update">, id: string): Promise<void> {
+  await writer.update(vehicleRenewals).set({ renewedAt: null }).where(eq(vehicleRenewals.id, id));
 }

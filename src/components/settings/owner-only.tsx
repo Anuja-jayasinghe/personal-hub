@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { SectionShape } from "@/components/settings/settings-shape";
 import { requirePage } from "@/lib/auth";
 
 async function OwnerCheck({ children }: { children: React.ReactNode }) {
@@ -15,7 +15,7 @@ async function OwnerCheck({ children }: { children: React.ReactNode }) {
  */
 export function OwnerOnly({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<Skeleton className="h-40 rounded-2xl" />}>
+    <Suspense fallback={<SectionShape rows={3} />}>
       <OwnerCheck>{children}</OwnerCheck>
     </Suspense>
   );

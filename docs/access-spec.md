@@ -19,8 +19,9 @@ There is no Add-only level. Existing Add grants are converted to Edit, as explic
 - Vehicles and vehicle documents remain separately grantable. A vehicle cover photo follows Vehicles; other vehicle papers follow Vehicle documents.
 - Reminders reflect the sections a person can see. Attached files obey the access of the record they belong to; a file with no section (left from the removed Tasks and notes) is for owners only.
 - There is no Tasks and notes permission (C367). Stored `tasks_notes` grants are ignored and not rewritten.
-- Notifications is one page for everyone (C317): each person's own devices, and for owners the hub's switches, forecast and send log, rendered and queried only for owners. Settings, reached from More or the profile bubble, is the owners', except What Home shows (below).
-- **What Home shows** (C196, C199, C200): everyone who has been let in chooses which Home tiles they see (Bills, Vehicles, Cheques), listing only what they may see; the meters always show. A shared person reaches it from More, on a Settings page that holds only this; every other Settings page and the CSV export refuse them. The demo and people waiting for approval have no Settings. What is stored is each person's hidden tiles, so a newly shared section starts shown, and it is removed with the person. It changes only the phone's tiles, never a list of dates (C202), and grants nothing.
+- Notifications hang from the bell (C461): what is due, for a person with Reminders, and their own devices. The hub's switches, forecast, daily check and send log are Settings › Notifications, rendered and queried only for owners. Settings, reached from More or the bottom of the rail, is the owners', except What Home shows (below).
+- **What Home shows** (C196, C199, C200): everyone who has been let in chooses which Home tiles they see (Bills, Vehicles, Cheques), listing only what they may see; the meters and every date always show. A part switched off loses its tile on a phone and becomes a small pin on a computer's turntable (C471). A shared person reaches it from More on a phone and from the bottom of the rail on a computer (C469), on a Settings page that holds only this; every other Settings page and the CSV export refuse them. The demo and people waiting for approval have no Settings. What is stored is each person's hidden tiles, so a newly shared section starts shown, and it is removed with the person. It changes only the phone's tiles, never a list of dates (C202), and grants nothing.
+- **Characters** (C466): everyone who has been let in picks their own avatar from the hub's collection. The admin's one is shown to everyone but only an owner can use it; the server refuses it to others. An owner sees people's characters in People and roles.
 - Cheques, including cheque photos and return CRN files, are owner-only.
 
 ## Enforcement
@@ -47,7 +48,7 @@ WHERE grant_row.person_id = old_grant.person_id
 
 - A person with no grants can take a reading and switch the live meter, and cannot see electricity bills.
 - Settings only offers Hidden, Read only, and Edit.
-- A shared person opening Settings sees only What Home shows with a switch per section they may see; Meters and rules, Reminders, Data and backup, People and roles and the CSV export are refused.
+- A shared person opening Settings sees only What Home shows with a switch per section they may see; Meters and rules, Reminders, Notifications, Data and backup, People and roles and the CSV export are refused.
 - A person with only electricity bills can switch the Bills tile; no one but an owner can save a Cheques choice; one person's choice never changes another's.
 - Read only can view a section but server actions reject every write or file mutation for it.
 - Edit can use all section actions, including deletion and file management.

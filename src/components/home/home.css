@@ -20,3 +20,62 @@
 @keyframes home-roll { from { opacity: 0; transform: translateX(-26px); } }
 @keyframes home-wheel { from { transform: rotate(-420deg); } }
 @keyframes home-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* The computer's Home (C470): the meters on their cables above, the turntable below. Every size comes from the window, so the
+   loading screen and the page stand in the same places and nothing is measured. */
+.home-cable { display: none; }
+@media (min-width: 48rem) {
+  /* From the header to where the menu ends (C411); on a very low window the page scrolls instead of being crushed. */
+  .home-stage { height: calc(100svh - 2.125rem); min-height: 37rem; }
+  /* In the demo its pill floats over the foot of the page: the words under the disc stay clear of it. */
+  body:has([data-demo-pill]) .home-stage { height: calc(100svh - 5.75rem); min-height: 34rem; }
+  /* On an upright tablet the meters are as high as they are wide, and the rest of the page is the disc's. */
+  .home-top { container-type: size; flex: none; height: min(43%, (100vw - 9.5rem) / 2); }
+  .home-meters {
+    --m: min(100cqh, 31rem, (100cqw - (var(--meters) - 1) * var(--between)) / var(--meters));
+    --between: clamp(1.5rem, 4.5cqw, 4.5rem);
+    grid-template-columns: repeat(var(--meters), var(--m));
+    justify-content: center;
+    gap: var(--between);
+  }
+  /* The cable replaces the straight wire; the meter's drawing is otherwise as everywhere. */
+  .home-meters .hub-meter-wire { display: none; }
+  /* The lamp stands 36 of 330 down the meter, and the cable reaches from there past the top of the page: the padding, the header and the gap. */
+  .home-cable { display: block; position: absolute; z-index: 1; left: 50%; bottom: 89.7%; height: calc((5.125rem + 0.109 * var(--m)) * 150 / 130); width: auto; aspect-ratio: 2; translate: -50% 0; overflow: visible; pointer-events: none; }
+  /* A narrow window has no room beside the greeting: both cables come from the middle instead. */
+  @media (max-width: 69.99rem) { .home-stage .home-cable { scale: -1 1; } }
+  @media (max-width: 53.99rem) { .home-stage .home-meters { margin-top: 1.25rem; } }
+  .home-core { transition: stroke 0.8s ease; }
+
+  .home-table { container-type: size; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .home-table:active { cursor: grabbing; }
+}
+.home-disc { position: relative; flex: none; container-type: inline-size; width: min(96cqw, (100cqh - 5.25rem) * 4); }
+.home-things { position: absolute; inset: 0; list-style: none; }
+.home-thing, .home-name, .home-day { position: absolute; left: 0; top: 0; }
+.home-thing { display: block; transform-origin: 0 0; will-change: transform; cursor: pointer; -webkit-user-drag: none; }
+/* They grow and shrink with the disc, down to what can still be read. */
+.home-name, .home-day { white-space: nowrap; pointer-events: none; font-size: clamp(0.625rem, 0.9cqw, 0.875rem); }
+.home-now { flex: none; display: flex; align-items: center; justify-content: center; width: 100%; height: 5.25rem; text-align: center; }
+.home-now > a { max-width: 100%; }
+
+/* The small Home in Settings › What Home shows (C471). */
+.home-picture { container-type: inline-size; }
+.home-picture-meters { display: flex; flex: none; justify-content: center; gap: 5cqw; margin-top: 7.5cqw; padding-left: 5cqw; }
+.home-picture-meters > * { width: 23cqw; }
+.home-picture .hub-meter-wire { display: none; }
+.home-picture .home-cable { height: 12cqw; }
+.home-picture .home-disc { width: 78cqw; margin: 6.5cqw auto 0; translate: 2.5cqw 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-things { animation: home-lit 0.6s ease-out backwards; }
+  .home-lit { animation: home-lit 0.8s ease-out 0.7s backwards; }
+  .home-current { animation: home-current 1.5s linear infinite; }
+  .home-hang { animation: home-hang 0.9s cubic-bezier(0.2, 1.25, 0.4, 1) backwards; }
+  /* A cheque signs itself, again and again. */
+  .home-cheque path[pathLength="1"] { stroke-dasharray: 1; animation: home-signs 7s ease-in-out infinite; }
+}
+@keyframes home-lit { from { opacity: 0; } }
+@keyframes home-current { to { stroke-dashoffset: -46; } }
+@keyframes home-hang { from { transform: translateY(-14rem); } }
+@keyframes home-signs { 0% { stroke-dashoffset: 1; } 18%, 88% { stroke-dashoffset: 0; opacity: 1; } 96% { stroke-dashoffset: 0; opacity: 0; } 100% { stroke-dashoffset: 1; opacity: 0; } }

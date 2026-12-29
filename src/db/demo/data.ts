@@ -280,9 +280,9 @@ export function demoRows(today: string): Rows {
     [1, DEMO_VEHICLES.car, 260, "Full service", 76_900, 28_500, "Oil, oil filter, air filter, brake check", null],
     [2, DEMO_VEHICLES.car, 75, "Full service", 81_700, 31_200, "Oil, oil filter, cabin filter, wheel alignment", 95],
     [3, DEMO_VEHICLES.car, 30, "Tyres", 83_100, 64_000, "Two front tyres", null],
-    [4, DEMO_VEHICLES.bike, 140, "Oil change", 29_400, 3_900, "Engine oil", null],
-    [5, DEMO_VEHICLES.bike, 20, "Oil change", 31_500, 4_100, "Engine oil, chain lube", 70],
-    [6, DEMO_VEHICLES.scooter, 12, "Oil change", 3_700, 2_400, "Engine oil", 170],
+    [4, DEMO_VEHICLES.bike, 140, "Engine oil change", 29_400, 3_900, "Engine oil", null],
+    [5, DEMO_VEHICLES.bike, 20, "Engine oil change", 31_500, 4_100, "Engine oil, chain lube", 70],
+    [6, DEMO_VEHICLES.scooter, 12, "Engine oil change", 3_700, 2_400, "Engine oil", 170],
   ];
   for (const [n, vehicleId, ago, serviceType, km, cost, itemsDone, nextIn] of services) {
     const serviceDate = addDays(today, -ago);

@@ -26,7 +26,7 @@ import type { PaperCan } from "./paper-flow";
  *
  * What it settles: which bar speaks (Needs you; All clear only when something is being watched, because with no
  * renewal and no next-due date there is nothing to be clear about), which cards there are, whether the new-vehicle
- * checklist shows, and which sections have anything to show (a section with nothing in it is left out, never drawn empty).
+ * checklist shows, and which sections show. Services shows for every vehicle that has a record: with none yet it invites the first one (C442).
  */
 
 export type OverviewModel = {
@@ -40,7 +40,7 @@ export type OverviewModel = {
   /** The quiet line under a blank vehicle's checklist, or beside "Nothing recorded yet". */
   footnote: string | null;
   timeline: TimelineEntry[];
-  /** What the main area draws, so an empty section is never an empty box. */
+  /** What the main area draws. */
   show: {
     /** The card row (soonest first); only once the vehicle has any record. */
     cards: boolean;
@@ -83,6 +83,6 @@ export function buildOverviewModel(input: {
     checklist,
     footnote: checklistFootnote(input.choices, input.rules.oilChangeMonths),
     timeline,
-    show: { cards: !blank && cards.length > 0, services: services.length > 0, odometer: !blank, timeline: timeline.length > 0 },
+    show: { cards: !blank && cards.length > 0, services: !blank, odometer: !blank, timeline: timeline.length > 0 },
   };
 }

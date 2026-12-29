@@ -1,5 +1,6 @@
 import { isValidDate } from "@/lib/dates";
-import { coverEnd, KINDS, type Kind } from "./logic";
+import { isSavedKind, type SavedKind } from "./kinds";
+import { coverEnd } from "./logic";
 
 /** Validation for the warranty form. Pure (plain strings in, plain values out), so it is testable. */
 
@@ -30,7 +31,7 @@ function date(raw: Raw, key: string, label: string): string | null {
 /** Only what the form shows (C282): writing anything else would blank the details that are still kept. */
 export type ItemFields = {
   name: string;
-  kind: Kind;
+  kind: SavedKind;
   seller: string | null;
   serialNumber: string | null;
   /** Not set when the period is given by its end date: what is saved stays. */
@@ -47,7 +48,7 @@ export function parseWarranty(raw: Raw): Result<{ item: ItemFields; period: Peri
   try {
     const name = text(raw, "name", "Name", 120);
     if (!name) throw new Invalid("Name is required.");
-    const kind = (KINDS as readonly string[]).includes(raw.kind ?? "") ? (raw.kind as Kind) : "other";
+    const kind = isSavedKind(raw.kind) ? raw.kind : "other";
     const item: ItemFields = { name, kind, seller: text(raw, "seller", "Shop", 120), serialNumber: text(raw, "serialNumber", "Serial number", 80) };
 
     if (raw.mode === "end") {

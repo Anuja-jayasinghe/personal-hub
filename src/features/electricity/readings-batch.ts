@@ -44,7 +44,7 @@ export function parseBatch(date: string | undefined, entries: readonly BatchEntr
   const problems: string[] = [];
   for (const e of entries) {
     const value = cleanKwh(e.raw);
-    if (!(e.raw ?? "").trim()) problems.push(`${e.name}: enter or confirm the reading.`);
+    if (!(e.raw ?? "").trim()) problems.push(`${e.name}: enter the reading.`);
     else if (value === null) problems.push(`${e.name}: enter a whole number like 12345 (kWh).`);
     else rows.push({ meterId: e.meterId, name: e.name, value });
   }

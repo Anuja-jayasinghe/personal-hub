@@ -3,7 +3,7 @@
 /** The dot-matrix printer the unpaid invoice drops out of (computer). */
 export function DotMatrixPrinter({ className = "" }: { className?: string }) {
   return (
-    <div aria-hidden className={`relative z-10 w-full max-w-[484px] -scale-y-100 ${className}`}>
+    <div aria-hidden className={`relative z-10 w-full max-w-[30.25rem] -scale-y-100 ${className}`}>
       <svg aria-hidden viewBox="0 0 484 117" className="block h-auto w-full overflow-visible">
 <path d="M10 16H474L483 46H1Z" fill="#1D1D1F" stroke="rgba(255,255,255,.22)" />
 <path d="M34 24H450L456 40H28Z" fill="#0C0C0D" stroke="rgba(255,255,255,.10)" />
@@ -40,7 +40,7 @@ export function DotMatrixPrinter({ className = "" }: { className?: string }) {
 <rect x="8.0" y="28" width="468" height="2" fill="#3A3B3D" />
 </svg>
       {/* The paper-feed knob. */}
-      <span aria-hidden className="absolute top-[34%] -right-2 h-[34%] w-[11px] rounded border border-white/20 bg-[repeating-linear-gradient(#333_0_3px,#0c0c0c_3px_6px)]" />
+      <span aria-hidden className="absolute top-[34%] -right-2 h-[34%] w-[0.6875rem] rounded border border-white/20 bg-[repeating-linear-gradient(#333_0_0.1875rem,#0c0c0c_0.1875rem_0.375rem)]" />
       {/* The print head runs along its rail while the paper comes out, then rests (C248). */}
       <svg aria-hidden viewBox="0 0 52 38" className="absolute -top-0.5 left-[9%] w-[11%] motion-safe:animate-[hub-print-head_1.4s_ease-in-out]">
         <rect x="1" y="8" width="50" height="26" rx="5" fill="#2B2B2E" stroke="rgba(255,255,255,.34)" />
@@ -56,16 +56,16 @@ export function DotMatrixPrinter({ className = "" }: { className?: string }) {
 /** The slimmer receipt printer the one receipt comes out of on a phone (board Bl-receipt-phone). */
 export function PhonePrinter() {
   return (
-    <div aria-hidden className="relative z-10 h-[62px] rounded-[14px_14px_20px_20px] border border-white/28 bg-[#19191B]">
+    <div aria-hidden className="relative z-10 h-[3.875rem] rounded-[0.875rem_0.875rem_1.25rem_1.25rem] border border-white/28 bg-[#19191B]">
       <span className="absolute inset-x-3 top-1.5 h-0.5 rounded-full bg-white/16" />
-      <span className="absolute inset-x-0 top-[22px] h-1 border-b border-white/12 bg-black" />
-      <span className="absolute top-[17px] left-1/2 h-[11px] w-11 -translate-x-1/2 rounded border border-white/28 bg-[#2C2C2F]" />
-      <span className="absolute top-[33px] left-4 size-[7px] rounded-full bg-[#7CD68A]" />
-      <span className="absolute top-[33px] left-[29px] size-[7px] rounded-full bg-[#4388F5]" />
-      <span className="absolute inset-x-2 bottom-[5px] h-3 rounded border border-white/14 bg-[#050505]" />
+      <span className="absolute inset-x-0 top-[1.375rem] h-1 border-b border-white/12 bg-black" />
+      <span className="absolute top-[1.0625rem] left-1/2 h-[0.6875rem] w-11 -translate-x-1/2 rounded border border-white/28 bg-[#2C2C2F]" />
+      <span className="absolute top-[2.0625rem] left-4 size-[0.4375rem] rounded-full bg-[#7CD68A]" />
+      <span className="absolute top-[2.0625rem] left-[1.8125rem] size-[0.4375rem] rounded-full bg-[#4388F5]" />
+      <span className="absolute inset-x-2 bottom-[0.3125rem] h-3 rounded border border-white/14 bg-[#050505]" />
       {/* The tear bar. */}
-      <span className="absolute inset-x-3 bottom-0.5 h-[5px] bg-[#8E9092]" />
-      <span className="absolute inset-x-3 -bottom-[3px] h-[5px] bg-[linear-gradient(135deg,#8E9092_50%,transparent_50%),linear-gradient(225deg,#8E9092_50%,transparent_50%)] bg-[length:8px_8px]" />
+      <span className="absolute inset-x-3 bottom-0.5 h-[0.3125rem] bg-[#8E9092]" />
+      <span className="absolute inset-x-3 -bottom-[0.1875rem] h-[0.3125rem] bg-[linear-gradient(135deg,#8E9092_50%,transparent_50%),linear-gradient(225deg,#8E9092_50%,transparent_50%)] bg-[length:0.5rem_0.5rem]" />
     </div>
   );
 }
@@ -96,8 +96,8 @@ export function ReceiptPrinter({ className = "" }: { className?: string }) {
 export function TractorHoles() {
   return (
     <>
-      <span aria-hidden className="absolute inset-y-0 left-0 hidden w-[22px] border-r border-dashed border-black/35 bg-[radial-gradient(circle_at_50%_9px,#000_0_4px,transparent_4.5px)] bg-[length:22px_18px] lg:block" />
-      <span aria-hidden className="absolute inset-y-0 right-0 hidden w-[22px] border-l border-dashed border-black/35 bg-[radial-gradient(circle_at_50%_9px,#000_0_4px,transparent_4.5px)] bg-[length:22px_18px] lg:block" />
+      <span aria-hidden className="absolute inset-y-0 left-0 hidden w-[1.375rem] border-r border-dashed border-black/35 bg-[radial-gradient(circle_at_50%_0.5625rem,#000_0_0.25rem,transparent_0.28125rem)] bg-[length:1.375rem_1.125rem] lg:block" />
+      <span aria-hidden className="absolute inset-y-0 right-0 hidden w-[1.375rem] border-l border-dashed border-black/35 bg-[radial-gradient(circle_at_50%_0.5625rem,#000_0_0.25rem,transparent_0.28125rem)] bg-[length:1.375rem_1.125rem] lg:block" />
     </>
   );
 }

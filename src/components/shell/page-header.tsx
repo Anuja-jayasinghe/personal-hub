@@ -1,34 +1,26 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronLeft } from "lucide-react";
 import { getAuthState, getFullName } from "@/lib/auth";
-import { allows } from "@/features/people/access";
-import { getIcon } from "@/components/shell/icons";
+import { getAvatar } from "@/features/people/avatar";
+import { Bell } from "@/components/notifications/bell";
 import { ProfileBubble, type Profile } from "@/components/shell/profile-bubble";
 
-const BellIcon = getIcon("bell");
-
 /**
- * The reminders shortcut and your profile bubble, at the top right of every app page (S.1, C319).
- * Signed-out demo visitors have no bubble. The session is read here directly, with no Suspense of its
+ * The bell, with what is due and this device's switch (C461), and your profile bubble, at the top right of every app
+ * page (S.1, C319). Signed-out demo visitors have no bubble. The session is read here directly, with no Suspense of its
  * own: every page already sits inside the (app) layout's Suspense and gate, which read the same
  * memoised session, so nothing waits twice.
  */
 export async function HeaderAccount() {
   const state = await getAuthState();
-  const canSeeReminders = state.status === "ok" && allows(state.access, "reminders", "see");
+  const [name, avatar] = await Promise.all([getFullName(), getAvatar()]);
   const profile: Profile | null =
-    state.status === "ok"
-      ? { name: await getFullName(), email: state.email, role: state.access.owner ? "Owner" : "Shared", notifications: true }
-      : state.status === "pending"
-        ? { name: await getFullName(), email: state.email, role: "Waiting", notifications: false }
-        : null;
+    avatar && (state.status === "ok" || state.status === "pending")
+      ? { name, avatar, email: state.email, role: state.status === "pending" ? "Waiting" : state.access.owner ? "Owner" : "Shared" }
+      : null;
   return (
     <span className="flex shrink-0 items-center gap-1.5">
-      {canSeeReminders ? (
-        <Link href="/reminders" aria-label="Open reminders" title="Reminders" className="flex size-10 items-center justify-center rounded-full border bg-card outline-none transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11">
-          <BellIcon className="size-5" />
-        </Link>
-      ) : null}
+      <Bell />
       {profile ? <ProfileBubble profile={profile} /> : null}
     </span>
   );
@@ -49,7 +41,7 @@ export function PageHeader({
 }: {
   title: string;
   /** The day in small mono above the title, as on Home ("WED 23 DEC", from `dayStamp`). */
-  stamp?: string;
+  stamp?: React.ReactNode;
   description?: string;
   parent?: { href: string; label: string };
   /** On a phone, a round back button before the title, in place of the breadcrumb (boards Sm). */
@@ -107,11 +99,14 @@ export function PageTopBar({ parent, actions }: { parent: { href: string; label:
         {/* With buttons in the row, a phone has no room for the words: a round back button instead. */}
         {actions ? (
           <Link href={parent.href} aria-label={parent.label} className="flex size-11 items-center justify-center rounded-full border bg-card outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring md:hidden">
-            <ArrowLeft aria-hidden className="size-4" />
+            <ChevronLeft aria-hidden className="size-4" />
           </Link>
         ) : null}
         <div className={actions ? "hidden md:block" : undefined}>
-          <Crumb parent={parent} />
+          <Link href={parent.href} className="hit-44 inline-flex items-center gap-1.5 rounded-sm font-mono text-[0.8125rem] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+            <ChevronLeft aria-hidden className="size-3.5" />
+            {parent.label}
+          </Link>
         </div>
       </div>
       {actions}

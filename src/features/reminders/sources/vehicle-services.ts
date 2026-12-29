@@ -23,8 +23,8 @@ export const vehicleServicesSource: ReminderSource = {
     return dueServices(rows, oilChangeTypes).map((r) => ({
       id: `service:${r.id}`,
       // The date of a service of an oil-change type is the oil-change marker (V.1a): Home and Reminders call it that,
-      // as the vehicle page does ("Oil change by 12 Dec"), whether it was an oil change or a full service.
-      title: `${isOilChangeType(r.serviceType, { oilChangeTypes }) ? "Oil change" : r.serviceType} · ${nicknames.get(r.vehicleId) ?? "Vehicle"}`,
+      // as the vehicle page does ("Engine oil change by 12 Dec"), whether it was an oil change or a full service.
+      title: `${isOilChangeType(r.serviceType, { oilChangeTypes }) ? "Engine oil change" : r.serviceType} · ${nicknames.get(r.vehicleId) ?? "Vehicle"}`,
       dueDate: r.nextDueDate,
       href: `/vehicles/${r.vehicleId}?item=service:${r.id}`, // opens the record's detail sheet (V.2)
       kind: "service",

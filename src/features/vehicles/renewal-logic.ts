@@ -76,3 +76,15 @@ export function placeRenewal<T extends PlacedRow>(rows: readonly T[], incoming: 
 export function renewedMoment(day: string | null, now: Date = new Date()): Date {
   return day ? new Date(`${day}T09:00:00Z`) : now;
 }
+
+/**
+ * The record that becomes current again when `deleted` goes (C452), or null. Only deleting the current one brings
+ * another back: the newest that is left of its type, if it has not ended by `today`. An ended one stays history, so
+ * a delete never makes a paper late.
+ */
+export function broughtBack<T extends PlacedRow>(rows: readonly T[], deleted: PlacedRow, today: string): T | null {
+  const same = rows.filter((r) => r.id !== deleted.id && typeKey(r.type) === typeKey(deleted.type));
+  if (deleted.renewedAt !== null || same.some((r) => r.renewedAt === null)) return null;
+  const newest = [...same].sort((a, b) => a.expiryDate.localeCompare(b.expiryDate) || a.createdAt.getTime() - b.createdAt.getTime()).at(-1);
+  return newest && newest.expiryDate >= today ? newest : null;
+}

@@ -102,20 +102,20 @@ export default function PageError({ error, retry }: { error: unknown; retry: () 
   return (
     <section role="alert" className="m-auto flex w-full max-w-sm flex-col items-center gap-3.5 px-2 py-8 text-center">
       <canvas ref={canvas} width={440} height={440} aria-hidden className="-mt-7 -mb-4 size-55" />
-      <h1 className="text-[1.875rem] leading-tight font-semibold tracking-tight">Lost the connection</h1>
-      <p className="max-w-[34ch] text-base leading-relaxed text-muted-foreground">This page could not load just now. Your readings and bills are safe. Nothing was lost.</p>
+      <h1 className="text-[1.875rem] leading-tight font-semibold tracking-tight md:text-4xl">Lost the connection</h1>
+      <p className="max-w-[20.4rem] text-base leading-normal text-muted-foreground">This page could not load just now. Your readings and bills are safe. Nothing was lost.</p>
       <button
         type="button"
         onClick={reconnect}
         disabled={busy}
-        className="mt-2 flex min-h-12.5 w-full items-center justify-center rounded-[14px] bg-primary px-6 text-base font-semibold text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60"
+        className="mt-2 flex min-h-12.5 w-full items-center md:w-auto md:min-w-55 justify-center rounded-[0.875rem] bg-primary px-6 text-base font-semibold text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60"
       >
         {busy ? "Reconnecting" : "Reconnect"}
       </button>
       <p role="status" className="min-h-5.5 text-sm">
         {failed ? "Still can’t reach it. Try again in a moment." : ""}
       </p>
-      {digest ? <p className="font-mono text-[11px] tracking-[0.1em] text-muted-foreground uppercase">Ref {digest.slice(0, 8)}</p> : null}
+      {digest ? <p className="font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">Ref {digest.slice(0, 8)}</p> : null}
     </section>
   );
 }

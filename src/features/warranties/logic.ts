@@ -25,12 +25,6 @@ export function leadCover<T extends { endsOn: string | null }>(covers: readonly 
   return dated.sort((a, b) => b.endsOn.localeCompare(a.endsOn))[0] ?? null;
 }
 
-/** The drawings an item can be (C285). Null or anything unknown shows as "other". */
-export const KINDS = ["fridge", "washer", "tv", "laptop", "phone", "pump", "other"] as const;
-export type Kind = (typeof KINDS)[number];
-export const KIND_LABEL: Record<Kind, string> = { fridge: "Fridge", washer: "Washer", tv: "TV", laptop: "Laptop", phone: "Phone", pump: "Pump", other: "Other" };
-export const kindOf = (value: string | null | undefined): Kind => ((KINDS as readonly string[]).includes(value ?? "") ? (value as Kind) : "other");
-
 /** The smallest piece of film still shown on an item under warranty, so its last days stay visible. */
 const LEAST_FILM = 0.18;
 

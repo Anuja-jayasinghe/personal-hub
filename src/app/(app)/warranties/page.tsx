@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { FirstAddButton, FirstAddProvider } from "@/components/shared/first-add";
+import { KeepShown } from "@/components/shared/last-shown";
+import { EmptyPage } from "@/components/shell/empty-page";
 import { PageHeader } from "@/components/shell/page-header";
-import { BOARD_BUTTON } from "@/components/vehicles/board-button";
-import { buttonVariants } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AddWarranty } from "@/components/warranties/warranty-form-sheet";
 import { WarrantyWall } from "@/components/warranties/warranty-wall";
 import { isModuleEnabled } from "@/config/app.config";
 import { allows } from "@/features/people/access";
@@ -14,6 +14,7 @@ import { leadCover } from "@/features/warranties/logic";
 import { listWarranties } from "@/features/warranties/queries";
 import { requirePage } from "@/lib/auth";
 import { todayInAppTz } from "@/lib/format";
+import WarrantiesLoading from "./loading";
 
 export const metadata: Metadata = { title: "Warranties" };
 
@@ -23,43 +24,33 @@ async function WarrantiesContent() {
   const items = await listWarranties(access);
   const canEdit = allows(access, "warranties", "edit");
   const today = todayInAppTz();
-  const add = canEdit ? (
-    <Link href="/warranties/new" className={buttonVariants({ className: BOARD_BUTTON })}>
-      + Add
-    </Link>
-  ) : null;
+  const add = canEdit ? <AddWarranty today={today} chooseVisibility={access.owner} /> : <span className="min-h-11" />;
 
   return (
-    <>
+    <FirstAddProvider empty={items.length === 0}>
       <PageHeader title="Warranties" actions={add} />
+      <KeepShown list="warranties" count={items.length} />
       {items.length > 0 ? (
         <WarrantyWall
           today={today}
           items={items.map((i) => ({ id: i.id, name: i.name, kind: i.kind, purchasedOn: i.purchasedOn, endsOn: leadCover(i.covers, today)?.endsOn ?? null, isPrivate: access.owner && i.visibility === "private" }))}
         />
       ) : (
-        <p className="rounded-[20px] border border-dashed p-7 text-sm text-muted-foreground">
-          {canEdit ? "Nothing here yet. Add something you bought with a warranty, then photograph its receipt before it fades." : "Nothing has been shared with you yet."}
-        </p>
+        <EmptyPage
+          kind="warranties"
+          title="No warranties yet"
+          hint="Add something you bought with a warranty, then photograph its receipt before it fades."
+          action={canEdit ? <FirstAddButton>Add an item</FirstAddButton> : undefined}
+        />
       )}
-    </>
+    </FirstAddProvider>
   );
 }
 
 export default function WarrantiesPage() {
   if (!isModuleEnabled("warranties")) notFound();
   return (
-    <Suspense
-      fallback={
-        <div role="status" aria-label="Loading warranties" className="flex flex-col gap-4">
-          <Skeleton className="h-11 w-48" />
-          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3.5">
-            <Skeleton className="h-[180px] rounded-[20px] md:h-[272px]" />
-            <Skeleton className="h-[180px] rounded-[20px] md:h-[272px]" />
-          </div>
-        </div>
-      }
-    >
+    <Suspense fallback={<WarrantiesLoading />}>
       <WarrantiesContent />
     </Suspense>
   );

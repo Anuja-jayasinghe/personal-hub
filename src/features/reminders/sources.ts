@@ -17,14 +17,14 @@ export const reminderSources: ReminderSource[] = [vehicleServicesSource, vehicle
 
 /**
  * Events for the notification planner only (N.4, C142): a slab limit, a reading overdue, a sign-up
- * request. They have no due date, so they are NOT in `reminderSources`: the Reminders page and Home never
+ * request. They have no due date, so they are NOT in `reminderSources`: the bell's list and Home never
  * list them. The daily run and Settings › Coming up read both lists.
  */
 export const noticeSources: NoticeSource[] = [electricityNoticesSource, accessRequestsSource];
 
 /**
  * Which section each source belongs to (S.8). A new source adds a line here. A source with no line is
- * owners-only (fails closed, issue #178): `loadSources` and the Reminders page both fall back to "owner".
+ * owners-only (fails closed, issue #178): `loadSources` and the bell's list both fall back to "owner".
  */
 export const SOURCE_AREA: Record<string, SourceArea> = {
   "vehicle-services": "vehicles",

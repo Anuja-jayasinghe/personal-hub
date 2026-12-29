@@ -8,7 +8,7 @@ Owner clarifications, 2026-12-08 and 2026-12-09. This is the intended product be
 - An **undated cheque** can be saved without a written date. Record any known issuer, amount, bank, purpose and images; leave unknown fields empty. Do not invent a date to make the form accept it.
 - A **signed blank cheque**, commonly held for insurance or security, can also be saved with a visible **Blank cheque** tag. It may have only the signature and whatever issuer, bank or purpose information is known. Do not invent an amount or deposit date. It remains distinguishable from an ordinary cheque awaiting deposit.
 - The owner may fill in missing information later. A cheque without a usable date does not produce a date-based deposit or stale reminder; any separate custody or review reminder for blank/undated cheques needs its own decision.
-- Each cheque is drawn as a cheque leaf from what is known, with a stamp for where it stands (C294). Tapping it opens its page, which holds the moves, front and back photos, the return document, the history, Undo and hold to delete. Editing is on that page.
+- Each cheque is drawn as a cheque leaf from what is known, with a stamp for where it stands (C294). Tapping it opens its page, which holds the moves, front and back photos, the return document, the history, Undo and hold to delete. Adding (from the list) and editing (from that page) are forms that open over the page (C456). Every move opens a window and is saved only when it is confirmed there (C457); only "Undo the last move" acts at once.
 - Photos keep their side: removing the front does not turn the back into the front. A side's photo can be replaced; the old one is removed only after the new one is saved.
 
 All cheque records and attached files are owner-only financial data in private storage. A return document must not consume either of the front/back image slots.
@@ -31,6 +31,7 @@ All cheque records and attached files are owner-only financial data in private s
 - A cheque dated 10 Dec, seen on 22 Dec, shows "Ready to deposit · 12 days old". The day after its stale date it moves to "Needs review".
 - A cheque deposited on 16 Dec, seen on 22 Dec, shows "… · 6 days · follow up"; on the fifth day it does not. No notification is sent for this.
 - Realise a cheque, then Undo twice: it is Waiting again and the history holds four entries.
+- Tap Return to issuer on a held blank cheque, then close the window: the cheque is still held and its history has no new entry.
 
 ## Signed blank cheque outcomes
 

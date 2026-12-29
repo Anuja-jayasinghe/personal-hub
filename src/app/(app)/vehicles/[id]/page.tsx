@@ -1,29 +1,35 @@
 import { isDocKind, vehiclePart } from "@/features/vehicles/doc-names";
 import { allows } from "@/features/people/access";
-import { requirePage } from "@/lib/auth";
+import { isDemo, requirePage } from "@/lib/auth";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Arrival } from "@/components/shared/arrival";
 import { PageTopBar } from "@/components/shell/page-header";
 import { VehicleAddMenu } from "@/components/vehicles/vehicle-add-menu";
 import { VehicleManageMenu } from "@/components/vehicles/vehicle-manage-menu";
+import { loadOverviewData } from "@/features/vehicles/overview-data";
+import { loadDocumentKinds } from "@/features/vehicles/documents-data";
+import { vehicleNote } from "@/features/vehicles/vehicle-note";
 import { vehiclePath } from "@/features/vehicles/plate";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
 import { ItemSheet } from "@/components/vehicles/item-sheet";
 import { VehicleOverview } from "@/components/vehicles/overview";
 import { DocumentsTab } from "@/components/vehicles/documents-tab";
+import { PAGE_ZOOM } from "@/components/vehicles/hero-shape";
+import { NoteVehicle } from "@/components/vehicles/kept-photo";
+import { VehicleTabs } from "@/components/vehicles/vehicle-tabs";
 import { VehicleHero } from "@/components/vehicles/vehicle-hero";
 import { appConfig, isModuleEnabled } from "@/config/app.config";
 import { getRules } from "@/features/settings/queries";
 import { addChoices, hasAddChoice } from "@/features/vehicles/add-menu";
 import { paperContext } from "@/features/vehicles/paper-context";
-import { getVehicle, listRenewals } from "@/features/vehicles/queries";
+import { coverPreviews } from "@/features/vehicles/cover-images";
+import { getVehicle, listCoverSources } from "@/features/vehicles/queries";
 import { todayInAppTz } from "@/lib/format";
 import { landOnTab, neighbourTab, redirectAddress, vehicleTabs, type VehicleTab } from "@/features/vehicles/tabs";
-import { findVehicleType } from "@/features/vehicles/vehicle-type";
+import VehicleDetailLoading from "./loading";
 
-type SearchParams = { tab?: string; q?: string; kind?: string; item?: string };
+type SearchParams = { tab?: string; kind?: string; item?: string };
 
 export const metadata: Metadata = { title: "Vehicle" };
 
@@ -35,7 +41,7 @@ async function VehicleContent({
   searchParams: Promise<SearchParams>;
 }) {
   const access = await requirePage({ area: "vehicles", level: "see" });
-  const [{ id }, { tab, q, kind, item }] = await Promise.all([params, searchParams]);
+  const [{ id }, { tab, kind, item }] = await Promise.all([params, searchParams]);
   const vehicle = await getVehicle(id);
   if (!vehicle) notFound();
   // Documents only for people who may see Vehicle documents (S.8, C114).
@@ -47,15 +53,21 @@ async function VehicleContent({
   // Old links by id move to the plate address, keeping the tab (S.6); an old tab name moves to the Overview, keeping the item.
   const canonical = vehiclePath(vehicle);
   const wrongId = decodeURIComponent(id) !== canonical.slice("/vehicles/".length);
-  const moveTo = redirectAddress({ canonical, wrongId, query: { tab, q, kind, item }, landing });
+  const moveTo = redirectAddress({ canonical, wrongId, query: { tab, kind, item }, landing });
   if (moveTo) redirect(moveTo);
-  const subtitle = [vehicle.make, vehicle.model, vehicle.year].filter(Boolean).join(" ");
-  const type = findVehicleType(appConfig.vehicles.types, vehicle.vehicleType);
   // The one Add button (V.1a, C147): each choice only for a person who may do it, worked out here on the server.
   const choices = addChoices(access);
-  const [rules, renewals] = await Promise.all([getRules(), listRenewals(vehicle.id)]);
-  // Closing a sheet keeps the tab, the search and the category, and drops only the item.
-  const keep = new URLSearchParams(Object.entries({ tab, q, kind }).filter((e): e is [string, string] => typeof e[1] === "string"));
+  const sample = await isDemo();
+  const [rules, records, documentKinds, previews] = await Promise.all([
+    getRules(),
+    loadOverviewData(vehicle.id, vehicle.ignoreEmissionOdometer),
+    // For the checklist: only for a person who may add papers as files, and only for a vehicle still in use.
+    (sample || allows(access, "vehicle_documents", "edit")) && !vehicle.archivedAt ? loadDocumentKinds(vehicle.id, vehicle.coverAttachmentId) : [],
+    listCoverSources([vehicle]).then(coverPreviews),
+  ]);
+  const { renewals } = records;
+  // Closing a sheet keeps the tab and the category, and drops only the item.
+  const keep = new URLSearchParams(Object.entries({ tab, kind }).filter((e): e is [string, string] => typeof e[1] === "string"));
   const closeHref = keep.size > 0 ? vehiclePath(vehicle, `?${keep.toString()}`) : vehiclePath(vehicle);
   // Each tab's address, and the neighbours a sideways swipe goes to (touch only; GestureLayer, issue #176).
   const hrefOf = (key: VehicleTab) => (key === "overview" ? vehiclePath(vehicle) : vehiclePath(vehicle, `?tab=${key}`));
@@ -72,9 +84,11 @@ async function VehicleContent({
     renewals,
   });
 
+  const note = vehicleNote({ vehicle, access, rules, today, sample, documentKinds, ...records });
+
   return (
-    // The page keeps a readable width on a very wide screen (about 2000 px): the content is centred in a 1400 px column.
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4">
+    <Arrival className="flex w-full flex-col gap-4">
+      <NoteVehicle path={canonical} note={note} />
       <PageTopBar
         parent={{ href: "/vehicles", label: "Vehicles" }}
         actions={
@@ -89,73 +103,58 @@ async function VehicleContent({
                 serviceTypes={appConfig.vehicles.serviceTypes}
                 defaultDate={today}
                 oil={{ oilChangeMonths: rules.oilChangeMonths, oilChangeKm: rules.oilChangeKm, oilChangeTypes: rules.oilChangeTypes }}
+                points={records.points}
               />
             ) : null}
           </>
         }
       />
-      <VehicleHero
-        vehicle={vehicle}
-        subtitle={subtitle}
-        typeLabel={type?.label}
-        tabs={
-          // A person who may not see Documents has only the Overview, so no control.
-          tabs.length > 1 ? (
-            <nav aria-label="Vehicle sections" className="grid w-full grid-cols-2 gap-1 rounded-[15px] border bg-[#0e0e10] p-1 md:w-fit md:min-w-64">
-              {tabs.map((t) => (
-                <Link
-                  key={t.key}
-                  href={hrefOf(t.key)}
-                  aria-current={t.key === current.key ? "page" : undefined}
-                  className={`flex min-h-11 items-center justify-center rounded-[11px] px-5 text-sm font-semibold transition-colors ${
-                    t.key === current.key ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {t.label}
-                </Link>
-              ))}
-            </nav>
-          ) : null
-        }
-      />
-
-      {/* The tab's content swipes to the neighbouring tab on a touch screen: GestureLayer reads these two attributes (the hero and the tab bar are outside it). */}
-      <div className="flex flex-col gap-6" data-tab-prev={prevTab ? hrefOf(prevTab) : undefined} data-tab-next={nextTab ? hrefOf(nextTab) : undefined} data-tab-prev-label={tabLabel(prevTab) ?? undefined} data-tab-next-label={tabLabel(nextTab) ?? undefined}>
-        {current.key === "overview" ? (
-          <VehicleOverview vehicle={vehicle} rules={rules} paper={paper} choices={choices} canEdit={allows(access, "vehicles", "edit")} />
-        ) : (
-        <DocumentsTab
-          vehicleId={vehicle.id}
-          vehicleName={vehicle.nickname}
-          namePrefix={vehiclePart(vehicle)}
-          coverAttachmentId={vehicle.coverAttachmentId}
-          query={q ?? ""}
-          kind={isDocKind(kind) ? kind : null}
-          access={{
-            canAdd: allows(access, "vehicle_documents", "edit"),
-            canEdit: allows(access, "vehicle_documents", "edit"),
-            canRenew: allows(access, "vehicles", "edit"),
-            canAddRenewal: allows(access, "vehicles", "edit"),
-          }}
-          askOdometer={!vehicle.ignoreEmissionOdometer}
-          basePath={vehiclePath(vehicle)}
-          paper={paper}
+      {/* The same picture, larger, where there is room for it, as on Bills (C426, C432). The drawing is 1140 wide. */}
+      <div className={`flex flex-col gap-4 ${PAGE_ZOOM}`}>
+        <VehicleHero
+          vehicle={vehicle}
+          preview={vehicle.coverAttachmentId ? previews.get(vehicle.coverAttachmentId) : undefined}
+          words={note.words}
+          tabs={<VehicleTabs tabs={tabs.map((t) => ({ key: t.key, label: t.label, href: hrefOf(t.key), on: t.key === current.key }))} />}
         />
-        )}
+
+        {/* The tab's content swipes to the neighbouring tab on a touch screen: GestureLayer reads these two attributes (the hero and the tab bar are outside it). */}
+        <div className="flex flex-col gap-6" data-tab-prev={prevTab ? hrefOf(prevTab) : undefined} data-tab-next={nextTab ? hrefOf(nextTab) : undefined} data-tab-prev-label={tabLabel(prevTab) ?? undefined} data-tab-next-label={tabLabel(nextTab) ?? undefined}>
+          {current.key === "overview" ? (
+            <VehicleOverview vehicle={vehicle} rules={rules} paper={paper} choices={choices} canEdit={allows(access, "vehicles", "edit")} />
+          ) : (
+          <DocumentsTab
+            vehicleId={vehicle.id}
+            vehicleName={vehicle.nickname}
+            namePrefix={vehiclePart(vehicle)}
+            coverAttachmentId={vehicle.coverAttachmentId}
+            kind={isDocKind(kind) ? kind : null}
+            access={{
+              canAdd: allows(access, "vehicle_documents", "edit"),
+              canEdit: allows(access, "vehicle_documents", "edit"),
+              canRenew: allows(access, "vehicles", "edit"),
+              canAddRenewal: allows(access, "vehicles", "edit"),
+            }}
+            askOdometer={!vehicle.ignoreEmissionOdometer}
+            basePath={vehiclePath(vehicle)}
+            paper={paper}
+          />
+          )}
+        </div>
       </div>
 
       {/* A record's detail sheet, opened by ?item= on any tab (V.2, C149). It looks the record up among THIS vehicle's own rows only. */}
       <Suspense fallback={null}>
         <ItemSheet vehicle={vehicle} itemParam={item} basePath={vehiclePath(vehicle)} closeHref={closeHref} access={access} />
       </Suspense>
-    </div>
+    </Arrival>
   );
 }
 
 export default function VehiclePage(props: PageProps<"/vehicles/[id]">) {
   if (!isModuleEnabled("vehicles")) notFound();
   return (
-    <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl" aria-label="Loading vehicle" />}>
+    <Suspense fallback={<VehicleDetailLoading />}>
       <VehicleContent
         params={props.params as Promise<{ id: string }>}
         searchParams={props.searchParams as Promise<SearchParams>}

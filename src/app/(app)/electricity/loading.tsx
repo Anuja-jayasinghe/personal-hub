@@ -1,19 +1,26 @@
-import { connection } from "next/server";
+import { ElectricityLoading, ReadShape } from "@/components/electricity/electricity-loading";
+import { IfCan } from "@/components/shared/if-can";
+import { StampNow } from "@/components/shared/use-now";
 import { PageHeader } from "@/components/shell/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
-import { dayStamp } from "@/features/home/home";
-import { todayInAppTz } from "@/lib/format";
+import type { Requirement } from "@/lib/auth";
 
-export default async function ElectricityLoading() {
-  await connection();
+const READ: Requirement[] = [{ area: "electricity_readings", level: "edit" }];
+
+/** Everyone who is signed in may read the meters (C376), so the button is there from the start; only the demo goes without. */
+function Read({ place }: { place: "header" | "page" }) {
   return (
-    <div role="status" aria-label="Loading Electricity" className="flex flex-col gap-3 md:gap-5">
-      <PageHeader title="Electricity" stamp={dayStamp(todayInAppTz())} />
-      <div className="grid gap-3 md:gap-5 xl:grid-cols-3">
-        <Skeleton className="h-80 rounded-2xl xl:col-span-2" />
-        <Skeleton className="h-80 rounded-2xl" />
-      </div>
-      <Skeleton className="h-60 rounded-2xl" />
+    <IfCan need={READ} meanwhile={<ReadShape place={place} />}>
+      <ReadShape place={place} />
+    </IfCan>
+  );
+}
+
+/** The one loading screen of Electricity: the page brings its header and everything under it together. */
+export default function Loading() {
+  return (
+    <div className="flex flex-col gap-3 md:gap-5 xl:flex-1">
+      <PageHeader title="Electricity" stamp={<StampNow />} actions={<Read place="header" />} />
+      <ElectricityLoading read={<Read place="page" />} />
     </div>
   );
 }

@@ -41,7 +41,7 @@ export function dayStamp(date: string): string {
 
 export type UpTone = "late" | "soon" | "later";
 const RANK: Record<UpTone, number> = { late: 2, soon: 1, later: 0 };
-const toneOf = (daysUntil: number): UpTone => (daysUntil < 0 ? "late" : daysUntil <= 7 ? "soon" : "later");
+export const toneOf = (daysUntil: number): UpTone => (daysUntil < 0 ? "late" : daysUntil <= 7 ? "soon" : "later");
 
 export type UpArea = "bills" | "vehicles" | "cheques" | "warranties" | "electricity";
 

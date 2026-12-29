@@ -143,8 +143,8 @@ describe("renderEmail", () => {
 
   it("has the footer linking to Notifications", () => {
     const { text, html } = renderEmail(emailOf([renewal(30)]));
-    expect(text).toContain(`Only sent when something is new.\nChange this: ${appConfig.siteUrl}/notifications`);
-    expect(html).toMatch(new RegExp(`<a href="${appConfig.siteUrl}/notifications"[^>]*>Change this</a>`));
+    expect(text).toContain(`Only sent when something is new.\nChange this: ${appConfig.siteUrl}/settings/notifications`);
+    expect(html).toMatch(new RegExp(`<a href="${appConfig.siteUrl}/settings/notifications"[^>]*>Change this</a>`));
   });
 
   it("carries no amount, no account or plate, and no picture but the band", () => {
@@ -227,7 +227,7 @@ describe("renderEmail", () => {
   it("the test email has the fixed subject", () => {
     const { subject, text, html } = renderTestEmail();
     expect(subject).toBe("hub · Test");
-    expect(text).toContain(`${appConfig.siteUrl}/notifications`);
+    expect(text).toContain(`${appConfig.siteUrl}/settings/notifications`);
     expect(html).toContain("<title>hub · Test</title>");
   });
 });

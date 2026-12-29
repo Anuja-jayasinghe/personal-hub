@@ -72,6 +72,9 @@ export type ArchivedLine = { key: string; anchor: string; recordId: string; name
 
 export type PaidLine = { key: string; anchor: string | null; kind: "item" | "electricity"; recordId: string; itemId: string | null; name: string; paidDate: string; cents: number | null };
 
+/** What was paid in one month, newest first. */
+export type PaidMonth = { month: string; lines: PaidLine[] };
+
 const cents = (amount: string | null) => (amount === null ? null : toCents(amount));
 const total = (lines: readonly { cents: number | null }[]) => lines.reduce((sum, l) => sum + (l.cents ?? 0), 0);
 
@@ -84,8 +87,8 @@ export type BillsPaper = {
   /** Paid in the month of `today`, newest first. */
   paid: PaidLine[];
   paidCents: number;
-  /** Electricity bills paid before this month, newest first. */
-  earlierElectricity: PaidLine[];
+  /** Everything paid, month by month: this month first, back to the first payment, empty months kept (C430). */
+  months: PaidMonth[];
   archived: ArchivedLine[];
   /** What the recurring items come to (electricity and one-off bills are not counted, BILL-003). */
   monthly: Commitments;
@@ -180,10 +183,8 @@ export function billsPaper(input: {
     .sort((a, b) => b.paidDate.localeCompare(a.paidDate));
 
   const month = monthOf(today);
-  const paid: PaidLine[] = [
-    ...input.payments
-      .filter((p) => monthOf(p.paidDate) === month)
-      .map((p) => ({
+  const everyPaid: PaidLine[] = [
+    ...input.payments.map((p) => ({
         key: `paid:${p.id}`,
         anchor: null,
         kind: "item" as const,
@@ -193,8 +194,13 @@ export function billsPaper(input: {
         paidDate: p.paidDate,
         cents: cents(p.amount),
       })),
-    ...paidElectricity.filter((l) => monthOf(l.paidDate) === month),
+    ...paidElectricity,
   ].sort((a, b) => b.paidDate.localeCompare(a.paidDate) || a.name.localeCompare(b.name));
+
+  const first = everyPaid.reduce((min, l) => (monthOf(l.paidDate) < min ? monthOf(l.paidDate) : min), month);
+  const months: PaidMonth[] = [];
+  for (let m = month; m >= first; m = addMonths(m, -1)) months.push({ month: m, lines: everyPaid.filter((l) => monthOf(l.paidDate) === m) });
+  const paid = months[0].lines;
 
   return {
     toPay,
@@ -203,15 +209,42 @@ export function billsPaper(input: {
     later,
     paid,
     paidCents: total(paid),
-    earlierElectricity: paidElectricity.filter((l) => monthOf(l.paidDate) !== month),
+    months,
     archived: input.items
       .filter((i) => i.archivedAt !== null)
       .map((i) => ({ key: `archived:${i.id}`, anchor: `item-${i.id}`, recordId: i.id, name: i.name, cents: cents(i.amount) })),
     monthly: commitments(active.map(toBillLike)),
     paidByMonth: Array.from({ length: 6 }, (_, n) => {
       const of = addMonths(month, n - 5);
-      const rows = [...input.payments, ...paidElectricity].filter((p) => monthOf(p.paidDate) === of);
-      return { month: of, cents: total(rows.map((p) => ({ cents: "cents" in p ? p.cents : cents(p.amount) }))) };
+      return { month: of, cents: total(months.find((m) => m.month === of)?.lines ?? []) };
     }),
+  };
+}
+
+export type MonthSummary = {
+  cents: number;
+  electricityCents: number;
+  otherCents: number;
+  /** Against the month before, or null for the first month. */
+  before: { month: string; cents: number } | null;
+  /** The average of the last six finished months, or null with fewer than two. */
+  usualCents: number | null;
+  /** Paid in the calendar year of this month. */
+  yearCents: number;
+};
+
+/** The figures of one month of `months` (this month first), for the summary beside the papers (C430). */
+export function monthSummary(months: readonly PaidMonth[], at: number): MonthSummary {
+  const { month, lines } = months[at];
+  const before = months[at + 1];
+  const finished = months.slice(1, 7);
+  const electricityCents = total(lines.filter((l) => l.kind === "electricity"));
+  return {
+    cents: total(lines),
+    electricityCents,
+    otherCents: total(lines) - electricityCents,
+    before: before ? { month: before.month, cents: total(before.lines) } : null,
+    usualCents: finished.length < 2 ? null : Math.round(finished.reduce((sum, m) => sum + total(m.lines), 0) / finished.length),
+    yearCents: months.filter((m) => m.month.slice(0, 4) === month.slice(0, 4)).reduce((sum, m) => sum + total(m.lines), 0),
   };
 }

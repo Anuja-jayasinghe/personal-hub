@@ -6,11 +6,11 @@
 export type LedTone = "paid" | "due" | "late" | "check" | "soon";
 
 export const ledFill: Record<LedTone, string> = {
-  paid: "bg-status-ok shadow-[0_0_0_4px_color-mix(in_oklab,var(--status-ok)_18%,transparent)]",
-  due: "bg-status-soon-mark shadow-[0_0_0_4px_color-mix(in_oklab,var(--status-soon-mark)_18%,transparent)]",
-  late: "bg-status-overdue shadow-[0_0_0_4px_color-mix(in_oklab,var(--status-overdue)_20%,transparent)]",
+  paid: "bg-status-ok shadow-[0_0_0_0.25rem_color-mix(in_oklab,var(--status-ok)_18%,transparent)]",
+  due: "bg-status-soon-mark shadow-[0_0_0_0.25rem_color-mix(in_oklab,var(--status-soon-mark)_18%,transparent)]",
+  late: "bg-status-overdue shadow-[0_0_0_0.25rem_color-mix(in_oklab,var(--status-overdue)_20%,transparent)]",
   check: "bg-label",
-  soon: "bg-primary shadow-[0_0_0_4px_color-mix(in_oklab,var(--primary)_16%,transparent)]",
+  soon: "bg-primary shadow-[0_0_0_0.25rem_color-mix(in_oklab,var(--primary)_16%,transparent)]",
 };
 
 export const ledText: Record<LedTone, string> = {
@@ -22,7 +22,7 @@ export const ledText: Record<LedTone, string> = {
 };
 
 /** Today: a ring in the brand blue around the deep background. */
-export const todayRing = "bg-deepest ring-[2.5px] ring-primary shadow-[0_0_0_5px_color-mix(in_oklab,var(--primary)_16%,transparent)]";
+export const todayRing = "bg-deepest ring-[2.5px] ring-primary shadow-[0_0_0_0.3125rem_color-mix(in_oklab,var(--primary)_16%,transparent)]";
 
 /** An empty day: a small quiet dot. */
 export const emptyDot = "bg-border";

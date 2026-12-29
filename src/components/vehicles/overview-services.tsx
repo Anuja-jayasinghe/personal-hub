@@ -1,8 +1,11 @@
 "use client";
 
+import { AddServiceSheet } from "@/components/vehicles/vehicle-sheets";
 import { UnlessDeleted } from "@/components/shared/undo-toast";
+import { Slot } from "@/components/shared/slot";
+import { SERVICE_ROW, SERVICES_HEAD, SERVICES_TILE } from "@/components/vehicles/hero-shape";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { SERVICES_ANCHOR } from "@/features/vehicles/tabs";
 
 /**
@@ -26,14 +29,35 @@ export type ServiceRow = {
 
 const label = "text-base font-semibold";
 
-export function OverviewServices({ rows, firstShown }: { rows: readonly ServiceRow[]; firstShown: number }) {
+export function OverviewServices({
+  rows,
+  firstShown,
+  add,
+}: {
+  rows: readonly ServiceRow[];
+  firstShown: number;
+  /** What the form needs, for a person who may add a service; the button shows only while there is none (C442). */
+  add: ComponentProps<typeof AddServiceSheet> | null;
+}) {
   const [all, setAll] = useState(false);
   const visible = all ? rows : rows.slice(0, firstShown);
   const more = rows.length > firstShown;
 
+  if (rows.length === 0) {
+    return (
+      <section id={SERVICES_ANCHOR} aria-label="Services" className={`${SERVICES_TILE} pb-5`}>
+        <h2 className={`${label} xl:flex xl:min-h-9 xl:items-center`}>Services</h2>
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 py-6 xl:py-2">
+          <p className="text-sm text-muted-foreground">No services yet</p>
+          {add ? <AddServiceSheet {...add} /> : null}
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <section id={SERVICES_ANCHOR} aria-label="Services" className="flex scroll-mt-4 flex-col rounded-[20px] border bg-card px-5 pt-5 pb-2 md:px-6">
-      <div className="flex items-center justify-between pb-2.5">
+    <section id={SERVICES_ANCHOR} aria-label="Services" className={`${SERVICES_TILE} pb-2`}>
+      <div className={SERVICES_HEAD}>
         <h2 className={label}>Services</h2>
         {more ? (
           <button
@@ -46,28 +70,33 @@ export function OverviewServices({ rows, firstShown }: { rows: readonly ServiceR
           </button>
         ) : null}
       </div>
-      <ul className="flex flex-col">
-        {visible.map((s) => (
+      {/* In its tile on a computer the whole list scrolls instead of making the row taller (C442). */}
+      <div className="xl:relative xl:flex-1">
+      <ul className={`flex flex-col ${all ? "hub-scroll-fade max-xl:[mask-image:none] xl:absolute xl:inset-0 xl:overflow-y-auto xl:[scrollbar-width:none]" : ""}`}>
+        {visible.map((s, i) => (
           <UnlessDeleted key={s.id} id={s.id}>
             <li className="border-t">
               <Link
                 href={s.href}
                 scroll={false}
-                className="flex min-h-11 items-start gap-2.5 rounded-md py-3 outline-none hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring"
+                className={SERVICE_ROW}
               >
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="text-sm font-semibold">{s.title}</span>
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {s.detail}
-                    {s.garage ? <span className="max-md:hidden"> · {s.garage}</span> : null}
+                  <span className="text-sm font-semibold"><Slot i={2 * i} w={6}>{s.title}</Slot></span>
+                  <span className="font-mono text-xs text-muted-foreground xl:truncate">
+                    <Slot i={2 * i + 1} w={11}>
+                      {s.detail}
+                      {s.garage ? <span className="max-md:hidden"> · {s.garage}</span> : null}
+                    </Slot>
                   </span>
                 </span>
-                {s.cost ? <span className="shrink-0 font-mono text-[13px] text-muted-foreground">{s.cost}</span> : null}
+                {s.cost ? <span className="shrink-0 font-mono text-[0.8125rem] text-muted-foreground"><Slot end i={2 * i} w={3}>{s.cost}</Slot></span> : null}
               </Link>
             </li>
           </UnlessDeleted>
         ))}
       </ul>
+      </div>
     </section>
   );
 }

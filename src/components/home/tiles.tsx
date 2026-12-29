@@ -3,7 +3,7 @@ import { InView } from "@/components/home/in-view";
 import type { TileKey } from "@/features/home/choices";
 import type { HomeTile } from "@/features/home/load";
 
-const frame = { viewBox: "0 0 92 52", width: 92, height: 52, fill: "none", stroke: "var(--foreground)", strokeWidth: 1.4, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
+const frame = { viewBox: "0 0 92 52", width: "5.75rem", height: "3.25rem", fill: "none", stroke: "var(--foreground)", strokeWidth: 1.4, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 
 /** Two bills: the front one feeds up over the one behind, and its lines print (tiles 2, C392). */
 function Bills() {
@@ -50,7 +50,7 @@ function Cheques() {
   );
 }
 
-const ART: Record<TileKey, () => React.ReactElement> = { bills: Bills, vehicles: Car, cheques: Cheques };
+const TILE_ART: Record<TileKey, () => React.ReactElement> = { bills: Bills, vehicles: Car, cheques: Cheques };
 const NAME: Record<TileKey, string> = { bills: "Bills", vehicles: "Vehicles", cheques: "Cheques" };
 
 /** A tile per section on a phone (C201, C206): a drawn object and its figure; the name is for screen readers. */
@@ -59,7 +59,7 @@ export function Tiles({ tiles }: { tiles: readonly HomeTile[] }) {
   return (
     <ul aria-label="Your sections" className="flex flex-wrap gap-2 md:hidden">
       {tiles.map((t) => {
-        const Art = ART[t.key];
+        const Art = TILE_ART[t.key];
         return (
           <li key={t.key} className="grow basis-[calc(50%-0.5rem)]">
             <InView className="h-full">

@@ -82,7 +82,7 @@ async function claimDailyInvitation(tx: Tx, ownerEmail: string, now: Date): Prom
 export function outcomeState(outcome: InvitationOutcome): ActionState {
   switch (outcome.result) {
     case "sent":
-      return { ok: true, id: outcome.personId, notice: "Invitation sent. It is in the list below." };
+      return { ok: true, id: outcome.personId, notice: "Invitation sent. It is in the list." };
     case "dry-run":
       return { ok: true, id: outcome.personId, notice: "Saved. The email is only sent from the live site." };
     case "refused":

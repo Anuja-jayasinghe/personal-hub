@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 import { DrawnMeter } from "@/components/electricity/drawn-meter";
 import { ElectricityHistory } from "@/components/electricity/history";
+import { meterPlace, meterRow } from "@/components/electricity/history-shape";
+import { MeterPair } from "@/components/electricity/meter-pair";
 import type { ElectricityMeter } from "@/db/schema";
 import type { MeterData } from "@/features/electricity/meter-data";
 import type { Period } from "@/features/electricity/periods";
 import { checkNudge, type LastChecked } from "@/features/electricity/last-checked";
-import type { LimitsResult } from "@/features/electricity/limits";
+import { adviceFor, type LimitsResult } from "@/features/electricity/limits";
 import type { LiveMeter } from "@/features/electricity/live";
 import { adviceLine, type LimitUnits } from "@/features/electricity/limits-text";
 
@@ -60,18 +62,19 @@ export function ElectricityOverview({
   today: string;
   canEdit: boolean;
 }) {
-  const advice = adviceLine(limits.advice, limits, nameOf, units, live?.meterId ?? null);
+  const needed = limits.advice ? adviceFor(limits.meters, live?.meterId ?? null) : null;
+  const advice = adviceLine(needed, limits, nameOf, units);
   const nudge = checkNudge(meters.map((m) => ({ name: m.name, check: checks.get(m.id)! })));
   const many = meters.length > 1;
   const limitOf = (id: string) => limits.meters.find((l) => l.id === id)!;
 
   const top = (
     <>
-      <section aria-label="The meters" data-no-gesture className={`-m-1 flex snap-x snap-mandatory gap-3 overflow-x-auto p-1 [scrollbar-width:none] md:m-0 md:grid md:overflow-visible md:p-0 ${many ? "md:grid-cols-2 md:gap-5" : ""}`}>
+      <MeterPair liveIndex={Math.max(0, meters.findIndex((m) => m.id === live?.meterId))} className={meterRow(many)}>
         {meters.map((m) => {
           const limit = limitOf(m.id);
           return (
-            <div key={m.id} className={`shrink-0 snap-start md:w-auto ${many ? "w-[84%]" : "w-full"}`}>
+            <div key={m.id} className={meterPlace(many)}>
               <DrawnMeter
                 name={m.name}
                 used={limit.known ? limit.used : null}
@@ -80,16 +83,18 @@ export function ElectricityOverview({
                 live={live ? live.meterId === m.id : null}
                 nearUnits={nearUnits}
                 wireControl={liveControlFor?.(m.id)}
+                large
+                beside={meters.filter((o) => o.id !== m.id).map((o) => o.name)}
               />
             </div>
           );
         })}
-      </section>
+      </MeterPair>
 
       {action}
 
       {advice ? (
-        <Note tone={limits.advice?.kind === "over" ? "over" : "near"} role={limits.advice?.kind === "over" ? "alert" : "status"}>
+        <Note tone={needed?.kind === "over" ? "over" : "near"} role={needed?.kind === "over" ? "alert" : "status"}>
           {advice}
         </Note>
       ) : null}
@@ -106,7 +111,6 @@ export function ElectricityOverview({
       low={units.low * 100}
       high={units.high * 100}
       cycleDays={cycleDays}
-      left={Object.fromEntries(limits.meters.map((l) => [l.id, l.known ? l.left : null]))}
       nearUnits={nearUnits}
       today={today}
       canEdit={canEdit}

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { OnHome } from "@/components/settings/on-home";
 import { SettingsList } from "@/components/settings/settings-list";
 import { PageHeader } from "@/components/shell/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
+import { SectionShape } from "@/components/settings/settings-shape";
 import { getAuthState } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -43,7 +43,7 @@ async function SettingsHome() {
 /** Settings (boards Sm, C315, and H-settings-shared). */
 export default function SettingsPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-40 rounded-2xl" />}>
+    <Suspense fallback={<SectionShape rows={4} />}>
       <SettingsHome />
     </Suspense>
   );

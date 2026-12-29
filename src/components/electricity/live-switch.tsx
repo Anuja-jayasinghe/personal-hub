@@ -73,7 +73,7 @@ export function SwitchLiveButton({
       onClick={() => setDay(value)}
       disabled={earliest !== undefined && value < earliest}
       aria-pressed={day === value}
-      className={`hit-44 min-h-9 rounded-full border px-3.5 text-[13px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40 ${
+      className={`hit-44 min-h-9 rounded-full border px-3.5 text-[0.8125rem] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40 ${
         day === value ? "border-primary/50 bg-accent text-foreground" : "text-muted-foreground hover:text-foreground"
       }`}
     >
@@ -110,7 +110,7 @@ export function SwitchLiveButton({
               type="button"
               aria-label={current ? `Switch the house to ${target.name}` : `Mark ${target.name} as live`}
               title={current ? `Switch the house to ${target.name}` : `Mark ${target.name} as live`}
-              className="hit-44 group -mx-2 flex min-h-8 items-center gap-1.5 rounded-full px-2 font-mono text-[10px] font-semibold tracking-[0.16em] text-label outline-none hover:text-primary focus-visible:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+              className="hit-44 group -mx-2 flex min-h-8 items-center gap-1.5 rounded-full px-2 font-mono text-[0.625rem] font-semibold tracking-[0.16em] text-label outline-none hover:text-primary focus-visible:text-primary focus-visible:ring-2 focus-visible:ring-ring"
             />
           }
         >
@@ -127,8 +127,8 @@ export function SwitchLiveButton({
       )}
       <AlertDialog.Portal>
         <AlertDialog.Backdrop className="fixed inset-0 z-50 bg-black/60 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0" />
-        <AlertDialog.Popup className="fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-sm -translate-1/2 flex-col gap-3.5 rounded-3xl border bg-card p-5 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.8)] transition duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
-          <svg width="96" height="40" viewBox="0 0 96 40" aria-hidden>
+        <AlertDialog.Popup className="fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-sm -translate-1/2 flex-col gap-3.5 rounded-3xl border bg-card p-5 shadow-[0_1.875rem_3.75rem_-1.875rem_rgb(0_0_0/0.8)] transition duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
+          <svg width="6rem" height="2.5rem" viewBox="0 0 96 40" aria-hidden>
             <circle cx="10" cy="20" r="6" fill="var(--primary)" />
             <path d="M16 20h22l14-12" fill="none" stroke="var(--primary)" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
             <path d="M52 20h28" fill="none" stroke="var(--border)" strokeWidth={3} strokeLinecap="round" />
@@ -143,7 +143,7 @@ export function SwitchLiveButton({
               : `Mark ${target.name} as the meter carrying the house now. You can switch any time.`}
           </AlertDialog.Description>
           <div className="flex flex-col gap-2">
-            <span className="text-[13px] font-medium text-muted-foreground">{current ? "Switched on" : "Live since"}</span>
+            <span className="text-[0.8125rem] font-medium text-muted-foreground">{current ? "Switched on" : "Live since"}</span>
             <div className="flex flex-wrap gap-2">
               {chip(today, "Today")}
               {chip(yesterday, "Yesterday")}

@@ -2,18 +2,18 @@ import "server-only";
 import { asc, eq } from "drizzle-orm";
 import { connection } from "next/server";
 import { db } from "@/db";
-import { billItems, billPayments, electricityBills, electricityMeters, electricityReadings, vehicleRenewals, vehicleServices, vehicles } from "@/db/schema";
+import { billItems, billPayments, cheques, electricityBills, electricityMeters, electricityReadings, vehicleRenewals, vehicleServices, vehicles, warrantyCovers, warrantyItems } from "@/db/schema";
 import { toCsv } from "./csv";
+import { serviceTypeName } from "@/features/vehicles/service-types";
 
 /**
- * The spreadsheet downloads on Settings › Data and backup (S.7, C113): one CSV per kind of record,
+ * The spreadsheet downloads on Settings › Data and backup (S.7, C113, C462): one CSV per kind of record,
  * archived ones included, read at the moment you click. Files and photos are not in them; for
  * everything with the files, the full backup (`pnpm backup`) is still the way.
  */
 export const EXPORTS = {
   "electricity-readings": {
     label: "Electricity readings",
-    group: "Electricity",
     async build() {
       const rows = await db
         .select({
@@ -36,7 +36,6 @@ export const EXPORTS = {
   },
   "electricity-bills": {
     label: "Electricity bills",
-    group: "Electricity",
     async build() {
       const rows = await db
         .select({ meter: electricityMeters.name, account: electricityMeters.accountNumber, b: electricityBills })
@@ -51,7 +50,6 @@ export const EXPORTS = {
   },
   bills: {
     label: "Bills and subscriptions",
-    group: "Bills",
     async build() {
       const rows = await db.select().from(billItems).orderBy(asc(billItems.name));
       return toCsv(
@@ -62,7 +60,6 @@ export const EXPORTS = {
   },
   "bill-payments": {
     label: "Bill payments",
-    group: "Bills",
     async build() {
       const rows = await db
         .select({ name: billItems.name, p: billPayments })
@@ -74,7 +71,6 @@ export const EXPORTS = {
   },
   vehicles: {
     label: "Vehicles",
-    group: "Vehicles",
     async build() {
       const rows = await db.select().from(vehicles).orderBy(asc(vehicles.nickname));
       return toCsv(
@@ -84,8 +80,7 @@ export const EXPORTS = {
     },
   },
   "vehicle-renewals": {
-    label: "Renewals",
-    group: "Vehicles",
+    label: "Vehicle renewals",
     async build() {
       const rows = await db
         .select({ vehicle: vehicles.nickname, r: vehicleRenewals })
@@ -99,8 +94,7 @@ export const EXPORTS = {
     },
   },
   "vehicle-services": {
-    label: "Services",
-    group: "Vehicles",
+    label: "Vehicle services",
     async build() {
       const rows = await db
         .select({ vehicle: vehicles.nickname, s: vehicleServices })
@@ -109,7 +103,32 @@ export const EXPORTS = {
         .orderBy(asc(vehicles.nickname), asc(vehicleServices.serviceDate));
       return toCsv(
         ["vehicle", "date", "service", "garage", "odometer_km", "cost", "work_done", "next_due"],
-        rows.map(({ vehicle, s }) => [vehicle, s.serviceDate, s.serviceType, s.garage, s.odometerKm, s.cost, s.itemsDone, s.nextDueDate]),
+        rows.map(({ vehicle, s }) => [vehicle, s.serviceDate, serviceTypeName(s.serviceType), s.garage, s.odometerKm, s.cost, s.itemsDone, s.nextDueDate]),
+      );
+    },
+  },
+  cheques: {
+    label: "Cheques",
+    async build() {
+      const rows = await db.select().from(cheques).orderBy(asc(cheques.chequeDate), asc(cheques.createdAt));
+      return toCsv(
+        ["from", "kind", "amount", "bank", "cheque_date", "status", "deposited_on", "completed_on", "how_settled", "note"],
+        rows.map((c) => [c.fromParty, c.kind, c.amount, c.bank, c.chequeDate, c.status, c.depositedOn, c.completedOn, c.settlementNote, c.note]),
+      );
+    },
+  },
+  warranties: {
+    label: "Warranties",
+    async build() {
+      // One line per warranty; an item without one still has its line.
+      const rows = await db
+        .select({ i: warrantyItems, c: warrantyCovers })
+        .from(warrantyItems)
+        .leftJoin(warrantyCovers, eq(warrantyCovers.itemId, warrantyItems.id))
+        .orderBy(asc(warrantyItems.name), asc(warrantyCovers.endsOn));
+      return toCsv(
+        ["item", "room", "brand", "model", "serial_number", "bought_on", "seller", "seller_phone", "price", "warranty", "months", "ends_on", "papers_kept", "seen_by", "status", "notes"],
+        rows.map(({ i, c }) => [i.name, i.room, i.brand, i.model, i.serialNumber, i.purchasedOn, i.seller, i.sellerPhone, i.price, c?.label ?? null, c?.months ?? null, c?.endsOn ?? null, i.paperLocation, i.visibility, i.status, i.notes]),
       );
     },
   },

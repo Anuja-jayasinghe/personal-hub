@@ -10,19 +10,19 @@ import { flyMark } from "./fly-mark";
 import { frames, reducedMotion } from "./frames";
 import { createMark } from "./mark-draw";
 
-/** The mark's height in the light (board Si-light). */
-const MARK = 150;
+/** The mark's height inside its 280 px picture (board Si-light); a phone shows the same picture at 260. */
+const MARK = 162;
 const field =
-  "h-13 w-full rounded-[14px] border border-white/30 bg-white/5 px-4 text-base font-medium outline-none focus:border-foreground focus-visible:ring-1 focus-visible:ring-foreground";
+  "h-13 w-full rounded-[0.875rem] border border-white/30 bg-white/5 px-4 text-base font-medium outline-none focus:border-foreground focus-visible:ring-1 focus-visible:ring-foreground";
 const button =
-  "flex h-13 w-full items-center justify-center gap-2.5 rounded-[14px] text-base outline-none motion-safe:transition-transform motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60";
+  "flex h-13 w-full items-center justify-center gap-2.5 rounded-[0.875rem] text-base outline-none motion-safe:transition-transform motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60";
 const primary = `${button} bg-primary font-semibold text-primary-foreground`;
 const plain = `${button} border border-white/30 bg-white/5 font-medium`;
 const link = "hit-44 min-h-11 self-center rounded-md px-2 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-brand";
 
 function Google() {
   return (
-    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden>
+    <svg width="1.125rem" height="1.125rem" viewBox="0 0 48 48" aria-hidden>
       <path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.5 13.7 17.8 9.5 24 9.5z" />
       <path fill="#4285F4" d="M47 24.5c0-1.6-.2-3.1-.4-4.5H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6C44.4 38 47 31.8 47 24.5z" />
       <path fill="#FBBC05" d="M10.5 28.6a14.5 14.5 0 0 1 0-9.2l-8-6.2a24 24 0 0 0 0 21.600z" />
@@ -86,7 +86,7 @@ export function SignInForm({ title, lead, footer, onUnsupported }: { title: stri
 
   function arrive({ decorateUrl }: { decorateUrl: (url: string) => string }) {
     const box = canvas.current?.getBoundingClientRect();
-    if (box) flyMark({ x: box.left + box.width / 2, y: box.top + box.height / 2, height: MARK });
+    if (box) flyMark({ x: box.left + box.width / 2, y: box.top + box.height / 2, height: (box.width * MARK) / 280 });
     const url = decorateUrl("/");
     if (url.startsWith("http")) window.location.href = url;
     else router.push(url);
@@ -170,17 +170,17 @@ export function SignInForm({ title, lead, footer, onUnsupported }: { title: stri
 
   return (
     <main className="flex min-h-svh flex-1 flex-col items-center justify-end px-5 pb-[max(2.125rem,env(safe-area-inset-bottom))] md:justify-center md:pb-10">
-      <canvas ref={canvas} width={520} height={520} aria-hidden className="my-auto size-[260px] shrink-0 md:my-0 md:mb-2" />
-      <div ref={form} className={`flex w-full max-w-[380px] flex-col gap-3 motion-safe:transition-opacity motion-safe:duration-200 ${done ? "pointer-events-none opacity-0" : ""}`}>
+      <canvas ref={canvas} width={560} height={560} aria-hidden className="my-auto size-[16.25rem] shrink-0 md:my-0 md:mb-2.5 md:size-70" />
+      <div ref={form} className={`flex w-full max-w-[23.75rem] flex-col gap-3 motion-safe:transition-opacity motion-safe:duration-200 ${done ? "pointer-events-none opacity-0" : ""}`}>
         {step === "email" ? (
           <>
-            <h1 className="text-[2rem] leading-[1.1] font-semibold tracking-tight">{title}</h1>
-            <p className="mb-2 text-[15px] leading-normal text-muted-foreground">{lead}</p>
+            <h1 className="text-[2rem] leading-[1.1] font-semibold tracking-tight md:text-4xl md:leading-[1.1]">{title}</h1>
+            <p className="mb-2 text-[0.9375rem] leading-normal text-muted-foreground">{lead}</p>
             <button type="button" className={plain} onClick={google} disabled={busy}>
               <Google />
               Continue with Google
             </button>
-            <div className="flex items-center gap-3 text-[13px] text-muted-foreground">
+            <div className="flex items-center gap-3 text-[0.8125rem] text-muted-foreground">
               <span aria-hidden className="h-px flex-1 bg-border" />
               or
               <span aria-hidden className="h-px flex-1 bg-border" />
@@ -206,16 +206,16 @@ export function SignInForm({ title, lead, footer, onUnsupported }: { title: stri
           </>
         ) : (
           <>
-            <h1 className="text-[2rem] leading-[1.1] font-semibold tracking-tight">Check your email.</h1>
-            <p className="mb-2 text-[15px] leading-normal break-words text-muted-foreground">
+            <h1 className="text-[2rem] leading-[1.1] font-semibold tracking-tight md:text-4xl md:leading-[1.1]">Check your email.</h1>
+            <p className="mb-2 text-[0.9375rem] leading-normal break-words text-muted-foreground">
               We sent a code to <span className="text-foreground">{email.trim()}</span>.
             </p>
-            <div className="relative grid grid-cols-6 gap-2 rounded-[14px] focus-within:ring-2 focus-within:ring-brand focus-within:ring-offset-2 focus-within:ring-offset-background">
+            <div className="relative grid grid-cols-6 gap-2 rounded-[0.875rem] focus-within:ring-2 focus-within:ring-brand focus-within:ring-offset-2 focus-within:ring-offset-background">
               {Array.from({ length: 6 }, (_, i) => (
                 <span
                   key={i}
                   aria-hidden
-                  className={`flex h-15 items-center justify-center rounded-[14px] border font-mono text-2xl font-medium ${i < code.length ? "border-brand/80 bg-brand/10" : i === code.length ? "border-foreground bg-white/5" : "border-white/30 bg-white/5"}`}
+                  className={`flex h-15 items-center justify-center rounded-[0.875rem] border font-mono text-2xl font-medium ${i < code.length ? "border-brand/80 bg-brand/10" : i === code.length ? "border-foreground bg-white/5" : "border-white/30 bg-white/5"}`}
                 >
                   {code[i]}
                 </span>

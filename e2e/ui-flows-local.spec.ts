@@ -86,7 +86,7 @@ test.describe("local signed-in reading and bill flows", () => {
       await slip.getByLabel("This reading").fill("350");
       await slip.getByLabel("Amount, LKR").fill("125.00");
       await slip.getByRole("button", { name: "+ More" }).click();
-      await slip.getByLabel("Issued").fill(issueDate);
+      await slip.locator('input[name="billDate"]').fill(issueDate);
       await slip.getByRole("button", { name: "Add to the bill" }).click();
       await expect(slip).toBeHidden();
 
@@ -100,22 +100,17 @@ test.describe("local signed-in reading and bill flows", () => {
       const opened = page.getByRole("complementary", { name: "Opened bill" });
       await expect(opened).toContainText("50 kWh");
       await expect(opened).toContainText("Due");
-      await expect(page.getByRole("region", { name: "TO PAY" })).toContainText("LKR");
+      await expect(page.getByRole("region", { name: "To pay", exact: true })).toContainText("TO PAY");
       await page.goto("/reminders");
-      await expect(page.getByText(new RegExp(`Electricity bill.*${meterName}`))).toBeVisible();
+      await expect(page.getByRole("dialog", { name: "Notifications" }).getByText(new RegExp(`Electricity bill.*${meterName}`))).toBeVisible();
       await page.goto("/electricity");
       await page.getByRole("button", { name: "Read the meters" }).click();
       const readings = page.getByRole("dialog", { name: "Read the meters" });
       const typedReading = readings.locator(`input[name="value:${meterId}"]`);
-      await typedReading.fill("351");
-      await readings.getByRole("button", { name: "Save readings" }).click();
-      await expect(readings.getByRole("button", { name: "Confirm and save readings" })).toBeVisible();
-      const suggestion = readings.getByText("Filled from the last reading. Check that it is still correct.").first();
-      await expect(suggestion).toBeVisible();
-      const suggestedField = readings.locator(`input[aria-describedby="${await suggestion.locator("..").getAttribute("id")}"]`);
-      await expect(suggestedField).toBeEditable();
-      await expect(suggestedField).toHaveValue(/^[0-9]+$/);
-      await expect(typedReading).toHaveValue("351");
+      await typedReading.fill("00351");
+      // Another meter is still empty: nothing is filled in for it, and there is no saving yet.
+      await expect(readings.getByRole("button", { name: /^Enter (both readings|every reading)$/ })).toBeDisabled();
+      await expect(typedReading).toHaveValue("00351");
       const saved = await sql`select id from electricity_readings where meter_id = ${meterId}`;
       expect(saved).toHaveLength(0);
 
@@ -130,7 +125,7 @@ test.describe("local signed-in reading and bill flows", () => {
     await page.goto("/electricity");
     await page.getByRole("button", { name: "Read the meters" }).click();
     const readingSheet = page.getByRole("dialog", { name: "Read the meters" });
-    await readingSheet.locator('input[name^="value:"]').first().fill("1");
+    await readingSheet.locator('input[name^="value:"]').first().fill("00001");
     await expect(readingSheet.getByText(/Lower than the last reading/)).toBeVisible();
     await readingSheet.getByRole("button", { name: "Close" }).click();
     await expect(page.getByRole("button", { name: "Read the meters" })).toBeFocused();
@@ -147,7 +142,8 @@ test.describe("local signed-in reading and bill flows", () => {
     await expect(bill).toBeVisible();
     await bill.getByRole("button").first().click();
     await page.getByRole("complementary", { name: "Opened bill" }).getByRole("button", { name: "Mark paid" }).click();
-    await expect(page.getByRole("region", { name: "Paid this month" })).toContainText(BILL);
+    // On the till, or on the stamped invoice when this was the last one owed (C429).
+    await expect(page.locator("#bill-items li").filter({ hasText: BILL }).filter({ hasText: /PAID \d/ }).first()).toBeVisible();
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.evaluate(() => { document.documentElement.style.zoom = "2"; });

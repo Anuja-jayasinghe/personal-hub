@@ -14,7 +14,7 @@ const h = vi.hoisted(() => ({ db: null as unknown as Db, access: { owner: true }
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/server", () => ({ connection: async () => {} }));
-vi.mock("next/cache", () => ({ refresh: () => {} }));
+vi.mock("next/cache", () => ({ refresh: () => {}, unstable_cache: (make: unknown) => make }));
 vi.mock("next/navigation", () => ({ redirect: () => {} }));
 vi.mock("@/db", () => ({ get db() { return h.db; } }));
 vi.mock("@/db/read", () => ({ readDb: async () => h.db }));

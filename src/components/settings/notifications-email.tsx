@@ -76,7 +76,7 @@ function TestEmail() {
       <Button type="button" variant="outline" size="sm" disabled={pending} onClick={send}>
         {pending ? "Sending…" : "Send a test email"}
       </Button>
-      <span role="status" className={`text-[12.5px] ${result ? TONE[result.outcome] : "text-muted-foreground"}`}>
+      <span role="status" className={`text-[0.78125rem] ${result ? TONE[result.outcome] : "text-muted-foreground"}`}>
         {result ? result.message : "subject “hub · Test”, one a minute"}
       </span>
     </div>
@@ -108,12 +108,12 @@ const FILTER_STEPS: React.ReactNode[] = [
 function GmailFilter() {
   return (
     <div className="flex flex-col gap-2">
-      <span className="font-mono text-[10.5px] tracking-[0.14em] text-label uppercase">Gmail filter</span>
+      <span className="font-mono text-[0.65625rem] tracking-[0.14em] text-label uppercase">Gmail filter</span>
       <ol className="relative flex flex-col gap-2.5">
         <span aria-hidden className="absolute top-2 bottom-2 left-[0.6rem] w-0.5 bg-border" />
         {FILTER_STEPS.map((step, i) => (
-          <li key={i} className="relative flex gap-3 text-[12.5px] leading-snug text-muted-foreground">
-            <span aria-hidden className="relative grid size-5 shrink-0 place-items-center rounded-full border border-border bg-card font-mono text-[10px] text-primary">
+          <li key={i} className="relative flex gap-3 text-[0.78125rem] leading-snug text-muted-foreground">
+            <span aria-hidden className="relative grid size-5 shrink-0 place-items-center rounded-full border border-border bg-card font-mono text-[0.625rem] text-primary">
               {i + 1}
             </span>
             <span className="pt-0.5">{step}</span>
@@ -157,14 +157,14 @@ export function EmailRow({ status }: { status: EmailStatus }) {
         hint={
           <>
             {PLANS}
-            <span className="block font-mono text-[11.5px] break-all text-foreground/80">{status.maskedTo}</span>
+            <span className="block font-mono text-[0.71875rem] break-all text-foreground/80">{status.maskedTo}</span>
             {status.enabled ? null : <span className="block">Turning it on sends everything already close enough, in one email.</span>}
           </>
         }
         end={<EmailSwitch initial={status.enabled} />}
       />
       <details className="group/e pb-3">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-[0.8125rem] font-medium text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
           <span aria-hidden className="transition-transform group-open/e:rotate-90 motion-reduce:transition-none">
             ›
           </span>

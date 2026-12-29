@@ -37,7 +37,7 @@ export async function loadAccessRequestEvents(db: Db, today: string): Promise<No
 /**
  * People waiting for approval, as events for the daily run (N.4): it announces a request whose instant
  * push was held back (a push had already gone that day) or never ran. Owner only. Never shown on the
- * Reminders page. Without a database passed in (Settings › Coming up, owner only) it reads through `readDb()`.
+ * bell's list. Without a database passed in (Settings › Coming up, owner only) it reads through `readDb()`.
  */
 export const accessRequestsSource: NoticeSource = {
   key: "access-requests",

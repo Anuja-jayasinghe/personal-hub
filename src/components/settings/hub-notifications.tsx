@@ -2,8 +2,8 @@ import { ChevronDown } from "lucide-react";
 import { Suspense } from "react";
 import { ChannelRows, ComingUpLine, MonthStrip, RecentList } from "@/components/settings/notifications";
 import { EmailRow } from "@/components/settings/notifications-email";
-import { SettingsSection } from "@/components/settings/settings-ui";
-import { Skeleton } from "@/components/ui/skeleton";
+import { SettingsColumn, SettingsColumns, SettingsSection, Settle } from "@/components/settings/settings-ui";
+import { SectionShape } from "@/components/settings/settings-shape";
 import { appConfig } from "@/config/app.config";
 import { getEmailStatus } from "@/features/notifications/email-settings";
 import { getComingUp, getNotificationRunHealth, getPushSetup, listRecentNotifications } from "@/features/notifications/queries";
@@ -21,7 +21,7 @@ async function ComingUp() {
       note={failedSources.length > 0 ? `Could not read ${failedSources.join(", ")}; what they would send is missing.` : "If nothing is paid, renewed or added in the meantime."}
     >
       <div className="rounded-2xl border bg-card px-4">
-        <p className="flex min-h-14 items-center text-[13px] text-muted-foreground">
+        <p className="flex min-h-14 items-center text-[0.8125rem] text-muted-foreground">
           {!when ? "No push in the next 30 days." : push.configured && push.switchedOn ? `Next push: ${when}.` : `Next push: ${when}, but ${silent}.`}
         </p>
         <MonthStrip days={days} today={today} />
@@ -47,7 +47,7 @@ function channelNote(live: boolean | undefined, messages: number): string {
 
 function Line({ label, value }: { label: string; value?: string }) {
   return (
-    <div className="flex min-h-11 items-center justify-between gap-3 py-1.5 text-[13.5px]">
+    <div className="flex min-h-11 items-center justify-between gap-3 py-1.5 text-[0.84375rem]">
       <span>{label}</span>
       {value ? <span className="text-right font-mono text-xs">{value}</span> : null}
     </div>
@@ -95,23 +95,35 @@ async function Recent() {
  */
 export function HubNotifications() {
   return (
-    <>
-      <SettingsSection label="The hub: channels">
-        <Suspense fallback={<Skeleton className="h-28 rounded-2xl" />}>
-          <Channels />
+    <SettingsColumns>
+      <SettingsColumn>
+        <SettingsSection label="What the hub sends">
+          <Suspense fallback={<SectionShape rows={2} />}>
+            <Settle>
+              <Channels />
+            </Settle>
+          </Suspense>
+        </SettingsSection>
+        <Suspense fallback={<SectionShape label="Daily check" rows={3} />}>
+          <Settle>
+            <DailyCheck />
+          </Settle>
         </Suspense>
-      </SettingsSection>
-      <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
-        <ComingUp />
-      </Suspense>
-      <Suspense fallback={<Skeleton className="h-32 rounded-2xl" />}>
-        <DailyCheck />
-      </Suspense>
-      <SettingsSection label="Recently sent" note="Accepted means the push service took it. Your iPhone decides whether it shows.">
-        <Suspense fallback={<Skeleton className="h-40 rounded-2xl" />}>
-          <Recent />
+      </SettingsColumn>
+      <SettingsColumn second>
+        <Suspense fallback={<SectionShape label="Coming up" rows={4} />}>
+          <Settle>
+            <ComingUp />
+          </Settle>
         </Suspense>
-      </SettingsSection>
-    </>
+        <SettingsSection label="Recently sent" note="Accepted means the push service took it. Your iPhone decides whether it shows.">
+          <Suspense fallback={<SectionShape rows={3} />}>
+            <Settle>
+              <Recent />
+            </Settle>
+          </Suspense>
+        </SettingsSection>
+      </SettingsColumn>
+    </SettingsColumns>
   );
 }

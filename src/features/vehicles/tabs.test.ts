@@ -61,7 +61,7 @@ describe("old and odd addresses (every ?tab= value, C150)", () => {
   });
 
   it("keeps the open record's sheet through an old address, and drops the search and category that only Documents knew", () => {
-    // ?tab=renewals&kind=insurance&q=policy&item=... : kind and q are not passed in at all, only the item survives.
+    // ?tab=renewals&kind=insurance&item=... : kind is not passed in at all, only the item survives.
     expect(landOnTab({ tab: "renewals", item: ITEM }, true)).toEqual({ tab: "overview", redirect: { params: { item: ITEM }, hash: `#${RENEWALS_ANCHOR}` } });
     expect(landOnTab({ tab: "services", item: "service:abc" }, true).redirect?.params).toEqual({ item: "service:abc" });
     expect(landOnTab({ tab: "nonsense", item: ITEM }, true).redirect?.params).toEqual({ item: ITEM });
@@ -76,16 +76,16 @@ describe("old and odd addresses (every ?tab= value, C150)", () => {
 
 describe("the address an old link moves to (redirectAddress)", () => {
   const canonical = "/vehicles/cab-1234";
-  const go = (query: { tab?: string; q?: string; kind?: string; item?: string }, wrongId = false, canSee = true) => redirectAddress({ canonical, wrongId, query, landing: landOnTab(query, canSee) });
+  const go = (query: { tab?: string; kind?: string; item?: string }, wrongId = false, canSee = true) => redirectAddress({ canonical, wrongId, query, landing: landOnTab(query, canSee) });
 
   it("sends every old combination to the Overview of the plate address", () => {
     expect(go({ tab: "services" })).toBe("/vehicles/cab-1234#services");
     expect(go({ tab: "renewals" })).toBe("/vehicles/cab-1234#renewals");
     expect(go({ tab: "renewals", kind: "insurance" })).toBe("/vehicles/cab-1234#renewals");
-    expect(go({ tab: "renewals", q: "policy" })).toBe("/vehicles/cab-1234#renewals");
-    expect(go({ tab: "renewals", kind: "license", q: "x y" })).toBe("/vehicles/cab-1234#renewals");
-    expect(go({ tab: "services", q: "oil", kind: "x" })).toBe("/vehicles/cab-1234#services");
-    expect(go({ tab: "nonsense", q: "a", kind: "b" })).toBe("/vehicles/cab-1234");
+    expect(go({ tab: "renewals" })).toBe("/vehicles/cab-1234#renewals");
+    expect(go({ tab: "renewals", kind: "license" })).toBe("/vehicles/cab-1234#renewals");
+    expect(go({ tab: "services", kind: "x" })).toBe("/vehicles/cab-1234#services");
+    expect(go({ tab: "nonsense", kind: "b" })).toBe("/vehicles/cab-1234");
   });
 
   it("works through the id-to-plate move too, in one hop, keeping the sheet", () => {
@@ -94,7 +94,7 @@ describe("the address an old link moves to (redirectAddress)", () => {
   });
 
   it("still keeps the whole query when only the id is old (Documents, Overview)", () => {
-    expect(go({ tab: "documents", kind: "insurance", q: "a b" }, true)).toBe("/vehicles/cab-1234?tab=documents&kind=insurance&q=a+b");
+    expect(go({ tab: "documents", kind: "insurance" }, true)).toBe("/vehicles/cab-1234?tab=documents&kind=insurance");
     expect(go({ item: ITEM }, true)).toBe(`/vehicles/cab-1234?item=${encodeURIComponent(ITEM)}`);
     expect(go({}, true)).toBe("/vehicles/cab-1234");
   });
@@ -102,11 +102,11 @@ describe("the address an old link moves to (redirectAddress)", () => {
   it("does not move a good address", () => {
     expect(go({})).toBeNull();
     expect(go({ tab: "overview", item: ITEM })).toBeNull();
-    expect(go({ tab: "documents", kind: "book", q: "z" })).toBeNull();
+    expect(go({ tab: "documents", kind: "book" })).toBeNull();
   });
 
   it("moves a person who may not see Documents off ?tab=documents, to the Overview", () => {
-    expect(go({ tab: "documents", kind: "book", q: "z" }, false, false)).toBe("/vehicles/cab-1234");
+    expect(go({ tab: "documents", kind: "book" }, false, false)).toBe("/vehicles/cab-1234");
   });
 });
 

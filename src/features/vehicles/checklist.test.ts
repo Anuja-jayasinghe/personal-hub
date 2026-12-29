@@ -107,13 +107,13 @@ describe("the new-vehicle checklist", () => {
 
 describe("the line under the checklist", () => {
   it("names the oil-change months from the rule in force", () => {
-    expect(checklistFootnote({ service: true, reading: true }, 6)).toBe("A service or an odometer reading can come any time from Add. The first oil change sets the 6-month marker.");
+    expect(checklistFootnote({ service: true, reading: true }, 6)).toBe("A service or an odometer reading can come any time from Add. The first engine oil change sets the 6-month marker.");
     expect(checklistFootnote({ service: true, reading: true }, 4)).toContain("4-month marker");
   });
 
   it("only says what the person can do", () => {
     expect(checklistFootnote({ service: false, reading: true }, 6)).toBe("An odometer reading can come any time from Add.");
-    expect(checklistFootnote({ service: true, reading: false }, 6)).toBe("A service can come any time from Add. The first oil change sets the 6-month marker.");
+    expect(checklistFootnote({ service: true, reading: false }, 6)).toBe("A service can come any time from Add. The first engine oil change sets the 6-month marker.");
     expect(checklistFootnote({ service: false, reading: false }, 6)).toBeNull();
   });
 });

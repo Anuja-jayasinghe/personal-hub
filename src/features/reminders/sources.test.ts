@@ -87,11 +87,11 @@ describe("reminder sources with a database passed in", () => {
     for (const i of loaded.flatMap((l) => l.items)) expect(i.href).not.toMatch(/tab=/);
   });
 
-  it("a service whose date is the oil-change marker is called 'Oil change' on Home and Reminders, whatever its type was typed as or called (V.4)", async () => {
+  it("a service whose date is the oil-change marker is called 'Engine oil change' on Home and Reminders, whatever its type was typed as or called (V.4)", async () => {
     const { loaded } = await loadSources(reminderSources, { db, today: TODAY });
     const services = loaded.find((l) => l.key === "vehicle-services")!.items;
-    // The typed "oil CHANGE" and the demo's "Full service" (an oil-change type too) both read "Oil change · <nickname>".
-    expect(services.find((i) => i.id === `service:${oilServiceId}`)!.title).toMatch(/^Oil change · /);
+    // The typed "oil CHANGE" and the demo's "Full service" (an oil-change type too) both read "Engine oil change · <nickname>".
+    expect(services.find((i) => i.id === `service:${oilServiceId}`)!.title).toMatch(/^Engine oil change · /);
     const full = services.filter((i) => i.title.startsWith("Full service"));
     expect(full).toEqual([]); // no due "Full service" is ever worded as one: its date is the oil marker
     // Any other type keeps its own name.
@@ -103,7 +103,7 @@ describe("reminder sources with a database passed in", () => {
     const services = loaded.find((l) => l.key === "vehicle-services")!.items;
     const typed = services.find((i) => i.title.startsWith("Chain job"))!;
     expect(typed.notice?.what).toBe("Service");
-    expect(services.find((i) => i.id === `service:${oilServiceId}`)!.notice?.what).toBe("Oil change");
+    expect(services.find((i) => i.id === `service:${oilServiceId}`)!.notice?.what).toBe("Engine oil change");
     for (const i of services) expect(appConfig.vehicles.serviceTypes.filter((t) => t !== "Other").concat("Service")).toContain(i.notice?.what);
 
     const text = previewUpcoming(services, TODAY, new Set(), 15)

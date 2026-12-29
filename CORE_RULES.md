@@ -47,10 +47,11 @@ Rule status: **Current** means supported by current owner-approved product inten
 
 | ID | Status | Rule |
 | --- | --- | --- |
-| ELEC-001 | Current | Meter readings are entered by a person; the system does not read meters automatically. Each meter is cumulative kWh, a reading is the whole units on its five digits (an older one with a decimal counts as its whole part), and a reading cannot be lower than its previous valid reading unless the record explicitly models a meter replacement. |
-| ELEC-002 | Current | The household has two meters and only one is live at a time. The configured slab rule keeps one meter at or below 120 units and permits the other up to 180; the first meter to pass 120 becomes the 180-unit meter for that cycle. |
-| ELEC-003 | Current | Each meter shows the units used since its last bill, its limit, how far it is from it (a filling rim, warming colour and words), whether it is live, and its latest reading (C220, C242, C377). A line under the meters gives slab advice and says when a meter check is due. Calculations must be explainable from recorded readings and the configured rule. |
-| ELEC-004 | Current | In the paired-reading form, if one meter is left blank and has a valid latest reading on or before the chosen reading date, suggest that value for the same day. Highlight the suggestion and require the user to review it before saving; allow editing it. Never silently save a carried-forward value. If there is no valid prior reading, ask the user to enter it. |
+| ELEC-001 | Current | Meter readings are entered by a person; the system does not read meters automatically. Each meter is cumulative kWh, a reading is the whole units on its five digits (an older one with a decimal counts as its whole part), and a reading cannot be lower than its previous valid reading. There is no "meter replaced" option: a new physical meter is added as a new meter and the old one archived (C421). A swap found in older data still counts correctly. |
+| ELEC-002 | Current | The household has two meters and only one is live at a time. The configured slab rule keeps one meter at or below 120 units and permits the other up to 180; the first meter to pass 120 becomes the 180-unit meter for that cycle. A finished cycle is judged the same way by its totals: the meter that used most may have up to 180, and any other above 120 was over (C413). |
+| ELEC-003 | Current | Each meter shows the units used since its last bill, its limit, how far it is from it (a filling rim, warming colour and words), whether it is live, and its latest reading (C220, C242, C377). A line under the meters gives slab advice only when it needs action: the live meter is near its limit, any meter is over, or none is marked live and one is near; a resting meter near its limit only says "resting" with its units left (C403). A line also says when a meter check is due. Calculations must be explainable from recorded readings and the configured rule. |
+| ELEC-004 | Current | In the paired-reading form every active meter's reading is typed by a person. Nothing is filled in or suggested: the last reading only shows dimmed as a guide. Saving is not possible until every meter has a complete reading that is not lower than its last one (C418, C421). Changing an earlier day always shows every meter; one that was not read that day may be filled in or left empty (C422). |
+| ELEC-006 | Current | The meters always appear in the same order, the first one added on the left (Old Meter, then New Meter), on every page, form and chart. Which meter is live never changes the order (C418). On a phone, where one meter shows at a time, the page opens on the live one (C427). |
 | ELEC-005 | Current | Do not add tariff or cost estimates until the tariff rule is explicitly decided. |
 
 ### Reminders
@@ -60,7 +61,7 @@ Rule status: **Current** means supported by current owner-approved product inten
 | ID | Status | Rule |
 | --- | --- | --- |
 | REM-001 | Current | Reminder dates use the configured app time zone and are derived from active source records. A source supplies a destination link and meaningful item identity. |
-| REM-002 | Current | Notifications are event-driven by the current notification rules: send nothing when there is nothing new, avoid repeats beyond the approved per-item limits, and honor each recipient’s current access and channel settings. C139–C144 supersede the early in-app-only notification decisions. This governs notification delivery, not a navigation shortcut to the Reminders page. |
+| REM-002 | Current | Notifications are event-driven by the current notification rules: send nothing when there is nothing new, avoid repeats beyond the approved per-item limits, and honor each recipient’s current access and channel settings. C139–C144 supersede the early in-app-only notification decisions. This governs notification delivery, not the bell, whose card lists what is due (C461). |
 
 ### Vehicles
 
@@ -69,7 +70,7 @@ Rule status: **Current** means supported by current owner-approved product inten
 | ID | Status | Rule |
 | --- | --- | --- |
 | VEH-001 | Current | Service reminders are date-based. Odometer values are history and validation context only; the system does not issue kilometre-based reminders. |
-| VEH-002 | Current | Renewing a licence, insurance, or emission record creates a new dated record and preserves the previous record as history. |
+| VEH-002 | Current | Renewing a licence, insurance, or emission record creates a new dated record and preserves the previous record as history. Deleting the current record makes the newest one left of that type current again if it has not ended (C452). |
 | VEH-003 | Current | Archived vehicles and superseded renewal records do not produce active vehicle reminders. Do not remove their retained history as a side effect. |
 | VEH-004 | Current | Keep vehicle photos proportional and uncropped unless the owner chooses a crop. Responsive grids may change card size and count per row, but must not stretch the image or individual cards to fill a short row. |
 

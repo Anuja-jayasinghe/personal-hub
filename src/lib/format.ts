@@ -67,3 +67,10 @@ const monthFormatter = new Intl.DateTimeFormat(locale, { month: "short", year: "
 export function formatMonth(month: string): string {
   return monthFormatter.format(new Date(`${month}-01T00:00:00Z`));
 }
+
+const monthNameFormatter = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" });
+
+/** The name of a "YYYY-MM" month, e.g. "October". */
+export function monthName(month: string): string {
+  return monthNameFormatter.format(new Date(`${month}-01T00:00:00Z`));
+}

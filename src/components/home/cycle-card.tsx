@@ -36,7 +36,7 @@ export function CycleCard({ period, meters, low, high, cycleDays, today, classNa
             </g>
           </svg>
           {[low, high].map((limit) => (
-            <span key={limit} aria-hidden className="absolute right-0 -translate-y-1/2 font-mono text-[11px] text-muted-foreground" style={{ top: `${(y(limit) / 114) * 100}%` }}>
+            <span key={limit} aria-hidden className="absolute right-0 -translate-y-1/2 font-mono text-[0.6875rem] text-muted-foreground" style={{ top: `${(y(limit) / 114) * 100}%` }}>
               {limit / 100}
             </span>
           ))}

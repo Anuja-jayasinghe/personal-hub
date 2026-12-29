@@ -143,7 +143,7 @@ let them see, push only (no email, ever, and never a sign-up request). **One mig
 (code first) a stranger's first sign-in (the insert that records them as waiting), "Add person" and Settings › People
 all fail until it is applied. Only an existing person's sign-in, a person's own page (it cannot say "paused") and the
 owners' daily run (it carries on without the people) survive. So: migrate first, then merge. No new setting. A person turns pushes on at
-`/notifications` (profile menu or More), on `hub.anujajay.com` and with the hub on their iPhone's Home Screen; the owner
+the bell on any page, on `hub.anujajay.com` and with the hub on their iPhone's Home Screen; the owner
 sees each person's devices in Settings › People and can switch a person's notifications off there.
 
 ## End-to-end test (`pnpm e2e`, C121)

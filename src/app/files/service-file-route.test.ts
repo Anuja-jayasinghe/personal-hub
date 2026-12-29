@@ -16,6 +16,7 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ unstable_cache: (make: unknown) => make }));
 vi.mock("@/db/read", () => ({
   readDb: async () => ({ select: () => ({ from: () => ({ where: async () => [{ cover: state.cover }] }) }) }),
 }));
@@ -47,7 +48,9 @@ it("resizes a private cover and checks access again before sending a 304", async
   state.download.mockResolvedValue({ data: new Blob([new Uint8Array(original)]) });
   state.auth = { status: "ok", access: person(["vehicles", "see"]) };
   const response = await call("?cover=card");
-  expect(response.headers.get("cache-control")).toBe("private, no-cache");
+  // One hour in this browser only (C440). Varying by the sign-in cookie would undo it in Safari.
+  expect(response.headers.get("cache-control")).toBe("private, max-age=3600");
+  expect(response.headers.get("vary")).toBeNull();
   expect(await sharp(await response.arrayBuffer()).metadata()).toMatchObject({ format: "webp", width: 640, height: 320 });
   const repeat = await call("?cover=card");
   expect(repeat.headers.get("server-timing")).toMatch(/^cover-cache;/);

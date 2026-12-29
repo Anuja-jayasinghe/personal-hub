@@ -43,7 +43,7 @@ describe("the Documents tab's papers", () => {
     expect(papers.flatMap((p) => p.files).some((f) => f.fileName.startsWith("DM-"))).toBe(false);
     const bike = await loadVehiclePapers(DEMO_VEHICLES.bike, null);
     expect(bike.papers.filter((p) => p.serviceId).map((p) => p.serviceId)).toEqual([demoId(9, 5)]);
-    expect(bike.papers.filter((p) => p.serviceId)[0].name).toBe("Service · Oil change");
+    expect(bike.papers.filter((p) => p.serviceId)[0].name).toBe("Service · Engine oil change");
     expect(bike.papers.flatMap((p) => p.files).some((f) => f.fileName.startsWith("DEM-"))).toBe(false);
   });
 

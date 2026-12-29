@@ -1,7 +1,7 @@
 "use client";
 
 import { FileText, Gauge, Wrench } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { SheetBody, SheetPanel } from "@/components/shared/sheet-button";
 import { BOARD_BUTTON } from "@/components/vehicles/board-button";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { ServiceForm } from "@/components/vehicles/service-form";
 import type { AddChoices } from "@/features/vehicles/add-menu";
 import { addOdometerReading } from "@/features/vehicles/odometer-actions";
 import { createService } from "@/features/vehicles/service-actions";
+import type { OdometerPoint } from "@/features/vehicles/odometer";
 import type { PaperContext } from "@/features/vehicles/paper-flow";
 import type { OilRules } from "@/features/vehicles/service-logic";
 
@@ -20,7 +21,7 @@ type Choice = "paper" | "service" | "reading";
 
 /** The choices in the board's order (C350). */
 const OPTIONS: { key: Choice; title: string; hint: string; icon: ReactNode }[] = [
-  { key: "service", title: "A service", hint: "Oil change, repairs", icon: <Wrench aria-hidden className="size-5" /> },
+  { key: "service", title: "A service", hint: "Engine oil change, repairs", icon: <Wrench aria-hidden className="size-5" /> },
   { key: "reading", title: "An odometer reading", hint: "Today's km, with its date", icon: <Gauge aria-hidden className="size-5" /> },
   { key: "paper", title: "A paper", hint: "Licence, insurance, emission test, invoice", icon: <FileText aria-hidden className="size-5" /> },
 ];
@@ -34,14 +35,14 @@ function ChoiceList({ choices, onPick }: { choices: AddChoices; onPick: (pick: C
           <button
             type="button"
             onClick={() => onPick(o.key)}
-            className="flex min-h-14 w-full items-center gap-3 rounded-xl px-2 py-2 text-left outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-[3.875rem] w-full items-center gap-3.5 rounded-2xl px-3 py-2 text-left outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span aria-hidden className="flex w-6 shrink-0 justify-center">
               {o.icon}
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="text-sm font-semibold">{o.title}</span>
-              <span className="text-[12.5px] leading-snug text-muted-foreground">{o.hint}</span>
+              <span className="text-[0.78125rem] leading-snug text-muted-foreground">{o.hint}</span>
             </span>
           </button>
         </li>
@@ -65,6 +66,7 @@ export function VehicleAddMenu({
   serviceTypes,
   defaultDate,
   oil,
+  points,
 }: {
   vehicleId: string;
   vehicleName: string;
@@ -75,13 +77,20 @@ export function VehicleAddMenu({
   /** Today, "YYYY-MM-DD" in the app time zone. */
   defaultDate: string;
   oil: OilRules;
+  /** Every dated km of the vehicle, for the odometer form. */
+  points: readonly OdometerPoint[];
 }) {
   // Two menus (a phone sheet and a desktop popover) sit in the page and CSS shows one; each has its own open state.
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [wideOpen, setWideOpen] = useState(false);
   const [form, setForm] = useState<Choice | null>(null);
+  // The form grows out of the button that is on the screen (C436).
+  const phoneButton = useRef<HTMLButtonElement>(null);
+  const wideButton = useRef<HTMLButtonElement>(null);
+  const pressed = useRef<HTMLElement>(null);
 
   const pick = (p: Choice) => {
+    pressed.current = phoneOpen ? phoneButton.current : wideButton.current;
     setPhoneOpen(false);
     setWideOpen(false);
     setForm(p);
@@ -93,17 +102,17 @@ export function VehicleAddMenu({
     <>
       <div className="contents md:hidden">
         <Sheet open={phoneOpen} onOpenChange={setPhoneOpen}>
-          <SheetTrigger render={<Button type="button" className={BOARD_BUTTON} />}>
+          <SheetTrigger ref={phoneButton} render={<Button type="button" className={BOARD_BUTTON} />}>
             + Add
           </SheetTrigger>
-          <SheetBody title="What happened?" crumb={crumb} close={() => setPhoneOpen(false)}>
+          <SheetBody title="What happened?" crumb={crumb} bare close={() => setPhoneOpen(false)}>
             <ChoiceList choices={choices} onPick={pick} />
           </SheetBody>
         </Sheet>
       </div>
       <div className="hidden md:contents">
         <Popover open={wideOpen} onOpenChange={setWideOpen}>
-          <PopoverTrigger render={<Button type="button" className={BOARD_BUTTON} />}>
+          <PopoverTrigger ref={wideButton} render={<Button type="button" className={BOARD_BUTTON} />}>
             + Add
           </PopoverTrigger>
           <PopoverContent align="end" aria-label="What happened?">
@@ -115,9 +124,9 @@ export function VehicleAddMenu({
         </Popover>
       </div>
 
-      {choices.paper ? <PaperPanel ctx={paper} open={form === "paper"} onOpenChange={(o) => (o ? setForm("paper") : closeForm())} /> : null}
+      {choices.paper ? <PaperPanel growFrom={pressed} ctx={paper} open={form === "paper"} onOpenChange={(o) => (o ? setForm("paper") : closeForm())} /> : null}
       {choices.service ? (
-        <SheetPanel open={form === "service"} onOpenChange={(o) => (o ? setForm("service") : closeForm())} title="Add a service" crumb={`/ ${vehicleName} / New service`}>
+        <SheetPanel growFrom={pressed} open={form === "service"} onOpenChange={(o) => (o ? setForm("service") : closeForm())} title="Add a service" crumb={`/ ${vehicleName} / New service`} bare>
           {(close) => (
             <ServiceForm action={createService} serviceTypes={serviceTypes} vehicleId={vehicleId} defaultDate={defaultDate} oil={oil} canAttach={paper.can.files} onDone={close} />
           )}
@@ -125,13 +134,14 @@ export function VehicleAddMenu({
       ) : null}
       {choices.reading ? (
         <SheetPanel
+          growFrom={pressed}
           open={form === "reading"}
           onOpenChange={(o) => (o ? setForm("reading") : closeForm())}
           title="Odometer reading"
           crumb={`/ ${vehicleName} / Odometer`}
-          description="With the date you read it, so an old number is never mistaken for today's."
+          bare
         >
-          {(close) => <OdometerForm action={addOdometerReading} vehicleId={vehicleId} defaultDate={defaultDate} onDone={close} />}
+          {(close) => <OdometerForm action={addOdometerReading} vehicleId={vehicleId} points={points} today={defaultDate} onDone={close} />}
         </SheetPanel>
       ) : null}
     </>

@@ -1,15 +1,15 @@
 import { allows, AREAS, type Access, type Area, type Level } from "@/features/people/access";
 
 /**
- * What a person is told about, in words, for their own notifications page (Notifications N.5, DECISIONS
+ * What a person is told about, in words, for the foot of the bell's card (Notifications N.5, DECISIONS
  * C144). Pure. It restates the rules the run applies (`itemsFor` and `eventsFor` in recipients.ts, the
  * steps in steps.ts) from the person's grants, so what the page promises matches what is sent. People
  * get pushes only, never email.
  *
- * The rule, exactly: what the Reminders page would show them.
+ * The rule, exactly: what the bell's list would show them.
  *  - Due dates (vehicles, electricity bills, bills) need the Reminders section AND the item's own
  *    section, both at See. Without Reminders nothing about due dates is sent, because the page a batch
- *    opens would be "not found" for them.
+ *    opens would show them nothing.
  *  - Electricity events depend only on Electricity readings: slab limits at Read only, "reading due" at Edit.
  */
 export type Topic = {

@@ -18,9 +18,41 @@
   --vehicle-card-min: 17rem;
 }
 
-.vehicle-grid--quad {
-  /* A small fleet: two across on a computer. */
-  --vehicle-card-min: 28rem;
+/* A small fleet (two to six): two across, as drawn (C433). */
+@media (min-width: 48rem) {
+  .vehicle-grid--quad {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* More than one row: the pictures are only as tall as lets two rows show on one screen, never lower than drawn. */
+  .vehicle-grid--rows .vehicle-pic {
+    max-height: max(15.625rem, calc((100svh - 17.125rem) / 2));
+  }
+}
+
+/* Four small tiles on a laptop: a smaller plate, so it does not cover the vehicle. */
+@media (min-width: 48rem) and (max-width: 91.99rem) {
+  .vehicle-grid--balanced .vehicle-pic + * {
+    scale: 0.8;
+  }
+}
+
+/* On a large screen: three across, then four, as soon as there are enough vehicles for two rows of them. */
+@media (min-width: 92rem) {
+  .vehicle-grid--balanced {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* The two rows fill the screen, whatever its height (C435); on a very tall window a picture stops near square. */
+  .vehicle-grid--rows .vehicle-pic {
+    aspect-ratio: auto;
+    height: clamp(15.625rem, calc((100svh - 17.125rem) / 2), 23.5vw);
+    max-height: none;
+  }
+
+  .vehicle-grid--trio {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .vehicle-grid--dense {

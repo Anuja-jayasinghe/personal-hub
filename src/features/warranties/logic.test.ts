@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coverEnd, kindOf, leadCover, lengthWords, shownLength, warrantyAnswer, warrantyLine, warrantyState } from "./logic";
+import { coverEnd, leadCover, lengthWords, shownLength, warrantyAnswer, warrantyLine, warrantyState } from "./logic";
 
 const today = "2026-12-20";
 const day = (ymd: string) => ymd;
@@ -36,9 +36,6 @@ describe("warrantyState (C279, C283)", () => {
     expect(warrantyAnswer("2026-01-01", today, day).head).toBe("No warranty");
     expect(warrantyAnswer(null, today, day).head).toBe("Warranty not set");
     expect([12, 24, 18, 1].map(lengthWords)).toEqual(["1 year", "2 years", "18 months", "1 month"]);
-  });
-  it("treats an unknown kind as other", () => {
-    expect([kindOf("tv"), kindOf("Appliance"), kindOf(null)]).toEqual(["tv", "other", "other"]);
   });
 });
 

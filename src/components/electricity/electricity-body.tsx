@@ -15,17 +15,19 @@ import { sortReadings, toReading, wholeUnits } from "@/features/electricity/usag
 import { toCents } from "@/lib/decimal";
 
 /** "Read the meters": one button reads every active meter (C209). Nothing when there is none to read or the person may not. */
-export function ReadMeters({ meters, readings, live, can, today, place }: { meters: ElectricityMeter[]; readings: ElectricityReading[]; live: LiveMeter | null; can: { addReadings: boolean; switchLive?: boolean }; today: string; place: "header" | "page" }) {
+export function ReadMeters({ meters, readings, bills, rules, live, can, today, place }: { meters: ElectricityMeter[]; readings: ElectricityReading[]; bills: ElectricityBill[]; rules: HubRules; live: LiveMeter | null; can: { addReadings: boolean; switchLive?: boolean }; today: string; place: "header" | "page" }) {
   if (!can.addReadings || meters.length === 0) return null;
   return (
     <AddBothReadingsButton
       place={place}
+      rules={limitRulesFromConfig(rules)}
       defaultDate={today}
       liveId={live?.meterId ?? null}
       askLive={can.switchLive}
-      meters={meters.map((m, i) => {
+      meters={meters.map((m) => {
+        const { usage } = describeMeter({ bills: bills.filter((b) => b.meterId === m.id), readings: readings.filter((r) => r.meterId === m.id), today, cycleDays: rules.billingCycleDays });
         const newest = sortReadings(readings.filter((r) => r.meterId === m.id).map(toReading)).at(-1);
-        return { id: m.id, name: m.name, toneIndex: i, lastValue: newest?.value ?? null, lastDate: newest?.date ?? null };
+        return { id: m.id, name: m.name, lastValue: newest?.value ?? null, lastDate: newest?.date ?? null, used: limitInputFromUsage(m.id, usage).used };
       })}
     />
   );
@@ -114,9 +116,6 @@ export function ElectricityBody({
     today,
   );
 
-  // The live meter first, as on Home: the phone shows one and the edge of the next.
-  const ordered = [...meters].sort((a, b) => Number(live?.meterId === b.id) - Number(live?.meterId === a.id));
-
   return (
     <>
       {meters.length === 0 ? (
@@ -126,7 +125,7 @@ export function ElectricityBody({
         />
       ) : (
         <ElectricityOverview
-          meters={ordered}
+          meters={meters}
           periods={periods}
           data={data}
           limits={showArchived ? { ...limits, advice: null, meters: meters.map((m) => limitFor(m.id)) } : limits}
@@ -137,7 +136,7 @@ export function ElectricityBody({
           liveControlFor={liveControlFor}
           cycleDays={rules.billingCycleDays}
           nearUnits={rules.nearUnits}
-          action={showArchived ? null : <ReadMeters place="page" meters={meters} readings={readings} live={live} can={can} today={today} />}
+          action={showArchived ? null : <ReadMeters place="page" meters={meters} readings={readings} bills={bills} rules={rules} live={live} can={can} today={today} />}
           today={today}
           canEdit={can.editReadings}
         />

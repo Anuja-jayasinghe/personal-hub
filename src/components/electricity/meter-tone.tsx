@@ -23,7 +23,7 @@ export function MeterBadge({ name, className = "" }: { name: string; index?: num
   return (
     <span
       aria-hidden
-      className={`inline-flex h-5 min-w-6 shrink-0 items-center justify-center rounded-md bg-raised px-1 font-mono text-[11px] font-semibold text-foreground ring-1 ring-border ${className}`}
+      className={`inline-flex h-5 min-w-6 shrink-0 items-center justify-center rounded-md bg-raised px-1 font-mono text-[0.6875rem] font-semibold text-foreground ring-1 ring-border ${className}`}
     >
       {badgeLetter(name)}
     </span>

@@ -52,6 +52,7 @@
   --color-destructive: var(--destructive);
   --color-status-overdue: var(--status-overdue);
   --color-status-soon: var(--status-soon);
+  --color-saved: var(--saved);
   --color-status-ok: var(--status-ok);
   --color-covered: var(--covered);
   --color-bank: var(--bank);
@@ -87,13 +88,22 @@
   }
   html {
     @apply font-sans;
+    /* One picture on every screen (C400): up to 1800px (a Mac at 80%) sizes are as designed; on a wider window every
+       rem grows with it, so the big monitor shows the same page, larger. 100% keeps the text size a browser is set to. */
+    font-size: max(100%, 0.8888vw);
     /* The page colour behind everything, so a rubber-band pull at the top or bottom shows the theme and
-       never a white strip; no sideways bounce or swipe-back; a tap flashes a faint blue, not the grey box. */
+       never a white strip; a tap flashes a faint blue, not the grey box. */
     background-color: var(--background);
-    overscroll-behavior-x: none;
     -webkit-tap-highlight-color: color-mix(in srgb, var(--primary) 16%, transparent);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+  }
+  /* Phones and tablets only: no sideways bounce, since a sideways swipe there turns the tabs and the meters. Never on a
+     computer: in Chrome and Edge it also switches off going back with two fingers on the trackpad (C441). */
+  @media (pointer: coarse) {
+    html {
+      overscroll-behavior-x: none;
+    }
   }
   /* No 300 ms wait or double-tap zoom on things you tap (touch-action: manipulation keeps pinch zoom). */
   a,
@@ -150,25 +160,11 @@
     opacity: 1;
   }
 }
-/* Loading shapes wait 0.2 s, so a fast page shows none (C348). */
-@keyframes hub-appear {
+/* A receipt that was just added drops into its place (C286). */
+@keyframes hub-slip {
   from {
+    transform: translateY(-1.625rem) rotate(19deg);
     opacity: 0;
-  }
-}
-/* The warranty tiles are dealt onto the wall (C286). */
-@keyframes hub-deal {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-@keyframes hub-shimmer {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(100%);
   }
 }
 
@@ -185,6 +181,8 @@
 @keyframes cheque-jolt { 0%, 50% { transform: none; } 58% { transform: translateY(3px) scale(0.991); } 72% { transform: translateY(-1px) scale(1.002); } 100% { transform: none; } }
 @keyframes cheque-sign { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes cheque-ink { from { opacity: 0; transform: translateY(3px); } }
+/* The tick on a button that has saved (C418). */
+@keyframes hub-tick { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 /* The drawn meter: current in the supply wire, and the mark going round the disc. */
 @keyframes hub-feed {
   to {
@@ -199,9 +197,66 @@
     stroke-dashoffset: -320;
   }
 }
+/* A fresh load (C407): the meters wait blank and white until their wheels count up, so the finished figures are
+   never seen first. On an ordinary refresh the register stays as it is (C408). If no script comes, they show after 5 s all the same. */
+[data-fresh] .hub-meter-figure, [data-fresh="full"] .hub-meter-register { opacity: 0; animation: hub-meter-late 0s 5s forwards; }
+[data-fresh] .hub-meter-heat { stroke: var(--foreground); }
+[data-fresh] .hub-meter-tint { fill: #101010; }
+@keyframes hub-meter-late {
+  to {
+    opacity: 1;
+  }
+}
 @keyframes hub-ring {
   to {
     stroke-dashoffset: 100;
+  }
+}
+
+/* The Electricity charts (C413, C414): the lines are uncovered from the first day on, dots and names with them, and the
+   bars grow from the ground one month after the other, their figures last. Once,
+   when the chart comes into view, and the lines again for each month picked. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .hub-line-in { animation: hub-line-in 1100ms cubic-bezier(0.45, 0.05, 0.2, 1) both paused; }
+  .hub-bar-in { transform-origin: bottom; animation: hub-bar-in 750ms cubic-bezier(0.2, 0.9, 0.25, 1) both paused; }
+  .hub-figure-in { animation: hub-figure-in 250ms ease-out both paused; }
+  [data-seen] :is(.hub-line-in, .hub-bar-in, .hub-figure-in) { animation-play-state: running; }
+}
+/* What is pointed at in the cycle chart (C415): the ring runs along the line from one reading
+   to the next, and the bubble goes with it. */
+@media (prefers-reduced-motion: no-preference) {
+  .hub-glide { transition: left 140ms ease-out, top 140ms ease-out, translate 140ms ease-out; }
+}
+@keyframes hub-line-in {
+  from { clip-path: inset(-1rem 100% -1rem -1rem); }
+  to { clip-path: inset(-1rem -7rem -1rem -1rem); }
+}
+@keyframes hub-bar-in {
+  from { transform: scaleY(0); }
+}
+@keyframes hub-figure-in {
+  from { opacity: 0; }
+}
+
+/* A list that scrolls inside its card fades at the lower edge while there is more below (C412). A list that fits, and a
+   browser without scroll timelines, shows no fade. */
+@property --hub-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.hub-scroll-fade {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--hub-fade)), transparent);
+  animation: hub-scroll-fade linear;
+  animation-timeline: scroll(self);
+}
+@keyframes hub-scroll-fade {
+  from,
+  85% {
+    --hub-fade: 2.5rem;
+  }
+  to {
+    --hub-fade: 0px;
   }
 }
 
@@ -300,12 +355,24 @@
     left: 12%;
   }
 }
-@keyframes hub-digit-roll {
+
+/* The ALL PAID stamp comes down on the invoice (C429). */
+@keyframes hub-all-paid {
   from {
-    transform: translateY(110%);
+    opacity: 0;
+    scale: 1.7;
   }
 }
 
+/* An opened bill unfolds on the phone's receipt (board Bm). */
+@keyframes hub-unfold {
+  from {
+    grid-template-rows: 0fr;
+  }
+  to {
+    grid-template-rows: 1fr;
+  }
+}
 @keyframes hub-roll-in {
   from {
     opacity: 0;
@@ -380,5 +447,120 @@
   [data-wake] > main > div > :nth-child(3) { animation-delay: 0.045s; }
   [data-wake] > main > div > :nth-child(4) { animation-delay: 0.068s; }
 }
+/* The opening mark stands on the page, where the loader had it, until the flight takes it from there (C472). Only
+   when the loader was seen: --hub-opened becomes 1 once a computer has waited 0.6 seconds, a phone 0.3. The endless
+   transition keeps the value the page came with, so that a mark never appears later. A script that is very late
+   finds it faded out, and the menu's own mark there instead. */
+@property --hub-opened {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.hub-hold { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  body { animation: hub-opened 1ms 0.3s both; }
+  [data-wake="held"] > .hub-hold {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    fill: #e8f1ff;
+    opacity: var(--hub-opened);
+    transition: opacity 99999s;
+    animation: hub-hold-out 0.2s 0.8s forwards;
+  }
+  [data-wake="held"] [data-hub-home] {
+    opacity: calc(1 - var(--hub-opened));
+    transition: opacity 99999s;
+    animation: hub-hold-in 0.2s 0.8s forwards;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (pointer: fine) {
+  body { animation-delay: 0.6s; }
+}
+@keyframes hub-opened { from { --hub-opened: 0; } to { --hub-opened: 1; } }
+@keyframes hub-hold-out { to { opacity: 0; } }
+@keyframes hub-hold-in { to { opacity: 1; } }
 @keyframes hub-wake-bar { from { opacity: 0; } }
 @keyframes hub-wake-part { from { opacity: 0; translate: 0 8px; } }
+
+/* Bills are written on paper: no browser arrows in a slip's number fields (C426). */
+#bill-items input[type="number"] {
+  appearance: textfield;
+}
+#bill-items input[type="number"]::-webkit-inner-spin-button,
+#bill-items input[type="number"]::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+/* A wrong field in the hub's own way, instead of the browser's bubble (C436; components/shell/field-errors.tsx): the
+   field turns red and nudges once, and its label writes the words under it. A date or a file is the button beside its
+   unseen field. A form's own message, from the server, looks the same. */
+:is(input, select, textarea)[data-wrong]:not([type="date"], [type="file"]),
+span:has(> [type="date"][data-wrong]) > button,
+label:has(> [type="file"][data-wrong]) {
+  border-color: var(--destructive);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 22%, transparent);
+}
+[data-wrong-words]::after,
+p[role="alert"].text-destructive {
+  padding-left: 1.3125rem;
+  color: var(--destructive);
+  background: var(--wrong-mark) 0 0.125rem / 0.9375rem 0.9375rem no-repeat;
+  font-size: 0.8125rem;
+  line-height: 1.1875rem;
+  font-weight: 500;
+}
+[data-wrong-words]::after {
+  content: attr(data-wrong-words);
+  display: block;
+  margin-top: 0.125rem;
+  text-align: left;
+  text-transform: none;
+}
+label:has(> [type="file"][data-wrong]) {
+  flex-wrap: wrap;
+  padding-block: 0.625rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(input, select, textarea)[data-wrong]:not([type="date"], [type="file"]),
+  span:has(> [type="date"][data-wrong]) > button,
+  label:has(> [type="file"][data-wrong]) {
+    animation: hub-nudge 0.32s ease-out;
+  }
+  [data-wrong-words]::after,
+  p[role="alert"].text-destructive {
+    animation: hub-wrong 0.24s ease-out;
+  }
+}
+@keyframes hub-nudge {
+  20% {
+    translate: -4px;
+  }
+  50% {
+    translate: 3px;
+  }
+  80% {
+    translate: -1px;
+  }
+}
+@keyframes hub-wrong {
+  from {
+    opacity: 0;
+    max-height: 0;
+    translate: 0 -0.25rem;
+  }
+  to {
+    max-height: 4rem;
+  }
+}
+
+/* Clerk's account window: no picture to upload, people pick a character of ours instead (C466). The whole row goes, with
+   its "Recommended size" line, which has no name of its own to hide it by. */
+:has(> * > .cl-avatarImageActions) {
+  display: none;
+}

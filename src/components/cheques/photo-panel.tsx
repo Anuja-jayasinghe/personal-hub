@@ -29,7 +29,7 @@ export async function sendPhoto(id: string, side: Side, chosen: File) {
 /** A button that is really a file picker. */
 function Pick({ label, accept, busy, onFile, className }: { label: string; accept: string; busy: boolean; onFile: (file: File) => void; className?: string }) {
   return (
-    <label className={cn("flex min-h-[60px] cursor-pointer items-center justify-center rounded-[14px] border border-dashed border-input px-3 text-[13px] font-semibold has-focus-visible:ring-2 has-focus-visible:ring-ring", busy && "pointer-events-none opacity-60", className)}>
+    <label className={cn("flex min-h-[3.75rem] cursor-pointer items-center justify-center rounded-[0.875rem] border border-dashed border-input px-3 text-[0.8125rem] font-semibold has-focus-visible:ring-2 has-focus-visible:ring-ring", busy && "pointer-events-none opacity-60", className)}>
       {busy ? "Uploading…" : label}
       <input
         type="file"
@@ -52,17 +52,25 @@ function Picture({ file }: { file: ChequeFile }) {
     // eslint-disable-next-line @next/next/no-img-element
     <img src={`/files/${file.id}`} alt="" loading="lazy" className="size-full object-cover" />
   ) : (
-    <span className="font-mono text-[9px] text-muted-foreground uppercase">{file.mimeType === "application/pdf" ? "PDF" : "Photo"}</span>
+    <span className="font-mono text-[0.5625rem] text-muted-foreground uppercase">{file.mimeType === "application/pdf" ? "PDF" : "Photo"}</span>
   );
 }
 
 /** Front and back of the cheque, and the bank's return document for a returned one. */
 export function PhotoPanel({ chequeId, photos, document, returned }: { chequeId: string; photos: ChequeFile[]; document: ChequeFile | null; returned: boolean }) {
-  const [open, setOpen] = useState<"front" | "back" | "doc" | null>(null);
+  /** The photo last opened; it stays in its sheet while that closes. */
+  const [open, show] = useState<"front" | "back" | "doc" | null>(null);
+  const [up, setUp] = useState(false);
+  const setOpen = (which: typeof open) => {
+    setUp(which !== null);
+    if (which) show(which);
+  };
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
   const sending = useRef(false);
+  /** The photo that was pressed: it opens out of there (C436). */
+  const pressed = useRef<HTMLButtonElement | null>(null);
   const deleteSoon = useDeleteSoon();
   const sides = photoSides(photos);
 
@@ -106,13 +114,20 @@ export function PhotoPanel({ chequeId, photos, document, returned }: { chequeId:
   const tile = (key: "front" | "back" | "doc", file: ChequeFile | null, name: string, hint: string, add: React.ReactNode) =>
     file ? (
       <UnlessDeleted key={key} id={file.id}>
-        <button type="button" onClick={() => setOpen(key)} className="flex min-h-[60px] items-center gap-3 rounded-[14px] border bg-background px-3 py-2 text-left outline-none hover:border-input focus-visible:ring-2 focus-visible:ring-ring">
-          <span className={cn("flex shrink-0 -rotate-3 items-center justify-center overflow-hidden rounded-[4px] border bg-card", key === "doc" ? "h-12 w-9" : "h-9 w-16")}>
+        <button
+          type="button"
+          onClick={(e) => {
+            pressed.current = e.currentTarget;
+            setOpen(key);
+          }}
+          className="flex min-h-[3.75rem] items-center gap-3 rounded-[0.875rem] border bg-background px-3 py-2 text-left outline-none hover:border-input focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <span className={cn("flex shrink-0 -rotate-3 items-center justify-center overflow-hidden rounded-[0.25rem] border bg-card", key === "doc" ? "h-12 w-9" : "h-9 w-16")}>
             <Picture file={file} />
           </span>
           <span className="min-w-0">
-            <span className="block text-[13px] font-semibold">{name}</span>
-            <span className="block text-[11.5px] text-muted-foreground">{hint}</span>
+            <span className="block text-[0.8125rem] font-semibold">{name}</span>
+            <span className="block text-[0.71875rem] text-muted-foreground">{hint}</span>
           </span>
         </button>
       </UnlessDeleted>
@@ -124,8 +139,8 @@ export function PhotoPanel({ chequeId, photos, document, returned }: { chequeId:
   const name = open === "front" ? "Front photo" : open === "back" ? "Back photo" : "Return document";
 
   return (
-    <div className="flex flex-col gap-2.5 rounded-[18px] border bg-card px-4 py-3.5">
-      <h2 className="text-[13px] font-semibold text-muted-foreground">Photos and documents</h2>
+    <div className="flex flex-col gap-2.5 rounded-[1.125rem] border bg-card px-4 py-3.5">
+      <h2 className="text-[0.8125rem] font-semibold text-muted-foreground">Photos and documents</h2>
       <div className="grid gap-2 md:grid-cols-2">
         {(["front", "back"] as const).map((key) =>
           tile(key, sides[key], key === "front" ? "Front" : "Back", "Tap to see your photo", <Pick key={key} label={key === "front" ? "+ Front photo" : "+ Back photo"} accept={PHOTO_ACCEPT} busy={busy === key} onFile={(f) => run(key, () => sendPhoto(chequeId, key === "front" ? 1 : 2, f))} />),
@@ -138,18 +153,18 @@ export function PhotoPanel({ chequeId, photos, document, returned }: { chequeId:
         </p>
       ) : null}
 
-      <SheetPanel open={Boolean(shown)} onOpenChange={(next) => !next && setOpen(null)} title={name} crumb="/ Cheques">
+      <SheetPanel open={up && Boolean(shown)} onOpenChange={(next) => !next && setOpen(null)} title={name} crumb={`/ ${chequeId} / ${open ?? ""}`} bare growFrom={pressed}>
         {shown ? (
           <div className="flex flex-col gap-3">
             {SHOWN.includes(shown.mimeType) ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={`/files/${shown.id}`} alt={name} className="max-h-[52svh] w-full rounded-xl bg-background object-contain" />
             ) : null}
-            <a href={`/files/${shown.id}`} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "outline", className: "min-h-11 rounded-[14px]" })}>
+            <a href={`/files/${shown.id}`} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "outline", className: "min-h-11 rounded-[0.875rem]" })}>
               Open the file
             </a>
             {open === "front" || open === "back" ? <Pick label="Replace photo" accept={PHOTO_ACCEPT} busy={busy === open} className="min-h-11" onFile={(f) => run(open, () => sendPhoto(chequeId, open === "front" ? 1 : 2, f))} /> : null}
-            <Button type="button" variant="ghost" className="min-h-11 rounded-[14px] text-destructive" onClick={() => remove(shown, name)}>
+            <Button type="button" variant="ghost" className="min-h-11 rounded-[0.875rem] text-destructive" onClick={() => remove(shown, name)}>
               Remove
             </Button>
             {error ? (

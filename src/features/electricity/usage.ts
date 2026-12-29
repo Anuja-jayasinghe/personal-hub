@@ -95,7 +95,7 @@ export function checkReadingFits(
   } else if (before && candidate.value < before.value) {
     return {
       ok: false,
-      error: `That reading is lower than the earlier one (${formatKwh(before.value)} on ${before.date}). If the meter was replaced, tick "Meter replaced" and enter the old meter's final reading.`,
+      error: `That reading is lower than the earlier one (${formatKwh(before.value)} on ${before.date}).`,
     };
   }
 

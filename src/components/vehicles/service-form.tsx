@@ -1,12 +1,12 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { sendToStorage } from "@/components/shared/direct-upload";
+import { FileButton } from "@/components/shared/file-button";
 import { labelClass, labelTextClass } from "@/components/shared/form-styles";
-import { SubmitButton } from "@/components/shared/submit-button";
-import { useKeepValuesOnError } from "@/components/shared/use-keep-values-on-error";
+import { SaveButton } from "@/components/shared/save-button";
+import { useSaveForm } from "@/components/shared/use-save-form";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { ServiceFields, useOilMarker } from "@/components/vehicles/service-fields";
 import type { VehicleService } from "@/db/schema";
 import { uploadAttachment } from "@/features/shared/actions";
@@ -33,9 +33,7 @@ type Props = {
 
 /** Create / edit form for a service record. Works with createService and updateService. */
 export function ServiceForm({ action, serviceTypes, vehicleId, service, defaultDate, oil, canAttach = false, onDone }: Props & { onDone?: () => void }) {
-  const [state, formAction] = useActionState(action, initialActionState);
-  const { formRef, onSubmit: keepValues } = useKeepValuesOnError(state);
-  const listId = `service-types-${service?.id ?? "new"}`;
+  const { formRef, formProps, state, phase, error, ready, finish } = useSaveForm(action, { editing: Boolean(service), onSaved: onDone });
 
   const [serviceDate, setServiceDate] = useState(service?.serviceDate ?? defaultDate ?? "");
   const [serviceType, setServiceType] = useState(service?.serviceType ?? "");
@@ -48,7 +46,8 @@ export function ServiceForm({ action, serviceTypes, vehicleId, service, defaultD
   const fileRef = useRef<HTMLInputElement>(null);
   const chosenFile = useRef<File | null>(null);
   const handled = useRef<ActionState | null>(null);
-  const [uploading, setUploading] = useState(false);
+  // Set while a chosen invoice still has to go up: the button is only "Saved" once that is in too.
+  const [invoiceWaiting, setInvoiceWaiting] = useState(false);
   const [fileProblem, setFileProblem] = useState<string | null>(null);
 
   useEffect(() => {
@@ -56,13 +55,8 @@ export function ServiceForm({ action, serviceTypes, vehicleId, service, defaultD
     handled.current = state;
     const file = chosenFile.current;
     chosenFile.current = null;
-    if (service || !file || !state.id) {
-      if (!service) formRef.current?.reset();
-      onDone?.();
-      return;
-    }
+    if (!file || !state.id) return;
     const serviceId = state.id;
-    setUploading(true);
     (async () => {
       try {
         const sent = await sendToStorage(file, { purpose: "attachment", ownerType: "vehicle_service", ownerId: serviceId });
@@ -73,24 +67,25 @@ export function ServiceForm({ action, serviceTypes, vehicleId, service, defaultD
         fd.set("fileName", sent.fileName);
         const recorded = await uploadAttachment(initialActionState, fd);
         if (!recorded.ok) throw new Error(recorded.error ?? "The invoice could not be saved.");
-        onDone?.();
       } catch (err) {
         // The service itself is saved; say so, and leave "Add the invoice" on its row for another try.
         setFileProblem(err instanceof Error ? err.message : "The invoice did not upload.");
       } finally {
-        setUploading(false);
+        setInvoiceWaiting(false);
       }
     })();
-  }, [formRef, state, service, onDone]);
+  }, [state]);
 
-  const busy = uploading;
   return (
     <form
       ref={formRef}
-      action={formAction}
+      {...formProps}
       onSubmit={(e) => {
-        chosenFile.current = fileRef.current?.files?.[0] ?? null;
-        keepValues(e);
+        if (phase === "idle") {
+          chosenFile.current = fileRef.current?.files?.[0] ?? null;
+          setInvoiceWaiting(chosenFile.current !== null);
+        }
+        formProps.onSubmit(e);
       }}
       className="flex flex-col gap-3"
     >
@@ -98,7 +93,6 @@ export function ServiceForm({ action, serviceTypes, vehicleId, service, defaultD
 
       <ServiceFields
         serviceTypes={serviceTypes}
-        listId={listId}
         serviceDate={serviceDate}
         onServiceDate={setServiceDate}
         serviceType={serviceType}
@@ -108,15 +102,15 @@ export function ServiceForm({ action, serviceTypes, vehicleId, service, defaultD
       />
 
       {canAttach && !service ? (
-        <label className={labelClass}>
+        <div className={labelClass}>
           <span className={labelTextClass}>The invoice (optional): a photo, scan or PDF, up to 10 MB</span>
-          <Input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic,application/pdf,.heic" />
-        </label>
+          <FileButton inputRef={fileRef} accept="image/jpeg,image/png,image/webp,image/heic,application/pdf,.heic" />
+        </div>
       ) : null}
 
-      {state.error ? (
+      {error ? (
         <p role="alert" className="text-sm text-destructive">
-          {state.error}
+          {error}
         </p>
       ) : null}
 
@@ -133,14 +127,10 @@ export function ServiceForm({ action, serviceTypes, vehicleId, service, defaultD
         </div>
       ) : null}
 
-      {fileProblem ? null : service ? (
-        <div>
-          <SubmitButton pendingLabel="Saving…">Save changes</SubmitButton>
-        </div>
-      ) : (
-        <SubmitButton pendingLabel="Saving…" size="lg" className="w-full" disabled={busy}>
-          {busy ? "Uploading the invoice…" : "Save service"}
-        </SubmitButton>
+      {fileProblem ? null : (
+        <SaveButton type="submit" phase={phase === "saved" && invoiceWaiting ? "saving" : phase} disabled={!ready} onSaved={finish}>
+          {service ? "Save changes" : "Save service"}
+        </SaveButton>
       )}
     </form>
   );

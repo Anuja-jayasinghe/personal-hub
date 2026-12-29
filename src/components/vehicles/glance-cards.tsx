@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { Slot } from "@/components/shared/slot";
 import { DaysRing } from "@/components/shared/days-ring";
 import { UnlessDeleted } from "@/components/shared/undo-toast";
+import { glanceCard, glanceGrid } from "@/components/vehicles/hero-shape";
 import { itemHref, kmGlanceWords, type GlanceCard } from "@/features/vehicles/overview";
 
 /**
@@ -11,19 +13,19 @@ import { itemHref, kmGlanceWords, type GlanceCard } from "@/features/vehicles/ov
 export function GlanceCards({ cards, basePath }: { cards: readonly GlanceCard[]; basePath: string }) {
   if (cards.length === 0) return null;
   return (
-    <section aria-label="At a glance" className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fit,minmax(240px,1fr))] md:gap-4">
-      {cards.map((c) => {
+    <section aria-label="At a glance" className={glanceGrid(cards.length)}>
+      {cards.map((c, i) => {
         // A date inside 30 days gets the brighter edge; a late one the red one.
         const edge = c.days !== null && c.days < 0 ? "border-status-overdue/60" : c.days !== null && c.days <= 30 ? "border-foreground/30" : "border-border";
-        const cls = `flex flex-col items-center gap-3 rounded-[20px] border bg-card px-4 py-5 text-center text-card-foreground md:flex-row md:gap-4 md:px-5 md:py-4 md:text-left ${edge}`;
+        const cls = `${glanceCard} ${edge}`;
         const body = (
           <>
-            {c.days !== null ? <DaysRing days={c.days} ofDays={c.span} size={72} bare label={c.label} className="md:size-[72px]" /> : null}
+            {c.days !== null ? <DaysRing days={c.days} ofDays={c.span} size={72} i={i} bare label={c.label} className="md:size-[4.5rem] xl:size-14" /> : null}
             <span className="flex min-w-0 flex-col gap-1">
-              <span className="text-base leading-tight font-semibold">{c.title}</span>
-              {c.dateLine ? <span className="font-mono text-xs text-muted-foreground">{c.dateLine}</span> : null}
-              {c.days === null && c.sub ? <span className="font-mono text-xs text-muted-foreground">{c.sub}</span> : null}
-              {c.km ? <span className="font-mono text-xs text-muted-foreground">{kmGlanceWords(c.km)}</span> : null}
+              <span className="text-base leading-tight font-semibold"><Slot mid i={i} w={6.5}>{c.title}</Slot></span>
+              {c.dateLine ? <span className="font-mono text-xs text-muted-foreground"><Slot mid i={i} w={5.5}>{c.dateLine}</Slot></span> : null}
+              {c.days === null && c.sub ? <span className="font-mono text-xs text-muted-foreground"><Slot mid i={i} w={5.5}>{c.sub}</Slot></span> : null}
+              {c.km ? <span className="font-mono text-xs text-muted-foreground"><Slot mid i={i} w={7.5}>{kmGlanceWords(c.km)}</Slot></span> : null}
             </span>
           </>
         );

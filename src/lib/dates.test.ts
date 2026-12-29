@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, addMonthsToDate, dayMonth, dayMonthIn, daysBetween, hourIn, isValidDate, todayIn, yearOfInstant } from "./dates";
+import { addDays, addMonthsToDate, dayMonth, dayMonthIn, daysBetween, hourIn, isValidDate, monthGrid, todayIn, yearOfInstant } from "./dates";
 
 describe("addMonthsToDate", () => {
   it("adds whole months and keeps the day of the month", () => {
@@ -153,5 +153,20 @@ describe("hourIn", () => {
     expect(hourIn("Asia/Colombo", new Date("2026-11-12T18:30:00Z"))).toBe(0);
     expect(hourIn("Asia/Colombo", new Date("2026-11-12T03:30:00Z"))).toBe(9);
     expect(hourIn("UTC", new Date("2026-11-12T00:00:00Z"))).toBe(0);
+  });
+});
+
+describe("monthGrid", () => {
+  it("shows six weeks from the Monday on or before the first", () => {
+    const december = monthGrid("2026-12"); // the 1st is a Tuesday
+    expect(december).toHaveLength(42);
+    expect(december[0]).toBe("2026-11-30");
+    expect(december[1]).toBe("2026-12-01");
+    expect(december.at(-1)).toBe("2027-01-10");
+  });
+
+  it("starts on the first when that is a Monday, and a week back when it is a Sunday", () => {
+    expect(monthGrid("2027-02")[0]).toBe("2027-02-01");
+    expect(monthGrid("2026-11")[0]).toBe("2026-10-26");
   });
 });

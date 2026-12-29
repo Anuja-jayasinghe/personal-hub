@@ -2,18 +2,27 @@
 
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ChequeCaption } from "@/components/cheques/caption";
-import { takeLanded, takeTabSwitch } from "@/components/cheques/landed";
+import motion from "@/components/shared/rise.module.css";
+import { BIG, GRID, PART, PART_TITLE, SUMMARY, SUMMARY_LABEL, SWITCH, TILE, WALL } from "@/components/cheques/cheque-shape";
+import { noteTapped, nothingLanding, takeLanded, takeTabSwitch } from "@/components/cheques/landed";
 import { ChequeLeaf } from "@/components/cheques/leaf";
+import { Total } from "@/components/cheques/total";
+import { Arrival } from "@/components/shared/arrival";
+import { GlidePill, useGlide } from "@/components/shared/glide";
+import { useGlideBack } from "@/components/shared/glide-back";
+import { LARGE_SCREEN_ZOOM } from "@/components/shared/large-screen";
+import { KeepShown } from "@/components/shared/last-shown";
 import { rememberTile } from "@/components/shared/grow-from-tile";
+import { Slot } from "@/components/shared/slot";
 import { UnlessDeleted } from "@/components/shared/undo-toast";
 import { appConfig } from "@/config/app.config";
 import { lookOf, type Look, type Section } from "@/features/cheques/logic";
 import type { Cheque } from "@/db/schema";
 import { dayMonthIn, todayIn } from "@/lib/dates";
-import { fromCents, toCents } from "@/lib/decimal";
-import { formatMoney } from "@/lib/format";
+import { toCents } from "@/lib/decimal";
+import { cn } from "@/lib/utils";
 
 export type WallCheque = Pick<Cheque, "id" | "kind" | "fromParty" | "bank" | "amount" | "chequeDate" | "note" | "status" | "depositedOn" | "completedOn" | "statusHistory">;
 type Seen = { c: WallCheque; look: Look };
@@ -40,7 +49,10 @@ function summaryLine(rows: readonly Seen[], today: string): string {
     .join(" · ");
 }
 
-function Card({ row }: { row: Seen }) {
+/** This part's turn when the page opens. */
+const turn = (i: number) => ({ "--i": i }) as CSSProperties;
+
+function Card({ row, i }: { row: Seen; i: number }) {
   const { c, look } = row;
   const ref = useRef<HTMLLIElement>(null);
   // A cheque just deposited drops into its place (C298).
@@ -52,43 +64,55 @@ function Card({ row }: { row: Seen }) {
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
       el.animate([{ transform: "translateY(-46px) scale(.94)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 520, easing: "cubic-bezier(.2,.9,.25,1)" });
   });
+  // Its page was left: the leaf glides back into its tile, unless it has just gone into the bank.
+  useGlideBack(c.id, ref, "svg", nothingLanding);
   return (
     <UnlessDeleted id={c.id}>
-      <li ref={ref} id={`cheque-${c.id}`} className="min-w-0 scroll-mt-24">
+      <li ref={ref} id={`cheque-${c.id}`} style={turn(i)} className={`min-w-0 scroll-mt-24 ${motion.rise} ${motion.framed}`}>
         <Link
           href={`/cheques/${c.id}`}
           data-tile
-          onClick={(e) => rememberTile(e.currentTarget)}
-          className="flex h-full min-w-0 flex-col gap-2 rounded-[20px] border bg-card px-2.5 pt-2.5 pb-3 outline-none transition-[border-color,translate] duration-200 hover:border-input focus-visible:ring-2 focus-visible:ring-ring motion-safe:hover:-translate-y-0.5"
+          onClick={(e) => {
+            rememberTile(e.currentTarget);
+            noteTapped({ cheque: c, look });
+          }}
+          className={`${TILE} outline-none transition-[border-color,translate] duration-200 hover:border-input focus-visible:ring-2 focus-visible:ring-ring motion-safe:hover:-translate-y-0.5`}
         >
-          <ChequeLeaf cheque={c} look={look} seed={c.id.charCodeAt(0)} />
-          <ChequeCaption text={look.text} tone={look.tone} className="px-1" />
+          <span className={`block ${motion.within}`}>
+            <ChequeLeaf cheque={c} look={look} seed={c.id.charCodeAt(0)} />
+          </span>
+          <Slot w={9} i={i} className="mx-1 block w-fit">
+            <ChequeCaption text={look.text} tone={look.tone} />
+          </Slot>
         </Link>
       </li>
     </UnlessDeleted>
   );
 }
 
-const Grid = ({ rows }: { rows: Seen[] }) => (
-  <ul className="grid gap-3 md:grid-cols-2 md:gap-4">
-    {rows.map((r) => (
-      <Card key={r.c.id} row={r} />
+const Grid = ({ rows, first = 0 }: { rows: Seen[]; first?: number }) => (
+  <ul className={GRID}>
+    {rows.map((r, i) => (
+      <Card key={r.c.id} row={r} i={Math.min(first + i, 12)} />
     ))}
   </ul>
 );
 
 const Count = ({ n }: { n: number }) => <span className="ml-1 font-mono text-xs font-normal text-muted-foreground">{n}</span>;
 
-function Part({ title, rows, note }: { title: string; rows: Seen[]; note?: string }) {
+function Part({ title, rows, note, first }: { title: string; rows: Seen[]; note?: string; first: number }) {
   if (!rows.length) return null;
   return (
-    <section className="flex flex-col gap-2.5">
-      <h2 className="text-[15px] font-semibold">
+    <section className={PART}>
+      {/* The first part's title stood on the loading screen already. */}
+      <h2 style={turn(Math.min(first, 12))} className={`${PART_TITLE} ${motion.rise} ${first === 1 && title === "Waiting" ? motion.framed : ""}`}>
         {title}
-        <Count n={rows.length} />
+        <span className={motion.within}>
+          <Count n={rows.length} />
+        </span>
       </h2>
-      {note ? <p className="max-w-2xl text-[12.5px] leading-relaxed text-muted-foreground">{note}</p> : null}
-      <Grid rows={rows} />
+      {note ? <p className="max-w-2xl text-[0.78125rem] leading-relaxed text-muted-foreground">{note}</p> : null}
+      <Grid rows={rows} first={first + 1} />
     </section>
   );
 }
@@ -97,7 +121,7 @@ function Fold({ title, rows }: { title: string; rows: Seen[] }) {
   const [open, setOpen] = useState(false);
   if (!rows.length) return null;
   return (
-    <section className="flex flex-col gap-2.5">
+    <section className={PART}>
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-h-12 w-full items-center justify-between rounded-2xl border bg-card px-4 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <span>
           {title}
@@ -112,12 +136,15 @@ function Fold({ title, rows }: { title: string; rows: Seen[] }) {
 
 export function ChequeWall({ cheques, today }: { cheques: WallCheque[]; today: string }) {
   const [tab, setTab] = useState<"deposit" | "blank">("deposit");
+  const row = useGlide<HTMLDivElement>(tab);
   const rows: Seen[] = cheques.map((c) => ({ c, look: lookOf(c, today, dayOf) }));
   const of = (section: Section, order: (a: Seen, b: Seen) => number = byDate) => rows.filter((r) => r.look.section === section).sort(order);
   const latest = (a: Seen, b: Seen) => byDate(b, a);
   const waiting = of("waiting");
   const held = of("held");
   const line = summaryLine(rows, today);
+  /** How many parts and tiles come before a section, so they arrive in order. */
+  const before = (...sections: Section[]) => 1 + sections.reduce((n, section) => n + (of(section).length ? of(section).length + 1 : 0), 0);
 
   // Something just went into the bank: show the tab it lands on.
   useEffect(() => {
@@ -134,24 +161,30 @@ export function ChequeWall({ cheques, today }: { cheques: WallCheque[]; today: s
   }, [cheques]);
 
   return (
-    <div className="flex flex-col gap-3.5 md:gap-4">
-      <div className="flex flex-col gap-1.5 rounded-[22px] border bg-card px-[18px] py-4 md:px-6 md:py-5">
-        <span className="flex justify-between text-[13px] text-muted-foreground">
+    <Arrival className={cn(WALL, LARGE_SCREEN_ZOOM)}>
+      <KeepShown list="cheques" count={waiting.length} />
+      <div className={SUMMARY}>
+        <span className={SUMMARY_LABEL}>
           Awaiting deposit
-          <b className="font-mono font-medium">{waiting.length === 1 ? "1 cheque" : `${waiting.length} cheques`}</b>
+          <b className="font-mono font-medium">
+            <Slot w={4.5} end>{waiting.length === 1 ? "1 cheque" : `${waiting.length} cheques`}</Slot>
+          </b>
         </span>
-        <span className="font-mono text-3xl font-medium tracking-tight break-words tabular-nums md:text-[2.75rem]">{formatMoney(Number(fromCents(waiting.reduce((sum, r) => sum + toCents(r.c.amount ?? "0"), 0))))}</span>
-        <span className="text-[13px] text-muted-foreground">{line || "Nothing waiting."}</span>
+        <span className={BIG}>
+          <Slot w={14} i={1}><Total cents={waiting.reduce((sum, r) => sum + toCents(r.c.amount ?? "0"), 0)} /></Slot>
+        </span>
+        <span className="text-[0.8125rem] text-muted-foreground"><Slot w={16} i={2}>{line || "Nothing waiting."}</Slot></span>
       </div>
 
-      <div className="flex gap-1 rounded-2xl border bg-card p-1">
+      <div ref={row} className={SWITCH}>
         {(
           [
             ["deposit", "Deposit cheques"],
             ["blank", held.length ? `Blank security · ${held.length}` : "Blank security"],
           ] as const
         ).map(([value, label]) => (
-          <button key={value} type="button" aria-pressed={tab === value} onClick={() => setTab(value)} className="min-h-11 flex-1 rounded-xl text-[13px] font-semibold text-muted-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-foreground aria-pressed:text-background">
+          <button key={value} type="button" aria-pressed={tab === value} onClick={() => setTab(value)} className="relative min-h-11 flex-1 rounded-xl text-[0.8125rem] font-semibold text-muted-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring aria-pressed:text-background">
+            <GlidePill id={value} on={tab === value} />
             {label}
           </button>
         ))}
@@ -159,21 +192,21 @@ export function ChequeWall({ cheques, today }: { cheques: WallCheque[]; today: s
 
       {tab === "deposit" ? (
         <>
-          <Part title="Waiting" rows={waiting} />
-          <Part title="Needs review · went stale" rows={of("review")} note="Past the usual deposit window. Check with the bank; if it was already deposited, record the day." />
-          <Part title="Undated · add the written date" rows={of("undated")} />
-          <Part title="Deposited · awaiting result" rows={of("bank", byDeposit)} />
-          <Part title="Unresolved · bounced or unrealised" rows={of("bounced", byDeposit)} note="Kept until settled. Add the bank’s return document when you have it." />
+          <Part title="Waiting" rows={waiting} first={1} />
+          <Part title="Needs review · went stale" rows={of("review")} first={before("waiting")} note="Past the usual deposit window. Check with the bank; if it was already deposited, record the day." />
+          <Part title="Undated · add the written date" rows={of("undated")} first={before("waiting", "review")} />
+          <Part title="Deposited · awaiting result" rows={of("bank", byDeposit)} first={before("waiting", "review", "undated")} />
+          <Part title="Unresolved · bounced or unrealised" rows={of("bounced", byDeposit)} first={before("waiting", "review", "undated", "bank")} note="Kept until settled. Add the bank’s return document when you have it." />
           <Fold title="Done" rows={of("done", latest)} />
           <Fold title="Cancelled" rows={of("cancelled", latest)} />
-          {rows.every((r) => r.c.kind === "blank") ? <p className="rounded-[20px] border border-dashed border-input p-6 text-sm text-muted-foreground">No cheques to deposit yet. Add one with its amount and written date.</p> : null}
+          {rows.every((r) => r.c.kind === "blank") ? <p className="rounded-[1.25rem] border border-dashed border-input p-6 text-sm text-muted-foreground">No cheques to deposit yet. Add one with its amount and written date.</p> : null}
         </>
       ) : (
         <>
-          {held.length ? <Part title="Held as security" rows={held} /> : <p className="rounded-[20px] border border-dashed border-input p-6 text-sm text-muted-foreground">No blank security cheques are being held.</p>}
+          {held.length ? <Part title="Held as security" rows={held} first={1} /> : <p className="rounded-[1.25rem] border border-dashed border-input p-6 text-sm text-muted-foreground">No blank security cheques are being held.</p>}
           <Fold title="Returned or discarded" rows={of("closed", latest)} />
         </>
       )}
-    </div>
+    </Arrival>
   );
 }

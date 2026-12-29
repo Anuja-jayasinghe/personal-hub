@@ -1,3 +1,6 @@
+import { Sight } from "@/components/shared/arrival";
+import { cover, Slot } from "@/components/shared/slot";
+import { CHART, CHART_KEY } from "@/components/vehicles/hero-shape";
 import { pointKey, type OdometerPoint, type OdometerSource } from "@/features/vehicles/odometer";
 import { daysBetween } from "@/lib/dates";
 import { formatDate } from "@/lib/format";
@@ -10,9 +13,10 @@ import { formatDate } from "@/lib/format";
  * list under it uses the same markers (`SourceMarker`), so the source is read from the shape alone.
  */
 
-const W = 640;
-const H = 144;
-const PAD = { left: 8, right: 8, top: 12, bottom: 26 };
+// About the size it is drawn at, on a phone and in the Overview's tile (C442), so its words and markers keep their size.
+const W = 400;
+const H = 96;
+const PAD = { left: 8, right: 8, top: 10, bottom: 22 };
 const km = (n: number) => `${n.toLocaleString("en-LK")} km`;
 const LINE = "#9aa6b8";
 const r1 = (n: number) => Math.round(n * 10) / 10;
@@ -52,26 +56,34 @@ export function OdometerTimeline({ points, unfit }: { points: readonly OdometerP
   // A tick at each 1 January inside the range, labelled with its year.
   const years: { year: number; at: number }[] = [];
   for (let year = Number(first.slice(0, 4)) + 1; year <= Number(last.slice(0, 4)); year++) years.push({ year, at: x(`${year}-01-01`) });
+  // Every year is named while there is room for it.
+  const every = Math.ceil(years.length / 9);
   const sources = [...new Set(points.map((p) => p.source))];
 
+  const ground = (
+    <>
+        {years.map((t, i) => (
+          <g key={t.year}>
+            <line x1={t.at} x2={t.at} y1={PAD.top} y2={H - PAD.bottom} stroke="var(--raised)" strokeWidth={1} />
+            {/* Near the right edge the label sits on the left of its tick, so it is not cut off. */}
+            <text x={t.at > W - 40 ? t.at - 4 : t.at + 4} y={H - 7} fontSize={11} textAnchor={t.at > W - 40 ? "end" : "start"} fill="var(--label)" fontFamily="var(--font-mono)">
+              {i % every === 0 ? t.year : null}
+            </text>
+          </g>
+        ))}
+        <line x1={PAD.left} x2={W - PAD.right} y1={H - PAD.bottom} y2={H - PAD.bottom} stroke="var(--raised)" strokeWidth={1} />
+    </>
+  );
+
   return (
-    <figure className="flex flex-col gap-2" data-no-gesture>
-      <svg
+    <figure className={CHART} data-no-gesture>
+      <Sight><svg
         viewBox={`0 0 ${W} ${H}`}
         className="w-full"
         role="img"
         aria-label={`Odometer from ${km(lo)} on ${formatDate(first)} to ${km(hi)} on ${formatDate(last)}, ${points.length} values`}
       >
-        {years.map((t) => (
-          <g key={t.year}>
-            <line x1={t.at} x2={t.at} y1={PAD.top} y2={H - PAD.bottom} stroke="var(--raised)" strokeWidth={1} />
-            {/* Near the right edge the label sits on the left of its tick, so it is not cut off. */}
-            <text x={t.at > W - 60 ? t.at - 4 : t.at + 4} y={H - 8} className="text-[18px] md:text-[11px]" textAnchor={t.at > W - 60 ? "end" : "start"} fill="var(--label)" fontFamily="var(--font-mono)">
-              {t.year}
-            </text>
-          </g>
-        ))}
-        <line x1={PAD.left} x2={W - PAD.right} y1={H - PAD.bottom} y2={H - PAD.bottom} stroke="var(--raised)" strokeWidth={1} />
+        {ground}
         {fitting.length > 1 ? (
           <polyline points={fitting.map((p) => `${x(p.date)},${y(p.km)}`).join(" ")} fill="none" stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
         ) : null}
@@ -84,12 +96,15 @@ export function OdometerTimeline({ points, unfit }: { points: readonly OdometerP
             </g>
           );
         })}
-      </svg>
-      <figcaption className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-label">
+        {/* Uncovered from the first day on, as the Electricity charts are (C414); the ground and the years stay above it. */}
+        <rect className={cover} x={0} y={0} width={W} height={H} fill="var(--card)" />
+        {ground}
+      </svg></Sight>
+      <figcaption className={CHART_KEY}>
         {sources.map((s) => (
           <span key={s} className="flex items-center gap-1.5">
             <SourceMarker source={s} />
-            {SOURCE_NAMES[s]}
+            <Slot w={3.5}>{SOURCE_NAMES[s]}</Slot>
           </span>
         ))}
         {unfit.size > 0 ? (

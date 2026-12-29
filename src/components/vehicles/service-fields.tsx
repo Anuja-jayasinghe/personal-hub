@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { labelClass, labelTextClass, textareaClass } from "@/components/shared/form-styles";
 import { Input } from "@/components/ui/input";
+import { SuggestInput } from "@/components/ui/suggest-input";
 import type { VehicleService } from "@/db/schema";
 import { oilChangeMarker, oilChangeWords, type OilRules } from "@/features/vehicles/service-logic";
 import { formatDate } from "@/lib/format";
@@ -26,7 +27,6 @@ export type OilMarker = ReturnType<typeof useOilMarker>;
 
 export function ServiceFields({
   serviceTypes,
-  listId,
   serviceDate,
   onServiceDate,
   serviceType,
@@ -35,7 +35,6 @@ export function ServiceFields({
   marker,
 }: {
   serviceTypes: readonly string[];
-  listId: string;
   serviceDate: string;
   onServiceDate: (date: string) => void;
   serviceType: string;
@@ -53,24 +52,11 @@ export function ServiceFields({
         </label>
         <label className={labelClass}>
           <span className={labelTextClass}>Type</span>
-          <Input
-            name="serviceType"
-            required
-            maxLength={60}
-            list={listId}
-            value={serviceType}
-            onChange={(e) => onServiceType(e.target.value)}
-            placeholder="Pick or type, e.g. Oil change"
-          />
-          <datalist id={listId}>
-            {serviceTypes.map((t) => (
-              <option key={t} value={t} />
-            ))}
-          </datalist>
+          <SuggestInput name="serviceType" required maxLength={60} options={serviceTypes} value={serviceType} onValueChange={onServiceType} placeholder="Pick or type" />
         </label>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <label className={labelClass}>
           <span className={labelTextClass}>Garage (optional)</span>
           <Input name="garage" maxLength={100} defaultValue={service?.garage ?? ""} />
@@ -79,8 +65,8 @@ export function ServiceFields({
           <span className={labelTextClass}>Cost (optional)</span>
           <Input name="cost" inputMode="decimal" defaultValue={service?.cost ?? ""} placeholder="0.00" />
         </label>
-        <label className={labelClass}>
-          <span className={labelTextClass}>Odometer at service, km (optional)</span>
+        <label className={`${labelClass} max-sm:col-span-2`}>
+          <span className={labelTextClass}>Odometer, km (optional)</span>
           <Input name="odometerKm" inputMode="numeric" defaultValue={service?.odometerKm ?? ""} placeholder="45200" />
         </label>
       </div>
@@ -112,10 +98,10 @@ function OilMarkerCard({ marker, min }: { marker: OilMarker; min: string }) {
   const { oil, date, remind, setRemind, changing, startChanging, custom, setCustom } = marker;
   if (!oil || !date) return null;
   return (
-    <section aria-label="Next oil change" className="flex flex-col gap-2.5 rounded-2xl border border-dashed border-status-soon-mark/50 bg-status-soon-mark/10 p-4">
+    <section aria-label="Next engine oil change" className="flex flex-col gap-2.5 rounded-2xl border border-dashed border-status-soon-mark/50 bg-status-soon-mark/10 p-4">
       <div className="flex items-center gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="font-mono text-[10.5px] tracking-[0.14em] text-status-soon uppercase">Next oil change</span>
+          <span className="font-mono text-[0.65625rem] tracking-[0.14em] text-status-soon uppercase">Next engine oil change</span>
           <span className="text-base font-semibold">{remind ? `By ${formatDate(date)}` : "No reminder"}</span>
         </div>
         <button
@@ -124,14 +110,14 @@ function OilMarkerCard({ marker, min }: { marker: OilMarker; min: string }) {
           aria-checked={remind}
           aria-label="Remind me"
           onClick={() => setRemind(!remind)}
-          className={`flex h-[30px] w-[52px] shrink-0 items-center rounded-full p-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+          className={`flex h-[1.875rem] w-[3.25rem] shrink-0 items-center rounded-full p-[0.1875rem] outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             remind ? "justify-end bg-status-soon-mark" : "justify-start bg-border"
           }`}
         >
           <span className="size-6 rounded-full bg-background shadow-sm" />
         </button>
       </div>
-      <p className="text-[12.5px] text-muted-foreground">
+      <p className="text-[0.78125rem] text-muted-foreground">
         {oilChangeWords(oil)}.{" "}
         {remind && !changing ? (
           <button type="button" onClick={startChanging} className="rounded-sm font-medium text-status-soon underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
@@ -146,7 +132,7 @@ function OilMarkerCard({ marker, min }: { marker: OilMarker; min: string }) {
         </label>
       ) : null}
       <p className="text-xs text-muted-foreground">
-        {remind ? "If you service earlier, the new service moves this date. You are told before it and on the day." : "Nothing will remind you about the next oil change."}
+        {remind ? "If you service earlier, the new service moves this date. You are told before it and on the day." : "Nothing will remind you about the next engine oil change."}
       </p>
       {/* What the server receives: the date only while the switch is on; the switch itself so it can tell "off" from "blank". */}
       <input type="hidden" name="nextDueDate" value={remind ? date : ""} />

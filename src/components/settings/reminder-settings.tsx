@@ -1,28 +1,18 @@
 import { Suspense } from "react";
-import { OilChangeForm, ReminderDaysForm } from "@/components/settings/rules-forms";
-import { SettingsColumns, SettingsSection } from "@/components/settings/settings-ui";
-import { Skeleton } from "@/components/ui/skeleton";
+import { ReminderRules } from "@/components/settings/rules-forms";
+import { SectionShape } from "@/components/settings/settings-shape";
 import { getRules } from "@/features/settings/queries";
+import { todayInAppTz } from "@/lib/format";
 
-async function Forms({ titled }: { titled?: boolean }) {
-  const rules = await getRules();
-  return (
-    <SettingsColumns>
-      <SettingsSection label="Reminders" titled={titled} note="How many days before a due date something is flagged. It is always flagged on the day, and stays until done.">
-        <ReminderDaysForm rules={rules} />
-      </SettingsSection>
-      <SettingsSection label="Oil change" note="Dates only: the odometer never sets a reminder.">
-        <OilChangeForm rules={rules} />
-      </SettingsSection>
-    </SettingsColumns>
-  );
+async function Rules({ titled }: { titled?: boolean }) {
+  return <ReminderRules rules={await getRules()} today={todayInAppTz()} titled={titled} />;
 }
 
 /** Settings › Reminders: the days before a due date, and how often the oil is changed (C107, C147). */
 export function ReminderSettings({ titled }: { titled?: boolean }) {
   return (
-    <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
-      <Forms titled={titled} />
+    <Suspense fallback={<SectionShape rows={4} className="xl:mr-[calc(50%+0.75rem)]" />}>
+      <Rules titled={titled} />
     </Suspense>
   );
 }

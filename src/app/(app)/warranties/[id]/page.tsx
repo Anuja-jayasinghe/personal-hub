@@ -1,19 +1,17 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { PageTopBar } from "@/components/shell/page-header";
-import { BOARD_BUTTON_GREY } from "@/components/vehicles/board-button";
-import { buttonVariants } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Fresh } from "@/components/shared/fresh";
-import { WarrantyForm } from "@/components/warranties/warranty-form";
+import { EditWarranty } from "@/components/warranties/warranty-form-sheet";
+import { ItemLoading } from "@/components/warranties/warranty-loading";
 import { WarrantyItemView } from "@/components/warranties/warranty-item";
 import { isModuleEnabled } from "@/config/app.config";
 import { allows } from "@/features/people/access";
 import { attachmentsByOwner } from "@/features/shared/queries";
-import { kindOf, leadCover, shownLength } from "@/features/warranties/logic";
+import { isSavedKind } from "@/features/warranties/kinds";
+import { leadCover, shownLength } from "@/features/warranties/logic";
 import { getWarranty } from "@/features/warranties/queries";
 import { isDemo, requirePage } from "@/lib/auth";
 import { todayInAppTz } from "@/lib/format";
@@ -21,7 +19,7 @@ import { todayInAppTz } from "@/lib/format";
 // The title never carries the item's name: it would be read before the access check.
 export const metadata: Metadata = { title: "Warranty" };
 
-type Search = { edit?: string; new?: string };
+type Search = { new?: string };
 
 async function WarrantyContent({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Search> }) {
   await connection();
@@ -37,40 +35,33 @@ async function WarrantyContent({ params, searchParams }: { params: Promise<{ id:
   const endsOn = cover?.endsOn ?? null;
   const months = shownLength(item.purchasedOn, cover);
 
-  if (canEdit && query.edit) {
-    return (
-      <Fresh key={`edit-${item.id}`}>
-        <WarrantyForm
-          today={today}
-          files={files.map((f) => ({ id: f.id, fileName: f.fileName }))}
-          chooseVisibility={access.owner}
-          initial={{
-            id: item.id,
-            name: item.name,
-            kind: kindOf(item.kind),
-            mode: endsOn && !months ? "end" : "length",
-            purchasedOn: item.purchasedOn ?? "",
-            months: months ? String(months) : "",
-            endsOn: endsOn ?? "",
-            seller: item.seller ?? "",
-            serialNumber: item.serialNumber ?? "",
-            visibility: item.visibility,
-          }}
-        />
-      </Fresh>
-    );
-  }
-
   return (
     <>
       <PageTopBar
         parent={{ href: "/warranties", label: "Warranties" }}
         actions={
           canEdit ? (
-            <Link href={`/warranties/${item.id}?edit=1`} className={buttonVariants({ variant: "outline", className: BOARD_BUTTON_GREY })}>
-              Edit
-            </Link>
-          ) : undefined
+            <EditWarranty
+              today={today}
+              files={files.map((f) => ({ id: f.id, fileName: f.fileName }))}
+              chooseVisibility={access.owner}
+              initial={{
+                id: item.id,
+                name: item.name,
+                kind: isSavedKind(item.kind) ? item.kind : "other",
+                mode: endsOn && !months ? "end" : "length",
+                purchasedOn: item.purchasedOn ?? "",
+                months: months ? String(months) : "",
+                endsOn: endsOn ?? "",
+                seller: item.seller ?? "",
+                serialNumber: item.serialNumber ?? "",
+                visibility: item.visibility,
+              }}
+            />
+          ) : (
+            // Read only: the button's place stays, as on the loading screen, so nothing moves.
+            <span className="min-h-11" />
+          )
         }
       />
       <Fresh key={item.id}>
@@ -92,7 +83,14 @@ async function WarrantyContent({ params, searchParams }: { params: Promise<{ id:
 export default function WarrantyPage(props: PageProps<"/warranties/[id]">) {
   if (!isModuleEnabled("warranties")) notFound();
   return (
-    <Suspense fallback={<Skeleton className="h-64 w-full rounded-3xl" aria-label="Loading warranty" />}>
+    <Suspense
+      fallback={
+        <>
+          <PageTopBar parent={{ href: "/warranties", label: "Warranties" }} actions={<span className="min-h-11" />} />
+          <ItemLoading />
+        </>
+      }
+    >
       <WarrantyContent params={props.params as Promise<{ id: string }>} searchParams={props.searchParams as Promise<Search>} />
     </Suspense>
   );

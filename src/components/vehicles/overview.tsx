@@ -3,8 +3,11 @@ import { NewVehicleChecklist } from "@/components/vehicles/new-vehicle-checklist
 import { OverviewServices } from "@/components/vehicles/overview-services";
 import { ScrollToAnchor } from "@/components/vehicles/scroll-to-anchor";
 import { OdometerSection } from "@/components/vehicles/odometer-section";
-import { VehicleDetailsCard } from "@/components/vehicles/vehicle-details-card";
+import { SECOND_TILES, TILES } from "@/components/vehicles/hero-shape";
+import { VehicleDetailsCard, VehicleDetailsTile } from "@/components/vehicles/vehicle-details-card";
 import { appConfig } from "@/config/app.config";
+import { vehicleFacts } from "@/features/vehicles/hero-words";
+import { SERVICES_SHOWN } from "@/features/vehicles/page-outline";
 import type { Vehicle } from "@/db/schema";
 import type { HubRules } from "@/features/settings/rules";
 import type { AddChoices } from "@/features/vehicles/add-menu";
@@ -21,12 +24,11 @@ import { dayMonthIn } from "@/lib/dates";
 import { plainAmount, todayInAppTz } from "@/lib/format";
 
 /**
- * The Overview of a vehicle (C149, redesigned C272): the due dates soonest first, then the odometer with the
- * latest services and the vehicle's details beside it (below it on a phone). Everything is worked out here on
+ * The Overview of a vehicle (C149, redesigned C272, C442): the due dates soonest first, then the odometer, the
+ * latest services and the vehicle's details, three equal tiles on a computer and one under the other on a phone. Everything is worked out here on
  * the server from the vehicle's own rows; the browser gets plain values. Use inside <Suspense>.
  */
 
-const SERVICES_SHOWN = 3;
 export async function VehicleOverview({
   vehicle,
   rules,
@@ -70,7 +72,7 @@ export async function VehicleOverview({
     askOdometer: paper.askOdometer,
   });
   const { blank, cards, checklist, footnote } = model;
-  const type = findVehicleType(appConfig.vehicles.types, vehicle.vehicleType);
+  const facts = vehicleFacts(vehicle, findVehicleType(appConfig.vehicles.types, vehicle.vehicleType)?.label);
 
   return (
     <div className="flex flex-col gap-3 md:gap-4">
@@ -91,7 +93,7 @@ export async function VehicleOverview({
       )}
 
       {blank ? null : (
-        <div className="grid items-start gap-3 md:gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <div className={TILES}>
           <div className="min-w-0">
             <OdometerSection
               vehicleId={vehicle.id}
@@ -105,10 +107,22 @@ export async function VehicleOverview({
             />
           </div>
 
-          <div className="flex min-w-0 flex-col gap-3 md:gap-4">
+          <div className={SECOND_TILES}>
             {model.show.services ? (
               <OverviewServices
                 firstShown={SERVICES_SHOWN}
+                add={
+                  choices.service
+                    ? {
+                        vehicleId: vehicle.id,
+                        vehicleName: vehicle.nickname,
+                        serviceTypes: appConfig.vehicles.serviceTypes,
+                        defaultDate: today,
+                        oil: { oilChangeMonths: rules.oilChangeMonths, oilChangeKm: rules.oilChangeKm, oilChangeTypes: rules.oilChangeTypes },
+                        canAttach: paper.can.files,
+                      }
+                    : null
+                }
                 rows={services.map((s) => ({
                   id: s.id,
                   title: s.serviceType,
@@ -119,13 +133,14 @@ export async function VehicleOverview({
                 }))}
               />
             ) : null}
-            <VehicleDetailsCard vehicle={vehicle} typeLabel={type?.label} />
+            <VehicleDetailsTile facts={facts} />
+            <VehicleDetailsCard facts={facts} className="lg:hidden" />
           </div>
         </div>
       )}
 
       {/* A vehicle with nothing recorded has no columns, so its details card stands on its own. */}
-      {blank ? <VehicleDetailsCard vehicle={vehicle} typeLabel={type?.label} /> : null}
+      {blank ? <VehicleDetailsCard facts={facts} /> : null}
     </div>
   );
 }

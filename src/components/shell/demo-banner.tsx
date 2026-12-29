@@ -4,7 +4,7 @@ import { SignOutButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-const action = "hit-44 flex h-9 shrink-0 items-center rounded-full bg-primary px-3.5 text-[13px] font-semibold text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-popover";
+const action = "hit-44 flex h-9 shrink-0 items-center rounded-full bg-primary px-3.5 text-[0.8125rem] font-semibold text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-popover";
 
 /**
  * The pill that floats over every page of the demo (S.9, C118; boards Dm-*, C347): what this is, and the
@@ -21,8 +21,8 @@ export function DemoBanner({ waiting }: { waiting: boolean }) {
   }, [touched]);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 flex justify-center px-2 md:bottom-6 md:pl-24">
-      <div role="status" className="pointer-events-auto flex h-[46px] max-w-full items-center rounded-full border border-white/30 bg-popover/95 pr-1.5 whitespace-nowrap">
+    <div data-demo-pill className="pointer-events-none fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 flex justify-center px-2 md:bottom-6 md:pl-24">
+      <div role="status" className="pointer-events-auto flex h-[2.875rem] max-w-full items-center rounded-full border border-white/30 bg-popover/95 pr-1.5 whitespace-nowrap">
         <button
           type="button"
           aria-expanded={!small}
@@ -30,9 +30,9 @@ export function DemoBanner({ waiting }: { waiting: boolean }) {
             setTouched(true);
             setSmall(!small);
           }}
-          className="flex h-11 min-w-0 items-center rounded-full pr-1 pl-2.5 text-[13px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className="flex h-11 min-w-0 items-center rounded-full pr-1 pl-2.5 text-[0.8125rem] font-medium outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden className="mr-[7px] size-6 shrink-0">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden className="mr-[0.4375rem] size-6 shrink-0">
             <circle cx={12} cy={12} r={7} stroke="#6E7276" strokeWidth={1.6} />
             {waiting ? (
               <circle cx={19} cy={12} r={2.6} fill="#fff" className="origin-center motion-safe:animate-spin motion-safe:[animation-duration:4.2s]" />

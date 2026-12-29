@@ -23,8 +23,6 @@ export type ReadingFields = {
   /** kWh as a whole number of units, the five digits on the meter (C212). */
   value: string;
   note: string | null;
-  /** Set when the entry records a meter replacement: the old meter's final reading. */
-  replacedFinalValue: string | null;
 };
 export type ReadingResult = { ok: true; value: ReadingFields } | { ok: false; error: string };
 
@@ -41,16 +39,8 @@ export function parseReading(raw: Record<string, string | undefined>): ReadingRe
   const value = kwh(raw.value);
   if (value === null) return { ok: false, error: "Reading must be a whole number like 12345 (kWh)." };
 
-  let replacedFinalValue: string | null = null;
-  if (raw.replaced === "on" || raw.replaced === "true") {
-    replacedFinalValue = kwh(raw.replacedFinalValue);
-    if (replacedFinalValue === null) {
-      return { ok: false, error: "For a replaced meter, enter the old meter's final reading as a number (kWh)." };
-    }
-  }
-
   const note = (raw.note ?? "").trim();
   if (note.length > 500) return { ok: false, error: "Note must be at most 500 characters." };
 
-  return { ok: true, value: { readingDate, value, note: note || null, replacedFinalValue } };
+  return { ok: true, value: { readingDate, value, note: note || null } };
 }

@@ -11,16 +11,6 @@
 
 export type ModuleKey = "vehicles" | "electricity" | "bills" | "cheques" | "warranties";
 
-/** Pages that belong to the app itself rather than to one module (shown under Home in the sidebar). */
-export type SharedPageConfig = {
-  key: string;
-  label: string;
-  /** Short name for the phone bar and desktop rail. */
-  navLabel: string;
-  href: string;
-  icon: string;
-};
-
 export type ModuleConfig = {
   key: ModuleKey;
   label: string;
@@ -108,13 +98,15 @@ export const appConfig = {
     ] as readonly { key: string; label: string; icon: string }[],
     fuelTypes: ["Petrol", "Diesel", "Hybrid", "Electric", "Other"] as readonly string[],
     /** Suggestions for the service type box (Phase 1.2); anything else can be typed in. */
-    serviceTypes: ["Full service", "Oil change", "Tyres", "Brakes", "Battery", "Other"] as readonly string[],
+    serviceTypes: ["Full service", "Engine oil change", "Tyres", "Brakes", "Battery", "Maintenance", "Other"] as readonly string[],
+    /** A type that got a new name: its old name in lower case, and what it is called now (C448). */
+    renamedServiceTypes: { "oil change": "Engine oil change" } as Readonly<Record<string, string>>,
     /**
      * The oil-change marker (V.1a, C147): a service of one of these types sets the next-oil-change date this
      * many months later, with the km shown beside it (a glance only; nothing reminds by km, C24). These are only
      * the defaults: the owner changes them in Settings, and `getRules()` gives the numbers in force.
      */
-    oilChange: { months: 6, km: 2500, types: ["Oil change", "Full service"] as readonly string[] },
+    oilChange: { months: 6, km: 2500, types: ["Engine oil change", "Full service"] as readonly string[] },
     /**
      * Renewals that expire (Phase 1.3, DECISIONS C23: the driving license is not here, C45).
      * `leadDays` is optional: leave it out to use the app-wide reminder lead times above, or set
@@ -155,11 +147,6 @@ export const appConfig = {
     /** The storage allowance the "files stored" line is drawn against: 1 GB on the free Supabase plan. */
     allowanceBytes: 1024 * 1024 * 1024,
   },
-
-  // ---- Shared pages (DECISIONS C35) ------------------------------------------------------------
-  sharedPages: [
-    { key: "reminders", label: "Reminders", navLabel: "Reminders", href: "/reminders", icon: "bell" },
-  ] satisfies SharedPageConfig[],
 
   // ---- Modules (DECISIONS C1): flip `enabled` to show/hide a module in navigation ------------
   modules: [

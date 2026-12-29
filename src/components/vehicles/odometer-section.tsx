@@ -1,4 +1,8 @@
 import { ChevronRight } from "lucide-react";
+import type { CSSProperties } from "react";
+import { Sight } from "@/components/shared/arrival";
+import { digit, Slot } from "@/components/shared/slot";
+import { HISTORY, HISTORY_HEAD, ODOMETER_TILE, WHEEL, WHEELS } from "@/components/vehicles/hero-shape";
 import Link from "next/link";
 import { OdometerReadingRow } from "@/components/vehicles/odometer-reading-row";
 import { AddOdometerSheet } from "@/components/vehicles/vehicle-sheets";
@@ -53,19 +57,19 @@ export function OdometerSection({
   const rowOf = new Map(readings.map((r) => [r.id, r]));
 
   return (
-    <section aria-labelledby="odometer" className="flex flex-col gap-4 rounded-[20px] border bg-card p-5">
-      <div className="flex items-center gap-3">
+    <section aria-labelledby="odometer" className={ODOMETER_TILE}>
+      <div className="flex items-center gap-3 xl:h-9">
         <h2 id="odometer" className="text-base font-semibold">
           Odometer
         </h2>
         {canAdd ? (
           <span className="ml-auto">
-            <AddOdometerSheet vehicleId={vehicleId} vehicleName={vehicleName} defaultDate={today} />
+            <AddOdometerSheet vehicleId={vehicleId} vehicleName={vehicleName} points={points} today={today} />
           </span>
         ) : null}
       </div>
       {latest ? (
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <Sight className={WHEELS}>
           <span role="img" aria-label={`${km(latest.km)}`} className="flex gap-1">
             {String(latest.km)
               .padStart(6, "0")
@@ -73,19 +77,19 @@ export function OdometerSection({
               .map((d, i, all) => (
                 <span
                   key={i}
-                  className={`flex h-10 w-[29px] items-center justify-center overflow-hidden rounded-[7px] border font-mono text-[22px] font-medium md:h-12 md:w-9 md:text-[26px] ${i === all.length - 1 ? "bg-[#9aa6b8] text-black" : "bg-raised"}`}
+                  className={`${WHEEL} ${i === all.length - 1 ? "bg-[#9aa6b8] text-black" : "bg-raised"}`}
                 >
-                  <span className="motion-safe:animate-[hub-digit-roll_0.9s_cubic-bezier(.2,.8,.2,1)_both]" style={{ animationDelay: `${i * 60}ms` }}>
+                  <span className={digit} style={{ "--i": i } as CSSProperties}>
                     {d}
                   </span>
                 </span>
               ))}
           </span>
           <span className="font-mono text-xs text-label">
-            km · {dayMonthIn(latest.date, today)}
+            km · <Slot w={3}>{dayMonthIn(latest.date, today)}</Slot>
             <span className="sr-only"> · {SOURCE_NAMES[latest.source]}</span>
           </span>
-        </p>
+        </Sight>
       ) : (
         <p className="text-sm text-muted-foreground">
           No readings yet.{canAdd ? " Add one with the date you read it, so an old value is never mistaken for today’s." : ""}
@@ -95,18 +99,19 @@ export function OdometerSection({
       <OdometerTimeline points={points} unfit={unfit} />
 
       {history.length > 0 ? (
-        <details className="group rounded-xl border" >
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-[inherit] px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring md:px-4 [&::-webkit-details-marker]:hidden">
+        // In its tile on a computer the history takes the place of the reading and the chart, and scrolls there; shut, it stands beside the chart's key (C442).
+        <details className={HISTORY}>
+          <summary className={HISTORY_HEAD}>
             <ChevronRight aria-hidden className="size-4 text-label transition-transform group-open:rotate-90 motion-reduce:transition-none" />
-            History ({history.length})
+            History <Slot w={1.25}>({history.length})</Slot>
           </summary>
-          <ul className="flex flex-col divide-y border-t">
+          <ul tabIndex={0} aria-label="Odometer history, newest first" className="hub-scroll-fade flex flex-col divide-y border-t outline-none focus-visible:ring-2 focus-visible:ring-ring max-xl:[mask-image:none] xl:absolute xl:inset-x-0 xl:top-9 xl:bottom-0 xl:overflow-y-auto xl:[scrollbar-width:none]">
             {history.map((p) => {
               const row = p.source === "reading" && canEdit ? rowOf.get(p.id) : undefined;
               const bad = unfit.has(pointKey(p));
               const since = distance.get(pointKey(p));
               return (
-                <OdometerReadingRow key={pointKey(p)} reading={row} dateLabel={formatDate(p.date)} spare={canEdit}>
+                <OdometerReadingRow key={pointKey(p)} reading={row} points={points} today={today} dateLabel={formatDate(p.date)} spare={canEdit}>
                   <div className="flex items-center gap-3">
                     <SourceMarker source={p.source} unfit={bad} />
                     <span className="sr-only">{SOURCE_NAMES[p.source]}</span>
@@ -126,14 +131,14 @@ export function OdometerSection({
                         ) : null}
                       </span>
                       {bad ? (
-                        <span className="font-mono text-[10.5px] tracking-wide text-status-overdue uppercase">Doesn&apos;t fit</span>
+                        <span className="font-mono text-[0.65625rem] tracking-wide text-status-overdue uppercase">Doesn&apos;t fit</span>
                       ) : since && since.sinceKm !== null && since.sinceDays !== null ? (
                         <span className="text-xs text-muted-foreground">
                           +{km(since.sinceKm)} in {since.sinceDays} day{since.sinceDays === 1 ? "" : "s"}
                         </span>
                       ) : null}
                     </span>
-                    <span className={`shrink-0 font-mono text-[13px] font-semibold tabular-nums md:text-sm ${bad ? "text-status-overdue line-through decoration-1" : ""}`}>{km(p.km)}</span>
+                    <span className={`shrink-0 font-mono text-[0.8125rem] font-semibold tabular-nums md:text-sm ${bad ? "text-status-overdue line-through decoration-1" : ""}`}>{km(p.km)}</span>
                   </div>
                 </OdometerReadingRow>
               );

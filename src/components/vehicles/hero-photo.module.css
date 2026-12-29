@@ -1,0 +1,66 @@
+/* A vehicle's photo at the top of its page (C438). --ratio is the photo's width over
+   its height. Phone: from side to side, faded above and below. Computer: the right side, faded only to the left. */
+.box {
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  aspect-ratio: max(1, var(--ratio));
+  translate: 0 -50%;
+}
+.picture {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
+}
+.edge {
+  display: none;
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--background), transparent 12%, transparent 84%, var(--background));
+}
+.arriving {
+  animation: arriving 0.5s ease-out;
+}
+@keyframes arriving {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arriving {
+    animation: none;
+  }
+}
+@media (min-width: 48rem) {
+  .box {
+    inset: 0 0 auto auto;
+    width: auto;
+    height: 100%;
+    max-width: 64%;
+    aspect-ratio: max(1.1, var(--ratio));
+    translate: none;
+  }
+  .picture {
+    mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.12) 8%, rgb(0 0 0 / 0.5) 20%, rgb(0 0 0 / 0.88) 32%, #000 42%);
+  }
+  .edge {
+    display: block;
+    position: absolute;
+    top: -4rem;
+    right: 45%;
+    width: 120rem;
+    height: calc(100% + 8rem);
+    max-width: none;
+    filter: blur(3rem);
+  }
+  .shade {
+    background: linear-gradient(to right, #050505 22%, rgb(5 5 5 / 0.9) 36%, rgb(5 5 5 / 0.62) 50%, rgb(5 5 5 / 0.25) 62%, transparent 74%);
+  }
+}

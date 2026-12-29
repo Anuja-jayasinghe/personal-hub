@@ -1,133 +1,160 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
-import { useActionState, useEffect, useState } from "react";
+import { ChevronDown, Pencil, Plus } from "lucide-react";
+import { useTransition } from "react";
 import { SwitchLiveButton } from "@/components/electricity/live-switch";
 import { MeterForm } from "@/components/electricity/meter-form";
-import { SubmitButton } from "@/components/shared/submit-button";
-import { useKeepValuesOnError } from "@/components/shared/use-keep-values-on-error";
+import { SettingsSection } from "@/components/settings/settings-ui";
+import { HoldButton } from "@/components/shared/hold-button";
+import { HOLD_SECONDS } from "@/components/shared/hold";
+import { SheetButton } from "@/components/shared/sheet-button";
+import { useUndoToast } from "@/components/shared/undo-toast";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import type { ElectricityMeter } from "@/db/schema";
 import { archiveMeter, createMeter, deleteMeter, unarchiveMeter, updateMeter } from "@/features/electricity/actions";
 import { liveForText, type LiveMeter } from "@/features/electricity/live";
-import { initialActionState } from "@/features/shared/types";
 import { formatDate } from "@/lib/format";
 
 type Meter = Pick<ElectricityMeter, "id" | "name" | "accountNumber" | "notes" | "archivedAt" | "createdAt" | "updatedAt">;
 type House = { meters: Meter[]; live: LiveMeter | null; today: string };
 
-/**
- * One meter (board Sm): its name (with LIVE when it carries the house), Make live and Archive. Tapping
- * the name opens what the board does not draw: edit and delete.
- */
-function MeterRow({ meter, meters, live, today }: House & { meter: Meter }) {
-  const [open, setOpen] = useState(false);
-  const active = !meter.archivedAt;
-  const current = live ? (meters.find((m) => m.id === live.meterId) ?? null) : null;
-  const isLive = current?.id === meter.id;
+const dataOf = (meter: Meter) => {
+  const fd = new FormData();
+  fd.set("id", meter.id);
+  return fd;
+};
+
+/** What the pencil opens (C462): the details, and under them archive (with Undo) and delete, both held. */
+function MeterSheet({ meter, since, today, close }: { meter: Meter; since: string | null; today: string; close: () => void }) {
+  const [busy, startTransition] = useTransition();
+  const showUndo = useUndoToast();
+  const archive = () => {
+    close();
+    showUndo(`${meter.name} archived.`, () => unarchiveMeter(dataOf(meter)));
+    startTransition(() => archiveMeter(dataOf(meter)));
+  };
   return (
-    <li className="flex flex-col">
-      <div className="flex min-h-16 flex-wrap items-center gap-2 py-2">
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-label={`${meter.name}${isLive ? ", live" : ""}: edit or delete`}
-          onClick={() => setOpen((o) => !o)}
-          className="flex min-h-11 min-w-24 flex-1 flex-col items-start justify-center gap-1 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <span className="text-sm break-words">{meter.name}</span>
-          {isLive ? <span className="rounded-full border px-2 py-0.5 font-mono text-[10px] tracking-[0.12em] text-muted-foreground">LIVE</span> : null}
-        </button>
-        {active && meters.length > 1 ? (
-          isLive ? (
-            <Button type="button" variant="outline" disabled>
-              Make live
-            </Button>
-          ) : (
-            // Asks which day it happened first, and keeps the history (C102).
-            <SwitchLiveButton target={meter} current={current} since={current ? live!.since : null} today={today} label="Make live" />
-          )
-        ) : null}
-        <form action={active ? archiveMeter : unarchiveMeter}>
-          <input type="hidden" name="id" value={meter.id} />
-          <SubmitButton variant="outline" confirm={active ? `Archive "${meter.name}"? Its readings and bills are kept.` : undefined}>
-            {active ? "Archive" : "Bring back"}
-          </SubmitButton>
-        </form>
-      </div>
-      {open ? (
-        <div className="@container flex flex-col gap-3 pb-4">
-          {isLive ? (
-            <p className="text-xs text-muted-foreground">
-              {liveForText(live!.since, today)} · switched on {formatDate(live!.since)}
-            </p>
-          ) : null}
-          {active ? <MeterForm action={updateMeter} meter={meter as ElectricityMeter} /> : null}
-          <form action={deleteMeter}>
-            <input type="hidden" name="id" value={meter.id} />
-            <SubmitButton variant="ghost" size="sm" confirm={`Permanently delete "${meter.name}" and all its readings and bills? This cannot be undone.`}>
-              <Trash2 aria-hidden /> Delete meter
-            </SubmitButton>
-          </form>
-        </div>
+    <div className="flex flex-col gap-4">
+      {since ? (
+        <p className="-mt-2 text-[0.8125rem] text-muted-foreground">
+          Live {liveForText(since, today)} · switched on {formatDate(since)}
+        </p>
       ) : null}
-    </li>
+      {meter.archivedAt ? null : <MeterForm action={updateMeter} meter={meter as ElectricityMeter} onDone={close} />}
+      <div className="flex flex-col gap-2.5 border-t border-raised pt-4">
+        {meter.archivedAt ? null : <HoldButton label="Archive" doneLabel="Archived" seconds={HOLD_SECONDS.undoable} disabled={busy} onDone={archive} />}
+        <HoldButton
+          label="Hold to delete for good"
+          seconds={HOLD_SECONDS.forGood}
+          disabled={busy}
+          className="border-status-overdue/45"
+          onDone={() =>
+            startTransition(async () => {
+              await deleteMeter(dataOf(meter));
+              close();
+            })
+          }
+        />
+        <p className="text-xs text-muted-foreground">
+          Deleting takes all its readings and bills with it and can&apos;t be undone.{meter.archivedAt ? "" : " Archiving keeps them."}
+        </p>
+      </div>
+    </div>
   );
 }
 
-/** A new meter by name; its account number and notes are added by opening it. */
-function AddMeter() {
-  const [state, action] = useActionState(createMeter, initialActionState);
-  const { formRef, onSubmit } = useKeepValuesOnError(state);
-  useEffect(() => {
-    if (state.ok) formRef.current?.reset();
-  }, [formRef, state]);
+/** One meter: its name (with LIVE when it carries the house), Make live, and a pencil for the rest. */
+function MeterRow({ meter, meters, live, today }: House & { meter: Meter }) {
+  const [busy, startTransition] = useTransition();
+  const current = live ? (meters.find((m) => m.id === live.meterId) ?? null) : null;
+  const isLive = current?.id === meter.id;
   return (
-    <form ref={formRef} action={action} onSubmit={onSubmit} className="flex flex-col gap-2 py-3">
-      <div className="flex items-center gap-2">
-        <Input name="name" required maxLength={60} aria-label="New meter name" placeholder="New meter name" className="min-w-0 flex-1" />
-        <SubmitButton variant="outline" pendingLabel="Adding…">
-          Add
-        </SubmitButton>
-      </div>
-      {state.error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {state.error}
-        </p>
+    <li className="flex min-h-16 items-center gap-2 py-2">
+      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
+        <span className="min-w-0 text-sm break-words">{meter.name}</span>
+        {isLive ? <span className="rounded-full border px-2 py-0.5 font-mono text-[0.625rem] tracking-[0.12em] text-muted-foreground">LIVE</span> : null}
+      </span>
+      {meter.archivedAt ? (
+        <Button type="button" variant="outline" disabled={busy} onClick={() => startTransition(() => unarchiveMeter(dataOf(meter)))}>
+          Bring back
+        </Button>
+      ) : meters.length > 1 && !isLive ? (
+        // Asks which day it happened first, and keeps the history (C102).
+        <SwitchLiveButton target={meter} current={current} since={current ? live!.since : null} today={today} label="Make live" />
       ) : null}
-    </form>
+      <SheetButton
+        label={
+          <>
+            <Pencil aria-hidden className="size-4" />
+            <span className="sr-only">Edit {meter.name}</span>
+          </>
+        }
+        title={meter.archivedAt ? meter.name : "Edit meter"}
+        crumb={`/ Meters / ${meter.id}`}
+        bare
+        grow
+        plus={false}
+        variant="ghost"
+        className="size-11 px-0"
+      >
+        {(close) => <MeterSheet meter={meter} since={isLive ? live!.since : null} today={today} close={close} />}
+      </SheetButton>
+    </li>
   );
 }
 
 const card = "flex flex-col divide-y divide-raised rounded-2xl border bg-card px-4";
 
 /**
- * The meters on Meters and rules (S.2a, C106; board Sm): everything about a meter is set up here,
+ * The meters on Meters and rules (S.2a, C106; board Sm, C462): everything about a meter is set up here,
  * including which one is live. Archived meters are tucked below, since they are rare.
  */
 export function MeterList({ meters, archived, live, today }: House & { archived: Meter[] }) {
   return (
-    <div className="flex flex-col gap-3">
-      <ul className={card}>
-        {meters.map((m) => (
-          <MeterRow key={m.id} meter={m} meters={meters} live={live} today={today} />
-        ))}
-        <li>
-          <AddMeter />
-        </li>
-      </ul>
+    <SettingsSection
+      label="Meters"
+      action={
+        <SheetButton
+          label={
+            <>
+              <Plus aria-hidden className="size-4" /> Add<span className="sr-only"> a meter</span>
+            </>
+          }
+          title="Add a meter"
+          crumb="/ Meters / New meter"
+          bare
+          grow
+          plus={false}
+          variant="default"
+          className="min-h-11 rounded-[0.875rem]"
+        >
+          {(close) => <MeterForm action={createMeter} onDone={close} />}
+        </SheetButton>
+      }
+    >
+      {meters.length > 0 ? (
+        <ul className={card}>
+          {meters.map((m) => (
+            <MeterRow key={m.id} meter={m} meters={meters} live={live} today={today} />
+          ))}
+        </ul>
+      ) : (
+        <p className="rounded-2xl border bg-card px-4 py-3.5 text-sm text-muted-foreground">No meter yet.</p>
+      )}
 
       {archived.length > 0 ? (
-        <details className="rounded-2xl border bg-card">
-          <summary className="cursor-pointer px-4 py-3 text-sm text-muted-foreground">Archived meters ({archived.length})</summary>
-          <ul className="flex flex-col divide-y divide-raised border-t px-4">
+        <details className="group/archived rounded-2xl border bg-card px-4">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-sm text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+            Archived meters ({archived.length})
+            <ChevronDown aria-hidden className="size-4 transition-transform group-open/archived:rotate-180 motion-reduce:transition-none" />
+          </summary>
+          <ul className="flex flex-col divide-y divide-raised border-t border-raised">
             {archived.map((m) => (
               <MeterRow key={m.id} meter={m} meters={meters} live={live} today={today} />
             ))}
           </ul>
         </details>
       ) : null}
-    </div>
+    </SettingsSection>
   );
 }

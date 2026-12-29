@@ -1,0 +1,1 @@
+ALTER TABLE "warranty_items" DROP CONSTRAINT "warranty_items_kind_check";

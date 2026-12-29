@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { billsPaper, paperDate, type PaperElectricityBill, type PaperItem } from "./paper";
+import { billsPaper, monthSummary, paperDate, type PaperElectricityBill, type PaperItem } from "./paper";
 
 const today = "2026-12-21";
 const item = (id: string, over: Partial<PaperItem> = {}): PaperItem => ({
@@ -81,10 +81,44 @@ describe("billsPaper", () => {
     });
     expect(p.paid.map((l) => l.name)).toEqual(["Electricity Main", "Old plan"]);
     expect(p.paidCents).toBe(6050);
-    expect(p.earlierElectricity.map((l) => l.recordId)).toEqual(["e2"]);
+    expect(p.months.map((m) => [m.month, m.lines.map((l) => l.recordId)])).toEqual([
+      ["2026-12", ["e1", "p1"]],
+      ["2026-11", ["p2"]],
+      ["2026-10", ["e2"]],
+    ]);
     expect(p.toPay).toEqual([]);
     expect(p.later).toEqual([]);
     expect(p.archived.map((l) => l.name)).toEqual(["old"]);
+  });
+});
+
+describe("months", () => {
+  const paid = (id: string, paidDate: string, amount: string | null) => ({ id, itemId: "net", paidDate, amount });
+
+  it("starts with this month even when nothing was ever paid", () => {
+    expect(paper([item("net")]).months).toEqual([{ month: "2026-12", lines: [] }]);
+  });
+
+  it("keeps a month in which nothing was paid, across a new year", () => {
+    const p = paper([item("net")], [], [paid("a", "2025-12-30", "5.00"), paid("b", "2026-02-01", "7.00")]);
+    expect(p.months).toHaveLength(13);
+    expect(p.months.at(-1)!.month).toBe("2025-12");
+    expect(p.months.find((m) => m.month === "2026-01")!.lines).toEqual([]);
+  });
+
+  it("sums a month up: its parts, the month before, a usual month and its own year", () => {
+    const p = paper(
+      [item("net")],
+      [bill("e1", { paidDate: "2026-12-05", amount: "40.00" })],
+      [paid("a", "2026-12-02", "10.00"), paid("b", "2026-11-02", "30.00"), paid("c", "2026-10-02", "20.00"), paid("d", "2026-10-03", null)],
+    );
+    expect(monthSummary(p.months, 0)).toEqual({ cents: 5000, electricityCents: 4000, otherCents: 1000, before: { month: "2026-11", cents: 3000 }, usualCents: 2500, yearCents: 10000 });
+    expect(monthSummary(p.months, 2)).toMatchObject({ cents: 2000, before: null });
+  });
+
+  it("has no usual month before two months are finished", () => {
+    const p = paper([item("net")], [], [paid("a", "2026-11-02", "30.00")]);
+    expect(monthSummary(p.months, 0).usualCents).toBeNull();
   });
 });
 

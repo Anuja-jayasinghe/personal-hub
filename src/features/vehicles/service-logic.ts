@@ -1,5 +1,6 @@
 import { addMonthsToDate } from "@/lib/dates";
 import { toCents } from "@/lib/decimal";
+import { typeKey } from "./service-types";
 import { parseService, type ServiceFields } from "./service-validate";
 
 /**
@@ -17,9 +18,6 @@ export type ServiceRow = {
   nextDueDate: string | null;
   createdAt: Date;
 };
-
-/** Types are compared ignoring case and extra spaces: "Oil  change" and "oil change" are one cycle. */
-export const typeKey = (type: string) => type.trim().replace(/\s+/g, " ").toLowerCase();
 
 /**
  * The key of a service's cycle: its vehicle and its type. The types listed in `sharedCycle` (the oil-change
@@ -59,7 +57,7 @@ export function dueServices<T extends ServiceRow>(rows: readonly T[], sharedCycl
   return latestPerType(rows, sharedCycle).filter((r): r is T & { nextDueDate: string } => r.nextDueDate !== null);
 }
 
-export { toCents };
+export { toCents, typeKey };
 
 // ---------------------------------------------------------------------------------------------
 // The oil-change marker (V.1a, C147)

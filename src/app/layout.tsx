@@ -2,6 +2,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata, Viewport } from "next";
 import { clerkAppearance } from "@/components/brand/clerk-appearance";
 import { Providers } from "@/components/providers";
+import { freshLoadScript } from "@/components/shell/fresh-load";
 import { appConfig } from "@/config/app.config";
 import { fontVariables } from "@/theme/fonts";
 import { startupImages } from "@/theme/startup-images";
@@ -31,8 +32,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`dark ${fontVariables} h-full`}>
+    // The script below marks <html> before React sees it.
+    <html lang="en" className={`dark ${fontVariables} h-full`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col">
+        <script dangerouslySetInnerHTML={{ __html: freshLoadScript }} />
         {/* Keep the provider in the static root. Auth-dependent content has its own Suspense boundaries. */}
         <ClerkProvider appearance={clerkAppearance}>
           <Providers>{children}</Providers>

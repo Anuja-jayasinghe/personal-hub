@@ -2,15 +2,15 @@ import { allows } from "@/features/people/access";
 import { requirePage } from "@/lib/auth";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import { AddBillButton, BillSlipProvider } from "@/components/bills/add-bill";
+import { AddBillButton, BillSlipProvider, FirstBillButton, UntilWriting } from "@/components/bills/add-bill";
 import { BillsPapers, type LineDetail } from "@/components/bills/papers";
 import { AttachmentsPanel } from "@/components/shared/attachments-panel";
+import { EmptyPage } from "@/components/shell/empty-page";
 import { PageHeader } from "@/components/shell/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
 import { isModuleEnabled } from "@/config/app.config";
 import { billsPaper } from "@/features/bills/paper";
 import { sortPayments } from "@/features/bills/payments";
+import { linePrints } from "@/features/bills/print";
 import { listBillItems, listPayments } from "@/features/bills/queries";
 import { billDayWording, FREQUENCY_LABELS } from "@/features/bills/schedule";
 import { listAllBills, listMeters } from "@/features/electricity/queries";
@@ -49,6 +49,7 @@ async function BillsContent() {
   const meterById = new Map([...electricityMeters, ...archivedElectricityMeters].map((m) => [m.id, m]));
   const nameOfItem = new Map(items.map((i) => [i.id, i.name]));
   const paper = billsPaper({ items, payments, itemNames: nameOfItem, electricityBills, meters: [...meterById.values()], today });
+  const prints = linePrints({ paper, items, payments, electricityBills, meters: [...meterById.values()], today });
 
   const details: Record<string, LineDetail> = {};
   for (const item of items) {
@@ -110,34 +111,33 @@ async function BillsContent() {
   }) : null;
   const partialBillAccess = (isModuleEnabled("bills") && !seeItems) || (isModuleEnabled("electricity") && !seeElectricity);
 
+  // Someone with a meter can still write its first electricity bill, on the papers.
+  const nothing = items.length === 0 && electricityBills.length === 0 && !meters?.length;
+
   return (
     <BillSlipProvider>
-      <PageHeader title="Bills" stamp={dayStamp(today)} actions={canItems || meters ? <AddBillButton /> : undefined} />
-      <BillsPapers
-        paper={paper}
-        details={details}
-        payments={slipPayments}
-        today={today}
-        can={{ items: canItems, electricity: canElectricity }}
-        see={{ items: seeItems, electricity: electricityOn }}
-        meters={meters}
-        notes={[
-          ...(paper.withoutAmount > 0 ? ["Bills without an amount are not in the total."] : []),
-          ...(partialBillAccess ? ["Total covers the bill sections you can access."] : []),
-        ]}
-      />
+      <PageHeader title="Bills" stamp={dayStamp(today)} actions={!nothing && (canItems || meters) ? <AddBillButton /> : undefined} />
+      <UntilWriting empty={nothing ? <EmptyPage kind="bills" title="No bills yet" hint="Add a bill or subscription with its next due date to start tracking it." action={canItems ? <FirstBillButton /> : undefined} /> : null}>
+        <BillsPapers
+          paper={paper}
+          details={details}
+          prints={prints}
+          payments={slipPayments}
+          today={today}
+          can={{ items: canItems, electricity: canElectricity }}
+          see={{ items: seeItems, electricity: electricityOn }}
+          meters={meters}
+          notes={[
+            ...(paper.withoutAmount > 0 ? ["Bills without an amount are not in the total."] : []),
+            ...(partialBillAccess ? ["Total covers the bill sections you can access."] : []),
+          ]}
+        />
+      </UntilWriting>
     </BillSlipProvider>
   );
 }
 
 export default function BillsPage() {
   if (!isModuleEnabled("bills")) notFound();
-
-  return (
-    <>
-      <Suspense fallback={<div role="status" aria-label="Loading bills" className="flex flex-col gap-4"><Skeleton className="h-36 w-full rounded-3xl" /><div className="grid gap-4 lg:grid-cols-2"><Skeleton className="h-56 w-full rounded-2xl" /><Skeleton className="h-56 w-full rounded-2xl" /></div></div>}>
-        <BillsContent />
-      </Suspense>
-    </>
-  );
+  return <BillsContent />; // `loading.tsx` stands in while it reads
 }

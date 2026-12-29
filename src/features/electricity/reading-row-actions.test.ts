@@ -76,3 +76,47 @@ it("edits, deletes and brings back the first of two readings on one day", async 
   expect(await restoreReadings(deleted!)).toEqual({ ok: true });
   expect(await db.select().from(electricityReadings)).toHaveLength(2);
 }, 60_000);
+
+it("keeps a recorded meter swap when that reading is changed (C420)", async () => {
+  const { db, client } = await makeTestDb();
+  state.db = db;
+  onTestFinished(() => client.close());
+  const [a] = await db.insert(electricityMeters).values({ name: "A" }).returning();
+  await db.insert(electricityReadings).values({ meterId: a.id, readingDate: "2026-01-01", value: "900" });
+  const [swap] = await db.insert(electricityReadings).values({ meterId: a.id, readingDate: "2026-01-05", value: "5", replacedFinalValue: "950" }).returning();
+
+  const form = new FormData();
+  form.set("readingDate", "2026-01-05");
+  form.append("id", swap.id);
+  form.set(`value:${swap.id}`, "7");
+  expect(await updateReadingRow({ ok: false }, form)).toEqual({ ok: true });
+  const [after] = (await db.select().from(electricityReadings)).filter((r) => r.id === swap.id);
+  expect(after).toMatchObject({ value: "7.00", replacedFinalValue: "950.00" });
+}, 60_000);
+
+it("fills in the meter that was not read that day, with the other or not at all (C422)", async () => {
+  const { db, client } = await makeTestDb();
+  state.db = db;
+  onTestFinished(() => client.close());
+  const [a, b] = await db.insert(electricityMeters).values([{ name: "A" }, { name: "B" }]).returning();
+  await db.insert(electricityReadings).values([
+    { meterId: b.id, readingDate: "2026-01-01", value: "200" },
+    { meterId: b.id, readingDate: "2026-01-09", value: "220" },
+  ]);
+  const [only] = await db.insert(electricityReadings).values({ meterId: a.id, readingDate: "2026-01-05", value: "110" }).returning();
+  const day = async () => (await db.select().from(electricityReadings)).filter((r) => r.readingDate === "2026-01-05").map((r) => r.value).sort();
+
+  const form = new FormData();
+  form.set("readingDate", "2026-01-05");
+  form.append("id", only.id);
+  form.set(`value:${only.id}`, "111");
+  form.set(`add:${b.id}`, "230"); // above the later one: neither is saved
+  expect(await updateReadingRow({ ok: false }, form)).toMatchObject({ ok: false, error: expect.stringMatching(/^B: .*later one/) });
+  expect(await day()).toEqual(["110.00"]);
+  form.set(`add:${b.id}`, ""); // still not known: only the first is changed
+  expect(await updateReadingRow({ ok: false }, form)).toEqual({ ok: true });
+  expect(await day()).toEqual(["111.00"]);
+  form.set(`add:${b.id}`, "210");
+  expect(await updateReadingRow({ ok: false }, form)).toEqual({ ok: true });
+  expect(await day()).toEqual(["111.00", "210.00"]);
+}, 60_000);
