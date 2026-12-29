@@ -57,13 +57,17 @@ export function SaveButton({
           transition: phase === "saving" ? "transform 2.4s cubic-bezier(0.12, 0.7, 0.2, 1)" : "transform 0.3s ease-out",
         }}
       />
-      <span role="status" className="relative inline-flex items-center gap-2">
+      <span className="relative inline-flex items-center gap-2">
         {phase === "saved" ? (
           <svg viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round">
             <path d="M5 12.5l4.5 4.5L19 7.5" pathLength={1} strokeDasharray="1" className="motion-safe:animate-[hub-tick_0.3s_ease-out_both]" />
           </svg>
         ) : null}
         {phase === "saved" ? doneLabel : phase === "saving" ? busyLabel : children}
+      </span>
+      {/* On its own, not around the words above: what stands inside a status does not count as the button's name. */}
+      <span role="status" className="sr-only">
+        {phase === "saved" ? doneLabel : phase === "saving" ? busyLabel : ""}
       </span>
     </Button>
   );
