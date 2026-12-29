@@ -43,6 +43,7 @@ tag, the release page and the changelog keep them.
 7. Close the milestone.
 
 Old tags, release pages and pictures are never moved, renamed or deleted.
+The one exception is `v2.0.0`, moved once on its release day with the owner's yes (C479).
 
 ## Publish the batch
 
