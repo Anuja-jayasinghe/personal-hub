@@ -1,3 +1,9 @@
+> [!IMPORTANT]
+> **This branch is an archive.** It holds the hub as it was at 1.2.1, the last release before the 2.0 redesign. Nothing
+> here is changed, merged or deployed. This note and the setting that turns deployments off are the only differences from
+> the release: the exact copy is the tag [`v1.2.1`](https://github.com/Anuja-jayasinghe/personal-hub/tree/v1.2.1). The hub
+> as it is today is on [`main`](https://github.com/Anuja-jayasinghe/personal-hub).
+
 <div align="center">
 
 <picture>
