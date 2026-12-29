@@ -50,8 +50,8 @@ For each behavior change:
 
 These are confirmed documentation conflicts or gaps found while establishing this plan. They are not new product decisions:
 
-1. `PRODUCT.md` says shared roles are planned, while the current application has access grants and active shared users. Update the product capability/status statement after tracing actual behavior.
-2. `PRODUCT.md` still lists the two-meter targets as planned even though C85–C88 and current electricity code show them built. Reconcile the summary without changing the rules.
+1. `PRODUCT.md` says shared roles are planned, while the current application has access grants and active shared users. Update the product capability/status statement after tracing actual behavior. **Done 2026-12-29 (C475).**
+2. `PRODUCT.md` still lists the two-meter targets as planned even though C85–C88 and current electricity code show them built. Reconcile the summary without changing the rules. **Done 2026-12-29 (C475).**
 3. `PLAN.md` contains early phase instructions and old route/navigation assumptions alongside completed work. Preserve useful history but clearly separate it from active scope and current architecture.
 4. `DESIGN.md` describes the earlier desktop rail and page-profile placement. Reconcile it with the current shell and owner-directed Reminders shortcut.
 5. `DECISIONS.md` has a few entries explicitly marked as decisions made while the owner was away. Treat them as unconfirmed until the owner confirms them; do not promote them into `CORE_RULES.md` as confirmed. Reviewed on 2026-12-22: C369 says which stay, change or go.
