@@ -21,6 +21,13 @@ function subscribe(onChange: () => void) {
   };
 }
 
+/** True when a link leads to another page of the hub, which cannot open without a connection. */
+export function needsConnection(href: string, here: string): boolean {
+  const to = new URL(href, here);
+  const from = new URL(here);
+  return to.origin === from.origin && to.pathname + to.search !== from.pathname + from.search;
+}
+
 /** A line with a break in it; whole again, and blue, once back online. */
 function Wire({ online }: { online: boolean }) {
   const gap = online ? 0 : 5;
@@ -39,7 +46,8 @@ function Wire({ online }: { online: boolean }) {
 /**
  * Offline (boards Er2-off, C338, C339): a small pill with a broken line. The page goes grey and stays
  * readable, the words fold away after six seconds, and there is no Retry: coming back is noticed by
- * itself. Hidden on the server (online by definition), so the first render always matches.
+ * itself. A link tapped meanwhile stays on this page and shows the words again: following it would swap a
+ * readable page for one that never loads (C474). Hidden on the server (online by definition), so the first render always matches.
  */
 export function OfflineBanner({ raised = false }: { raised?: boolean }) {
   const online = useSyncExternalStore(
@@ -50,6 +58,7 @@ export function OfflineBanner({ raised = false }: { raised?: boolean }) {
   // Only an actual drop gets the "Back online" note.
   const [dropped, setDropped] = useState(false);
   const [small, setSmall] = useState(false);
+  const [taps, setTaps] = useState(0);
   if (!online && !dropped) setDropped(true);
   if (online && small) setSmall(false);
 
@@ -57,7 +66,22 @@ export function OfflineBanner({ raised = false }: { raised?: boolean }) {
     if (!dropped) return;
     const timer = online ? setTimeout(() => setDropped(false), 2200) : setTimeout(() => setSmall(true), 6000);
     return () => clearTimeout(timer);
-  }, [online, dropped]);
+  }, [online, dropped, taps]);
+
+  useEffect(() => {
+    if (online) return;
+    // On the window and in the capture phase, so it comes before the router and before the menu's own highlight.
+    const stay = (event: MouseEvent) => {
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
+      if (!link || !needsConnection(link.href, window.location.href)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setSmall(false);
+      setTaps((n) => n + 1);
+    };
+    window.addEventListener("click", stay, true);
+    return () => window.removeEventListener("click", stay, true);
+  }, [online]);
 
   if (online && !dropped) return null;
   return (
