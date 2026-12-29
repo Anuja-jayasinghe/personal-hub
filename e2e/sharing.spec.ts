@@ -53,6 +53,7 @@ async function deleteTestFiles(sql: postgres.Sql) {
 async function deleteTestAccount(sql: postgres.Sql) {
   const found = await clerk<{ id: string }[]>("GET", `/users?email_address=${encodeURIComponent(EMAIL)}`);
   for (const u of found) await clerk("DELETE", `/users/${u.id}`);
+  await sql`delete from app_settings where key in (${`avatar:${EMAIL}`}, ${`home-tiles:${EMAIL}`})`; // their character and Home choice
   await sql`delete from people where email = ${EMAIL}`; // access_grants go with it (on delete cascade)
 }
 
