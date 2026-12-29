@@ -91,7 +91,7 @@ test.describe("local signed-in reading and bill flows", () => {
       await expect(slip).toBeHidden();
 
       const [bill] = await sql<{ id: string; currentReading: string; billDate: string; dueDate: string }[]>`
-        select id, current_reading as "currentReading", bill_date as "billDate", due_date as "dueDate" from electricity_bills where meter_id = ${meterId}`;
+        select id, current_reading as "currentReading", bill_date::text as "billDate", due_date::text as "dueDate" from electricity_bills where meter_id = ${meterId}`;
       expect(Number(bill.currentReading)).toBe(350);
       expect(bill.billDate).toBe(issueDate);
       expect(bill.dueDate).toBe(shiftDate(issueDate, 30));
